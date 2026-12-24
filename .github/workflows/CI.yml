@@ -273,10 +273,10 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - runner: macos-14
+          - runner: macos-15
             target: x86_64
             skip: false
-          - runner: macos-14
+          - runner: macos-15
             target: aarch64
             skip: false
     steps:
