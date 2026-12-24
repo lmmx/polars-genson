@@ -156,3 +156,15 @@ def test_column_encoding_checked(tmp_path, encoding, says):
     with pytest.raises(ValueError, match=says):
         write_parquet(_statements(100), path, column_encoding=encoding)
     assert not path.exists()
+
+
+def test_page_index_of_null_lists(tmp_path):
+    """A page of nulls alone is marked null however many nulls its rows have.
+
+    parquet-rs before 60.2.0 compared a page's nulls with its rows: it left out the column
+    index of a list column whose rows each have several nulls, and marked a page holding
+    values as null when the two were as many (genson-core's test reads the marks).
+    """
+    path = tmp_path / "out.parquet"
+    write_parquet(pa.table({"xs": pa.array([[None, None]] * 8, pa.list_(pa.int64()))}), path)
+    assert pq.read_metadata(path).row_group(0).column(0).has_column_index
