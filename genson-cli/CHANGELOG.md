@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.7](https://github.com/lmmx/polars-genson/compare/genson-cli-v1.1.6...genson-cli-v1.1.7) - 2026-12-24
+
+### <!-- 9 -->Other
+
+- update Cargo.lock dependencies
+
 ## [1.1.6](https://github.com/lmmx/polars-genson/compare/genson-cli-v1.1.5...genson-cli-v1.1.6) - 2026-10-26
 
 ### <!-- 9 -->Other
