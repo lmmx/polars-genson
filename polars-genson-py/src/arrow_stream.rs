@@ -4,7 +4,7 @@ use std::sync::Mutex;
 
 use arrow::datatypes::{DataType, Fields, Schema, SchemaRef};
 use arrow::ffi::FFI_ArrowSchema;
-use arrow::ffi_stream::{ArrowArrayStreamReader, FFI_ArrowArrayStream};
+use arrow::ffi_stream::{FFI_ArrowArrayStream, RecordBatchStreamReader};
 use arrow::record_batch::{RecordBatch, RecordBatchIterator, RecordBatchReader};
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
@@ -141,7 +141,7 @@ pub fn batches_of(data: &Bound<'_, PyAny>) -> PyResult<(SchemaRef, Vec<RecordBat
     // PyCapsule interface); `from_raw` moves it out, leaving the capsule's released, as a
     // consumer of the interface does
     let reader = unsafe {
-        ArrowArrayStreamReader::from_raw(pointer.cast::<FFI_ArrowArrayStream>().as_ptr())
+        RecordBatchStreamReader::from_raw(pointer.cast::<FFI_ArrowArrayStream>().as_ptr())
     }
     .map_err(|e| PyValueError::new_err(format!("Invalid Arrow stream: {e}")))?;
     let schema = reader.schema();

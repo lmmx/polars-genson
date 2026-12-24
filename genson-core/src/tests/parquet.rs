@@ -471,3 +471,39 @@ fn test_write_arrow_batches_encoded() {
     let bad = vec![("nope".to_string(), Encoding::DELTA_BYTE_ARRAY)];
     assert!(write_arrow_batches_encoded(path, schema.clone(), vec![batch], None, bad).is_err());
 }
+
+/// A page is marked null in the page index when it holds no value, not when its nulls are
+/// as many as its rows (parquet-rs before 60.2.0): a reader pruning by the page index skips
+/// a page marked null, and with it the values it holds. The columns, each of 8 rows of a
+/// list: `held` [null, i] (as many nulls as rows) and `none` [null, null] (more nulls than
+/// rows).
+#[test]
+fn test_only_pages_without_values_are_marked_null() {
+    use arrow::array::ListArray;
+    use arrow::datatypes::Int64Type;
+    use parquet::file::metadata::{PageIndexPolicy, ParquetMetaDataReader};
+    use parquet::file::page_index::column_index::ColumnIndexMetaData;
+
+    let column = |item: fn(i64) -> [Option<i64>; 2]| -> ArrayRef {
+        Arc::new(ListArray::from_iter_primitive::<Int64Type, _, _>((0..8).map(|i| Some(item(i)))))
+    };
+    let batch = RecordBatch::try_from_iter([
+        ("held", column(|i| [None, Some(i)])),
+        ("none", column(|_| [None, None])),
+    ])
+    .unwrap();
+    let file = NamedTempFile::new().unwrap();
+    write_arrow_batches(file.path().to_str().unwrap(), batch.schema(), vec![batch], None).unwrap();
+    let metadata = ParquetMetaDataReader::new()
+        .with_page_index_policy(PageIndexPolicy::Required)
+        .parse_and_finish(&File::open(file.path()).unwrap())
+        .unwrap();
+    let index = metadata.page_index().unwrap();
+    let pages = [0, 1].map(|c| match index.column_index(0, c) {
+        Some(ColumnIndexMetaData::INT64(i)) => {
+            Some((i.is_null_page(0), i.min_value(0).copied(), i.null_count(0)))
+        }
+        _ => None,
+    });
+    assert_eq!(pages, [Some((false, Some(0), Some(8))), Some((true, None, Some(16)))]);
+}
