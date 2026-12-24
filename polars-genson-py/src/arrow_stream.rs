@@ -4,7 +4,7 @@ use std::sync::Mutex;
 
 use arrow::datatypes::{DataType, Fields, Schema, SchemaRef};
 use arrow::ffi::FFI_ArrowSchema;
-use arrow::ffi_stream::{RecordBatchStreamReader, FFI_ArrowArrayStream};
+use arrow::ffi_stream::{FFI_ArrowArrayStream, RecordBatchStreamReader};
 use arrow::record_batch::{RecordBatch, RecordBatchIterator, RecordBatchReader};
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
