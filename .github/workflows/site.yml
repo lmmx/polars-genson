@@ -71,12 +71,13 @@ jobs:
           PREVIEW_URL: ${{ env.PAGES_URL }}pr-preview/pr-${{ github.event.pull_request.number }}/
         run: |
           sed -i "s|^site_url: .*|site_url: ${PREVIEW_URL}|" mkdocs.yml
-      # A venv with the runner's Python, the doc dependency group and not the project. The
-      # docs run their examples at build time (markdown-exec), against the released
-      # polars-genson from PyPI rather than the unbuilt local project.
+      # A venv with Python 3.12 (the locked Pillow has no wheel for the 3.14 of
+      # ubuntu-26.04), the doc dependency group and not the project. The docs run their
+      # examples at build time (markdown-exec), against the released polars-genson from PyPI
+      # rather than the unbuilt local project.
       - name: Install the docs packages
         run: |
-          uv venv --directory polars-genson-py
+          uv venv --python 3.12 --directory polars-genson-py
           source polars-genson-py/.venv/bin/activate
           python --version
           uv pip install "urllib3<2"
