@@ -586,7 +586,7 @@ def reorderList : SchemaList → SchemaList
 end
 
 /-- Helper to collect field entries across a list of record schemas. -/
-private def addFieldSchema (name : String) (sch : JSchema)
+def addFieldSchema (name : String) (sch : JSchema)
     (acc : List (String × List JSchema)) : List (String × List JSchema) :=
   match acc with
   | [] => [(name, [sch])]
@@ -594,21 +594,21 @@ private def addFieldSchema (name : String) (sch : JSchema)
       if k == name then (k, vs ++ [sch]) :: rest
       else (k, vs) :: addFieldSchema name sch rest
 
-private def incCount (name : String) (acc : List (String × Nat)) : List (String × Nat) :=
+def incCount (name : String) (acc : List (String × Nat)) : List (String × Nat) :=
   match acc with
   | [] => [(name, 1)]
   | (k, n) :: rest => if k == name then (k, n + 1) :: rest else (k, n) :: incCount name rest
 
-private def getCount (name : String) (acc : List (String × Nat)) : Nat :=
+def getCount (name : String) (acc : List (String × Nat)) : Nat :=
   match acc.find? (fun p => p.1 == name) with
   | some (_, n) => n
   | none => 0
 
-private def recordPropsList : JSchema → List (String × JSchema)
+def recordPropsList : JSchema → List (String × JSchema)
   | .record _ (.some ps) _ _ => ps.toList
   | _ => []
 
-private def recordReqList : JSchema → List String
+def recordReqList : JSchema → List String
   | .record _ _ (some rs) _ => rs
   | _ => []
 
