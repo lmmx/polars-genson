@@ -6,8 +6,8 @@
 #
 # The title and body are read live from the API, not from the event payload, which a re-run
 # replays and which goes stale once a footer is stripped. A cloud session's integration may
-# append a footer to the body, so the job first strips that (.github/strip_ai_footer.py),
-# in the same job because an edit made with GITHUB_TOKEN starts no new run. The title is
+# add a footer and a hidden marker to the body, so the job first strips those and leaves the
+# prose (.github/strip_ai_footer.py), in the same job because an edit made with GITHUB_TOKEN starts no new run. The title is
 # never edited. Where the token is read-only (a fork's pull request, Dependabot's) the
 # footer stays and the check fails.
 #
@@ -16,6 +16,9 @@
 # pull_request_target it runs master's, so a pull request that edits or deletes the check
 # cannot pass itself: that is the job to require. It has a token that can write, so it must
 # never check out or run the pull request's code: it only fetches its commits, as data.
+#
+# The release commit reaches master with the workflow's own token, which starts no
+# workflow: Deploy Release checks it and reports these checks (.github/push_release.sh).
 #
 # No path or branch filter and no job-level `if`: a required check that is filtered out
 # never reports, and one that is skipped counts as passed.
@@ -52,7 +55,7 @@ jobs:
         run: |
           python3 .github/test_strip_ai_footer.py
           python3 .github/test_check_attribution.py
-      - name: Strip an integration footer from the pull request body
+      - name: Strip an integration's footer and marker from the pull request body
         if: github.event_name != 'push'
         env:
           PR: ${{ github.event.pull_request.number }}
@@ -60,7 +63,8 @@ jobs:
         run: |
           set -euo pipefail
           tmp=$(mktemp -d)
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$tmp/body"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$tmp/pull.json"
+          jq -j '.body // ""' "$tmp/pull.json" > "$tmp/body"
           python3 .github/strip_ai_footer.py < "$tmp/body" > "$tmp/stripped"
           if cmp -s "$tmp/body" "$tmp/stripped"; then
             echo "no footer in the body"
