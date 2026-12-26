@@ -1,0 +1,14 @@
+name = "gensonSpec"
+version = "0.1.0"
+defaultTargets = ["Genson"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "Genson"
+
+[[lean_exe]]
+name = "genson_vectors"
+root = "Vectors"
