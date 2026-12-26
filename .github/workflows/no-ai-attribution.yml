@@ -7,15 +7,14 @@
 # The title and body are read live from the API, not from the event payload, which a re-run
 # replays and which goes stale once a footer is stripped. A cloud session's integration may
 # add a footer and a hidden marker to the body, so the job first strips those and leaves the
-# prose (.github/strip_ai_footer.py), in the same job because an edit made with GITHUB_TOKEN starts no new run. The title is
-# never edited. Where the token is read-only (a fork's pull request, Dependabot's) the
-# footer stays and the check fails.
+# prose (.github/check_pull.sh), in the same job because an edit made with GITHUB_TOKEN
+# starts no new run. The title is never edited. Where the token is read-only (a fork's pull
+# request, Dependabot's) the footer stays and the check fails.
 #
-# A pull request is checked twice. On pull_request GitHub runs the workflow and scripts as
-# the pull request has them, so a change to the check is tested by its own pull request. On
-# pull_request_target it runs master's, so a pull request that edits or deletes the check
-# cannot pass itself: that is the job to require. It has a token that can write, so it must
-# never check out or run the pull request's code: it only fetches its commits, as data.
+# GitHub runs this workflow as the pull request has it, so a change to the check is tested by
+# its own pull request, and one that weakens it could pass itself. So each run is followed by
+# no-ai-attribution-master.yml, which checks again with master's copy. Both are to be
+# required: without a run of this one, the other never reports, and the merge is blocked.
 #
 # The release commit reaches master with the workflow's own token, which starts no
 # workflow: Deploy Release checks it and reports these checks (.github/push_release.sh).
@@ -27,8 +26,6 @@ name: No AI attribution
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited]
   push:
     branches: [master]
 
@@ -37,16 +34,14 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: no-ai-attribution-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  group: no-ai-attribution-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
   no-ai-attribution:
-    name: no-ai-attribution${{ github.event_name == 'pull_request_target' && ' (as on master)' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # On pull_request_target, the default branch
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -55,40 +50,13 @@ jobs:
         run: |
           python3 .github/test_strip_ai_footer.py
           python3 .github/test_check_attribution.py
-      - name: Strip an integration's footer and marker from the pull request body
-        if: github.event_name != 'push'
-        env:
-          PR: ${{ github.event.pull_request.number }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tmp=$(mktemp -d)
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$tmp/pull.json"
-          jq -j '.body // ""' "$tmp/pull.json" > "$tmp/body"
-          python3 .github/strip_ai_footer.py < "$tmp/body" > "$tmp/stripped"
-          if cmp -s "$tmp/body" "$tmp/stripped"; then
-            echo "no footer in the body"
-            exit 0
-          fi
-          jq -Rs '{body: .}' "$tmp/stripped" > "$tmp/patch.json"
-          if gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" --input "$tmp/patch.json" > /dev/null; then
-            echo "stripped the footer from the body"
-          else
-            echo "::warning::could not edit the body (a read-only token?); strip the footer by hand"
-          fi
       - name: Check the pull request's commits, title and body
-        if: github.event_name != 'push'
+        if: github.event_name == 'pull_request'
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           PR: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          git fetch --quiet origin "refs/pull/$PR/head"
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pull.json"
-          python3 .github/check_attribution.py pr --base "$BASE" --head "$HEAD" \
-            --metadata "$RUNNER_TEMP/pull.json"
+        run: .github/check_pull.sh "$PR" "$HEAD"
       - name: Check every commit the push introduced
         if: github.event_name == 'push'
         env:

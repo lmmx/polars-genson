@@ -1,0 +1,65 @@
+# The no-ai-attribution check again, as master has it. A pull request runs its own copy of
+# no-ai-attribution.yml, so one that weakens the check could pass itself. GitHub takes a
+# workflow_run workflow from the default branch only, so no pull request can change this one.
+# (pull_request_target would do the same, but GitHub blocks it in public repositories.)
+#
+# A workflow_run is not attached to the pull request, so the result is reported as a commit
+# status on its head, `no-ai-attribution (as on master)`. That is pending from the start, so
+# a run that breaks leaves the merge blocked.
+#
+# This has a token that can write, so it must never check out or run the pull request's code.
+name: No AI attribution (as on master)
+
+on:
+  workflow_run:
+    workflows: ["No AI attribution"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: no-ai-attribution-master-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}-${{ github.event.workflow_run.event }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Report the check as pending
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD" --silent -f state=pending \
+            -f context="no-ai-attribution (as on master)" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      # The default branch
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check each open pull request at this head, and report
+        env:
+          OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          pulls=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f head="$OWNER:$BRANCH" \
+            --jq '.[] | select(.head.sha == env.HEAD) | .number')
+          if [ -z "$pulls" ]; then
+            echo "no open pull request has this head now: left pending"
+            exit 0
+          fi
+          state=success
+          for pull in $pulls; do
+            .github/check_pull.sh "$pull" "$HEAD" || state=failure
+          done
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD" --silent -f state="$state" \
+            -f context="no-ai-attribution (as on master)" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          [ "$state" = success ]
