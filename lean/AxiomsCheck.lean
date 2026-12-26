@@ -91,3 +91,19 @@ Expected axioms: strictly a subset of `{propext, Classical.choice, Quot.sound}`
 #print axioms Genson.Cost.tracedTreeReduce_merges_eq
 #print axioms Genson.Cost.tracedDedupReduce_result_eq
 #print axioms Genson.Cost.tracedDedupReduce_merges_le
+
+-- Genson.EarlyMap
+#print axioms Genson.EarlyMap.EarlyMapVal.combine_assoc
+#print axioms Genson.EarlyMap.EarlyMapVal.combine_comm
+#print axioms Genson.EarlyMap.EarlyMapVal.combine_idem
+#print axioms Genson.EarlyMap.earlyMap_tree_partition_exact
+#print axioms Genson.EarlyMap.scanFields_empty_iff
+#print axioms Genson.EarlyMap.scanFields_homogeneous_head
+#print axioms Genson.EarlyMap.earlyMap_wrapped_admitted_homogeneous
+#print axioms Genson.EarlyMap.earlyMap_wrapped_admitted_empty
+#print axioms Genson.EarlyMap.earlyMap_wrapped_exact
+#print axioms Genson.EarlyMap.earlyMap_outerRecord_replace_exact
+#print axioms Genson.EarlyMap.ce_forced_map_dup_key_mixed_vs_distinct
+#print axioms Genson.EarlyMap.ce_forced_map_null_same_key_vs_distinct
+#print axioms Genson.EarlyMap.ce_forced_map_record_fold_loses_nullability
+#print axioms Genson.EarlyMap.ce_forced_map_self_nested_key

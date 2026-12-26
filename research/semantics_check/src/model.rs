@@ -2331,7 +2331,7 @@ fn map_value_schema(
     }
 }
 
-fn forced_map_value_schema(cfg: &Config, field_name: Option<&str>, s: &JSchema) -> JSchema {
+pub fn forced_map_value_schema(cfg: &Config, field_name: Option<&str>, s: &JSchema) -> JSchema {
     match s {
         JSchema::Map { values, .. } => (**values).clone(),
         JSchema::Record {

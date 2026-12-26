@@ -273,6 +273,95 @@ private def renderCounterexamples : String :=
         , ("rewritten", jsonQuote (Ref.rewriteObjects cfgThresh2 none true nullRec).toJson) ]
     ]
 
+private def earlyMapPolicyName : EarlyMap.EarlyMapPolicy → String
+  | .strictNonEmpty => "strictNonEmpty"
+  | .allowEmptyObjects => "allowEmptyObjects"
+
+private def earlyMapValName : EarlyMap.EarlyMapVal → String
+  | .unseen => "unseen"
+  | .emptyObj => "emptyObj"
+  | .homogeneous .bool => "homogeneous:boolean"
+  | .homogeneous .int => "homogeneous:integer"
+  | .homogeneous .float => "homogeneous:number"
+  | .homogeneous .str => "homogeneous:string"
+  | .rejected => "rejected"
+
+private structure EarlyMapVectorCase where
+  id : String
+  fieldName : String
+  docs : List JVal
+
+private def earlyMapCases : List EarlyMapVectorCase :=
+  [ { id := "homog_str", fieldName := "m",
+      docs := [mkObj [("en", .str "a"), ("fr", .str "b")], mkObj [("de", .str "c")]] }
+  , { id := "homog_int", fieldName := "m",
+      docs := [mkObj [("a", .int 1), ("b", .int 2)], mkObj [("c", .int 3)]] }
+  , { id := "homog_float", fieldName := "m",
+      docs := [mkObj [("a", .float "1.5")], mkObj [("b", .float "2.5")]] }
+  , { id := "homog_bool", fieldName := "m",
+      docs := [mkObj [("a", .bool true)], mkObj [("b", .bool false)]] }
+  , { id := "all_empty", fieldName := "m",
+      docs := [mkObj [], mkObj []] }
+  , { id := "mixed_empty_first", fieldName := "m",
+      docs := [mkObj [], mkObj [("k", .str "v")]] }
+  , { id := "mixed_nonempty_first", fieldName := "m",
+      docs := [mkObj [("k", .str "v")], mkObj []] }
+  , { id := "dup_same_scalar", fieldName := "m",
+      docs := [mkObj [("a", .int 1), ("a", .int 2)]] }
+  , { id := "ce13_dup_mixed", fieldName := "m",
+      docs := [mkObj [("a", .int 1), ("a", .str "x")]] }
+  , { id := "ce13_distinct_mixed", fieldName := "m",
+      docs := [mkObj [("a", .int 1), ("b", .str "x")]] }
+  , { id := "ce14_null_same_key", fieldName := "m",
+      docs := [mkObj [("a", .int 1)], mkObj [("a", .null)]] }
+  , { id := "ce14_null_distinct_key", fieldName := "m",
+      docs := [mkObj [("a", .int 1)], mkObj [("b", .null)]] }
+  , { id := "ce16_self_nested_key", fieldName := "a",
+      docs := [mkObj [("a", .int 0)]] }
+  , { id := "late_incompatible_int_after_str", fieldName := "m",
+      docs := [mkObj [("a", .str "x")], mkObj [("b", .int 1)]] }
+  , { id := "late_incompatible_float_after_int", fieldName := "m",
+      docs := [mkObj [("a", .int 1)], mkObj [("b", .float "1.5")]] }
+  , { id := "outer_null", fieldName := "m",
+      docs := [mkObj [("a", .str "x")], .null] }
+  , { id := "nested_obj_value", fieldName := "m",
+      docs := [mkObj [("a", mkObj [("k", .str "v")])]] }
+  , { id := "array_value", fieldName := "m",
+      docs := [mkObj [("a", mkArr [.str "v"])]] }
+  ]
+
+private def renderEarlyMapVectors : String :=
+  let policies : List EarlyMap.EarlyMapPolicy := [.strictNonEmpty, .allowEmptyObjects]
+  let rows := earlyMapCases.flatMap (fun ec =>
+    let cfg : Config := { forceFieldTypes := [(ec.fieldName, .map)] }
+    policies.map (fun pol =>
+      let folded := EarlyMap.earlyMapFold pol ec.docs
+      let wrapped := EarlyMap.earlyMapWrappedFinalize pol cfg ec.fieldName ec.docs
+      let refFin := Summary.finalize cfg (Summary.fold (ec.docs.map (EarlyMap.wrapDoc ec.fieldName)))
+      jsonObj
+        [ ("id", jsonQuote ec.id)
+        , ("policy", jsonQuote (earlyMapPolicyName pol))
+        , ("field", jsonQuote ec.fieldName)
+        , ("docs", jsonArr (ec.docs.map (fun d => jsonQuote d.toJson)))
+        , ("early_map_val", jsonQuote (earlyMapValName folded))
+        , ("early_map_schema", jsonQuote wrapped.toJson)
+        , ("reference_schema", jsonQuote refFin.toJson)
+        ]))
+  jsonArr rows
+
+private def renderEarlyMapCe15 : String :=
+  let cfg : Config := { forceFieldTypes := [("m", .map)] }
+  let r1 := mkObj [("a", .int 1), ("b", .str "x")]
+  let r2 := mkObj [("a", .int 2)]
+  let naiveFold := (Summary.fold [r1, r2]).toBaseSchema.toJson
+  let forcedVal := (Ref.forcedMapValueSchema cfg (some "m")
+    (Summary.ofVal (mkObj [("k1", r1), ("k2", r2)])).toBaseSchema).toJson
+  jsonObj
+    [ ("id", jsonQuote "ce_forced_map_record_fold_loses_nullability")
+    , ("naive_fold_schema", jsonQuote naiveFold)
+    , ("forced_map_value_schema", jsonQuote forcedVal)
+    ]
+
 private def renderOpVocabulary : String :=
   jsonArr (Cost.Op.all.map (fun op =>
     jsonObj
@@ -288,6 +377,8 @@ def main : IO Unit := do
     , ("schema_vectors", GensonVectors.jsonArr (GensonVectors.schemaCases.map GensonVectors.renderVectorCase))
     , ("catalan4", GensonVectors.renderCatalan4Section)
     , ("counterexamples", GensonVectors.renderCounterexamples)
+    , ("early_map_vectors", GensonVectors.renderEarlyMapVectors)
+    , ("early_map_ce15", GensonVectors.renderEarlyMapCe15)
     , ("op_vocabulary", GensonVectors.renderOpVocabulary)
     ]
   IO.println payload

@@ -105,7 +105,22 @@ fn main() {
         }
     }
 
-    // 5. Write heldout_census.json
+    // 5. EarlyMap crossover checks (36 vectors, CE13-CE16, CE8 preservation, 3 Layer-2 gaps)
+    let em = semantics_check::early_map::run_early_map_checks()
+        .expect("early_map checks failed");
+    println!("\n=== EarlyMap Crossover Verification ===");
+    println!(
+        "  vectors={}  ce13={}  ce14={}  ce15={}  ce16={}  ce8_div_preserved={}  layer2_gaps={}",
+        em.vectors_checked,
+        em.ce13_confirmed,
+        em.ce14_confirmed,
+        em.ce15_confirmed,
+        em.ce16_confirmed,
+        em.ce8_live_divergence_preserved,
+        em.layer2_gaps_preserved
+    );
+
+    // 6. Write heldout_census.json
     let census = json!({
         "schema_version": 1,
         "baselines": {
@@ -124,9 +139,12 @@ fn main() {
     .expect("write heldout_census.json");
     println!("\n[CENSUS] wrote {}", census_path);
 
-    if ce_ok != ces.len() || !ex.all_passed || !all_layer1_ok {
-        eprintln!("Verification failed: ce_ok={}/{}, ex={}, layer1={}", ce_ok, ces.len(), ex.all_passed, all_layer1_ok);
+    if ce_ok != ces.len() || !ex.all_passed || !all_layer1_ok || !em.all_passed {
+        eprintln!(
+            "Verification failed: ce_ok={}/{}, ex={}, layer1={}, early_map={}",
+            ce_ok, ces.len(), ex.all_passed, all_layer1_ok, em.all_passed
+        );
         std::process::exit(1);
     }
-    println!("\nALL LAYER-1, LEAN VECTOR, COUNTEREXAMPLE, AND EXHAUSTIVE CHECKS PASSED.");
+    println!("\nALL LAYER-1, LEAN VECTOR, COUNTEREXAMPLE, EARLY-MAP, AND EXHAUSTIVE CHECKS PASSED.");
 }
