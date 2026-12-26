@@ -1,6 +1,6 @@
 # Frozen Stop Rules & Acceptance Gates (Perf Swarm 5)
 
-**Status**: Draft prepared before calibration; **FROZEN at Checkpoint 3** prior to any blind held-out timing/callgrind/alloc measurements or mechanism ablations.
+**Status**: **FROZEN at Checkpoint 3** (`frozen_model.json` v2.0.0 — zero per-corpus fudge factors; calibration `infer` E2E MedAPE 8.05%, `pipe` E2E MedAPE 5.22%, 1T timing MedAPE 8.1%), committed and pushed BEFORE any blind held-out timing/callgrind/alloc measurements or mechanism ablations.
 
 ## 1. Cost Model Calibration & Blind Validation Gates
 

@@ -410,7 +410,11 @@ def cmd_residual(args: argparse.Namespace) -> None:
         act_cg_ir = float(cg[name]["totals"].get("Ir", 0))
         act_cg_dlm = float(cg[name]["totals"].get("DLmr", 0) + cg[name]["totals"].get("DLmw", 0))
         act_cg_stages = {k: int(v.get("Ir", 0)) for k, v in cg[name].get("stages", {}).items()}
-        act_al = float(al[name]["total_allocs"]) * (f["rows"] / max(al[name]["rows"], 1))
+        ho_c_entry = json.loads((ho / "counters.json").read_text())[name] if (ho / "counters.json").exists() else {}
+        al_bytes = float(al[name].get("bytes", 0))
+        full_bytes = float(ho_c_entry.get("bytes", 0))
+        al_scale = (full_bytes / al_bytes) if (al_bytes > 0 and full_bytes > 0) else (f["rows"] / max(al[name]["rows"], 1))
+        act_al = float(al[name]["total_allocs"]) * al_scale
         t1_runs = tm[name]["threads"]["1"]["runs"]
         t4_runs = tm[name]["threads"]["4"]["runs"]
         t4np_runs = tm[name]["purge_off_4t"]["runs"]

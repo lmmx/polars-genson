@@ -279,9 +279,14 @@ def main() -> None:
         if cg_data[k].get("cmd") == "infer" and is_fallback_infer(fc) != is_fallback_infer(sc):
             continue
         cg_tot = cg_data[k]["totals"]
-        cg_rows = cg_data[k].get("rows", 1)
-        full_rows = t_entry.get("rows", cg_rows)
-        scale = full_rows / max(cg_rows, 1)
+        cg_bytes = float(counters_data[k].get("cg_bytes", 0))
+        full_bytes = float(counters_data[k].get("bytes", 0))
+        if cg_bytes > 0 and full_bytes > 0:
+            scale = full_bytes / cg_bytes
+        else:
+            cg_rows = cg_data[k].get("rows", 1)
+            full_rows = t_entry.get("rows", cg_rows)
+            scale = full_rows / max(cg_rows, 1)
         t1_runs = t_entry.get("threads", {}).get("1", {}).get("runs", [])
         if not t1_runs:
             continue
@@ -559,7 +564,9 @@ def main() -> None:
         if t4 and t4_nopurge and k in allocs_data:
             s4 = float(np.median([r["sys"] for r in (t4[1:] if len(t4) > 1 else t4)]))
             snp = float(np.median([r["sys"] for r in (t4_nopurge[1:] if len(t4_nopurge) > 1 else t4_nopurge)]))
-            scale = t_entry.get("rows", 1) / max(allocs_data[k].get("rows", 1), 1)
+            al_b = float(allocs_data[k].get("bytes", 0))
+            full_b = float(counters_data.get(k, {}).get("bytes", 0))
+            scale = (full_b / al_b) if (al_b > 0 and full_b > 0) else (t_entry.get("rows", 1) / max(allocs_data[k].get("rows", 1), 1))
             alloc_mb = (allocs_data[k].get("total_bytes", 0) * scale) / (1024 * 1024)
             if alloc_mb > 10.0 and s4 > snp:
                 pf_deltas.append(((s4 - snp) * 1e9) / alloc_mb)

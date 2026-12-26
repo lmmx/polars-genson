@@ -1,0 +1,787 @@
+{
+  "version": "2.0.0",
+  "model_version": "2.0.0",
+  "frozen_before_heldout_measurement": true,
+  "heldout_forecasts": {
+    "ho_wd_s30_claims": {
+      "cmd": "pipe",
+      "mode": "claims_strict_and_infer",
+      "rows": 7301,
+      "cg_rows": 200,
+      "batch_skew": 1.1016,
+      "cg_slice_forecast": {
+        "pred_ir": 377391252,
+        "pred_dlm": 335766,
+        "pred_allocs": 3623,
+        "pred_alloc_bytes": 41404593,
+        "pred_user_1t_s": 0.063912,
+        "pred_ser_1t_s": 0.0,
+        "pred_par_1t_s": 0.063912,
+        "pred_pf_tax_s": 0.003349,
+        "pred_wall_4t_s": 0.026881,
+        "pred_speedup_4t": 2.378,
+        "ir_by_stage": {
+          "stage_parquet_read": 39655010,
+          "stage_extract": 13889100,
+          "stage_decode": 320497372,
+          "stage_conform": 3349771
+        },
+        "ir_by_category": {
+          "simd_parsing": 171298313,
+          "normalization": 163088159,
+          "conversion": 43004780
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 13080794090,
+        "pred_dlm": 11587031,
+        "pred_allocs": 67802,
+        "pred_alloc_bytes": 1418961653,
+        "pred_user_1t_s": 2.215123,
+        "pred_ser_1t_s": 0.0,
+        "pred_par_1t_s": 2.215123,
+        "pred_pf_tax_s": 0.114774,
+        "pred_wall_4t_s": 1.01322,
+        "pred_speedup_4t": 2.186,
+        "ir_by_stage": {
+          "stage_parquet_read": 1369120684,
+          "stage_extract": 479532182,
+          "stage_decode": 11151693422,
+          "stage_conform": 80447802
+        },
+        "ir_by_category": {
+          "simd_parsing": 5943518965,
+          "normalization": 5687706640,
+          "conversion": 1449568486
+        }
+      }
+    },
+    "ho_wd_r50_claims_and_desc": {
+      "cmd": "infer",
+      "mode": "claims_infer",
+      "rows": 7000,
+      "cg_rows": 500,
+      "batch_skew": 1.2146,
+      "cg_slice_forecast": {
+        "pred_ir": 125020133,
+        "pred_dlm": 61945,
+        "pred_allocs": 108917,
+        "pred_alloc_bytes": 12105001,
+        "pred_user_1t_s": 0.021024,
+        "pred_ser_1t_s": 0.007943,
+        "pred_par_1t_s": 0.01308,
+        "pred_pf_tax_s": 0.000979,
+        "pred_wall_4t_s": 0.013739,
+        "pred_speedup_4t": 1.53,
+        "ir_by_stage": {
+          "rows": 55748717,
+          "merge": 21758026,
+          "write_schema": 12796673,
+          "rewrite": 32985904,
+          "materialise": 177786,
+          "reorder": 26834,
+          "avro": 1526193
+        },
+        "ir_by_category": {
+          "simd_parsing": 47074121,
+          "classification": 32985904,
+          "merge": 21758026,
+          "final_schema_emission": 14527487,
+          "nested_summary_construction": 8463398,
+          "key_interning_lookup": 211198,
+          "field_order_maintenance": 0
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 960608929,
+        "pred_dlm": 335143,
+        "pred_allocs": 309088,
+        "pred_alloc_bytes": 43150831,
+        "pred_user_1t_s": 0.161114,
+        "pred_ser_1t_s": 0.017463,
+        "pred_par_1t_s": 0.143652,
+        "pred_pf_tax_s": 0.00349,
+        "pred_wall_4t_s": 0.085194,
+        "pred_speedup_4t": 1.891,
+        "ir_by_stage": {
+          "rows": 793661936,
+          "merge": 62502090,
+          "write_schema": 30308391,
+          "rewrite": 72276755,
+          "materialise": 191031,
+          "reorder": 28833,
+          "avro": 1639893
+        },
+        "ir_by_category": {
+          "simd_parsing": 755874469,
+          "classification": 72276755,
+          "merge": 62502090,
+          "nested_summary_construction": 37275525,
+          "final_schema_emission": 32168147,
+          "key_interning_lookup": 511942,
+          "field_order_maintenance": 0
+        }
+      }
+    },
+    "ho_wd_r50_desc": {
+      "cmd": "infer",
+      "mode": "map_descriptions",
+      "rows": 7000,
+      "cg_rows": 1000,
+      "batch_skew": 1.768,
+      "cg_slice_forecast": {
+        "pred_ir": 8498857,
+        "pred_dlm": 6477,
+        "pred_allocs": 8655,
+        "pred_alloc_bytes": 849263,
+        "pred_user_1t_s": 0.001436,
+        "pred_ser_1t_s": 1.4e-05,
+        "pred_par_1t_s": 0.001422,
+        "pred_pf_tax_s": 6.9e-05,
+        "pred_wall_4t_s": 0.000606,
+        "pred_speedup_4t": 2.369,
+        "ir_by_stage": {
+          "rows": 7879109,
+          "merge": 540268,
+          "write_schema": 4566,
+          "rewrite": 25321,
+          "materialise": 5094,
+          "reorder": 769,
+          "avro": 43730
+        },
+        "ir_by_category": {
+          "simd_parsing": 5793578,
+          "nested_summary_construction": 1967374,
+          "merge": 540268,
+          "key_interning_lookup": 118157,
+          "final_schema_emission": 54159,
+          "classification": 25321,
+          "field_order_maintenance": 0
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 54093767,
+        "pred_dlm": 23753,
+        "pred_allocs": 23615,
+        "pred_alloc_bytes": 3272082,
+        "pred_user_1t_s": 0.009087,
+        "pred_ser_1t_s": 1.7e-05,
+        "pred_par_1t_s": 0.009071,
+        "pred_pf_tax_s": 0.000265,
+        "pred_wall_4t_s": 0.006186,
+        "pred_speedup_4t": 1.469,
+        "ir_by_stage": {
+          "rows": 52293743,
+          "merge": 1716327,
+          "write_schema": 4566,
+          "rewrite": 29537,
+          "materialise": 5094,
+          "reorder": 769,
+          "avro": 43730
+        },
+        "ir_by_category": {
+          "simd_parsing": 43332892,
+          "nested_summary_construction": 8756861,
+          "merge": 1716327,
+          "key_interning_lookup": 203991,
+          "final_schema_emission": 54159,
+          "classification": 29537,
+          "field_order_maintenance": 0
+        }
+      }
+    },
+    "ho_wd_r90_sitelinks": {
+      "cmd": "infer",
+      "mode": "sitelinks",
+      "rows": 1081,
+      "cg_rows": 500,
+      "batch_skew": 2.1661,
+      "cg_slice_forecast": {
+        "pred_ir": 5830732,
+        "pred_dlm": 1452,
+        "pred_allocs": 12208,
+        "pred_alloc_bytes": 1492139,
+        "pred_user_1t_s": 0.000976,
+        "pred_ser_1t_s": 2.2e-05,
+        "pred_par_1t_s": 0.000954,
+        "pred_pf_tax_s": 0.000121,
+        "pred_wall_4t_s": 0.000494,
+        "pred_speedup_4t": 1.975,
+        "ir_by_stage": {
+          "rows": 1029750,
+          "merge": 4666592,
+          "write_schema": 10654,
+          "rewrite": 9671,
+          "materialise": 11717,
+          "reorder": 1768,
+          "avro": 100580
+        },
+        "ir_by_category": {
+          "final_schema_emission": 3218582,
+          "merge": 1572729,
+          "simd_parsing": 599087,
+          "nested_summary_construction": 410788,
+          "key_interning_lookup": 19875,
+          "classification": 9671,
+          "field_order_maintenance": 0
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 13365537,
+        "pred_dlm": 3200,
+        "pred_allocs": 27757,
+        "pred_alloc_bytes": 3484290,
+        "pred_user_1t_s": 0.002237,
+        "pred_ser_1t_s": 2.2e-05,
+        "pred_par_1t_s": 0.002215,
+        "pred_pf_tax_s": 0.000282,
+        "pred_wall_4t_s": 0.002071,
+        "pred_speedup_4t": 1.08,
+        "ir_by_stage": {
+          "rows": 2172560,
+          "merge": 11058588,
+          "write_schema": 10654,
+          "rewrite": 9671,
+          "materialise": 11717,
+          "reorder": 1768,
+          "avro": 100580
+        },
+        "ir_by_category": {
+          "final_schema_emission": 7461467,
+          "merge": 3721840,
+          "simd_parsing": 1248224,
+          "nested_summary_construction": 891575,
+          "key_interning_lookup": 32761,
+          "classification": 9671,
+          "field_order_maintenance": 0
+        }
+      }
+    },
+    "ho_wd_r90_aliases": {
+      "cmd": "infer",
+      "mode": "map_aliases",
+      "rows": 1081,
+      "cg_rows": 500,
+      "batch_skew": 9.2747,
+      "cg_slice_forecast": {
+        "pred_ir": 857580,
+        "pred_dlm": 2761,
+        "pred_allocs": 2494,
+        "pred_alloc_bytes": 208679,
+        "pred_user_1t_s": 0.000151,
+        "pred_ser_1t_s": 1.5e-05,
+        "pred_par_1t_s": 0.000136,
+        "pred_pf_tax_s": 1.7e-05,
+        "pred_wall_4t_s": 8.2e-05,
+        "pred_speedup_4t": 1.843,
+        "ir_by_stage": {
+          "rows": 677508,
+          "merge": 91220,
+          "write_schema": 6088,
+          "rewrite": 23253,
+          "materialise": 6113,
+          "reorder": 923,
+          "avro": 52477
+        },
+        "ir_by_category": {
+          "simd_parsing": 378983,
+          "nested_summary_construction": 253970,
+          "merge": 91220,
+          "final_schema_emission": 65600,
+          "key_interning_lookup": 44555,
+          "classification": 23253,
+          "field_order_maintenance": 0
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 3766527,
+        "pred_dlm": 3815,
+        "pred_allocs": 4506,
+        "pred_alloc_bytes": 402302,
+        "pred_user_1t_s": 0.000639,
+        "pred_ser_1t_s": 1.5e-05,
+        "pred_par_1t_s": 0.000624,
+        "pred_pf_tax_s": 3.3e-05,
+        "pred_wall_4t_s": 0.000967,
+        "pred_speedup_4t": 0.661,
+        "ir_by_stage": {
+          "rows": 3519789,
+          "merge": 156926,
+          "write_schema": 6088,
+          "rewrite": 24211,
+          "materialise": 6113,
+          "reorder": 923,
+          "avro": 52477
+        },
+        "ir_by_category": {
+          "simd_parsing": 2800609,
+          "nested_summary_construction": 633129,
+          "merge": 156926,
+          "key_interning_lookup": 86052,
+          "final_schema_emission": 65600,
+          "classification": 24211,
+          "field_order_maintenance": 0
+        }
+      }
+    },
+    "ho_github_events_and_usual": {
+      "cmd": "infer",
+      "mode": "events_and_forced_map",
+      "rows": 20000,
+      "cg_rows": 5000,
+      "batch_skew": 1.0103,
+      "cg_slice_forecast": {
+        "pred_ir": 88656000,
+        "pred_dlm": 36266,
+        "pred_allocs": 59818,
+        "pred_alloc_bytes": 8285174,
+        "pred_user_1t_s": 0.014886,
+        "pred_ser_1t_s": 0.000201,
+        "pred_par_1t_s": 0.014684,
+        "pred_pf_tax_s": 0.00067,
+        "pred_wall_4t_s": 0.006278,
+        "pred_speedup_4t": 2.371,
+        "ir_by_stage": {
+          "rows": 67571244,
+          "merge": 19881607,
+          "write_schema": 70010,
+          "rewrite": 71838,
+          "materialise": 109015,
+          "reorder": 16454,
+          "avro": 935832
+        },
+        "ir_by_category": {
+          "simd_parsing": 61822801,
+          "final_schema_emission": 12120785,
+          "merge": 8892133,
+          "nested_summary_construction": 5715245,
+          "classification": 71838,
+          "key_interning_lookup": 33198,
+          "field_order_maintenance": 0
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 276540338,
+        "pred_dlm": 81006,
+        "pred_allocs": 64108,
+        "pred_alloc_bytes": 11667762,
+        "pred_user_1t_s": 0.046335,
+        "pred_ser_1t_s": 0.000201,
+        "pred_par_1t_s": 0.046134,
+        "pred_pf_tax_s": 0.000944,
+        "pred_wall_4t_s": 0.018306,
+        "pred_speedup_4t": 2.531,
+        "ir_by_stage": {
+          "rows": 254644236,
+          "merge": 20692953,
+          "write_schema": 70010,
+          "rewrite": 71838,
+          "materialise": 109015,
+          "reorder": 16454,
+          "avro": 935832
+        },
+        "ir_by_category": {
+          "simd_parsing": 248004304,
+          "final_schema_emission": 12567875,
+          "merge": 9256389,
+          "nested_summary_construction": 6606734,
+          "classification": 71838,
+          "key_interning_lookup": 33198,
+          "field_order_maintenance": 0
+        }
+      }
+    },
+    "ho_api_logs_json_array": {
+      "cmd": "infer",
+      "mode": "fallback_no_delim",
+      "rows": 8000,
+      "cg_rows": 2000,
+      "batch_skew": 1.0187,
+      "cg_slice_forecast": {
+        "pred_ir": 10479911,
+        "pred_dlm": 4401,
+        "pred_allocs": 5629,
+        "pred_alloc_bytes": 562537,
+        "pred_user_1t_s": 0.00176,
+        "pred_ser_1t_s": 1.1e-05,
+        "pred_par_1t_s": 0.001749,
+        "pred_pf_tax_s": 4.6e-05,
+        "pred_wall_4t_s": 0.0007,
+        "pred_speedup_4t": 2.512,
+        "ir_by_stage": {
+          "rows": 10263625,
+          "merge": 154896,
+          "write_schema": 13698,
+          "rewrite": 20723,
+          "materialise": 23433,
+          "reorder": 3537,
+          "avro": 0
+        },
+        "ir_by_category": {
+          "simd_parsing": 8422013,
+          "nested_summary_construction": 1829381,
+          "merge": 154896,
+          "final_schema_emission": 40668,
+          "classification": 20723,
+          "key_interning_lookup": 12231,
+          "field_order_maintenance": 0
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 35906807,
+        "pred_dlm": 10784,
+        "pred_allocs": 6656,
+        "pred_alloc_bytes": 1009384,
+        "pred_user_1t_s": 0.006017,
+        "pred_ser_1t_s": 1.4e-05,
+        "pred_par_1t_s": 0.006004,
+        "pred_pf_tax_s": 8.2e-05,
+        "pred_wall_4t_s": 0.002347,
+        "pred_speedup_4t": 2.564,
+        "ir_by_stage": {
+          "rows": 35669367,
+          "merge": 176050,
+          "write_schema": 13698,
+          "rewrite": 20723,
+          "materialise": 23433,
+          "reorder": 3537,
+          "avro": 0
+        },
+        "ir_by_category": {
+          "simd_parsing": 33447168,
+          "nested_summary_construction": 2209968,
+          "merge": 176050,
+          "final_schema_emission": 40668,
+          "classification": 20723,
+          "key_interning_lookup": 12231,
+          "field_order_maintenance": 0
+        }
+      }
+    },
+    "ho_adversarial_map_churn": {
+      "cmd": "infer",
+      "mode": "unify_maps_high_churn",
+      "rows": 1500,
+      "cg_rows": 300,
+      "batch_skew": 1.1208,
+      "cg_slice_forecast": {
+        "pred_ir": 22826348,
+        "pred_dlm": 56958,
+        "pred_allocs": 71430,
+        "pred_alloc_bytes": 5258813,
+        "pred_user_1t_s": 0.003976,
+        "pred_ser_1t_s": 2.1e-05,
+        "pred_par_1t_s": 0.003956,
+        "pred_pf_tax_s": 0.000425,
+        "pred_wall_4t_s": 0.001902,
+        "pred_speedup_4t": 2.09,
+        "ir_by_stage": {
+          "rows": 21409673,
+          "merge": 1294917,
+          "write_schema": 9132,
+          "rewrite": 8481,
+          "materialise": 10698,
+          "reorder": 1615,
+          "avro": 91834
+        },
+        "ir_by_category": {
+          "simd_parsing": 11951157,
+          "nested_summary_construction": 7913736,
+          "key_interning_lookup": 1544781,
+          "merge": 1294917,
+          "final_schema_emission": 113278,
+          "classification": 8481,
+          "field_order_maintenance": 0
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 110251730,
+        "pred_dlm": 107110,
+        "pred_allocs": 197254,
+        "pred_alloc_bytes": 16647024,
+        "pred_user_1t_s": 0.018699,
+        "pred_ser_1t_s": 2.1e-05,
+        "pred_par_1t_s": 0.018678,
+        "pred_pf_tax_s": 0.001347,
+        "pred_wall_4t_s": 0.009075,
+        "pred_speedup_4t": 2.06,
+        "ir_by_stage": {
+          "rows": 103689671,
+          "merge": 6440300,
+          "write_schema": 9132,
+          "rewrite": 8481,
+          "materialise": 10698,
+          "reorder": 1615,
+          "avro": 91834
+        },
+        "ir_by_category": {
+          "simd_parsing": 60604861,
+          "nested_summary_construction": 39772257,
+          "merge": 6440300,
+          "key_interning_lookup": 3312553,
+          "final_schema_emission": 113278,
+          "classification": 8481,
+          "field_order_maintenance": 0
+        }
+      }
+    },
+    "ho_wd_s30_claims_infer": {
+      "cmd": "infer",
+      "mode": "claims_infer",
+      "rows": 7301,
+      "cg_rows": 200,
+      "batch_skew": 1.1016,
+      "cg_slice_forecast": {
+        "pred_ir": 186886922,
+        "pred_dlm": 53846,
+        "pred_allocs": 28390,
+        "pred_alloc_bytes": 5142145,
+        "pred_user_1t_s": 0.031311,
+        "pred_ser_1t_s": 0.001029,
+        "pred_par_1t_s": 0.030282,
+        "pred_pf_tax_s": 0.000416,
+        "pred_wall_4t_s": 0.012594,
+        "pred_speedup_4t": 2.486,
+        "ir_by_stage": {
+          "rows": 176716381,
+          "merge": 4018021,
+          "write_schema": 1722863,
+          "rewrite": 3125348,
+          "materialise": 133977,
+          "reorder": 20221,
+          "avro": 1150111
+        },
+        "ir_by_category": {
+          "simd_parsing": 171298313,
+          "nested_summary_construction": 5364122,
+          "merge": 4018021,
+          "classification": 3125348,
+          "final_schema_emission": 3027172,
+          "key_interning_lookup": 53946,
+          "field_order_maintenance": 0
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 6040978609,
+        "pred_dlm": 1504207,
+        "pred_allocs": 185544,
+        "pred_alloc_bytes": 104742144,
+        "pred_user_1t_s": 1.011379,
+        "pred_ser_1t_s": 0.001323,
+        "pred_par_1t_s": 1.010055,
+        "pred_pf_tax_s": 0.008472,
+        "pred_wall_4t_s": 0.419471,
+        "pred_speedup_4t": 2.411,
+        "ir_by_stage": {
+          "rows": 6009542836,
+          "merge": 23538146,
+          "write_schema": 2270770,
+          "rewrite": 4282873,
+          "materialise": 138052,
+          "reorder": 20836,
+          "avro": 1185096
+        },
+        "ir_by_category": {
+          "simd_parsing": 5943518965,
+          "nested_summary_construction": 65954200,
+          "merge": 23538146,
+          "classification": 4282873,
+          "final_schema_emission": 3614754,
+          "key_interning_lookup": 69671,
+          "field_order_maintenance": 0
+        }
+      }
+    },
+    "ho_wd_r50_desc_pipe": {
+      "cmd": "pipe",
+      "mode": "map_descriptions_pipe",
+      "rows": 7000,
+      "cg_rows": 1000,
+      "batch_skew": 1.768,
+      "cg_slice_forecast": {
+        "pred_ir": 10079412,
+        "pred_dlm": 13999,
+        "pred_allocs": 94,
+        "pred_alloc_bytes": 1863556,
+        "pred_user_1t_s": 0.001722,
+        "pred_ser_1t_s": 0.0,
+        "pred_par_1t_s": 0.001722,
+        "pred_pf_tax_s": 0.000151,
+        "pred_wall_4t_s": 0.000785,
+        "pred_speedup_4t": 2.194,
+        "ir_by_stage": {
+          "stage_parquet_read": 1726895,
+          "stage_extract": 0,
+          "stage_decode": 8275070,
+          "stage_conform": 77446
+        },
+        "ir_by_category": {
+          "simd_parsing": 5793578,
+          "normalization": 2481492,
+          "conversion": 1804342
+        }
+      },
+      "full_forecast": {
+        "pred_ir": 74881869,
+        "pred_dlm": 105008,
+        "pred_allocs": 350,
+        "pred_alloc_bytes": 14135383,
+        "pred_user_1t_s": 0.012797,
+        "pred_ser_1t_s": 0.0,
+        "pred_par_1t_s": 0.012797,
+        "pred_pf_tax_s": 0.001143,
+        "pred_wall_4t_s": 0.009474,
+        "pred_speedup_4t": 1.351,
+        "ir_by_stage": {
+          "stage_parquet_read": 13095523,
+          "stage_extract": 0,
+          "stage_decode": 61448177,
+          "stage_conform": 338168
+        },
+        "ir_by_category": {
+          "simd_parsing": 43332892,
+          "normalization": 18115286,
+          "conversion": 13433691
+        }
+      }
+    }
+  },
+  "known_losers_forecasts": [
+    {
+      "id": "STOP-1",
+      "name": "PGM learned index & p1-predicted-slot",
+      "archived_ref": "2026-10-18-schema-hash-and-learned-indexes.md",
+      "archived_delta_desc": "bench_claims W: 6.86->6.76 CPU-s (-1.5%, overlapping ranges)",
+      "verdict_rule": "STOP (no sorted array searched; <3% whole-run gain)",
+      "predicted_verdict": "STOP"
+    },
+    {
+      "id": "STOP-2",
+      "name": "External lasso key interning (#133) & per-batch decode key interning (#319)",
+      "archived_ref": "portfolio.md; 2026-10-25-claims-call-profile.md",
+      "archived_delta_desc": "lasso reverted; decode key matching bounded by slots_of 7% + memcmp 4%",
+      "verdict_rule": "STOP (key interning ceiling below 10% gate once dict build added)",
+      "predicted_verdict": "STOP",
+      "model_upper_bound_ir_pct": -1.05,
+      "model_rss_delta_pct": 0.5
+    },
+    {
+      "id": "STOP-3",
+      "name": "Allocation-free normalise_inner typecheck & sequential ListStrategy fold",
+      "archived_ref": "2026-10-18-performance-archaeology.md",
+      "archived_delta_desc": "typecheck: -0.1% Ir; list_seq: within run-to-run spread",
+      "verdict_rule": "STOP (<3% whole-run gain)",
+      "predicted_verdict": "STOP"
+    },
+    {
+      "id": "STOP-4",
+      "name": "Per-worker fold (proto_fold.py) on map-heavy rows",
+      "archived_ref": "2026-10-18-performance-archaeology.md",
+      "archived_delta_desc": "narrow 8.6x win, labels 4.5x win, rows200 W 2.03->2.08s (+2.5%), D 1.55->1.70s (+9.7%)",
+      "verdict_rule": "STOP on map-heavy (merges huge uncollapsed records + changes keyword order); conditional only on narrow small-row workloads",
+      "predicted_verdict": "STOP_MAP_HEAVY",
+      "model_claims_merge_share_pct": 4.41,
+      "model_narrow_win": true
+    },
+    {
+      "id": "STOP-5",
+      "name": "Polymorphic & successor key caches (key_successors_rejected.diff)",
+      "archived_ref": "2026-10-20-performance-round-4.md",
+      "archived_delta_desc": "claims -1.9% whole, events -2.3%, entities -0.75%, narrow +0.35%, labels +1.0%",
+      "verdict_rule": "STOP (<3% gain and regresses narrow & labels)",
+      "predicted_verdict": "STOP"
+    },
+    {
+      "id": "STOP-6",
+      "name": "FxHashSet for seen_hashes (row_hash_set_not_kept.diff)",
+      "archived_ref": "2026-10-20-performance-round-4.md",
+      "archived_delta_desc": "narrow -1.79%, events -0.66%, labels -0.08%, claims -0.06%, entities 0.00%",
+      "verdict_rule": "STOP (<=0.1% on Wikidata-shaped corpora)",
+      "predicted_verdict": "STOP",
+      "model_upper_bound_ir_pct": -0.0,
+      "model_rss_delta_pct": 0.0
+    },
+    {
+      "id": "STOP-7",
+      "name": "Lexer fraction kind (number_class_not_kept.diff)",
+      "archived_ref": "2026-10-20-performance-round-4.md",
+      "archived_delta_desc": "narrow -1.09%, claims -0.27%, labels -0.10%, events -0.15%",
+      "verdict_rule": "STOP (<3% gain with added Sink arg & proof burden)",
+      "predicted_verdict": "STOP"
+    },
+    {
+      "id": "STOP-8",
+      "name": "Direct 64-bit offsets in typed decoder (#314 perf/large-offsets)",
+      "archived_ref": "2026-10-25-large-offsets.md",
+      "archived_delta_desc": "normalise_in_schema +1.3% +/-1.3%, worker peak RSS +17.0% +/-3.1%",
+      "verdict_rule": "STOP (RSS +17% violates <= +5% gate; no CPU gain)",
+      "predicted_verdict": "STOP",
+      "model_upper_bound_ir_pct": -0.73,
+      "model_rss_delta_pct": 17.0
+    },
+    {
+      "id": "STOP-9",
+      "name": "Pre-sized typed decoder builders (#317 perf/presize-builders)",
+      "archived_ref": "2026-10-25-presized-builders.md",
+      "archived_delta_desc": "Oracle exact sizes: -2-4% user CPU (noise); #317 RSS -1.7% / noise",
+      "verdict_rule": "STOP (even oracle bound below 10% gate)",
+      "predicted_verdict": "STOP",
+      "model_upper_bound_ir_pct": -3.0,
+      "model_rss_delta_pct": -1.5
+    },
+    {
+      "id": "STOP-10",
+      "name": "SIMD structural lexing (simd-json::to_tape vs tape::lex) on claims + L8/L9/L10/L12",
+      "archived_ref": "2026-10-25-claims-call-profile.md; literature.md",
+      "archived_delta_desc": "tape::lex 708-891 MB/s vs simd-json::to_tape 571-680 MB/s on claims; L8 +1x mem; L9 drift; L10 breaks 28 snapshots",
+      "verdict_rule": "STOP (simd-json tape overhead > savings at ~94 tok/KB; L8-L12 violate RSS/semantics gates)",
+      "predicted_verdict": "STOP"
+    }
+  ],
+  "mechanism_forecasts": [
+    {
+      "id": "M1",
+      "name": "Compact evidence summaries (early map-path collapse)",
+      "target_path": "Cold inference (claims_infer, pp_claims, map-heavy corpora)",
+      "removed_cost_model": "Eliminates per-property record expansion in RowStates/SchemaNode/merge/to_dag/rewrite",
+      "intermediate_cost_model": "Map-path classifier + fallback verification/retry table per path (small, O(paths))",
+      "model_cal_c0_upper_bound_ir_pct": -9.33,
+      "predicted_verdict": "PROMISING on cold map-heavy inference; ZERO effect on strict avro_schema fast path"
+    },
+    {
+      "id": "M2",
+      "name": "Validation + inference fusion (skip redundant serde_json / L6 validity cert)",
+      "target_path": "Fallback path (delimiter=None with braces, invalid rows) + L6 decode cert",
+      "removed_cost_model": "Removes serde_ignored_byte pass on fallback; removes grammar/range checks in decode when validated",
+      "intermediate_cost_model": "Zero new retained intermediate (boolean flag or streaming Sink)",
+      "predicted_verdict": "PROMISING on fallback JSON-array/single-blob paths; CONDITIONAL (<10%) for L6 on strict decode"
+    },
+    {
+      "id": "M3",
+      "name": "Ordinal key representations",
+      "target_path": "RowStates -> OrderMap<String,_> + hash_obj required-key rehash + Dag::sym",
+      "removed_cost_model": "Eliminates required-key xxh64 rehash, String clones in OrderMap, Dag::sym re-interning",
+      "intermediate_cost_model": "Shared KeyTable (Vec<Box<str>> + FxHashMap) + block-to-global KeyId remap vector",
+      "model_cal_c0_rehash_ir_pct": -2.53,
+      "predicted_verdict": "CONDITIONAL on cold inference (check remap cost vs savings); STOP on strict decode (STOP-2 ceiling)"
+    },
+    {
+      "id": "M4",
+      "name": "Parallel associative reduction",
+      "target_path": "Serial merge / wrap_root depth-0 / many-small-row chunk loop",
+      "removed_cost_model": "Splits serial chunk merge & depth-0 accumulation across threads",
+      "intermediate_cost_model": "Per-worker builder/summary + tree reduction merge (PROVEN LOSER uncollapsed on map-heavy: STOP-4!)",
+      "predicted_verdict": "STOP standalone on map-heavy workloads; PROMISING only composed with M1 (M1+M4)"
+    },
+    {
+      "id": "M5",
+      "name": "Direct schema-guided normalization (fused lexer->Arrow, no Vec<Tok>)",
+      "target_path": "Strict & inferred typed decode (85-92% of wikidata-pq process CPU) + Value fallback",
+      "removed_cost_model": "Eliminates tape_write_tok Vec<Tok> intermediate + strict_fits_node double walk + strict_num_reparse",
+      "intermediate_cost_model": "Zero retained tape intermediate (streaming Sink into Arrow builders; rewind/fallback only on pruned/misfit)",
+      "model_cal_c0_tok_ir_pct": -0.0,
+      "model_cal_c0_strict_fits_ir_pct": -9.95,
+      "predicted_verdict": "HIGHEST PRODUCTION LEVER on wikidata-pq claims call (if fused walk avoids Vec<Tok> & fits reparsing)"
+    }
+  ]
+}
