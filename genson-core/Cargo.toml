@@ -31,6 +31,7 @@ simd-json.workspace = true
 alloc-stats = []
 avro = ["avrotize"]
 default = []
+m5-stream = ["avro", "parquet"]
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 
@@ -58,3 +59,7 @@ ignored = ["crustrace", "tracing"]
 [[bench]]
 harness = false
 name = "schema_inference"
+
+[[example]]
+name = "m5_bench"
+required-features = ["m5-stream"]

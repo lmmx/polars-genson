@@ -37,7 +37,7 @@ use std::sync::Arc;
 
 /// The suffix of a promoted field's name (`name__type`): the scalars that go to it.
 #[derive(Clone, Copy, PartialEq)]
-enum Promoted {
+pub(super) enum Promoted {
     No,
     String,
     Boolean,
@@ -47,7 +47,7 @@ enum Promoted {
 
 impl Promoted {
     /// As `promoted_scalar_matches` reads `name`.
-    fn of(name: &str) -> Self {
+    pub(super) fn of(name: &str) -> Self {
         if !name.contains("__") {
             return Promoted::No;
         }
@@ -322,7 +322,7 @@ enum Seg<'a, 'r> {
 }
 
 /// A column being built, of one of the Arrow types `avro_to_arrow_type` gives.
-enum Column {
+pub(super) enum Column {
     Utf8(StringBuilder),
     Int(Int64Builder),
     Float(Float64Builder),
@@ -350,10 +350,10 @@ enum Column {
 }
 
 /// Something the plan and a column cannot decode exactly as the `Value` path would.
-struct Unsupported;
+pub(super) struct Unsupported;
 
 impl Column {
-    fn new(data_type: &DataType) -> Result<Self, Unsupported> {
+    pub(super) fn new(data_type: &DataType) -> Result<Self, Unsupported> {
         Ok(match data_type {
             DataType::Utf8 => Column::Utf8(StringBuilder::new()),
             DataType::Int64 => Column::Int(Int64Builder::new()),
@@ -396,12 +396,12 @@ impl Column {
 
     /// A null, as decoding a JSON null gives. A struct's children take theirs when next
     /// written to, or when it is finished (`pad`).
-    fn append_null(&mut self) {
+    pub(super) fn append_null(&mut self) {
         self.append_nulls(1);
     }
 
     /// `n` nulls.
-    fn append_nulls(&mut self, n: usize) {
+    pub(super) fn append_nulls(&mut self, n: usize) {
         match self {
             Column::Utf8(b) => b.append_nulls(n),
             Column::Int(b) => b.append_nulls(n),
@@ -421,7 +421,7 @@ impl Column {
     }
 
     /// The rows the column holds.
-    fn len(&self) -> usize {
+    pub(super) fn len(&self) -> usize {
         match self {
             Column::Utf8(b) => b.len(),
             Column::Int(b) => b.len(),
@@ -435,14 +435,14 @@ impl Column {
 
     /// A struct's child brought to the struct's `rows` with nulls: the rows it was not
     /// written for, its field absent or the struct null, are null.
-    fn pad(&mut self, rows: usize) {
+    pub(super) fn pad(&mut self, rows: usize) {
         let missing = rows - self.len();
         if missing > 0 {
             self.append_nulls(missing);
         }
     }
 
-    fn finish(self) -> Result<ArrayRef, ArrowError> {
+    pub(super) fn finish(self) -> Result<ArrayRef, ArrowError> {
         Ok(match self {
             Column::Utf8(mut b) => Arc::new(b.finish()),
             Column::Int(mut b) => Arc::new(b.finish()),
@@ -511,7 +511,7 @@ impl Column {
 }
 
 /// `s` appended, unless the column would then hold more than `arrow-json` decodes into one.
-fn append_str(b: &mut StringBuilder, s: &str) -> Result<(), Unsupported> {
+pub(super) fn append_str(b: &mut StringBuilder, s: &str) -> Result<(), Unsupported> {
     if b.values_slice().len() + s.len() > i32::MAX as usize {
         return Err(Unsupported);
     }
@@ -520,7 +520,7 @@ fn append_str(b: &mut StringBuilder, s: &str) -> Result<(), Unsupported> {
 }
 
 /// The offset `added` items on, unless past what `arrow-json` decodes into a list or map.
-fn push_offset(offsets: &mut Vec<i32>, added: usize) -> Result<(), Unsupported> {
+pub(super) fn push_offset(offsets: &mut Vec<i32>, added: usize) -> Result<(), Unsupported> {
     let last = *offsets.last().unwrap() as usize;
     offsets.push(i32::try_from(last + added).map_err(|_| Unsupported)?);
     Ok(())

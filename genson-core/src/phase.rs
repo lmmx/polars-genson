@@ -53,6 +53,15 @@ stages! {
 pub use stats::{take_stats, Counting, StageAllocs};
 
 #[cfg(feature = "alloc-stats")]
+#[inline(never)]
+pub fn record_stage<R>(stage: &'static str, f: impl FnOnce() -> R) -> R {
+    let start = stats::enter();
+    let result = f();
+    stats::leave(stage, start);
+    result
+}
+
+#[cfg(feature = "alloc-stats")]
 mod stats {
     use std::alloc::{GlobalAlloc, Layout};
     use std::sync::atomic::{AtomicU64, Ordering::Relaxed};

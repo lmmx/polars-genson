@@ -13,6 +13,11 @@ pub use typed::ArrowPlan;
 mod json;
 #[cfg(feature = "parquet")]
 pub use json::normalise_to_json;
+#[cfg(feature = "m5-stream")]
+mod stream;
+#[cfg(feature = "m5-stream")]
+#[doc(hidden)]
+pub use stream::{bench_lex_noop_sink, bench_lex_vec_tape, StreamPlan, StreamStats};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
