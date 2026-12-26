@@ -1,0 +1,480 @@
+{
+  "spec_name": "Perf Swarm 5 \u2014 Lean Interface & Mechanism Composition Pricing (c0 10k rows, 374.8 MB claims / 28.7 MB sitelinks)",
+  "model_version": "2.0.0",
+  "pipelines": [
+    {
+      "id": "ref_c0_claims_infer_7b97888",
+      "description": "Shipped 7b97888 cold inference on c0 claims (10,000 rows, 374.8 MB)",
+      "direct_cost": {
+        "ir": 12154835098.767597,
+        "dlm": 3961243.443518,
+        "allocs": 2619645.0231230007,
+        "alloc_bytes": 467286951.7473999,
+        "ns_1t": 2037779289.3100998
+      },
+      "intermediate_cost": {
+        "ir": 8955398.0,
+        "dlm": 16969.52,
+        "allocs": 307128.0,
+        "alloc_bytes": 16384.0,
+        "ns_1t": 1543793.1081,
+        "peak_live_bytes": 91000000.0
+      },
+      "intermediates": [
+        {
+          "name": "RowStates_per_block",
+          "cost": {
+            "ir": 80000.0,
+            "dlm": 64.0,
+            "allocs": 280128.0,
+            "alloc_bytes": 16384.0,
+            "ns_1t": 13526.5696,
+            "peak_live_bytes": 35000000.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "Dag_intern_scratch",
+          "cost": {
+            "ir": 8875398.0,
+            "dlm": 16905.52,
+            "allocs": 27000.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 1530266.5385,
+            "peak_live_bytes": 56000000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 12163790496.767597,
+        "dlm": 3978212.963518,
+        "allocs": 2926773.0231230007,
+        "alloc_bytes": 467303335.7473999,
+        "ns_1t": 2039323082.4181998,
+        "ser_ns_1t": 101789193.22170001,
+        "par_ns_1t": 1937533889.1964998,
+        "pf_tax_ns": 37798293.90028253,
+        "predicted_wall_ms": 1426.734908431719,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    {
+      "id": "lean_orderband_m4_standalone_c0",
+      "description": "STOP-4: Lean OrderBand (mergeKeys + reqInter + BinTree, p-1=3 merges) on UNCOLLAPSED c0 claims",
+      "direct_cost": {
+        "ir": 12396246861.944397,
+        "dlm": 4223525.448918,
+        "allocs": 2978872.902167,
+        "alloc_bytes": 524904628.1745999,
+        "ns_1t": 2078806490.9601
+      },
+      "intermediate_cost": {
+        "ir": 43406740.0,
+        "dlm": 2012577.6685640002,
+        "allocs": 523970.84923399996,
+        "alloc_bytes": 82689339.839,
+        "ns_1t": 13311105.178100001,
+        "peak_live_bytes": 164000000.0
+      },
+      "intermediates": [
+        {
+          "name": "PerWorker_Uncollapsed_SchemaNode_x4",
+          "cost": {
+            "ir": 10000.0,
+            "dlm": 1959877.328564,
+            "allocs": 427919.249234,
+            "alloc_bytes": 66836955.839,
+            "ns_1t": 5919160.3862000005,
+            "peak_live_bytes": 140000000.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "BinTree_MergeKeys_3_merges",
+          "cost": {
+            "ir": 43396740.0,
+            "dlm": 52700.34,
+            "allocs": 96051.6,
+            "alloc_bytes": 15852384.0,
+            "ns_1t": 7391944.7919,
+            "peak_live_bytes": 24000000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 12439653601.944397,
+        "dlm": 6236103.117482,
+        "allocs": 3502843.7514009997,
+        "alloc_bytes": 607593968.0135999,
+        "ns_1t": 2092117596.1382,
+        "ser_ns_1t": 100258926.68320002,
+        "par_ns_1t": 1991858669.4549997,
+        "pf_tax_ns": 49145840.86647983,
+        "predicted_wall_ms": 1472.6413644928523,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    {
+      "id": "lean_m1_compact_summary_c0",
+      "description": "M1: Early map-path collapse into compact evidence summaries on c0 claims",
+      "direct_cost": {
+        "ir": 10280570282.0418,
+        "dlm": 2529951.3349509994,
+        "allocs": 223447.49342599997,
+        "alloc_bytes": 149753745.93569994,
+        "ns_1t": 1721080292.5179
+      },
+      "intermediate_cost": {
+        "ir": 74367040.0,
+        "dlm": 116223.5,
+        "allocs": 256.0,
+        "alloc_bytes": 0.0,
+        "ns_1t": 12745423.921,
+        "peak_live_bytes": 262144.0
+      },
+      "intermediates": [
+        {
+          "name": "MapPath_Classifier_And_RetryTable",
+          "cost": {
+            "ir": 74367040.0,
+            "dlm": 116223.5,
+            "allocs": 256.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 12745423.921,
+            "peak_live_bytes": 262144.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 10354937322.0418,
+        "dlm": 2646174.8349509994,
+        "allocs": 223703.49342599997,
+        "alloc_bytes": 149753745.93569994,
+        "ns_1t": 1733825716.4389,
+        "ser_ns_1t": 407774.6461,
+        "par_ns_1t": 1733417941.7928,
+        "pf_tax_ns": 12112980.303238338,
+        "predicted_wall_ms": 1164.0693530261972,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    {
+      "id": "lean_m1_plus_m4_orderband_c0",
+      "description": "M1+M4: Compact map-path summaries + Lean OrderBand BinTree associative reduction",
+      "direct_cost": {
+        "ir": 10281321399.9602,
+        "dlm": 2530350.3290929995,
+        "allocs": 224538.780693,
+        "alloc_bytes": 149923738.99999994,
+        "ns_1t": 1721206684.0113997
+      },
+      "intermediate_cost": {
+        "ir": 74227040.0,
+        "dlm": 115961.5,
+        "allocs": 984.0,
+        "alloc_bytes": 50048.0,
+        "ns_1t": 12721299.792200001,
+        "peak_live_bytes": 1310720.0
+      },
+      "intermediates": [
+        {
+          "name": "MapPath_Classifier_And_RetryTable",
+          "cost": {
+            "ir": 74127040.0,
+            "dlm": 115823.5,
+            "allocs": 256.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 12704216.421,
+            "peak_live_bytes": 262144.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "OrderBand_Compact_BinTree_3_merges",
+          "cost": {
+            "ir": 100000.0,
+            "dlm": 138.0,
+            "allocs": 728.0,
+            "alloc_bytes": 50048.0,
+            "ns_1t": 17083.3712,
+            "peak_live_bytes": 1048576.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 10355548439.9602,
+        "dlm": 2646311.8290929995,
+        "allocs": 225522.780693,
+        "alloc_bytes": 149973786.99999994,
+        "ns_1t": 1733927983.8035998,
+        "ser_ns_1t": 362478.78209999995,
+        "par_ns_1t": 1733565505.0214996,
+        "pf_tax_ns": 12130778.543016018,
+        "predicted_wall_ms": 1164.1398849798625,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    {
+      "id": "lean_m1_plus_m3_ordinal_c0",
+      "description": "M1+M3: Compact map-path summaries + shared ordinal KeyTable",
+      "direct_cost": {
+        "ir": 10275427937.197199,
+        "dlm": 2522992.8868889995,
+        "allocs": 223406.25212899997,
+        "alloc_bytes": 148062032.19599995,
+        "ns_1t": 1720202225.801
+      },
+      "intermediate_cost": {
+        "ir": 74303040.0,
+        "dlm": 116063.5,
+        "allocs": 1120.0,
+        "alloc_bytes": 38400.0,
+        "ns_1t": 12734274.221,
+        "peak_live_bytes": 786432.0
+      },
+      "intermediates": [
+        {
+          "name": "MapPath_Classifier_And_RetryTable",
+          "cost": {
+            "ir": 74127040.0,
+            "dlm": 115823.5,
+            "allocs": 256.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 12704216.421,
+            "peak_live_bytes": 262144.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "Global_KeyTable_And_BlockRemap",
+          "cost": {
+            "ir": 176000.0,
+            "dlm": 240.0,
+            "allocs": 864.0,
+            "alloc_bytes": 38400.0,
+            "ns_1t": 30057.799999999996,
+            "peak_live_bytes": 524288.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 10349730977.197199,
+        "dlm": 2639056.3868889995,
+        "allocs": 224526.25212899997,
+        "alloc_bytes": 148100432.19599995,
+        "ns_1t": 1732936500.022,
+        "ser_ns_1t": 377475.3461,
+        "par_ns_1t": 1732559024.6759,
+        "pf_tax_ns": 11979250.381232526,
+        "predicted_wall_ms": 1163.334725809338,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    {
+      "id": "ref_c0_sitelinks_forced_7b97888",
+      "description": "Shipped 7b97888 cold forced-map inference on c0 sitelinks (10k rows, 28.7 MB)",
+      "direct_cost": {
+        "ir": 15028542318.4394,
+        "dlm": 1196777.384844,
+        "allocs": 29886241.148446,
+        "alloc_bytes": 4138107120.2423997,
+        "ns_1t": 2508371386.6837
+      },
+      "intermediate_cost": {
+        "ir": 250000.0,
+        "dlm": 200.0,
+        "allocs": 3989567.0,
+        "alloc_bytes": 51200.0,
+        "ns_1t": 42270.53,
+        "peak_live_bytes": 10320000.0
+      },
+      "intermediates": [
+        {
+          "name": "merge_forced_rows_unintern_to_schema_buffers",
+          "cost": {
+            "ir": 250000.0,
+            "dlm": 200.0,
+            "allocs": 3989567.0,
+            "alloc_bytes": 51200.0,
+            "ns_1t": 42270.53,
+            "peak_live_bytes": 10320000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 15028792318.4394,
+        "dlm": 1196977.384844,
+        "allocs": 33875808.148446,
+        "alloc_bytes": 4138158320.2423997,
+        "ns_1t": 2508413657.2137003,
+        "ser_ns_1t": 27476.8599,
+        "par_ns_1t": 2508386180.3538003,
+        "pf_tax_ns": 334719040.9934753,
+        "predicted_wall_ms": 2548.3326728872444,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    {
+      "id": "lean_m1_sitelinks_no_unintern",
+      "description": "M1 direct forced-map handling on c0 sitelinks WITHOUT unintern()/to_schema() round-trip",
+      "direct_cost": {
+        "ir": 5659108208.285799,
+        "dlm": 1196777.384844,
+        "allocs": 6901582.535806,
+        "alloc_bytes": 1019796308.3895999,
+        "ns_1t": 946799069.9188999
+      },
+      "intermediate_cost": {
+        "ir": 260.0,
+        "dlm": 0.3,
+        "allocs": 18.0,
+        "alloc_bytes": 256.0,
+        "ns_1t": 44.2391,
+        "peak_live_bytes": 65536.0
+      },
+      "intermediates": [
+        {
+          "name": "Direct_ForcedMap_Flag_Propagated",
+          "cost": {
+            "ir": 260.0,
+            "dlm": 0.3,
+            "allocs": 18.0,
+            "alloc_bytes": 256.0,
+            "ns_1t": 44.2391,
+            "peak_live_bytes": 65536.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 5659108468.285799,
+        "dlm": 1196777.684844,
+        "allocs": 6901600.535806,
+        "alloc_bytes": 1019796564.3895999,
+        "ns_1t": 946799114.1579999,
+        "ser_ns_1t": 27521.099,
+        "par_ns_1t": 946771593.059,
+        "pf_tax_ns": 82487256.80000877,
+        "predicted_wall_ms": 918.0163074438582,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    {
+      "id": "ref_c0_claims_strict_7b97888",
+      "description": "Shipped 7b97888 strict avro_schema production pipeline on c0 claims (10k rows, 374.8 MB)",
+      "direct_cost": {
+        "ir": 22753392737.802803,
+        "dlm": 20633599.398257,
+        "allocs": 117797.158515,
+        "alloc_bytes": 2541949959.0501003,
+        "ns_1t": 3854541430.5271006
+      },
+      "intermediate_cost": {
+        "ir": 0.0,
+        "dlm": 0.0,
+        "allocs": 20000.0,
+        "alloc_bytes": 0.0,
+        "ns_1t": 0.0,
+        "peak_live_bytes": 409833386.0
+      },
+      "intermediates": [
+        {
+          "name": "Extracted_Owned_Strings",
+          "cost": {
+            "ir": 0.0,
+            "dlm": 0.0,
+            "allocs": 10000.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 0.0,
+            "peak_live_bytes": 374833386.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "PerRow_Vec_Tok_Tape",
+          "cost": {
+            "ir": 0.0,
+            "dlm": 0.0,
+            "allocs": 10000.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 0.0,
+            "peak_live_bytes": 35000000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 22753392737.802803,
+        "dlm": 20633599.398257,
+        "allocs": 137797.15851500002,
+        "alloc_bytes": 2541949959.0501003,
+        "ns_1t": 3854541430.5271006,
+        "ser_ns_1t": 0.0,
+        "par_ns_1t": 3854541430.5271006,
+        "pf_tax_ns": 205608144.17965865,
+        "predicted_wall_ms": 2766.2668713888074,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    {
+      "id": "lean_m5_streaming_typed_decode_c0",
+      "description": "M5 streaming schema-guided Sink -> Arrow on c0 claims (ZERO Vec<Tok>, single-pass strict validation)",
+      "direct_cost": {
+        "ir": 20488877658.888504,
+        "dlm": 20633599.398257,
+        "allocs": 117797.158515,
+        "alloc_bytes": 2541949959.0501003,
+        "ns_1t": 3477123013.8355007
+      },
+      "intermediate_cost": {
+        "ir": 22645127.5444,
+        "dlm": 0.0,
+        "allocs": 100.0,
+        "alloc_bytes": 0.0,
+        "ns_1t": 3774180.2928000004,
+        "peak_live_bytes": 1048576.0
+      },
+      "intermediates": [
+        {
+          "name": "Streaming_Sink_And_PruneRewind_1pct",
+          "cost": {
+            "ir": 22645127.5444,
+            "dlm": 0.0,
+            "allocs": 100.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 3774180.2928000004,
+            "peak_live_bytes": 1048576.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 20511522786.432903,
+        "dlm": 20633599.398257,
+        "allocs": 117897.158515,
+        "alloc_bytes": 2541949959.0501003,
+        "ns_1t": 3480897194.1283007,
+        "ser_ns_1t": 0.0,
+        "par_ns_1t": 3480897194.1283007,
+        "pf_tax_ns": 205608144.17965865,
+        "predicted_wall_ms": 2518.0465857723284,
+        "threads": 4
+      },
+      "unknown_ops": []
+    }
+  ]
+}

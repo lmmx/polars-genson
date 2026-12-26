@@ -1,0 +1,52 @@
+=== genson-core Mechanized Semantics Verification ===
+Baselines: master=7b97888a734f96d6ccd568a9b6c2d59821e59be3  perf-archaeology=5d32c9ab970462992be551eefe953068c4bda643
+
+[OP-VOCAB] wrote ../../research/OP-VOCABULARY.json (6 stages, 39 ops)
+
+=== Counterexamples (12/12 confirmed) ===
+  [CONFIRMED][live] CE1 (absorb/add_builder not left identity (keyword order)) — None: absorbed={"properties":{"a":{"type":"integer"}},"required":["a"],"type":"object"} vs direct={"type":"object","properties":{"a":{"type":"integer"}},"required":["a"]}; AUTO: absorbed={"$schema":"http://json-schema.org/schema#","properties":{"a":{"type":"integer"}},"required":["a"],"type":"object"} vs direct={"$schema":"http://json-schema.org/schema#","type":"object","properties":{"a":{"type":"integer"}},"required":["a"]}
+  [CONFIRMED][live] CE2 (absorb/add_builder not associative (anyOf order)) — left={"anyOf":[{"type":"array","items":{"type":"integer"}},{"properties":{"a":{"type":"integer"}},"type":"object"},{"type":"integer"}]} vs right={"anyOf":[{"properties":{"a":{"type":"integer"}},"type":"object"},{"type":"array","items":{"type":"integer"}},{"type":"integer"}]}
+  [CONFIRMED][live] CE3 (add_builder under AUTO non-associative & unsound required) — left={"$schema":"http://json-schema.org/schema#","properties":{"a":{"type":"integer"},"b":{"type":"integer"}},"type":"object"} vs right={"$schema":"http://json-schema.org/schema#","properties":{"a":{"type":"integer"},"b":{"type":"integer"}},"required":["a","b"],"type":"object"}
+  [CONFIRMED][live] CE4 (property key order not commutative) — ab={"type":"object","properties":{"a":{"type":"integer"},"b":{"type":"integer"}}} vs ba={"type":"object","properties":{"b":{"type":"integer"},"a":{"type":"integer"}}}
+  [CONFIRMED][live] CE5 (drop-first differs from dedup-first) — full={"type":"object","properties":{"a":{"type":"integer"},"b":{"type":"integer"}}} dedup_first={"type":"object","properties":{"a":{"type":"integer"},"b":{"type":"integer"}}} drop_first={"type":"object","properties":{"b":{"type":"integer"},"a":{"type":"integer"}}}
+  [CONFIRMED][live] CE6 (unify_record_pair not associative (property order)) — twin left={"type":"object","properties":{"b":{"type":["null","integer"]},"c":{"type":["null","integer"]},"a":{"type":["null","integer"]}}} vs right={"type":"object","properties":{"a":{"type":["null","integer"]},"b":{"type":["null","integer"]},"c":{"type":["null","integer"]}}}; live perm1={"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"integer"}}} vs perm2={"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"integer"}}} (live_diff=false)
+  [CONFIRMED][live] CE7 (mixed scalar promotion not idempotent) — twin [int,str]={"type":"object","properties":{"x__integer":{"type":"integer"},"x__string":{"type":"string"}}} vs [int,str,int]={"type":"object","properties":{"x__integer":{"type":["null","integer"]},"x__string":{"type":["null","string"]}}}; live2={"type":"object","additionalProperties":{"type":"object","properties":{"x":{"type":"object","properties":{"x__integer":{"type":"integer"},"x__string":{"type":"string"}}}},"required":["x"]}} vs live3={"type":"object","additionalProperties":{"type":"object","properties":{"x":{"type":"object","properties":{"x__integer":{"type":["null","integer"]},"x__string":{"type":["null","string"]}}}},"required":["x"]}}
+  [CONFIRMED][live] CE8 (live GENSON_PARALLEL=0 vs 1 divergence (early forced map + no_unify)) — seq(0)={"properties":{"m":{"type":"object","additionalProperties":{"type":"string"}}},"required":["m"],"type":"object"} vs par(1)={"properties":{"m":{"additionalProperties":{"type":"number"},"type":"object"}},"required":["m"],"type":"object"}
+  [CONFIRMED][live] CE9 (legacy 5d32c9ab count==len requiredness bug (fixed on master)) — legacy_5d32={"type":"object","properties":{"x":{"type":"integer"}},"required":["x"]} vs master_twin={"type":"object","properties":{"x":{"type":["null","integer"]}}} vs live_master={"type":"object","additionalProperties":{"type":"object","properties":{"x":{"type":["null","integer"]}}}}
+  [CONFIRMED][live] CE10 (normalise_value distinguishes missing non-null record vs nullable record) — live non_null_inner={"sub":{"x":null}} vs nullable_inner={"sub":null}
+  [CONFIRMED][live] CE11 (unified_values strips nullability from homogeneous map values) — twin_uv={"type":"string"} live={"type":"object","additionalProperties":{"type":"string"}} (drops_null=true)
+  [CONFIRMED][twin] CE12 (heuristic map rewrite overwrites nullable ['null','object'] to 'object') — twin_rewritten={"type":"object","additionalProperties":{"type":"string"}}; live anyOf probe={"properties":{"s":{"anyOf":[{"type":"object","additionalProperties":{"type":"string"}},{"type":"null"}]}},"required":["s"],"type":"object"}
+
+=== Exhaustive Small-Case & Catalan Suite ===
+  alphabet_docs=15  law_pairs=225  law_triples=1000
+  catalan_corpora=5  catalan_shapes_checked=36 (n=2..5: 1,2,5,14,14)
+  layer1_live_corpora_exact=159  layer2_live_checks=48 (kw_only_diffs=25)
+
+=== Held-Out Real Datasets (8) ===
+  [OK] claims_parquet                   rows=    4 uniq=    4 (100.0%) bytes=1174826 schema_b=584978 nodes=19453 parts6=true seq_eq=true accept=4/4 merges_lf=3 merges_dd=3
+       L2[default        ] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=false/true — par_vs_seq: kw_order_only (CE1); twin_vs_seq: kw_order_only (CE1)
+       L2[wikidata_claims] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=false/false — par_vs_seq: kw_order_only (CE1); twin_vs_seq: first diff @byte 1106: a=`tems":{"type":"object","properties":{"P813":{"type":"array","ite` vs b=`tems":{"type":"object","additionalProperties":{"type":"array","i`
+  [OK] labels_parquet                   rows= 1000 uniq=  996 ( 99.6%) bytes=6124488 schema_b= 59653 nodes=1420 parts6=true seq_eq=true accept=1000/1000 merges_lf=999 merges_dd=995
+       L2[default        ] seq_ok=true par_ok=true par==seq(exact/kw)=true/true twin==seq(exact/kw)=false/true — twin_vs_seq: kw_order_only (CE1)
+       L2[wikidata_labels] seq_ok=true par_ok=true par==seq(exact/kw)=true/true twin==seq(exact/kw)=false/true — twin_vs_seq: kw_order_only (CE1)
+  [OK] claims_fixture_json              rows=    1 uniq=    1 (100.0%) bytes=   6065 schema_b=  7257 nodes= 174 parts6=true seq_eq=true accept=1/1 merges_lf=0 merges_dd=0
+       L2[default        ] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=true/true — par_vs_seq: kw_order_only (CE1)
+       L2[wikidata_claims] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=false/false — par_vs_seq: kw_order_only (CE1); twin_vs_seq: first diff @byte 58: a=`aims":{"type":"object","properties":{"P31":{"type":"array","item` vs b=`aims":{"type":"object","additionalProperties":{"type":"array","i`
+  [OK] claims_fixture_x4_jsonl          rows=    4 uniq=    4 (100.0%) bytes=1174826 schema_b=584978 nodes=19453 parts6=true seq_eq=true accept=4/4 merges_lf=3 merges_dd=3
+       L2[default        ] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=false/true — par_vs_seq: kw_order_only (CE1); twin_vs_seq: kw_order_only (CE1)
+       L2[wikidata_claims] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=false/false — par_vs_seq: kw_order_only (CE1); twin_vs_seq: first diff @byte 1106: a=`tems":{"type":"object","properties":{"P813":{"type":"array","ite` vs b=`tems":{"type":"object","additionalProperties":{"type":"array","i`
+  [OK] prune_sensors_jsonl              rows=    3 uniq=    3 (100.0%) bytes=    258 schema_b=   409 nodes=  13 parts6=true seq_eq=true accept=3/3 merges_lf=2 merges_dd=2
+       L2[default        ] seq_ok=true par_ok=true par==seq(exact/kw)=true/true twin==seq(exact/kw)=false/false — twin_vs_seq: first diff @byte 192: a=`pe":["null","number"]},"calibration":{"anyOf":[{"type":"null"},{` vs b=`pe":["null","number"]},"error":{"type":["null","string"]},"__str`
+  [OK] chunk_ddminv2_reduced_jsonl      rows=    3 uniq=    3 (100.0%) bytes=   8308 schema_b=  5481 nodes= 157 parts6=true seq_eq=true accept=3/3 merges_lf=2 merges_dd=2
+       L2[default        ] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=false/true — par_vs_seq: kw_order_only (CE1); twin_vs_seq: kw_order_only (CE1)
+       L2[wikidata_claims] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=false/false — par_vs_seq: kw_order_only (CE1); twin_vs_seq: first diff @byte 256: a=`labels":{"type":"object"}},"required":["id","labels"]},"datatype` vs b=`labels":{"type":"object","additionalProperties":{"type":"null"}}`
+  [OK] chunk_x750_t30_rewritten_jsonl   rows=    1 uniq=    1 (100.0%) bytes=    588 schema_b=  2142 nodes=  46 parts6=true seq_eq=true accept=1/1 merges_lf=0 merges_dd=0
+       L2[default        ] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=true/true — par_vs_seq: kw_order_only (CE1)
+       L2[wikidata_claims] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=false/false — par_vs_seq: kw_order_only (CE1); twin_vs_seq: first diff @byte 1440: a=`tems":{"type":"object","properties":{"P500":{"type":"array","ite` vs b=`tems":{"type":"object","additionalProperties":{"type":"array","i`
+  [OK] x1818_L12_jsonl                  rows=    1 uniq=    1 (100.0%) bytes=1419022 schema_b=657608 nodes=21244 parts6=true seq_eq=true accept=1/1 merges_lf=0 merges_dd=0
+       L2[default        ] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=true/true — par_vs_seq: kw_order_only (CE1)
+       L2[wikidata_claims] seq_ok=true par_ok=true par==seq(exact/kw)=false/true twin==seq(exact/kw)=false/false — par_vs_seq: kw_order_only (CE1); twin_vs_seq: first diff @byte 501: a=`tems":{"type":"object","properties":{"P248":{"type":"array","ite` vs b=`tems":{"type":"object","additionalProperties":{"type":"array","i`
+
+[CENSUS] wrote ../../research/data/heldout_census.json
+
+ALL LAYER-1, LEAN VECTOR, COUNTEREXAMPLE, AND EXHAUSTIVE CHECKS PASSED.

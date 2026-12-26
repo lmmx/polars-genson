@@ -1,0 +1,758 @@
+{
+  "schema_version": "1.0.0",
+  "provenance": {
+    "baseline_master": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+    "lean_foundation_final": "69993b0e5fd0709099bc516da7bea94d6b5db0e0",
+    "cost_model_ledger": "0468d61ef538aa02f0508814564f4e63ee026140",
+    "wikidata_pq_production_calls": {
+      "labels": "map_threshold=0 (NOT forced-map)",
+      "descriptions": "map_threshold=0 (NOT forced-map)",
+      "aliases": "map_threshold=0 (NOT forced-map)",
+      "sitelinks_prod": "avro_schema=SITELINKS_AVRO (no inference)",
+      "sitelinks_forced_cold": "force_field_types={'sitelinks':'map'} (record-valued, NOT scalar!)",
+      "claims": "map_threshold=0, unify_maps=True, force_field_types={'mainsnak':'record'}, no_unify={'qualifiers'}, force_scalar_promotion={...}"
+    }
+  },
+  "datasets": {
+    "c0": {
+      "rows": 10000,
+      "columns": {
+        "labels": {
+          "column": "labels",
+          "total_rows": 10000,
+          "null_rows": 0,
+          "non_null_rows": 10000,
+          "empty_obj_rows": 0,
+          "non_obj_rows": 0,
+          "total_bytes": 13236753,
+          "total_entries": 557521,
+          "distinct_keys": 564,
+          "value_types": {
+            "string": 557521
+          },
+          "row_classes": {
+            "homog_scalar:string": 10000
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": true,
+          "batch_extended_v2_admissible": true,
+          "strict_v1_row_frac": 1.0,
+          "extended_v2_row_frac": 1.0,
+          "dominant_scalar_types": {
+            "string": 10000
+          }
+        },
+        "descriptions": {
+          "column": "descriptions",
+          "total_rows": 10000,
+          "null_rows": 0,
+          "non_null_rows": 10000,
+          "empty_obj_rows": 4,
+          "non_obj_rows": 0,
+          "total_bytes": 12557677,
+          "total_entries": 322574,
+          "distinct_keys": 439,
+          "value_types": {
+            "string": 322574
+          },
+          "row_classes": {
+            "homog_scalar:string": 9996,
+            "empty_obj": 4
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": true,
+          "strict_v1_row_frac": 0.9996,
+          "extended_v2_row_frac": 1.0,
+          "dominant_scalar_types": {
+            "string": 9996
+          }
+        },
+        "aliases": {
+          "column": "aliases",
+          "total_rows": 10000,
+          "null_rows": 0,
+          "non_null_rows": 10000,
+          "empty_obj_rows": 1114,
+          "non_obj_rows": 0,
+          "total_bytes": 4252550,
+          "total_entries": 91826,
+          "distinct_keys": 489,
+          "value_types": {
+            "array": 91826
+          },
+          "row_classes": {
+            "homog_array": 8886,
+            "empty_obj": 1114
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "strict_v1_row_frac": 0.0,
+          "extended_v2_row_frac": 0.1114,
+          "dominant_scalar_types": {}
+        },
+        "sitelinks": {
+          "column": "sitelinks",
+          "total_rows": 10000,
+          "null_rows": 0,
+          "non_null_rows": 10000,
+          "empty_obj_rows": 13,
+          "non_obj_rows": 0,
+          "total_bytes": 28719827,
+          "total_entries": 419991,
+          "distinct_keys": 827,
+          "value_types": {
+            "object": 419991
+          },
+          "row_classes": {
+            "homog_object": 9987,
+            "empty_obj": 13
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "strict_v1_row_frac": 0.0,
+          "extended_v2_row_frac": 0.0013,
+          "dominant_scalar_types": {},
+          "sitelinks_records": {
+            "total_records": 419991,
+            "with_url": 0,
+            "empty_badges": 415544,
+            "nonempty_badges": 4447,
+            "field_sets": {
+              "badges,site,title": 419991
+            },
+            "rows_with_mixed_record_shapes": 2112
+          }
+        },
+        "claims": {
+          "column": "claims",
+          "total_rows": 10000,
+          "null_rows": 0,
+          "empty_obj_rows": 0,
+          "total_bytes": 374833386,
+          "root_prop_entries": 452906,
+          "distinct_root_props": 6447,
+          "total_statements": 619789,
+          "mainsnak_forced_record_count": 619789,
+          "stmts_with_qualifiers_no_unify": 145861,
+          "qualifier_prop_entries": 230674,
+          "distinct_qualifier_props": 669,
+          "stmts_with_references": 278696,
+          "total_references": 323356,
+          "ref_snak_prop_entries": 633041,
+          "total_objects": 3876519,
+          "total_keys": 16586333,
+          "dup_key_total": 0,
+          "root_value_types": {
+            "array": 452906
+          },
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "reason": "nested claims: automatic map_threshold=0, unify_maps=true, force_field_types={mainsnak:record}, no_unify={qualifiers}, force_scalar_promotion={...}"
+        }
+      }
+    },
+    "s30": {
+      "rows": 7301,
+      "columns": {
+        "labels": {
+          "column": "labels",
+          "total_rows": 7301,
+          "null_rows": 0,
+          "non_null_rows": 7301,
+          "empty_obj_rows": 0,
+          "non_obj_rows": 0,
+          "total_bytes": 1528859,
+          "total_entries": 14541,
+          "distinct_keys": 24,
+          "value_types": {
+            "string": 14541
+          },
+          "row_classes": {
+            "homog_scalar:string": 7301
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": true,
+          "batch_extended_v2_admissible": true,
+          "strict_v1_row_frac": 1.0,
+          "extended_v2_row_frac": 1.0,
+          "dominant_scalar_types": {
+            "string": 7301
+          }
+        },
+        "descriptions": {
+          "column": "descriptions",
+          "total_rows": 7301,
+          "null_rows": 0,
+          "non_null_rows": 7301,
+          "empty_obj_rows": 0,
+          "non_obj_rows": 0,
+          "total_bytes": 16310280,
+          "total_entries": 433085,
+          "distinct_keys": 73,
+          "value_types": {
+            "string": 433085
+          },
+          "row_classes": {
+            "homog_scalar:string": 7301
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": true,
+          "batch_extended_v2_admissible": true,
+          "strict_v1_row_frac": 1.0,
+          "extended_v2_row_frac": 1.0,
+          "dominant_scalar_types": {
+            "string": 7301
+          }
+        },
+        "aliases": {
+          "column": "aliases",
+          "total_rows": 7301,
+          "null_rows": 0,
+          "non_null_rows": 7301,
+          "empty_obj_rows": 7291,
+          "non_obj_rows": 0,
+          "total_bytes": 15999,
+          "total_entries": 12,
+          "distinct_keys": 2,
+          "value_types": {
+            "array": 12
+          },
+          "row_classes": {
+            "empty_obj": 7291,
+            "homog_array": 10
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "strict_v1_row_frac": 0.0,
+          "extended_v2_row_frac": 0.99863,
+          "dominant_scalar_types": {}
+        },
+        "sitelinks": {
+          "column": "sitelinks",
+          "total_rows": 7301,
+          "null_rows": 0,
+          "non_null_rows": 7301,
+          "empty_obj_rows": 7300,
+          "non_obj_rows": 0,
+          "total_bytes": 14702,
+          "total_entries": 1,
+          "distinct_keys": 1,
+          "value_types": {
+            "object": 1
+          },
+          "row_classes": {
+            "empty_obj": 7300,
+            "homog_object": 1
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "strict_v1_row_frac": 0.0,
+          "extended_v2_row_frac": 0.999863,
+          "dominant_scalar_types": {},
+          "sitelinks_records": {
+            "total_records": 1,
+            "with_url": 0,
+            "empty_badges": 1,
+            "nonempty_badges": 0,
+            "field_sets": {
+              "badges,site,title": 1
+            },
+            "rows_with_mixed_record_shapes": 0
+          }
+        },
+        "claims": {
+          "column": "claims",
+          "total_rows": 7301,
+          "null_rows": 0,
+          "empty_obj_rows": 0,
+          "total_bytes": 212464414,
+          "root_prop_entries": 98157,
+          "distinct_root_props": 45,
+          "total_statements": 211105,
+          "mainsnak_forced_record_count": 211105,
+          "stmts_with_qualifiers_no_unify": 48022,
+          "qualifier_prop_entries": 57093,
+          "distinct_qualifier_props": 20,
+          "stmts_with_references": 198068,
+          "total_references": 198166,
+          "ref_snak_prop_entries": 634466,
+          "total_objects": 2122528,
+          "total_keys": 9361812,
+          "dup_key_total": 0,
+          "root_value_types": {
+            "array": 98157
+          },
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "reason": "nested claims: automatic map_threshold=0, unify_maps=true, force_field_types={mainsnak:record}, no_unify={qualifiers}, force_scalar_promotion={...}"
+        }
+      }
+    },
+    "r50": {
+      "rows": 7000,
+      "columns": {
+        "labels": {
+          "column": "labels",
+          "total_rows": 7000,
+          "null_rows": 0,
+          "non_null_rows": 7000,
+          "empty_obj_rows": 4,
+          "non_obj_rows": 0,
+          "total_bytes": 725613,
+          "total_entries": 19761,
+          "distinct_keys": 290,
+          "value_types": {
+            "string": 19761
+          },
+          "row_classes": {
+            "homog_scalar:string": 6996,
+            "empty_obj": 4
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": true,
+          "strict_v1_row_frac": 0.999429,
+          "extended_v2_row_frac": 1.0,
+          "dominant_scalar_types": {
+            "string": 6996
+          }
+        },
+        "descriptions": {
+          "column": "descriptions",
+          "total_rows": 7000,
+          "null_rows": 0,
+          "non_null_rows": 7000,
+          "empty_obj_rows": 741,
+          "non_obj_rows": 0,
+          "total_bytes": 2032204,
+          "total_entries": 49008,
+          "distinct_keys": 265,
+          "value_types": {
+            "string": 49008
+          },
+          "row_classes": {
+            "homog_scalar:string": 6259,
+            "empty_obj": 741
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": true,
+          "strict_v1_row_frac": 0.894143,
+          "extended_v2_row_frac": 1.0,
+          "dominant_scalar_types": {
+            "string": 6259
+          }
+        },
+        "aliases": {
+          "column": "aliases",
+          "total_rows": 7000,
+          "null_rows": 0,
+          "non_null_rows": 7000,
+          "empty_obj_rows": 6418,
+          "non_obj_rows": 0,
+          "total_bytes": 56845,
+          "total_entries": 961,
+          "distinct_keys": 206,
+          "value_types": {
+            "array": 961
+          },
+          "row_classes": {
+            "empty_obj": 6418,
+            "homog_array": 582
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "strict_v1_row_frac": 0.0,
+          "extended_v2_row_frac": 0.916857,
+          "dominant_scalar_types": {}
+        },
+        "sitelinks": {
+          "column": "sitelinks",
+          "total_rows": 7000,
+          "null_rows": 0,
+          "non_null_rows": 7000,
+          "empty_obj_rows": 5570,
+          "non_obj_rows": 0,
+          "total_bytes": 177288,
+          "total_entries": 1942,
+          "distinct_keys": 86,
+          "value_types": {
+            "object": 1942
+          },
+          "row_classes": {
+            "empty_obj": 5570,
+            "homog_object": 1430
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "strict_v1_row_frac": 0.0,
+          "extended_v2_row_frac": 0.795714,
+          "dominant_scalar_types": {},
+          "sitelinks_records": {
+            "total_records": 1942,
+            "with_url": 0,
+            "empty_badges": 1924,
+            "nonempty_badges": 18,
+            "field_sets": {
+              "badges,site,title": 1942
+            },
+            "rows_with_mixed_record_shapes": 5
+          }
+        },
+        "claims": {
+          "column": "claims",
+          "total_rows": 7000,
+          "null_rows": 0,
+          "empty_obj_rows": 93,
+          "total_bytes": 27114296,
+          "root_prop_entries": 40849,
+          "distinct_root_props": 1050,
+          "total_statements": 45546,
+          "mainsnak_forced_record_count": 45546,
+          "stmts_with_qualifiers_no_unify": 4744,
+          "qualifier_prop_entries": 6411,
+          "distinct_qualifier_props": 194,
+          "stmts_with_references": 25590,
+          "total_references": 25879,
+          "ref_snak_prop_entries": 51623,
+          "total_objects": 288997,
+          "total_keys": 1203387,
+          "dup_key_total": 0,
+          "root_value_types": {
+            "array": 40849
+          },
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "reason": "nested claims: automatic map_threshold=0, unify_maps=true, force_field_types={mainsnak:record}, no_unify={qualifiers}, force_scalar_promotion={...}"
+        }
+      }
+    },
+    "r90": {
+      "rows": 1081,
+      "columns": {
+        "labels": {
+          "column": "labels",
+          "total_rows": 1081,
+          "null_rows": 0,
+          "non_null_rows": 1081,
+          "empty_obj_rows": 0,
+          "non_obj_rows": 0,
+          "total_bytes": 273604,
+          "total_entries": 13132,
+          "distinct_keys": 279,
+          "value_types": {
+            "string": 13132
+          },
+          "row_classes": {
+            "homog_scalar:string": 1081
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": true,
+          "batch_extended_v2_admissible": true,
+          "strict_v1_row_frac": 1.0,
+          "extended_v2_row_frac": 1.0,
+          "dominant_scalar_types": {
+            "string": 1081
+          }
+        },
+        "descriptions": {
+          "column": "descriptions",
+          "total_rows": 1081,
+          "null_rows": 0,
+          "non_null_rows": 1081,
+          "empty_obj_rows": 3,
+          "non_obj_rows": 0,
+          "total_bytes": 702954,
+          "total_entries": 20406,
+          "distinct_keys": 194,
+          "value_types": {
+            "string": 20406
+          },
+          "row_classes": {
+            "homog_scalar:string": 1078,
+            "empty_obj": 3
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": true,
+          "strict_v1_row_frac": 0.997225,
+          "extended_v2_row_frac": 1.0,
+          "dominant_scalar_types": {
+            "string": 1078
+          }
+        },
+        "aliases": {
+          "column": "aliases",
+          "total_rows": 1081,
+          "null_rows": 0,
+          "non_null_rows": 1081,
+          "empty_obj_rows": 1009,
+          "non_obj_rows": 0,
+          "total_bytes": 76718,
+          "total_entries": 3568,
+          "distinct_keys": 195,
+          "value_types": {
+            "array": 3568
+          },
+          "row_classes": {
+            "empty_obj": 1009,
+            "homog_array": 72
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "strict_v1_row_frac": 0.0,
+          "extended_v2_row_frac": 0.933395,
+          "dominant_scalar_types": {}
+        },
+        "sitelinks": {
+          "column": "sitelinks",
+          "total_rows": 1081,
+          "null_rows": 0,
+          "non_null_rows": 1081,
+          "empty_obj_rows": 840,
+          "non_obj_rows": 0,
+          "total_bytes": 38742,
+          "total_entries": 471,
+          "distinct_keys": 65,
+          "value_types": {
+            "object": 471
+          },
+          "row_classes": {
+            "homog_object": 241,
+            "empty_obj": 840
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "strict_v1_row_frac": 0.0,
+          "extended_v2_row_frac": 0.777058,
+          "dominant_scalar_types": {},
+          "sitelinks_records": {
+            "total_records": 471,
+            "with_url": 0,
+            "empty_badges": 467,
+            "nonempty_badges": 4,
+            "field_sets": {
+              "badges,site,title": 471
+            },
+            "rows_with_mixed_record_shapes": 1
+          }
+        },
+        "claims": {
+          "column": "claims",
+          "total_rows": 1081,
+          "null_rows": 0,
+          "empty_obj_rows": 1,
+          "total_bytes": 3436374,
+          "root_prop_entries": 6074,
+          "distinct_root_props": 456,
+          "total_statements": 6511,
+          "mainsnak_forced_record_count": 6511,
+          "stmts_with_qualifiers_no_unify": 284,
+          "qualifier_prop_entries": 451,
+          "distinct_qualifier_props": 65,
+          "stmts_with_references": 3099,
+          "total_references": 3170,
+          "ref_snak_prop_entries": 6503,
+          "total_objects": 37042,
+          "total_keys": 155006,
+          "dup_key_total": 0,
+          "root_value_types": {
+            "array": 6074
+          },
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "reason": "nested claims: automatic map_threshold=0, unify_maps=true, force_field_types={mainsnak:record}, no_unify={qualifiers}, force_scalar_promotion={...}"
+        }
+      }
+    },
+    "repo_labels": {
+      "rows": 1000,
+      "columns": {
+        "labels": {
+          "column": "labels",
+          "total_rows": 1000,
+          "null_rows": 0,
+          "non_null_rows": 1000,
+          "empty_obj_rows": 0,
+          "non_obj_rows": 0,
+          "total_bytes": 6124488,
+          "total_entries": 105353,
+          "distinct_keys": 473,
+          "value_types": {
+            "object": 105353
+          },
+          "row_classes": {
+            "homog_object": 1000
+          },
+          "dup_key_rows": 0,
+          "dup_key_total": 0,
+          "dup_mixed_scalar_rows": 0,
+          "inner_null_rows": 0,
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "strict_v1_row_frac": 0.0,
+          "extended_v2_row_frac": 0.0,
+          "dominant_scalar_types": {}
+        }
+      }
+    },
+    "repo_claims": {
+      "rows": 4,
+      "columns": {
+        "claims": {
+          "column": "claims",
+          "total_rows": 4,
+          "null_rows": 0,
+          "empty_obj_rows": 0,
+          "total_bytes": 1174826,
+          "root_prop_entries": 95,
+          "distinct_root_props": 78,
+          "total_statements": 126,
+          "mainsnak_forced_record_count": 126,
+          "stmts_with_qualifiers_no_unify": 11,
+          "qualifier_prop_entries": 13,
+          "distinct_qualifier_props": 7,
+          "stmts_with_references": 18,
+          "total_references": 18,
+          "ref_snak_prop_entries": 0,
+          "total_objects": 687,
+          "total_keys": 27974,
+          "dup_key_total": 0,
+          "root_value_types": {
+            "array": 95
+          },
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "reason": "nested claims: automatic map_threshold=0, unify_maps=true, force_field_types={mainsnak:record}, no_unify={qualifiers}, force_scalar_promotion={...}"
+        }
+      }
+    },
+    "pp_claims_30": {
+      "rows": 30,
+      "columns": {
+        "claims": {
+          "column": "claims",
+          "total_rows": 30,
+          "null_rows": 0,
+          "empty_obj_rows": 0,
+          "total_bytes": 96878734,
+          "root_prop_entries": 3678,
+          "distinct_root_props": 1075,
+          "total_statements": 6678,
+          "mainsnak_forced_record_count": 6678,
+          "stmts_with_qualifiers_no_unify": 2423,
+          "qualifier_prop_entries": 3311,
+          "distinct_qualifier_props": 128,
+          "stmts_with_references": 2136,
+          "total_references": 2363,
+          "ref_snak_prop_entries": 0,
+          "total_objects": 56890,
+          "total_keys": 2179082,
+          "dup_key_total": 0,
+          "root_value_types": {
+            "array": 3678
+          },
+          "batch_strict_v1_admissible": false,
+          "batch_extended_v2_admissible": false,
+          "reason": "nested claims: automatic map_threshold=0, unify_maps=true, force_field_types={mainsnak:record}, no_unify={qualifiers}, force_scalar_promotion={...}"
+        }
+      }
+    }
+  },
+  "c0_byte_shares": {
+    "total_json_bytes": 433600193,
+    "by_column": {
+      "labels": {
+        "bytes": 13236753,
+        "frac": 0.030528
+      },
+      "descriptions": {
+        "bytes": 12557677,
+        "frac": 0.028961
+      },
+      "aliases": {
+        "bytes": 4252550,
+        "frac": 0.009808
+      },
+      "sitelinks": {
+        "bytes": 28719827,
+        "frac": 0.066236
+      },
+      "claims": {
+        "bytes": 374833386,
+        "frac": 0.864468
+      }
+    },
+    "prod_config_early_map_admissible_bytes": 0,
+    "prod_config_early_map_admissible_frac": 0.0,
+    "if_forced_map_strict_v1_admissible_bytes": 13236753,
+    "if_forced_map_strict_v1_frac": 0.030528,
+    "if_forced_map_strict_v1_cols": [
+      "labels"
+    ],
+    "if_forced_map_strict_v1_note": "c0 labels has 0 empty {} rows (strict v1 admissible if forced); c0 descriptions has 4 empty {} rows (rejected by strict v1). Across r50, BOTH labels (4 empty) and descriptions (741 empty) are rejected by strict v1.",
+    "if_forced_map_extended_v2_admissible_bytes": 25794430,
+    "if_forced_map_extended_v2_frac": 0.059489,
+    "if_forced_map_extended_v2_cols": [
+      "labels",
+      "descriptions"
+    ]
+  }
+}

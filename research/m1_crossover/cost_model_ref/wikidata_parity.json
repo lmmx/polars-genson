@@ -1,0 +1,55 @@
+{
+  "version": "1.0.0",
+  "wikidata_pq_commit": "c757354af3335f385431c64e7ef586d222eb90b6",
+  "checks": {
+    "c0_200_claims_strict": {
+      "rows": 200,
+      "arrow_hash": "8520ee8a02e33a27",
+      "lookup_rows": 0,
+      "pruned_rows": 0,
+      "schema_names": [
+        "id",
+        "claims"
+      ]
+    },
+    "c0_200_claims_infer": {
+      "rows": 200,
+      "avro_hash": "584cee20566afc32",
+      "arrow_hash": "da84702e5ab87613",
+      "incompat_with_claims_target": [],
+      "lookup_rows": 0,
+      "pruned_rows": 0
+    },
+    "c0_200_labels": {
+      "rows": 200,
+      "strict_eq_infer": true,
+      "schema_str": "Schema({'id': String, 'labels': List(Struct({'key': String, 'value': String}))})",
+      "avro_meta_hash": "702a1dd1886c8e6e"
+    },
+    "c0_200_descriptions": {
+      "rows": 200,
+      "strict_eq_infer": true,
+      "schema_str": "Schema({'id': String, 'descriptions': List(Struct({'key': String, 'value': String}))})",
+      "avro_meta_hash": "746c02e21e04999d"
+    },
+    "c0_200_aliases": {
+      "rows": 200,
+      "strict_eq_infer": true,
+      "schema_str": "Schema({'id': String, 'aliases': List(Struct({'key': String, 'value': List(String)}))})",
+      "avro_meta_hash": "a61fae4a5873ae7e"
+    },
+    "c0_200_sitelinks": {
+      "rows": 200,
+      "schema_str": "Schema({'sitelinks': List(Struct({'key': String, 'value': Struct({'site': String, 'title': String, 'badges': List(String)})}))})",
+      "non_null": 200
+    },
+    "pp_claims_200_extract_and_lookup": {
+      "rows": 30,
+      "avro_hash": "9a949f2b7573251b",
+      "arrow_hash": "d60f5617807ba9fa",
+      "lookup_entries": 3807,
+      "lookup_long_rows": 228738,
+      "pruned_rows": 0
+    }
+  }
+}

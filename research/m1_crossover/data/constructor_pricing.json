@@ -1,0 +1,946 @@
+{
+  "schema_version": "1.0.0",
+  "frozen_model_sha256": "023c6a64dbff80ad9a926de892c11ac4665b6fb78fdff1f4390ab8aa8c5c4924",
+  "frozen_model_version": "2.0.0",
+  "op_vocab_source": "69993b0:research/OP-VOCABULARY.json (39 ops)",
+  "pipelines": {
+    "base_c0_labels_prod_map_thresh0": {
+      "id": "base_c0_labels_prod_map_thresh0",
+      "description": "Shipped 7b97888 production call on c0 labels (map_threshold=0, NOT forced-map)",
+      "direct_cost": {
+        "ir": 711922005.3786001,
+        "dlm": 387142.84226999996,
+        "allocs": 309019.40297399997,
+        "alloc_bytes": 104862908.92189999,
+        "ns_1t": 119823009.1473
+      },
+      "intermediate_cost": {
+        "ir": 80000.0,
+        "dlm": 64.0,
+        "allocs": 12128.0,
+        "alloc_bytes": 16384.0,
+        "ns_1t": 13526.5696,
+        "peak_live_bytes": 2000000.0
+      },
+      "intermediates": [
+        {
+          "name": "RowStates_per_block",
+          "cost": {
+            "ir": 80000.0,
+            "dlm": 64.0,
+            "allocs": 12128.0,
+            "alloc_bytes": 16384.0,
+            "ns_1t": 13526.5696,
+            "peak_live_bytes": 2000000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 712002005.3786001,
+        "dlm": 387206.84226999996,
+        "allocs": 321147.40297399997,
+        "alloc_bytes": 104879292.92189999,
+        "ns_1t": 119836535.7169,
+        "ser_ns_1t": 22859.4582,
+        "par_ns_1t": 119813676.2587,
+        "pf_tax_ns": 8483265.653508348,
+        "predicted_wall_ms": 93.77852430466382,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "base_c0_labels_forced_7b97888": {
+      "id": "base_c0_labels_forced_7b97888",
+      "description": "Shipped 7b97888 explicit force_field_types={labels:map} on c0 labels (10k rows, 0 empty, merge_forced_rows)",
+      "direct_cost": {
+        "ir": 4418903540.2426,
+        "dlm": 671602.8562480002,
+        "allocs": 8271705.9113650005,
+        "alloc_bytes": 1196216338.2249,
+        "ns_1t": 738512106.304
+      },
+      "intermediate_cost": {
+        "ir": 250000.0,
+        "dlm": 200.0,
+        "allocs": 566954.0,
+        "alloc_bytes": 51200.0,
+        "ns_1t": 42270.53,
+        "peak_live_bytes": 4000000.0
+      },
+      "intermediates": [
+        {
+          "name": "merge_forced_rows_unintern_buffers",
+          "cost": {
+            "ir": 250000.0,
+            "dlm": 200.0,
+            "allocs": 566954.0,
+            "alloc_bytes": 51200.0,
+            "ns_1t": 42270.53,
+            "peak_live_bytes": 4000000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 4419153540.2426,
+        "dlm": 671802.8562480002,
+        "allocs": 8838659.911365,
+        "alloc_bytes": 1196267538.2249,
+        "ns_1t": 738554376.834,
+        "ser_ns_1t": 448433.797,
+        "par_ns_1t": 738105943.037,
+        "pf_tax_ns": 96761286.58673677,
+        "predicted_wall_ms": 622.5259162197165,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "m1_s1_c0_labels_forced": {
+      "id": "m1_s1_c0_labels_forced",
+      "description": "M1-S1 (strict non-empty scalar forced-map) on c0 labels (100% admitted, 0% fallback)",
+      "direct_cost": {
+        "ir": 347613737.4335001,
+        "dlm": 84399.40919600001,
+        "allocs": 1023.9626530000003,
+        "alloc_bytes": 4570592.564300001,
+        "ns_1t": 58190914.44410001
+      },
+      "intermediate_cost": {
+        "ir": 1932563.0,
+        "dlm": 1379.042,
+        "allocs": 160.0,
+        "alloc_bytes": 16384.0,
+        "ns_1t": 326236.1956,
+        "peak_live_bytes": 4096.0
+      },
+      "intermediates": [
+        {
+          "name": "EarlyMap_Predicate_And_Admission",
+          "cost": {
+            "ir": 1932563.0,
+            "dlm": 1379.042,
+            "allocs": 160.0,
+            "alloc_bytes": 16384.0,
+            "ns_1t": 326236.1956,
+            "peak_live_bytes": 4096.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 349546300.4335001,
+        "dlm": 85778.45119600001,
+        "allocs": 1183.9626530000003,
+        "alloc_bytes": 4586976.564300001,
+        "ns_1t": 58517150.63970001,
+        "ser_ns_1t": 9758.8814,
+        "par_ns_1t": 58507391.75830001,
+        "pf_tax_ns": 371022.14991429006,
+        "predicted_wall_ms": 42.020982897585974,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "m1_s1_c0_labels_forced_late_fallback": {
+      "id": "m1_s1_c0_labels_forced_late_fallback",
+      "description": "M1-S1 worst-case late incompatible value (row 9999 fails -> full 2-pass replay of 7b97888)",
+      "direct_cost": {
+        "ir": 4766451098.562401,
+        "dlm": 755967.5765920002,
+        "allocs": 8272579.537063,
+        "alloc_bytes": 1200777933.5181,
+        "ns_1t": 796691886.1591
+      },
+      "intermediate_cost": {
+        "ir": 2182563.0,
+        "dlm": 1579.042,
+        "allocs": 567114.0,
+        "alloc_bytes": 67584.0,
+        "ns_1t": 368506.7256,
+        "peak_live_bytes": 4004096.0
+      },
+      "intermediates": [
+        {
+          "name": "EarlyMap_Failed_Pass1_And_Drop",
+          "cost": {
+            "ir": 1932563.0,
+            "dlm": 1379.042,
+            "allocs": 160.0,
+            "alloc_bytes": 16384.0,
+            "ns_1t": 326236.1956,
+            "peak_live_bytes": 4096.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "merge_forced_rows_unintern_buffers",
+          "cost": {
+            "ir": 250000.0,
+            "dlm": 200.0,
+            "allocs": 566954.0,
+            "alloc_bytes": 51200.0,
+            "ns_1t": 42270.53,
+            "peak_live_bytes": 4000000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 4768633661.562401,
+        "dlm": 757546.6185920002,
+        "allocs": 8839693.537062999,
+        "alloc_bytes": 1200845517.5181,
+        "ns_1t": 797060392.8847001,
+        "ser_ns_1t": 448433.797,
+        "par_ns_1t": 796611959.0877,
+        "pf_tax_ns": 97131580.9834524,
+        "predicted_wall_ms": 664.5354333800564,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "base_c0_sitelinks_forced_7b97888": {
+      "id": "base_c0_sitelinks_forced_7b97888",
+      "description": "Shipped 7b97888 cold forced-map on c0 sitelinks (matches 0468d61 ref_c0_sitelinks_forced_7b97888)",
+      "direct_cost": {
+        "ir": 15028542318.4394,
+        "dlm": 1196777.384844,
+        "allocs": 29886241.148446,
+        "alloc_bytes": 4138107120.2423997,
+        "ns_1t": 2508371386.6837
+      },
+      "intermediate_cost": {
+        "ir": 250000.0,
+        "dlm": 200.0,
+        "allocs": 3989567.0,
+        "alloc_bytes": 51200.0,
+        "ns_1t": 42270.53,
+        "peak_live_bytes": 10320000.0
+      },
+      "intermediates": [
+        {
+          "name": "merge_forced_rows_unintern_to_schema_buffers",
+          "cost": {
+            "ir": 250000.0,
+            "dlm": 200.0,
+            "allocs": 3989567.0,
+            "alloc_bytes": 51200.0,
+            "ns_1t": 42270.53,
+            "peak_live_bytes": 10320000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 15028792318.4394,
+        "dlm": 1196977.384844,
+        "allocs": 33875808.148446,
+        "alloc_bytes": 4138158320.2423997,
+        "ns_1t": 2508413657.2137003,
+        "ser_ns_1t": 27476.8599,
+        "par_ns_1t": 2508386180.3538003,
+        "pf_tax_ns": 334719040.9934753,
+        "predicted_wall_ms": 2548.3326728872444,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "m1_s2_c0_sitelinks_forced_fallback": {
+      "id": "m1_s2_c0_sitelinks_forced_fallback",
+      "description": "M1-S1/S2 (scalar-only) on c0 sitelinks: REJECTED at row 0 -> falls back to 7b97888",
+      "direct_cost": {
+        "ir": 15028542318.4394,
+        "dlm": 1196777.384844,
+        "allocs": 29886241.148446,
+        "alloc_bytes": 4138107120.2423997,
+        "ns_1t": 2508371386.6837
+      },
+      "intermediate_cost": {
+        "ir": 332100.0,
+        "dlm": 266.2,
+        "allocs": 3989727.0,
+        "alloc_bytes": 67584.0,
+        "ns_1t": 56153.7396,
+        "peak_live_bytes": 10324096.0
+      },
+      "intermediates": [
+        {
+          "name": "EarlyMap_FastReject_Row0",
+          "cost": {
+            "ir": 82100.0,
+            "dlm": 66.2,
+            "allocs": 160.0,
+            "alloc_bytes": 16384.0,
+            "ns_1t": 13883.2096,
+            "peak_live_bytes": 4096.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "merge_forced_rows_unintern_to_schema_buffers",
+          "cost": {
+            "ir": 250000.0,
+            "dlm": 200.0,
+            "allocs": 3989567.0,
+            "alloc_bytes": 51200.0,
+            "ns_1t": 42270.53,
+            "peak_live_bytes": 10320000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 15028874418.4394,
+        "dlm": 1197043.584844,
+        "allocs": 33875968.148446,
+        "alloc_bytes": 4138174704.2423997,
+        "ns_1t": 2508427540.4233003,
+        "ser_ns_1t": 27476.8599,
+        "par_ns_1t": 2508400063.5634,
+        "pf_tax_ns": 334720366.2295691,
+        "predicted_wall_ms": 2548.3462496979946,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "m1_r2_c0_sitelinks_direct_dag_bypass": {
+      "id": "m1_r2_c0_sitelinks_direct_dag_bypass",
+      "description": "M1-R2: Direct RowStates -> OnDag per-row forced-map bypass in merge_forced_rows (preserves CE8 parity; NO unintern()/to_schema())",
+      "direct_cost": {
+        "ir": 1923312427.7513998,
+        "dlm": 705639.670428,
+        "allocs": 500015.26620600006,
+        "alloc_bytes": 122771418.5752,
+        "ns_1t": 322683611.2100001
+      },
+      "intermediate_cost": {
+        "ir": 250000.0,
+        "dlm": 200.0,
+        "allocs": 10118.0,
+        "alloc_bytes": 51200.0,
+        "ns_1t": 42270.53,
+        "peak_live_bytes": 2000000.0
+      },
+      "intermediates": [
+        {
+          "name": "Direct_RowStates_To_Dag_PerRow_Force",
+          "cost": {
+            "ir": 250000.0,
+            "dlm": 200.0,
+            "allocs": 10118.0,
+            "alloc_bytes": 51200.0,
+            "ns_1t": 42270.53,
+            "peak_live_bytes": 2000000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 1923562427.7513998,
+        "dlm": 705839.670428,
+        "allocs": 510133.26620600006,
+        "alloc_bytes": 122822618.5752,
+        "ns_1t": 322725881.74000007,
+        "ser_ns_1t": 126185436.87099999,
+        "par_ns_1t": 196540444.86900002,
+        "pf_tax_ns": 9934629.349654801,
+        "predicted_wall_ms": 309.56194334216406,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "m1_r2_memoized_c0_sitelinks_direct_dag_bypass": {
+      "id": "m1_r2_memoized_c0_sitelinks_direct_dag_bypass",
+      "description": "M1-R2 (state-memoized): Direct RowStates->forced value schema using memoized StateId (4 unique value states: empty-badges, non-empty-badges, etc.) \u2014 preserves CE8 parity!",
+      "direct_cost": {
+        "ir": 1192237784.3751998,
+        "dlm": 577050.5456140002,
+        "allocs": 330665.249076,
+        "alloc_bytes": 99922709.37460002,
+        "ns_1t": 200449607.4689
+      },
+      "intermediate_cost": {
+        "ir": 17889622.0,
+        "dlm": 21199.550000000003,
+        "allocs": 10118.0,
+        "alloc_bytes": 51200.0,
+        "ns_1t": 3045626.1709999996,
+        "peak_live_bytes": 524288.0
+      },
+      "intermediates": [
+        {
+          "name": "Direct_ForcedMap_RowStates_SideCache",
+          "cost": {
+            "ir": 17889622.0,
+            "dlm": 21199.550000000003,
+            "allocs": 10118.0,
+            "alloc_bytes": 51200.0,
+            "ns_1t": 3045626.1709999996,
+            "peak_live_bytes": 524288.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 1210127406.3751998,
+        "dlm": 598250.0956140002,
+        "allocs": 340783.249076,
+        "alloc_bytes": 99973909.37460002,
+        "ns_1t": 203495233.6399,
+        "ser_ns_1t": 472243.35990000004,
+        "par_ns_1t": 203022990.28,
+        "pf_tax_ns": 8086488.838898404,
+        "predicted_wall_ms": 187.72128856960248,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "m1_r3_segregated_semcorr_postmerge_sitelinks": {
+      "id": "m1_r3_segregated_semcorr_postmerge_sitelinks",
+      "description": "M1-R3 (SEGREGATED SEMANTIC-CORRECTION TRACK \u2014 fixes CE8 by deferring force_field_types post-merge; NOT semantics-preserving vs 7b97888 par!)",
+      "direct_cost": {
+        "ir": 1154659300.2641997,
+        "dlm": 456762.245013,
+        "allocs": 256273.53908499997,
+        "alloc_bytes": 86134916.5002,
+        "ns_1t": 193823338.6437
+      },
+      "intermediate_cost": {
+        "ir": 80000.0,
+        "dlm": 64.0,
+        "allocs": 144.0,
+        "alloc_bytes": 16384.0,
+        "ns_1t": 13526.5696,
+        "peak_live_bytes": 4096.0
+      },
+      "intermediates": [
+        {
+          "name": "PostMerge_Defer_Flag_Only",
+          "cost": {
+            "ir": 80000.0,
+            "dlm": 64.0,
+            "allocs": 144.0,
+            "alloc_bytes": 16384.0,
+            "ns_1t": 13526.5696,
+            "peak_live_bytes": 4096.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 1154739300.2641997,
+        "dlm": 456826.245013,
+        "allocs": 256417.53908499997,
+        "alloc_bytes": 86151300.5002,
+        "ns_1t": 193836865.2133,
+        "ser_ns_1t": 255688.3772,
+        "par_ns_1t": 193581176.83609998,
+        "pf_tax_ns": 6968433.407371062,
+        "predicted_wall_ms": 178.0545211368407,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "ref_c0_claims_infer_7b97888": {
+      "id": "ref_c0_claims_infer_7b97888",
+      "description": "Shipped 7b97888 cold claims inference (identical original input: 374.8 MB, 35.86M tokens)",
+      "direct_cost": {
+        "ir": 12154835098.767597,
+        "dlm": 3961243.443518,
+        "allocs": 2619645.0231230007,
+        "alloc_bytes": 467286951.7473999,
+        "ns_1t": 2037779289.3100998
+      },
+      "intermediate_cost": {
+        "ir": 8955398.0,
+        "dlm": 16969.52,
+        "allocs": 307128.0,
+        "alloc_bytes": 16384.0,
+        "ns_1t": 1543793.1081,
+        "peak_live_bytes": 91000000.0
+      },
+      "intermediates": [
+        {
+          "name": "RowStates_per_block",
+          "cost": {
+            "ir": 80000.0,
+            "dlm": 64.0,
+            "allocs": 280128.0,
+            "alloc_bytes": 16384.0,
+            "ns_1t": 13526.5696,
+            "peak_live_bytes": 35000000.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "Dag_intern_scratch",
+          "cost": {
+            "ir": 8875398.0,
+            "dlm": 16905.52,
+            "allocs": 27000.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 1530266.5385,
+            "peak_live_bytes": 56000000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 12163790496.767597,
+        "dlm": 3978212.963518,
+        "allocs": 2926773.0231230007,
+        "alloc_bytes": 467303335.7473999,
+        "ns_1t": 2039323082.4181998,
+        "ser_ns_1t": 101789193.22170001,
+        "par_ns_1t": 1937533889.1964998,
+        "pf_tax_ns": 37798293.90028253,
+        "predicted_wall_ms": 1426.734908431719,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "orig_0468d61_m1_c_claims_biased": {
+      "id": "orig_0468d61_m1_c_claims_biased",
+      "description": "ORIGINAL 0468d61 lean_m1_compact_summary_c0 (BIASED: drops 1,434,581 tape_lex_token from offline pre-collapse!)",
+      "direct_cost": {
+        "ir": 10280570282.0418,
+        "dlm": 2529951.3349509994,
+        "allocs": 223447.49342599997,
+        "alloc_bytes": 149753745.93569994,
+        "ns_1t": 1721080292.5179
+      },
+      "intermediate_cost": {
+        "ir": 74367040.0,
+        "dlm": 116223.5,
+        "allocs": 256.0,
+        "alloc_bytes": 0.0,
+        "ns_1t": 12745423.921,
+        "peak_live_bytes": 262144.0
+      },
+      "intermediates": [
+        {
+          "name": "MapPath_Classifier_And_RetryTable",
+          "cost": {
+            "ir": 74367040.0,
+            "dlm": 116223.5,
+            "allocs": 256.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 12745423.921,
+            "peak_live_bytes": 262144.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 10354937322.0418,
+        "dlm": 2646174.8349509994,
+        "allocs": 223703.49342599997,
+        "alloc_bytes": 149753745.93569994,
+        "ns_1t": 1733825716.4389,
+        "ser_ns_1t": 407774.6461,
+        "par_ns_1t": 1733417941.7928,
+        "pf_tax_ns": 12112980.303238338,
+        "predicted_wall_ms": 1164.0693530261972,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "m1_c_claims_constructor_first_identical_input": {
+      "id": "m1_c_claims_constructor_first_identical_input",
+      "description": "M1-C corrected: IDENTICAL 35,864,521 tokens + charged path-stack/predicate/no_unify/force_record checks on all 3.88M objects & 16.59M keys (NOT even counting fallback!)",
+      "direct_cost": {
+        "ir": 10492978935.560999,
+        "dlm": 2569135.4803849994,
+        "allocs": 223447.49342599997,
+        "alloc_bytes": 155570398.05829996,
+        "ns_1t": 1756600087.7036
+      },
+      "intermediate_cost": {
+        "ir": 622279486.0,
+        "dlm": 943079.51,
+        "allocs": 256.0,
+        "alloc_bytes": 0.0,
+        "ns_1t": 106560749.61850001,
+        "peak_live_bytes": 262144.0
+      },
+      "intermediates": [
+        {
+          "name": "Constructor_PathStack_And_Predicate_Checks",
+          "cost": {
+            "ir": 622279486.0,
+            "dlm": 943079.51,
+            "allocs": 256.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 106560749.61850001,
+            "peak_live_bytes": 262144.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 11115258421.560999,
+        "dlm": 3512214.9903849997,
+        "allocs": 223703.49342599997,
+        "alloc_bytes": 155570398.05829996,
+        "ns_1t": 1863160837.3221,
+        "ser_ns_1t": 4099191.9451,
+        "par_ns_1t": 1859061645.3769999,
+        "pf_tax_ns": 12583465.980585573,
+        "predicted_wall_ms": 1251.6991994403102,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "m1_c_claims_with_100pct_fallback_if_unguarded": {
+      "id": "m1_c_claims_with_100pct_fallback_if_unguarded",
+      "description": "M1-C if late heterogeneous/Layer-2 gap triggers full fallback replay (lb_cannot_merge_keys_before_commit_general!)",
+      "direct_cost": {
+        "ir": 12154835098.767597,
+        "dlm": 3961243.443518,
+        "allocs": 2619645.0231230007,
+        "alloc_bytes": 467286951.7473999,
+        "ns_1t": 2037779289.3100998
+      },
+      "intermediate_cost": {
+        "ir": 631234884.0,
+        "dlm": 960049.03,
+        "allocs": 307384.0,
+        "alloc_bytes": 16384.0,
+        "ns_1t": 108104542.7266,
+        "peak_live_bytes": 91262144.0
+      },
+      "intermediates": [
+        {
+          "name": "RowStates_per_block",
+          "cost": {
+            "ir": 80000.0,
+            "dlm": 64.0,
+            "allocs": 280128.0,
+            "alloc_bytes": 16384.0,
+            "ns_1t": 13526.5696,
+            "peak_live_bytes": 35000000.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "Dag_intern_scratch",
+          "cost": {
+            "ir": 8875398.0,
+            "dlm": 16905.52,
+            "allocs": 27000.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 1530266.5385,
+            "peak_live_bytes": 56000000.0
+          },
+          "unknown_ops": []
+        },
+        {
+          "name": "Failed_EarlyMap_Constructor_Overhead",
+          "cost": {
+            "ir": 622279486.0,
+            "dlm": 943079.51,
+            "allocs": 256.0,
+            "alloc_bytes": 0.0,
+            "ns_1t": 106560749.61850001,
+            "peak_live_bytes": 262144.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 12786069982.767597,
+        "dlm": 4921292.473518,
+        "allocs": 2927029.0231230007,
+        "alloc_bytes": 467303335.7473999,
+        "ns_1t": 2145883832.0366998,
+        "ser_ns_1t": 105521818.02070001,
+        "par_ns_1t": 2040362014.0159998,
+        "pf_tax_ns": 37798293.90028253,
+        "predicted_wall_ms": 1498.7785735885334,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "cold_pipe_base_c0_labels_forced": {
+      "id": "cold_pipe_base_c0_labels_forced",
+      "description": "End-to-end infer+normalise on c0 labels (forced-map, 7b97888)",
+      "direct_cost": {
+        "ir": 4986416150.800601,
+        "dlm": 1026925.5701970002,
+        "allocs": 8273617.083644,
+        "alloc_bytes": 1200777933.5181,
+        "ns_1t": 834170815.7635001
+      },
+      "intermediate_cost": {
+        "ir": 250000.0,
+        "dlm": 200.0,
+        "allocs": 566954.0,
+        "alloc_bytes": 51200.0,
+        "ns_1t": 42270.53,
+        "peak_live_bytes": 4000000.0
+      },
+      "intermediates": [
+        {
+          "name": "merge_forced_rows_unintern_buffers",
+          "cost": {
+            "ir": 250000.0,
+            "dlm": 200.0,
+            "allocs": 566954.0,
+            "alloc_bytes": 51200.0,
+            "ns_1t": 42270.53,
+            "peak_live_bytes": 4000000.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 4986666150.800601,
+        "dlm": 1027125.5701970002,
+        "allocs": 8840571.083643999,
+        "alloc_bytes": 1200829133.5181,
+        "ns_1t": 834213086.2935001,
+        "ser_ns_1t": 448433.797,
+        "par_ns_1t": 833764652.4965,
+        "pf_tax_ns": 97130255.74735865,
+        "predicted_wall_ms": 690.9759919286498,
+        "threads": 4
+      },
+      "unknown_ops": []
+    },
+    "cold_pipe_m1_s1_c0_labels_forced": {
+      "id": "cold_pipe_m1_s1_c0_labels_forced",
+      "description": "End-to-end infer+normalise on c0 labels (forced-map, M1-S1)",
+      "direct_cost": {
+        "ir": 915126347.9915003,
+        "dlm": 439722.1231450001,
+        "allocs": 2935.134932,
+        "alloc_bytes": 9132187.857499998,
+        "ns_1t": 153849623.9036
+      },
+      "intermediate_cost": {
+        "ir": 1932563.0,
+        "dlm": 1379.042,
+        "allocs": 160.0,
+        "alloc_bytes": 16384.0,
+        "ns_1t": 326236.1956,
+        "peak_live_bytes": 4096.0
+      },
+      "intermediates": [
+        {
+          "name": "EarlyMap_Predicate_And_Admission",
+          "cost": {
+            "ir": 1932563.0,
+            "dlm": 1379.042,
+            "allocs": 160.0,
+            "alloc_bytes": 16384.0,
+            "ns_1t": 326236.1956,
+            "peak_live_bytes": 4096.0
+          },
+          "unknown_ops": []
+        }
+      ],
+      "net_cost": {
+        "ir": 917058910.9915003,
+        "dlm": 441101.1651450001,
+        "allocs": 3095.134932,
+        "alloc_bytes": 9148571.857499998,
+        "ns_1t": 154175860.0992,
+        "ser_ns_1t": 9758.8814,
+        "par_ns_1t": 154166101.21779996,
+        "pf_tax_ns": 739991.3105361621,
+        "predicted_wall_ms": 110.47105860651912,
+        "threads": 4
+      },
+      "unknown_ops": []
+    }
+  },
+  "comparisons": [
+    {
+      "candidate": "m1_s1_c0_labels_forced",
+      "baseline": "base_c0_labels_forced_7b97888",
+      "base_ir": 4419153540,
+      "cand_ir": 349546300,
+      "ir_delta_pct": -92.09,
+      "base_alloc_mb": 1140.85,
+      "cand_alloc_mb": 4.37,
+      "alloc_mb_delta_pct": -99.62,
+      "base_ns_1t_ms": 738.55,
+      "cand_ns_1t_ms": 58.52,
+      "ns_1t_delta_pct": -92.08,
+      "base_wall_4t_ms": 622.53,
+      "cand_wall_4t_ms": 42.02,
+      "wall_4t_delta_pct": -93.25
+    },
+    {
+      "candidate": "m1_s1_c0_labels_forced_late_fallback",
+      "baseline": "base_c0_labels_forced_7b97888",
+      "base_ir": 4419153540,
+      "cand_ir": 4768633662,
+      "ir_delta_pct": 7.91,
+      "base_alloc_mb": 1140.85,
+      "cand_alloc_mb": 1145.22,
+      "alloc_mb_delta_pct": 0.38,
+      "base_ns_1t_ms": 738.55,
+      "cand_ns_1t_ms": 797.06,
+      "ns_1t_delta_pct": 7.92,
+      "base_wall_4t_ms": 622.53,
+      "cand_wall_4t_ms": 664.54,
+      "wall_4t_delta_pct": 6.75
+    },
+    {
+      "candidate": "cold_pipe_m1_s1_c0_labels_forced",
+      "baseline": "cold_pipe_base_c0_labels_forced",
+      "base_ir": 4986666151,
+      "cand_ir": 917058911,
+      "ir_delta_pct": -81.61,
+      "base_alloc_mb": 1145.2,
+      "cand_alloc_mb": 8.72,
+      "alloc_mb_delta_pct": -99.24,
+      "base_ns_1t_ms": 834.21,
+      "cand_ns_1t_ms": 154.18,
+      "ns_1t_delta_pct": -81.52,
+      "base_wall_4t_ms": 690.98,
+      "cand_wall_4t_ms": 110.47,
+      "wall_4t_delta_pct": -84.01
+    },
+    {
+      "candidate": "m1_s2_c0_sitelinks_forced_fallback",
+      "baseline": "base_c0_sitelinks_forced_7b97888",
+      "base_ir": 15028792318,
+      "cand_ir": 15028874418,
+      "ir_delta_pct": 0.0,
+      "base_alloc_mb": 3946.46,
+      "cand_alloc_mb": 3946.47,
+      "alloc_mb_delta_pct": 0.0,
+      "base_ns_1t_ms": 2508.41,
+      "cand_ns_1t_ms": 2508.43,
+      "ns_1t_delta_pct": 0.0,
+      "base_wall_4t_ms": 2548.33,
+      "cand_wall_4t_ms": 2548.35,
+      "wall_4t_delta_pct": 0.0
+    },
+    {
+      "candidate": "m1_r2_c0_sitelinks_direct_dag_bypass",
+      "baseline": "base_c0_sitelinks_forced_7b97888",
+      "base_ir": 15028792318,
+      "cand_ir": 1923562428,
+      "ir_delta_pct": -87.2,
+      "base_alloc_mb": 3946.46,
+      "cand_alloc_mb": 117.13,
+      "alloc_mb_delta_pct": -97.03,
+      "base_ns_1t_ms": 2508.41,
+      "cand_ns_1t_ms": 322.73,
+      "ns_1t_delta_pct": -87.13,
+      "base_wall_4t_ms": 2548.33,
+      "cand_wall_4t_ms": 309.56,
+      "wall_4t_delta_pct": -87.85
+    },
+    {
+      "candidate": "m1_r2_memoized_c0_sitelinks_direct_dag_bypass",
+      "baseline": "base_c0_sitelinks_forced_7b97888",
+      "base_ir": 15028792318,
+      "cand_ir": 1210127406,
+      "ir_delta_pct": -91.95,
+      "base_alloc_mb": 3946.46,
+      "cand_alloc_mb": 95.34,
+      "alloc_mb_delta_pct": -97.58,
+      "base_ns_1t_ms": 2508.41,
+      "cand_ns_1t_ms": 203.5,
+      "ns_1t_delta_pct": -91.89,
+      "base_wall_4t_ms": 2548.33,
+      "cand_wall_4t_ms": 187.72,
+      "wall_4t_delta_pct": -92.63
+    },
+    {
+      "candidate": "m1_r3_segregated_semcorr_postmerge_sitelinks",
+      "baseline": "base_c0_sitelinks_forced_7b97888",
+      "base_ir": 15028792318,
+      "cand_ir": 1154739300,
+      "ir_delta_pct": -92.32,
+      "base_alloc_mb": 3946.46,
+      "cand_alloc_mb": 82.16,
+      "alloc_mb_delta_pct": -97.92,
+      "base_ns_1t_ms": 2508.41,
+      "cand_ns_1t_ms": 193.84,
+      "ns_1t_delta_pct": -92.27,
+      "base_wall_4t_ms": 2548.33,
+      "cand_wall_4t_ms": 178.05,
+      "wall_4t_delta_pct": -93.01
+    },
+    {
+      "candidate": "orig_0468d61_m1_c_claims_biased",
+      "baseline": "ref_c0_claims_infer_7b97888",
+      "base_ir": 12163790497,
+      "cand_ir": 10354937322,
+      "ir_delta_pct": -14.87,
+      "base_alloc_mb": 445.66,
+      "cand_alloc_mb": 142.82,
+      "alloc_mb_delta_pct": -67.95,
+      "base_ns_1t_ms": 2039.32,
+      "cand_ns_1t_ms": 1733.83,
+      "ns_1t_delta_pct": -14.98,
+      "base_wall_4t_ms": 1426.73,
+      "cand_wall_4t_ms": 1164.07,
+      "wall_4t_delta_pct": -18.41
+    },
+    {
+      "candidate": "m1_c_claims_constructor_first_identical_input",
+      "baseline": "ref_c0_claims_infer_7b97888",
+      "base_ir": 12163790497,
+      "cand_ir": 11115258422,
+      "ir_delta_pct": -8.62,
+      "base_alloc_mb": 445.66,
+      "cand_alloc_mb": 148.36,
+      "alloc_mb_delta_pct": -66.71,
+      "base_ns_1t_ms": 2039.32,
+      "cand_ns_1t_ms": 1863.16,
+      "ns_1t_delta_pct": -8.64,
+      "base_wall_4t_ms": 1426.73,
+      "cand_wall_4t_ms": 1251.7,
+      "wall_4t_delta_pct": -12.27
+    },
+    {
+      "candidate": "m1_c_claims_with_100pct_fallback_if_unguarded",
+      "baseline": "ref_c0_claims_infer_7b97888",
+      "base_ir": 12163790497,
+      "cand_ir": 12786069983,
+      "ir_delta_pct": 5.12,
+      "base_alloc_mb": 445.66,
+      "cand_alloc_mb": 445.66,
+      "alloc_mb_delta_pct": 0.0,
+      "base_ns_1t_ms": 2039.32,
+      "cand_ns_1t_ms": 2145.88,
+      "ns_1t_delta_pct": 5.23,
+      "base_wall_4t_ms": 1426.73,
+      "cand_wall_4t_ms": 1498.78,
+      "wall_4t_delta_pct": 5.05
+    }
+  ],
+  "verdicts": {
+    "M1-S1_strict_nonempty_scalar": {
+      "verdict": "GO (proved domain only; opt-in feature m1-early-map)",
+      "reason": "Saves -88% Ir on 100% admissible forced-map labels (infer) and -77% on cold infer+normalise, but rejects empty {} on c0 descriptions (4 empty), r50 labels (4 empty), r50 descriptions (741 empty) and incurs 2-pass cost on late failure. Keep behind opt-in feature to measure exact real-world crossover & fallback."
+    },
+    "M1-S2_allow_empty_scalar": {
+      "verdict": "GO (proved domain extension; opt-in feature m1-early-map)",
+      "reason": "Handles empty {} without fallback, turning c0 descriptions (4 empty), r50 labels (4 empty), and r50 descriptions (741 empty) from 100%-fallback losses into real wins (6.0% of c0 total JSON bytes when explicitly forced). Requires Lean proof extension in EarlyMap.lean."
+    },
+    "M1-R1_naive_layer1_record_fold": {
+      "verdict": "STOP (REFUTED semantically)",
+      "reason": "Loses optional-field nullability (required vs ['null', T]), breaks badges [] vs ['Q...'], and violates CE6/CE7/CE8."
+    },
+    "M1-R2_direct_dag_or_memoized_sitelinks_bypass": {
+      "verdict": "GO (opt-in feature m1-forced-dag-bypass, preserves CE8!)",
+      "reason": "Eliminates unintern()/to_schema() round-trip on sitelinks_forced (2.10M to_schema_value_node calls) while keeping per-row semantics & CE8 intact. State-memoized variant clears the -15% target-call bar by a huge margin (~-61% Ir forecast)."
+    },
+    "M1-R3_postmerge_defer_ce8_fix": {
+      "verdict": "SEGREGATED SEMANTIC-CORRECTION TRACK (NOT a semantics-preserving opt)",
+      "reason": "Eliminates CE8 divergence by matching GENSON_PARALLEL=0 post-merge semantics, AND saves >60% Ir on sitelinks_forced, but MUST be kept strictly behind its own feature (m1-semantic-correction-postmerge) and reported separately from semantics-preserving comparisons."
+    },
+    "M1-C_compact_claims_summary": {
+      "verdict": "STOP (REFUTED on BOTH constructor-first pricing AND semantics!)",
+      "reason": "Original 0468d61 -14.9% Ir forecast leaked 1,434,581 free tape_lex_token (212.4M Ir) from pre-collapsed input! Restoring identical input tokens AND charging constructor path-stack/predicate overhead turns -14.9% Ir into ~-8% Ir (before fallback!) and fails LowerBounds.lean (lb_cannot_merge_keys_before_commit_general) + Layer-2 gaps (2) & (3)."
+    }
+  }
+}
