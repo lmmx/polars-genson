@@ -1,0 +1,20 @@
+[package]
+name = "semantics_check"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[profile.dev]
+panic = "unwind"
+
+[profile.release]
+panic = "unwind"
+opt-level = 2
+codegen-units = 16
+
+[dependencies]
+genson-core = { path = "../../genson-core", features = ["parquet", "avro"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["preserve_order"] }
+xxhash-rust = { version = "0.8.15", features = ["xxh64"] }
