@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "baselines": {
+    "master": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+    "perf_archaeology": "5d32c9ab970462992be551eefe953068c4bda643"
+  },
+  "lean_source": "lean/Genson/CostVocab.lean",
+  "rust_source": "research/semantics_check/src/cost_vocab.rs",
+  "work_metrics_fields": [
+    "docs",
+    "non_empty_docs",
+    "unique_row_summaries",
+    "leaf_constructions",
+    "tree_merges",
+    "prop_lookups",
+    "prop_inserts",
+    "req_intersections",
+    "num_widens",
+    "list_merges",
+    "map_candidates",
+    "unifications",
+    "scalar_promotions",
+    "output_nodes"
+  ],
+  "proved_cost_identities": [
+    "Genson.Cost.evalCost_additive",
+    "Genson.Cost.tracedCombine_result_eq",
+    "Genson.Cost.tracedTreeReduce_result_eq",
+    "Genson.Cost.tracedTreeReduce_merges_eq",
+    "Genson.Cost.tracedDedupReduce_result_eq",
+    "Genson.Cost.tracedDedupReduce_merges_le"
+  ],
+  "stages": [
+    {
+      "stage": "validation",
+      "description": "UTF-8 validation, JSON syntax validation, NDJSON splitting, and root wrapping.",
+      "ops": [
+        "utf8Check",
+        "jsonValidate",
+        "ndjsonSplit",
+        "wrapRoot"
+      ]
+    },
+    {
+      "stage": "keyDiscovery",
+      "description": "Object key scanning, unescaping, interning, lookup/insert, and duplicate-key merge.",
+      "ops": [
+        "scanKey",
+        "unescapeKey",
+        "internKey",
+        "keyLookup",
+        "keyInsert",
+        "dupKeyMerge"
+      ]
+    },
+    {
+      "stage": "summaryConstruction",
+      "description": "Scalar/numeric classification, singleton state construction, hash-consing, and row deduplication lookup.",
+      "ops": [
+        "classifyScalar",
+        "classifyInt64VsFloat",
+        "initEmpty",
+        "singletonObj",
+        "singletonArr",
+        "hashConsState",
+        "dedupRowLookup"
+      ]
+    },
+    {
+      "stage": "merge",
+      "description": "Scalar flag join, compound-tag order band merge, required intersection, property merge, list merge, absorbed skip, and binary reduction step.",
+      "ops": [
+        "mergeScalars",
+        "mergeCompoundOrder",
+        "mergeReqIntersect",
+        "mergeObjProps",
+        "mergeListItems",
+        "skipAbsorbed",
+        "treeMergeStep"
+      ]
+    },
+    {
+      "stage": "finalization",
+      "description": "Base schema emission, forced-map preprocessing, map/record classification, homogeneity check, record/field unification, scalar promotion, union reordering, and Avro fixup.",
+      "ops": [
+        "emitBaseSchema",
+        "preprocessForcedMaps",
+        "classifyMapVsRecord",
+        "checkHomogeneity",
+        "unifyRecords",
+        "unifyFields",
+        "promoteScalar",
+        "reorderUnions",
+        "avroEmptyFixup"
+      ]
+    },
+    {
+      "stage": "normalization",
+      "description": "Row parsing, promoted scalar routing, absent-vs-null filling, scalar coercion, map encoding, and field pruning.",
+      "ops": [
+        "normParseRow",
+        "normRoutePromoted",
+        "normFillAbsentVsNull",
+        "normCoerceScalar",
+        "normEncodeMap",
+        "normPruneField"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "op": "utf8Check",
+      "stage": "validation",
+      "input_type": "&[u8]",
+      "output_type": "Result<&str, Utf8Error>",
+      "invariant_and_counterexample_ref": "Pre-algebraic framing boundary; preserved verbatim before Summary.ofVal."
+    },
+    {
+      "op": "jsonValidate",
+      "stage": "validation",
+      "input_type": "&str",
+      "output_type": "Result<(), JsonError>",
+      "invariant_and_counterexample_ref": "Pre-algebraic framing boundary; preserved verbatim before Summary.ofVal."
+    },
+    {
+      "op": "ndjsonSplit",
+      "stage": "validation",
+      "input_type": "&str",
+      "output_type": "Iterator<&str>",
+      "invariant_and_counterexample_ref": "Pre-algebraic framing boundary; preserved verbatim before Summary.ofVal."
+    },
+    {
+      "op": "wrapRoot",
+      "stage": "validation",
+      "input_type": "(&str, &str)",
+      "output_type": "Vec<u8>",
+      "invariant_and_counterexample_ref": "Pre-algebraic framing boundary; preserved verbatim before Summary.ofVal."
+    },
+    {
+      "op": "scanKey",
+      "stage": "keyDiscovery",
+      "input_type": "&[u8]",
+      "output_type": "RawKeySlice",
+      "invariant_and_counterexample_ref": "Key identity must preserve exact decoded UTF-8 string equality (Summary.WF)."
+    },
+    {
+      "op": "unescapeKey",
+      "stage": "keyDiscovery",
+      "input_type": "RawKeySlice",
+      "output_type": "String",
+      "invariant_and_counterexample_ref": "Key identity must preserve exact decoded UTF-8 string equality (Summary.WF)."
+    },
+    {
+      "op": "internKey",
+      "stage": "keyDiscovery",
+      "input_type": "&str",
+      "output_type": "KeyId",
+      "invariant_and_counterexample_ref": "Key identity must preserve exact decoded UTF-8 string equality (Summary.WF)."
+    },
+    {
+      "op": "keyLookup",
+      "stage": "keyDiscovery",
+      "input_type": "(&PropList, KeyId)",
+      "output_type": "Option<usize>",
+      "invariant_and_counterexample_ref": "mergeKeys_assoc, mergeKeys_left_regular, PropList.merge_assoc; forbids dropping duplicate keys (ce_dup_keys)."
+    },
+    {
+      "op": "keyInsert",
+      "stage": "keyDiscovery",
+      "input_type": "(&mut PropList, KeyId, Summary)",
+      "output_type": "()",
+      "invariant_and_counterexample_ref": "mergeKeys_assoc, mergeKeys_left_regular, PropList.merge_assoc; forbids dropping duplicate keys (ce_dup_keys)."
+    },
+    {
+      "op": "dupKeyMerge",
+      "stage": "keyDiscovery",
+      "input_type": "(&mut Summary, Summary)",
+      "output_type": "()",
+      "invariant_and_counterexample_ref": "mergeKeys_assoc, mergeKeys_left_regular, PropList.merge_assoc; forbids dropping duplicate keys (ce_dup_keys)."
+    },
+    {
+      "op": "classifyScalar",
+      "stage": "summaryConstruction",
+      "input_type": "&JVal",
+      "output_type": "ScalarTag",
+      "invariant_and_counterexample_ref": "NumKind.join_assoc/comm/idem; lb_must_keep_num_kind forbids collapsing int and float."
+    },
+    {
+      "op": "classifyInt64VsFloat",
+      "stage": "summaryConstruction",
+      "input_type": "RawNumSlice",
+      "output_type": "NumKind",
+      "invariant_and_counterexample_ref": "NumKind.join_assoc/comm/idem; lb_must_keep_num_kind forbids collapsing int and float."
+    },
+    {
+      "op": "initEmpty",
+      "stage": "summaryConstruction",
+      "input_type": "()",
+      "output_type": "Summary",
+      "invariant_and_counterexample_ref": "Summary.combine_empty_left, Summary.combine_empty_right."
+    },
+    {
+      "op": "singletonObj",
+      "stage": "summaryConstruction",
+      "input_type": "(PropList, SortedKeys)",
+      "output_type": "Summary",
+      "invariant_and_counterexample_ref": "Summary.wf_ofVal_all; lb_must_keep_compound_order, lb_must_keep_req."
+    },
+    {
+      "op": "singletonArr",
+      "stage": "summaryConstruction",
+      "input_type": "Summary",
+      "output_type": "Summary",
+      "invariant_and_counterexample_ref": "Summary.wf_ofVal_all; lb_must_keep_compound_order, lb_must_keep_req."
+    },
+    {
+      "op": "hashConsState",
+      "stage": "summaryConstruction",
+      "input_type": "&Summary",
+      "output_type": "u64",
+      "invariant_and_counterexample_ref": "Summary.fold_dedupBySummary_eq, tracedDedupReduce_merges_le; ce_drop_first_not_equal forbids drop-first."
+    },
+    {
+      "op": "dedupRowLookup",
+      "stage": "summaryConstruction",
+      "input_type": "(&mut HashSet<Summary>, &Summary)",
+      "output_type": "bool",
+      "invariant_and_counterexample_ref": "Summary.fold_dedupBySummary_eq, tracedDedupReduce_merges_le; ce_drop_first_not_equal forbids drop-first."
+    },
+    {
+      "op": "mergeScalars",
+      "stage": "merge",
+      "input_type": "(&Summary, &Summary)",
+      "output_type": "ScalarFlags",
+      "invariant_and_counterexample_ref": "optNumJoin_assoc/comm/idem, Bool.or associativity."
+    },
+    {
+      "op": "mergeCompoundOrder",
+      "stage": "merge",
+      "input_type": "(&[CompoundTag], &[CompoundTag])",
+      "output_type": "Vec<CompoundTag>",
+      "invariant_and_counterexample_ref": "mergeKeys_assoc, mergeKeys_idem, mergeKeys_left_regular, mergeKeys_not_comm (ce_absorb_not_assoc_schema_order)."
+    },
+    {
+      "op": "mergeReqIntersect",
+      "stage": "merge",
+      "input_type": "(&[String], &[String])",
+      "output_type": "Vec<String>",
+      "invariant_and_counterexample_ref": "SortedLT reqInter semilattice; ce_addBuilder_auto_non_assoc_and_unsound, ce_legacy_required_unsound_5d32c9ab."
+    },
+    {
+      "op": "mergeObjProps",
+      "stage": "merge",
+      "input_type": "(&PropList, &PropList)",
+      "output_type": "PropList",
+      "invariant_and_counterexample_ref": "PropList.merge preserves first-seen key order and merges overlapping keys recursively."
+    },
+    {
+      "op": "mergeListItems",
+      "stage": "merge",
+      "input_type": "(&Summary, &Summary)",
+      "output_type": "Summary",
+      "invariant_and_counterexample_ref": "ArrOpt.combine is homomorphic over Summary.combine."
+    },
+    {
+      "op": "skipAbsorbed",
+      "stage": "merge",
+      "input_type": "(&Summary, &Summary)",
+      "output_type": "bool",
+      "invariant_and_counterexample_ref": "Sound only when RHS is dominated by LHS (Summary.combine_idem, Summary.combine_left_regular)."
+    },
+    {
+      "op": "treeMergeStep",
+      "stage": "merge",
+      "input_type": "(Summary, Summary)",
+      "output_type": "Summary",
+      "invariant_and_counterexample_ref": "Summary.treeReduce_eq_fold, tracedTreeReduce_merges_eq (exact k - 1 merges)."
+    },
+    {
+      "op": "emitBaseSchema",
+      "stage": "finalization",
+      "input_type": "&Summary",
+      "output_type": "JSchema",
+      "invariant_and_counterexample_ref": "toBaseSchema_fold_eq_shippedSeq (exact structural simulation of shippedSeqBuild)."
+    },
+    {
+      "op": "preprocessForcedMaps",
+      "stage": "finalization",
+      "input_type": "(&Config, &Summary)",
+      "output_type": "JSchema",
+      "invariant_and_counterexample_ref": "early_map_commit_homogeneous_exact; ce_early_forced_map_diverges forbids premature commitment with noUnify/heterogeneous values."
+    },
+    {
+      "op": "classifyMapVsRecord",
+      "stage": "finalization",
+      "input_type": "(&Config, &JSchema)",
+      "output_type": "ObjKind",
+      "invariant_and_counterexample_ref": "Layer-2 only; lb_must_keep_obj_keys forbids committing during Layer-1 evidence collection."
+    },
+    {
+      "op": "checkHomogeneity",
+      "stage": "finalization",
+      "input_type": "&[(String, JSchema)]",
+      "output_type": "Option<JSchema>",
+      "invariant_and_counterexample_ref": "ce_unified_values_drops_null, ce_heuristic_map_drops_outer_null."
+    },
+    {
+      "op": "unifyRecords",
+      "stage": "finalization",
+      "input_type": "(&Config, &[JSchema])",
+      "output_type": "Option<JSchema>",
+      "invariant_and_counterexample_ref": "ce_unify_record_pair_not_assoc_order, ce_legacy_required_unsound_5d32c9ab."
+    },
+    {
+      "op": "unifyFields",
+      "stage": "finalization",
+      "input_type": "(&Config, &str, &[JSchema])",
+      "output_type": "Option<JSchema>",
+      "invariant_and_counterexample_ref": "ce_mixed_scalar_promo_not_idempotent; non-idempotent rewrite boundary."
+    },
+    {
+      "op": "promoteScalar",
+      "stage": "finalization",
+      "input_type": "(&str, &JSchema)",
+      "output_type": "Option<JSchema>",
+      "invariant_and_counterexample_ref": "ce_mixed_scalar_promo_not_idempotent; non-idempotent rewrite boundary."
+    },
+    {
+      "op": "reorderUnions",
+      "stage": "finalization",
+      "input_type": "&mut JSchema",
+      "output_type": "()",
+      "invariant_and_counterexample_ref": "Layer-2 rank-sorting preserving 2-element ['null', T]."
+    },
+    {
+      "op": "avroEmptyFixup",
+      "stage": "finalization",
+      "input_type": "&mut JSchema",
+      "output_type": "()",
+      "invariant_and_counterexample_ref": "Post-finalization Avro target adaptation (out of JSON Schema Layer-1)."
+    },
+    {
+      "op": "normParseRow",
+      "stage": "normalization",
+      "input_type": "&str",
+      "output_type": "JVal",
+      "invariant_and_counterexample_ref": "ce_normalise_missing_record_vs_null; absence != null."
+    },
+    {
+      "op": "normRoutePromoted",
+      "stage": "normalization",
+      "input_type": "(&JSchema, &JVal)",
+      "output_type": "JVal",
+      "invariant_and_counterexample_ref": "ce_normalise_missing_record_vs_null; absence != null."
+    },
+    {
+      "op": "normFillAbsentVsNull",
+      "stage": "normalization",
+      "input_type": "(&JSchema, Option<&JVal>)",
+      "output_type": "JVal",
+      "invariant_and_counterexample_ref": "ce_normalise_missing_record_vs_null; absence != null."
+    },
+    {
+      "op": "normCoerceScalar",
+      "stage": "normalization",
+      "input_type": "(&NormCfg, &JSchema, &JVal)",
+      "output_type": "JVal",
+      "invariant_and_counterexample_ref": "ce_normalise_missing_record_vs_null; absence != null."
+    },
+    {
+      "op": "normEncodeMap",
+      "stage": "normalization",
+      "input_type": "(MapEncoding, &JVal)",
+      "output_type": "JVal",
+      "invariant_and_counterexample_ref": "ce_normalise_missing_record_vs_null; absence != null."
+    },
+    {
+      "op": "normPruneField",
+      "stage": "normalization",
+      "input_type": "(&Path, &JVal)",
+      "output_type": "Outcome",
+      "invariant_and_counterexample_ref": "ce_normalise_missing_record_vs_null; absence != null."
+    }
+  ],
+  "stage_count": 6,
+  "op_count": 39
+}
