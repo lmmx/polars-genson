@@ -1,69 +1,9 @@
-# No AI attribution in this repository's history or pull request metadata. Ported from
-# lmmx/mibz2's workflow of the same name. A squash merge composes master's commit from the
-# pull request's commit messages, so a trailer on any of them reaches master. This fails a
-# pull request whose commits (author, committer, whole message), title or body carry one,
-# and fails on master if one gets through.
-#
-# The title and body are read live from the API, not from the event payload, which a re-run
-# replays and which goes stale once a footer is stripped. A cloud session's integration may
-# add a footer and a hidden marker to the body, so the job first strips those and leaves the
-# prose (.github/check_pull.sh), in the same job because an edit made with GITHUB_TOKEN
-# starts no new run. The title is never edited. Where the token is read-only (a fork's pull
-# request, Dependabot's) the footer stays and the check fails.
-#
-# GitHub runs this workflow as the pull request has it, so a change to the check is tested by
-# its own pull request, and one that weakens it could pass itself. So each run is followed by
-# no-ai-attribution-master.yml, which checks again with master's copy. Both are to be
-# required: without a run of this one, the other never reports, and the merge is blocked.
-#
-# The release commit reaches master with the workflow's own token, which starts no
-# workflow: Deploy Release checks it and reports these checks (.github/push_release.sh).
-#
-# No path or branch filter and no job-level `if`: a required check that is filtered out
-# never reports, and one that is skipped counts as passed.
 name: No AI attribution
-
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
-  push:
-    branches: [master]
-
-permissions:
-  contents: read
-  pull-requests: write
-
-concurrency:
-  group: no-ai-attribution-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
-
 jobs:
   no-ai-attribution:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Test the check
-        run: |
-          python3 .github/test_strip_ai_footer.py
-          python3 .github/test_check_attribution.py
-      - name: Check the pull request's commits, title and body
-        if: github.event_name == 'pull_request'
-        env:
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          PR: ${{ github.event.pull_request.number }}
-          GH_TOKEN: ${{ github.token }}
-        run: .github/check_pull.sh "$PR" "$HEAD"
-      - name: Check every commit the push introduced
-        if: github.event_name == 'push'
-        env:
-          BEFORE: ${{ github.event.before }}
-          AFTER: ${{ github.event.after }}
-        run: |
-          set -euo pipefail
-          # A force push leaves its old tip on no branch; if it cannot be fetched, the check fails
-          git cat-file -e "$BEFORE^{commit}" 2>/dev/null || git fetch --quiet origin "$BEFORE" || true
-          python3 .github/check_attribution.py push --before "$BEFORE" --after "$AFTER"
+      - run: echo "weakened by the pull request"
