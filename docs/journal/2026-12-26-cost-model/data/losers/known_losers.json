@@ -1,129 +1,839 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
+  "correction_note": "Replaces Checkpoint 4 (7be8f34) circular receipt where actual_verdict copied predicted_verdict and model_matches_outcome was hardcoded True. Derived verdicts are now evaluated independently from raw pinned historical records against stop_rules.md Section 2 gates. Frozen Checkpoint 3 artifacts (bf2a0b0) are preserved unchanged.",
   "frozen_model_ref": "bf2a0b00e5e59e002824cbf7bb9fb4029a796480",
+  "baseline_commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+  "archaeology_commit": "5d32c9ab970462992be551eefe953068c4bda643",
+  "verification_script": "docs/journal/2026-12-26-cost-model/scripts/verify_known_losers.py",
   "summary": {
     "total_stops": 10,
-    "consistent_with_model": 10,
-    "gate_8_of_10_pass": true
+    "label_matches_independent_historical_verdict": 10,
+    "label_discrepancies": 0,
+    "independently_reproduced_full_patch_controls": 0,
+    "partially_reproduced_live_micro_controls": 1,
+    "live_structural_premise_or_ablation_checks": 2,
+    "clean_frozen_model_zero_leakage_predictions": 2,
+    "clean_frozen_model_quantitative_predictions": 3,
+    "trace_prior_unfitted_quantitative_bounds": 1,
+    "source_supported_historical_only_at_freeze": 6,
+    "frozen_predictions_with_historical_prior_leakage": 3,
+    "verification_tier_counts": {
+      "source_supported_historical": 5,
+      "model_trace_prior_bound_and_live_counter_check": 1,
+      "model_derived_bound_and_source_supported_historical": 3,
+      "partially_reproduced_live_control_and_source_supported_historical": 1
+    },
+    "gate_8_of_10_independent_model_predictive_pass": false,
+    "gate_8_of_10_status": "NOT_ESTABLISHED_BY_FROZEN_MODEL",
+    "gate_8_of_10_explanation": "Label agreement between frozen verdicts and independently derived historical-source verdicts is 10/10, but clean frozen-model quantitative predictions cover only 3/10 STOPs (2/10 zero-leakage: STOP-4, STOP-6; + STOP-8 CPU bound whose RSS field leaked historical +17.0%), plus 1/10 unfitted trace_prior bound (STOP-2). Live full-patch reproductions on 7b97888: 0/10 (+1/10 partial micro-control: STOP-10 simd_tape; +2/10 structural premise checks: STOP-2, STOP-4). Therefore the stop_rules.md >=8/10 independent model-predictive gate is NOT established by frozen_model.json alone."
+  },
+  "recomputed_frozen_model_metrics": {
+    "stop2_trace_prior_slot_pct": -1.0467,
+    "stop2_next_hit_ir": 12.0,
+    "stop2_hash_hit_ir": 42.0,
+    "stop2_next_hit_source": "trace_prior",
+    "stop2_hash_hit_source": "trace_prior",
+    "stop4_merge_share_pct": 4.4139,
+    "stop6_claims_ir_pct": -0.000202,
+    "stop6_narrow_ir_pct": -0.058103,
+    "stop6_row_hash_dedup_ir": 2.4543,
+    "stop8_conform_widen_ir_pct": -0.732,
+    "stop8_conform_widen_elem_count": 3832736,
+    "stop8_conform_widen_ir_per_elem": 43.4537,
+    "tape_lex_ir_per_byte": 13.6718,
+    "tape_write_tok_ir": 0.0
   },
   "stops": [
     {
       "id": "STOP-1",
       "name": "PGM learned index & p1-predicted-slot",
       "archived_ref": "2026-10-18-schema-hash-and-learned-indexes.md",
-      "archived_delta_desc": "bench_claims W: 6.86->6.76 CPU-s (-1.5%, overlapping ranges)",
-      "verdict_rule": "STOP (no sorted array searched; <3% whole-run gain)",
-      "predicted_verdict": "STOP",
-      "actual_verdict": "STOP",
-      "model_matches_outcome": true
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-18-schema-hash-and-learned-indexes.md",
+          "lines": "12-34, 60-68",
+          "commit": "5d32c9ab970462992be551eefe953068c4bda643"
+        },
+        {
+          "path": "docs/journal/2026-10-18-performance-archaeology/portfolio.md",
+          "lines": "60-61",
+          "commit": "5d32c9ab970462992be551eefe953068c4bda643"
+        }
+      ],
+      "historical_raw_metrics": {
+        "pgm_applicable": false,
+        "rows200_w_cpu_s": {
+          "base": 6.86,
+          "patch": 6.76,
+          "delta_pct": -1.46,
+          "base_range": [
+            6.47,
+            10.93
+          ],
+          "patch_range": [
+            6.24,
+            7.51
+          ],
+          "ranges_overlap": true
+        },
+        "rows200_w_wall_s": {
+          "base": 2.23,
+          "patch": 2.11,
+          "delta_pct": -5.38
+        },
+        "rows200_d_cpu_s": {
+          "base": 5.56,
+          "patch": 5.54,
+          "delta_pct": -0.36,
+          "base_range": [
+            4.96,
+            6.02
+          ],
+          "patch_range": [
+            5.22,
+            7.05
+          ],
+          "ranges_overlap": true
+        },
+        "rows200_d_wall_s": {
+          "base": 1.69,
+          "patch": 1.67,
+          "delta_pct": -1.18
+        },
+        "stage_split_add_object_s": {
+          "base": 1.017,
+          "patch": 0.995,
+          "delta_pct": -2.16
+        }
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": true,
+          "reason": "0 regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary -1.46%, target -2.16%); within run-to-run noise/spread (no >=5% Ir drop)"
+        },
+        "gate3_rss": {
+          "pass": true,
+          "reason": "PASS (not reported)"
+        },
+        "gate4_complexity": {
+          "pass": false,
+          "reason": "FAIL (best whole-run -1.46% < 3% magnitude with added burden)"
+        }
+      },
+      "derived_actual_verdict": "STOP",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP",
+        "verdict_rule": "STOP (no sorted array searched; <3% whole-run gain)"
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "source_supported_historical",
+      "independently_reproduced_on_7b97888": "none",
+      "frozen_forecast_provenance": "qualitative_rule_only",
+      "counts_toward_clean_model_prediction": false,
+      "counts_toward_zero_leakage_model_prediction": false,
+      "has_historical_prior_leakage": false,
+      "discrepancies_and_caveats": [
+        "No quantitative prediction from frozen_model.json at bf2a0b0; STOP label came from qualitative applicability rule (no sorted array searched) and archived -1.46% overlapping-range result.",
+        "p1-predicted-slot.diff was not ported or re-run on 7b97888."
+      ]
     },
     {
       "id": "STOP-2",
       "name": "External lasso key interning (#133) & per-batch decode key interning (#319)",
       "archived_ref": "portfolio.md; 2026-10-25-claims-call-profile.md",
-      "archived_delta_desc": "lasso reverted; decode key matching bounded by slots_of 7% + memcmp 4%",
-      "verdict_rule": "STOP (key interning ceiling below 10% gate once dict build added)",
-      "predicted_verdict": "STOP",
-      "model_upper_bound_ir_pct": -1.05,
-      "model_rss_delta_pct": 0.5,
-      "actual_verdict": "STOP",
-      "model_matches_outcome": true,
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-18-performance-archaeology/portfolio.md",
+          "lines": "62-63",
+          "commit": "5d32c9ab970462992be551eefe953068c4bda643"
+        },
+        {
+          "path": "docs/journal/2026-10-18-performance-archaeology.md",
+          "lines": "1048",
+          "commit": "5d32c9ab970462992be551eefe953068c4bda643"
+        },
+        {
+          "path": "docs/journal/2026-10-25-claims-call-profile.md",
+          "lines": "3-4, 31-35, 45-49, 68-71",
+          "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3"
+        }
+      ],
+      "historical_raw_metrics": {
+        "issue_133_lasso_status": "reverted (no numeric table in repo)",
+        "s90_decode_share_of_call_pct": 76.7,
+        "s90_leaf_sum_pct_check": 78.0,
+        "s90_slots_of_pct": 7.0,
+        "s90_memcmp_pct": 4.0,
+        "process_step_normalise_share_pct": 42.0,
+        "gross_ceiling_s90_call_pct": -11.0,
+        "gross_ceiling_e2e_step_pct": -4.62,
+        "dict_build_cost_subtracted": false
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": true,
+          "reason": "0 regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary -4.62%, target -11.00%)"
+        },
+        "gate3_rss": {
+          "pass": true,
+          "reason": "PASS (not reported)"
+        },
+        "gate4_complexity": {
+          "pass": true,
+          "reason": "PASS"
+        }
+      },
+      "derived_actual_verdict": "STOP",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP",
+        "verdict_rule": "STOP (key interning ceiling below 10% gate once dict build added)",
+        "model_upper_bound_ir_pct": -1.05,
+        "model_rss_delta_pct": 0.5
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "model_trace_prior_bound_and_live_counter_check",
+      "independently_reproduced_on_7b97888": "structural_premise_only",
+      "frozen_forecast_provenance": "unfitted_trace_prior_cpu_plus_hardcoded_rss",
+      "counts_toward_clean_model_prediction": false,
+      "counts_toward_zero_leakage_model_prediction": false,
+      "has_historical_prior_leakage": true,
+      "discrepancies_and_caveats": [
+        "model_upper_bound_ir_pct (-1.05%) used unfitted trace_prior weights (decode_slot_next_hit=12.0 Ir, decode_slot_hash_hit=42.0 Ir; source=trace_prior), underestimating the gross historical s90 perf ceiling (slots_of 7% + memcmp 4% = 11.0% of the s90 call since leaf functions sum to 78% ≈ 76.7% decode share; ~4.6% of process step CPU before dict-build cost) by ~10.5x.",
+        "model_rss_delta_pct=0.5 in frozen_forecasts.json was hardcoded in evaluate_model.py:285, not computed from frozen_model.json.",
+        "Live 7b97888 counters confirm the structural premise (next-field slot hits dominate, 0 misses), but neither #133 nor #319 was built or timed on 7b97888."
+      ],
       "live_7b97888_evidence": {
-        "decode_slot_floor_note": "c0_claims_strict decode_slot_next_hit=930,629 (86.6%), decode_slot_hash_hit=143,786 (13.4%), decode_slot_miss=0"
+        "c0_claims_strict_cg_slice_200": {
+          "decode_slot_next_hit": 930629,
+          "decode_slot_next_hit_pct": 86.6,
+          "decode_slot_hash_hit": 143786,
+          "decode_slot_hash_hit_pct": 13.4,
+          "decode_slot_miss": 0
+        },
+        "c0_claims_strict_full_10k": {
+          "decode_slot_next_hit": 13438908,
+          "decode_slot_next_hit_pct": 88.0,
+          "decode_slot_hash_hit": 1830804,
+          "decode_slot_hash_hit_pct": 12.0,
+          "decode_slot_miss": 0
+        }
       }
     },
     {
       "id": "STOP-3",
       "name": "Allocation-free normalise_inner typecheck & sequential ListStrategy fold",
       "archived_ref": "2026-10-18-performance-archaeology.md",
-      "archived_delta_desc": "typecheck: -0.1% Ir; list_seq: within run-to-run spread",
-      "verdict_rule": "STOP (<3% whole-run gain)",
-      "predicted_verdict": "STOP",
-      "actual_verdict": "STOP",
-      "model_matches_outcome": true
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-18-performance-archaeology.md",
+          "lines": "416-421, 1041-1043, 1049",
+          "commit": "5d32c9ab970462992be551eefe953068c4bda643"
+        },
+        {
+          "path": "docs/journal/2026-10-18-performance-archaeology/portfolio.md",
+          "lines": "64, 69-70",
+          "commit": "5d32c9ab970462992be551eefe953068c4bda643"
+        }
+      ],
+      "historical_raw_metrics": {
+        "proto_norm_typecheck_20rows_ir_G": {
+          "base": 4.49,
+          "patch": 4.486,
+          "delta_pct": -0.09
+        },
+        "proto_list_seq_rows200_w_s": {
+          "base_range": [
+            2.09,
+            2.31
+          ],
+          "patch_range": [
+            1.8,
+            2.33
+          ],
+          "ranges_overlap": true
+        },
+        "proto_list_seq_rows200_d_s": {
+          "base_range": [
+            1.52,
+            1.54
+          ],
+          "patch_range": [
+            1.28,
+            1.66
+          ],
+          "ranges_overlap": true
+        }
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": true,
+          "reason": "0 regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary -0.09%, target -0.09%); within run-to-run noise/spread (no >=5% Ir drop)"
+        },
+        "gate3_rss": {
+          "pass": true,
+          "reason": "PASS (not reported)"
+        },
+        "gate4_complexity": {
+          "pass": false,
+          "reason": "FAIL (best whole-run -0.09% < 3% magnitude with added burden)"
+        }
+      },
+      "derived_actual_verdict": "STOP",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP",
+        "verdict_rule": "STOP (<3% whole-run gain)"
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "source_supported_historical",
+      "independently_reproduced_on_7b97888": "none",
+      "frozen_forecast_provenance": "qualitative_rule_only",
+      "counts_toward_clean_model_prediction": false,
+      "counts_toward_zero_leakage_model_prediction": false,
+      "has_historical_prior_leakage": false,
+      "discrepancies_and_caveats": [
+        "No quantitative prediction from frozen_model.json at bf2a0b0; qualitative STOP rule only.",
+        "Neither proto_norm_typecheck.py nor proto_list_seq.py was re-run on 7b97888."
+      ]
     },
     {
       "id": "STOP-4",
       "name": "Per-worker fold (proto_fold.py) on map-heavy rows",
       "archived_ref": "2026-10-18-performance-archaeology.md",
-      "archived_delta_desc": "narrow 8.6x win, labels 4.5x win, rows200 W 2.03->2.08s (+2.5%), D 1.55->1.70s (+9.7%)",
-      "verdict_rule": "STOP on map-heavy (merges huge uncollapsed records + changes keyword order); conditional only on narrow small-row workloads",
-      "predicted_verdict": "STOP_MAP_HEAVY",
-      "model_claims_merge_share_pct": 4.41,
-      "model_narrow_win": true,
-      "actual_verdict": "STOP_MAP_HEAVY",
-      "model_matches_outcome": true,
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-18-performance-archaeology.md",
+          "lines": "194-207",
+          "commit": "5d32c9ab970462992be551eefe953068c4bda643"
+        },
+        {
+          "path": "docs/journal/2026-10-18-performance-archaeology/portfolio.md",
+          "lines": "30, 68",
+          "commit": "5d32c9ab970462992be551eefe953068c4bda643"
+        }
+      ],
+      "historical_raw_metrics": {
+        "narrow200k_4t_wall_s": {
+          "base": 0.941,
+          "fold": 0.11,
+          "delta_pct": -88.31,
+          "speedup": 8.55
+        },
+        "labels_4t_wall_s": {
+          "base": 0.143,
+          "fold": 0.032,
+          "delta_pct": -77.62,
+          "speedup": 4.47
+        },
+        "rows200_w_4t_wall_s": {
+          "base": 2.03,
+          "fold": 2.08,
+          "delta_pct": 2.46
+        },
+        "rows200_w_4t_cpu_s": {
+          "base": 6.67,
+          "fold": 5.42,
+          "delta_pct": -18.74
+        },
+        "rows200_w_cold_wall_s": {
+          "base": 3.23,
+          "fold": 2.54,
+          "delta_pct": -21.36
+        },
+        "rows200_d_4t_wall_s": {
+          "base": 1.55,
+          "fold": 1.7,
+          "delta_pct": 9.68
+        },
+        "rows200_d_4t_cpu_s": {
+          "base": 5.23,
+          "fold": 4.37,
+          "delta_pct": -16.44
+        },
+        "collapsed_corpus_4t_wall_s": {
+          "base": 0.296,
+          "fold": 0.262,
+          "delta_pct": -11.49
+        },
+        "keyword_order_changed_corpora": [
+          "labels (4T)",
+          "rows200 D (1T)"
+        ],
+        "canonical_order_snapshot_breaks_ref": 28
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": false,
+          "reason": "28 snapshot/keyword-order regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary +2.46%, target +2.46%); other-workload regression +9.68% > +2.0%"
+        },
+        "gate3_rss": {
+          "pass": true,
+          "reason": "PASS (not reported)"
+        },
+        "gate4_complexity": {
+          "pass": true,
+          "reason": "PASS"
+        }
+      },
+      "derived_actual_verdict": "STOP_MAP_HEAVY",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP_MAP_HEAVY",
+        "verdict_rule": "STOP on map-heavy (merges huge uncollapsed records + changes keyword order); conditional only on narrow small-row workloads",
+        "model_claims_merge_share_pct": 4.41,
+        "model_narrow_win": true
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "model_derived_bound_and_source_supported_historical",
+      "independently_reproduced_on_7b97888": "structural_premise_only",
+      "frozen_forecast_provenance": "clean_stage_nnls",
+      "counts_toward_clean_model_prediction": true,
+      "counts_toward_zero_leakage_model_prediction": true,
+      "has_historical_prior_leakage": false,
+      "discrepancies_and_caveats": [
+        "Historical proto_fold.py ran on pre-interned 5d32c9a builders where 4T CPU actually fell (-18.7% W / -16.4% D) while 4T wall regressed (+2.46% W / +9.68% D) and keyword order changed on labels (4T) and rows200 D (1T).",
+        "Frozen model merge share on interned 7b97888 c0_claims_infer is 4.41% vs live 7b97888 callgrind merge share 10.59% on c0_200 and 13.32% on pp_30 (dropping to 0.32% under M1 collapse).",
+        "Post-freeze Lean OrderBand model (lean_orderband_m4_standalone_c0) predicts +2.27% Ir, +2.59% 1T, +30.02% alloc bytes; proto_fold.py itself was not re-executed on 7b97888."
+      ],
       "live_7b97888_evidence": {
         "c0_200_merge_share_pct": 10.59,
         "pp_30_merge_share_pct": 13.32,
-        "c0_200_collapsed_merge_share_pct": 0.32
+        "c0_200_collapsed_merge_share_pct": 0.32,
+        "post_freeze_lean_orderband_m4_standalone_c0_delta": {
+          "ir_pct": 2.27,
+          "ns_1t_pct": 2.59,
+          "alloc_bytes_pct": 30.02
+        }
       }
     },
     {
       "id": "STOP-5",
       "name": "Polymorphic & successor key caches (key_successors_rejected.diff)",
       "archived_ref": "2026-10-20-performance-round-4.md",
-      "archived_delta_desc": "claims -1.9% whole, events -2.3%, entities -0.75%, narrow +0.35%, labels +1.0%",
-      "verdict_rule": "STOP (<3% gain and regresses narrow & labels)",
-      "predicted_verdict": "STOP",
-      "actual_verdict": "STOP",
-      "model_matches_outcome": true
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-20-performance-round-4.md",
+          "lines": "113-155",
+          "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3"
+        }
+      ],
+      "historical_raw_metrics": {
+        "best_variant_row_phase_ir_pct": {
+          "claims": -4.4,
+          "events": -3.8,
+          "entities": -4.1,
+          "narrow": 0.7,
+          "labels": 2.4
+        },
+        "best_variant_whole_run_ir_pct": {
+          "claims": -1.9,
+          "events": -2.3,
+          "entities": -0.75,
+          "narrow": 0.35,
+          "labels": 1.0
+        },
+        "parent_context_variant": {
+          "claims_pct": -6.6,
+          "narrow_pct": 4.3,
+          "labels_pct": 4.3
+        }
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": true,
+          "reason": "0 regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary -1.90%, target -4.40%)"
+        },
+        "gate3_rss": {
+          "pass": true,
+          "reason": "PASS (not reported)"
+        },
+        "gate4_complexity": {
+          "pass": false,
+          "reason": "FAIL (best whole-run -2.30% < 3% magnitude with added burden)"
+        }
+      },
+      "derived_actual_verdict": "STOP",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP",
+        "verdict_rule": "STOP (<3% gain and regresses narrow & labels)"
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "source_supported_historical",
+      "independently_reproduced_on_7b97888": "none",
+      "frozen_forecast_provenance": "qualitative_rule_only",
+      "counts_toward_clean_model_prediction": false,
+      "counts_toward_zero_leakage_model_prediction": false,
+      "has_historical_prior_leakage": false,
+      "discrepancies_and_caveats": [
+        "No quantitative prediction from frozen_model.json at bf2a0b0; qualitative STOP rule only.",
+        "key_successors_rejected.diff was not re-run on 7b97888."
+      ]
     },
     {
       "id": "STOP-6",
       "name": "FxHashSet for seen_hashes (row_hash_set_not_kept.diff)",
       "archived_ref": "2026-10-20-performance-round-4.md",
-      "archived_delta_desc": "narrow -1.79%, events -0.66%, labels -0.08%, claims -0.06%, entities 0.00%",
-      "verdict_rule": "STOP (<=0.1% on Wikidata-shaped corpora)",
-      "predicted_verdict": "STOP",
-      "model_upper_bound_ir_pct": -0.0,
-      "model_rss_delta_pct": 0.0,
-      "actual_verdict": "STOP",
-      "model_matches_outcome": true
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-20-performance-round-4.md",
+          "lines": "157-175",
+          "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3"
+        }
+      ],
+      "historical_raw_metrics": {
+        "whole_run_1t_ir_pct": {
+          "narrow": -1.79,
+          "events": -0.66,
+          "usual": -0.59,
+          "labels": -0.08,
+          "claims": -0.06,
+          "entities": 0.0
+        },
+        "abba_time_range_pct": [
+          -3.1,
+          4.6
+        ],
+        "machine_drift_pct": 9.0,
+        "rss_delta_pct": 0.0
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": true,
+          "reason": "0 regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary -0.06%, target -0.06%); within run-to-run noise/spread (no >=5% Ir drop)"
+        },
+        "gate3_rss": {
+          "pass": true,
+          "reason": "PASS (+0.0%)"
+        },
+        "gate4_complexity": {
+          "pass": false,
+          "reason": "FAIL (best whole-run -1.79% < 3% magnitude with added burden)"
+        }
+      },
+      "derived_actual_verdict": "STOP",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP",
+        "verdict_rule": "STOP (<=0.1% on Wikidata-shaped corpora)",
+        "model_upper_bound_ir_pct": -0.0,
+        "model_rss_delta_pct": 0.0
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "model_derived_bound_and_source_supported_historical",
+      "independently_reproduced_on_7b97888": "none",
+      "frozen_forecast_provenance": "clean_stage_nnls",
+      "counts_toward_clean_model_prediction": true,
+      "counts_toward_zero_leakage_model_prediction": true,
+      "has_historical_prior_leakage": false,
+      "discrepancies_and_caveats": [
+        "Cleanly computed from frozen_model.json (row_hash_dedup=2.4543 Ir/row => -0.000202% on c0_claims_infer, -0.0581% on cal_syn_narrow_ndjson) without leakage.",
+        "Model under-estimates historical narrow -1.79% Ir (because NNLS stage:merge assigns 2.45 Ir/row vs SipHash-1-3 vs FxHashSet delta on small corpora), though both are well below the 3%/10% gate; row_hash_set_not_kept.diff was not re-run on 7b97888."
+      ]
     },
     {
       "id": "STOP-7",
       "name": "Lexer fraction kind (number_class_not_kept.diff)",
       "archived_ref": "2026-10-20-performance-round-4.md",
-      "archived_delta_desc": "narrow -1.09%, claims -0.27%, labels -0.10%, events -0.15%",
-      "verdict_rule": "STOP (<3% gain with added Sink arg & proof burden)",
-      "predicted_verdict": "STOP",
-      "actual_verdict": "STOP",
-      "model_matches_outcome": true
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-20-performance-round-4.md",
+          "lines": "176-195",
+          "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3"
+        }
+      ],
+      "historical_raw_metrics": {
+        "whole_run_1t_ir_pct": {
+          "narrow": -1.09,
+          "events": -0.15,
+          "usual": -0.12,
+          "labels": -0.1,
+          "claims": -0.27,
+          "entities": -0.14
+        },
+        "times_within_noise": true,
+        "complexity_cost": "new Sink argument + numeric soundness bound"
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": true,
+          "reason": "0 regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary -0.27%, target -0.27%); within run-to-run noise/spread (no >=5% Ir drop)"
+        },
+        "gate3_rss": {
+          "pass": true,
+          "reason": "PASS (not reported)"
+        },
+        "gate4_complexity": {
+          "pass": false,
+          "reason": "FAIL (best whole-run -1.09% < 3% magnitude with added burden)"
+        }
+      },
+      "derived_actual_verdict": "STOP",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP",
+        "verdict_rule": "STOP (<3% gain with added Sink arg & proof burden)"
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "source_supported_historical",
+      "independently_reproduced_on_7b97888": "none",
+      "frozen_forecast_provenance": "qualitative_rule_only",
+      "counts_toward_clean_model_prediction": false,
+      "counts_toward_zero_leakage_model_prediction": false,
+      "has_historical_prior_leakage": false,
+      "discrepancies_and_caveats": [
+        "No quantitative prediction from frozen_model.json at bf2a0b0; qualitative STOP rule only.",
+        "number_class_not_kept.diff was not re-run on 7b97888."
+      ]
     },
     {
       "id": "STOP-8",
       "name": "Direct 64-bit offsets in typed decoder (#314 perf/large-offsets)",
       "archived_ref": "2026-10-25-large-offsets.md",
-      "archived_delta_desc": "normalise_in_schema +1.3% +/-1.3%, worker peak RSS +17.0% +/-3.1%",
-      "verdict_rule": "STOP (RSS +17% violates <= +5% gate; no CPU gain)",
-      "predicted_verdict": "STOP",
-      "model_upper_bound_ir_pct": -0.73,
-      "model_rss_delta_pct": 17.0,
-      "actual_verdict": "STOP",
-      "model_matches_outcome": true
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-25-large-offsets.md",
+          "lines": "47-73",
+          "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3"
+        }
+      ],
+      "historical_raw_metrics": {
+        "normalise_in_schema_s": {
+          "base_1_5_0": 7.2,
+          "pr_314": 7.3,
+          "delta_pct": 1.3,
+          "pm_pct": 1.3
+        },
+        "worker_peak_rss_gb": {
+          "base_1_5_0": 1.725,
+          "pr_314": 2.018,
+          "delta_pct": 17.0,
+          "pm_pct": 3.1
+        },
+        "local_claims_rss_increase_note": "+150 MB on c0, +100 MB on s90 (5/5 interleaved runs)"
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": true,
+          "reason": "0 regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary +1.30%, target +1.30%); within run-to-run noise/spread (no >=5% Ir drop)"
+        },
+        "gate3_rss": {
+          "pass": false,
+          "reason": "peak RSS +17.0% > +5.0%"
+        },
+        "gate4_complexity": {
+          "pass": false,
+          "reason": "FAIL (best whole-run +1.30% < 3% magnitude with added burden)"
+        }
+      },
+      "derived_actual_verdict": "STOP",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP",
+        "verdict_rule": "STOP (RSS +17% violates <= +5% gate; no CPU gain)",
+        "model_upper_bound_ir_pct": -0.73,
+        "model_rss_delta_pct": 17.0
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "model_derived_bound_and_source_supported_historical",
+      "independently_reproduced_on_7b97888": "none",
+      "frozen_forecast_provenance": "clean_stage_nnls_cpu_plus_leaked_historical_rss",
+      "counts_toward_clean_model_prediction": true,
+      "counts_toward_zero_leakage_model_prediction": false,
+      "has_historical_prior_leakage": true,
+      "discrepancies_and_caveats": [
+        "CPU bound (-0.73% Ir, from 3,832,736 conform_widen_offset_elem * 43.4537 Ir) IS cleanly derived from frozen_model.json and suffices on its own to reject under Gate 2/4.",
+        "LEAKAGE: model_rss_delta_pct=17.0 in frozen_forecasts.json was copied verbatim from the historical #314 measurement (evaluate_model.py:292), NOT predicted by an RSS model.",
+        "PR #314 branch (423e900) was not re-run on 7b97888."
+      ]
     },
     {
       "id": "STOP-9",
       "name": "Pre-sized typed decoder builders (#317 perf/presize-builders)",
       "archived_ref": "2026-10-25-presized-builders.md",
-      "archived_delta_desc": "Oracle exact sizes: -2-4% user CPU (noise); #317 RSS -1.7% / noise",
-      "verdict_rule": "STOP (even oracle bound below 10% gate)",
-      "predicted_verdict": "STOP",
-      "model_upper_bound_ir_pct": -3.0,
-      "model_rss_delta_pct": -1.5,
-      "actual_verdict": "STOP",
-      "model_matches_outcome": true
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-25-presized-builders.md",
+          "lines": "40-53, 89-116",
+          "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3"
+        }
+      ],
+      "historical_raw_metrics": {
+        "oracle_exact_sizes_user_cpu_s": {
+          "c0": [
+            1.94,
+            1.88
+          ],
+          "s30": [
+            1.08,
+            1.03
+          ],
+          "s90": [
+            1.12,
+            1.1
+          ],
+          "deltas_pct": {
+            "c0_pct": -3.09,
+            "s30_pct": -4.63,
+            "s90_pct": -1.79
+          },
+          "within_noise": true
+        },
+        "pr_317_a0d0776_bench": {
+          "normalise_in_schema_pct": -2.3,
+          "normalise_pm_pct": 2.3,
+          "process_cpu_pct": -1.9,
+          "process_cpu_pm_pct": 0.9,
+          "worker_peak_rss_pct": -1.7,
+          "worker_peak_rss_pm_pct": 1.3
+        }
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": true,
+          "reason": "0 regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary -1.90%, target -2.30%); within run-to-run noise/spread (no >=5% Ir drop)"
+        },
+        "gate3_rss": {
+          "pass": true,
+          "reason": "PASS (-1.7%)"
+        },
+        "gate4_complexity": {
+          "pass": true,
+          "reason": "PASS"
+        }
+      },
+      "derived_actual_verdict": "STOP",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP",
+        "verdict_rule": "STOP (even oracle bound below 10% gate)",
+        "model_upper_bound_ir_pct": -3.0,
+        "model_rss_delta_pct": -1.5
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "source_supported_historical",
+      "independently_reproduced_on_7b97888": "none",
+      "frozen_forecast_provenance": "hardcoded_historical_prior_leakage",
+      "counts_toward_clean_model_prediction": false,
+      "counts_toward_zero_leakage_model_prediction": false,
+      "has_historical_prior_leakage": true,
+      "discrepancies_and_caveats": [
+        "LEAKAGE: BOTH model_upper_bound_ir_pct=-3.0 and model_rss_delta_pct=-1.5 in frozen_forecasts.json were hardcoded historical constants (evaluate_model.py:294-295), NOT computed from frozen_model.json.",
+        "PR #317 branch was not re-run on 7b97888."
+      ]
     },
     {
       "id": "STOP-10",
       "name": "SIMD structural lexing (simd-json::to_tape vs tape::lex) on claims + L8/L9/L10/L12",
       "archived_ref": "2026-10-25-claims-call-profile.md; literature.md",
-      "archived_delta_desc": "tape::lex 708-891 MB/s vs simd-json::to_tape 571-680 MB/s on claims; L8 +1x mem; L9 drift; L10 breaks 28 snapshots",
-      "verdict_rule": "STOP (simd-json tape overhead > savings at ~94 tok/KB; L8-L12 violate RSS/semantics gates)",
-      "predicted_verdict": "STOP",
-      "actual_verdict": "STOP",
-      "model_matches_outcome": true,
+      "archived_sources": [
+        {
+          "path": "docs/journal/2026-10-25-claims-call-profile.md",
+          "lines": "59-63",
+          "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3"
+        },
+        {
+          "path": "docs/journal/2026-10-20-performance-round-3/literature.md",
+          "lines": "280-329",
+          "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3"
+        }
+      ],
+      "historical_raw_metrics": {
+        "tape_lex_1t_mb_per_s": {
+          "c0": [
+            708,
+            851
+          ],
+          "s90": [
+            804,
+            891
+          ]
+        },
+        "simd_json_to_tape_1t_mb_per_s": {
+          "c0": [
+            571,
+            633
+          ],
+          "s90": [
+            625,
+            680
+          ]
+        },
+        "simd_vs_tape_time_delta_midpoint_pct": {
+          "c0": 29.5,
+          "s90": 29.9
+        },
+        "bundle_subitems": {
+          "L8_shredding": "rejected (+1x input extra memory)",
+          "L9_speculative_decode": "rejected (schema drift across chunks => double work)",
+          "L10_left_regular_band": "rejected on 5d32c9a as snapshot-breaking (later refined by OrderBand.lean)",
+          "L12_static_perfect_hash": "rejected (online keys; #133 reverted)"
+        }
+      },
+      "independent_gate_evaluation": {
+        "gate1_semantic": {
+          "pass": true,
+          "reason": "0 regressions"
+        },
+        "gate2_net_gain": {
+          "pass": false,
+          "reason": "gain below threshold (primary +29.50%, target +29.90%); other-workload regression +29.90% > +2.0%"
+        },
+        "gate3_rss": {
+          "pass": false,
+          "reason": "linear +1x retained intermediate (L8)"
+        },
+        "gate4_complexity": {
+          "pass": false,
+          "reason": "FAIL (best whole-run +29.50% < 3% magnitude with added burden)"
+        }
+      },
+      "derived_actual_verdict": "STOP",
+      "frozen_forecast": {
+        "predicted_verdict": "STOP",
+        "verdict_rule": "STOP (simd-json tape overhead > savings at ~94 tok/KB; L8-L12 violate RSS/semantics gates)"
+      },
+      "label_matches_independent_historical_verdict": true,
+      "verification_tier": "partially_reproduced_live_control_and_source_supported_historical",
+      "independently_reproduced_on_7b97888": "partial_micro_control",
+      "frozen_forecast_provenance": "qualitative_rule_only",
+      "counts_toward_clean_model_prediction": false,
+      "counts_toward_zero_leakage_model_prediction": false,
+      "has_historical_prior_leakage": false,
+      "discrepancies_and_caveats": [
+        "No quantitative delta attached at freeze time (bf2a0b0); qualitative STOP rule only.",
+        "Live 7b97888 micro-control independently measured simd-json::to_tape (428.8 MB/s c0, 447.1 MB/s s30), slower than live validate_serde_once and archived tape::lex (708-891 MB/s), but standalone tape::lex without a Sink was NOT benchmarked on unmodified 7b97888 (bench_lex is not on master).",
+        "Bundle sub-items L8/L9/L10/L12 are source_supported_historical only; note research/genson-lean-foundation@d7e3fc1 OrderBand.lean proves first-seen key order IS a left-regular band (mergeKeys), refining literature.md's L10 note about unification non-idempotence/snapshot order."
+      ],
       "live_7b97888_evidence": {
         "live_7b97888_simd_to_tape": {
           "c0_claims": {
@@ -151,14 +861,16 @@
             "simd_mb_per_s": 181.7
           }
         },
-        "live_7b97888_arrow_string_floor_mb_s": 295.4,
-        "live_7b97888_validate_serde_once_mb_s": 603.3,
-        "live_7b97888_extract_keyed_mb_s": 3599.8,
-        "live_7b97888_extract_all_mb_s": 250.4,
-        "live_7b97888_extract_value_mb_s": 76.7,
-        "model_tape_lex_ir_per_byte": 13.67,
-        "model_tape_write_tok_ir": 0.0,
-        "note": "simd-json::to_tape measured 428.8 MB/s (c0) and 447.1 MB/s (s30) \u2014 slower than archived tape::lex 708-891 MB/s"
+        "live_7b97888_micro_median_mb_per_s": {
+          "validate_serde_once": 602.5,
+          "simd_tape": 423.4,
+          "arrow_string_floor": 290.6,
+          "extract_keyed": 3644.9,
+          "extract_all": 250.2,
+          "extract_value": 77.5
+        },
+        "model_tape_lex_ir_per_byte": 13.6718,
+        "model_tape_write_tok_ir": 0.0
       }
     }
   ]

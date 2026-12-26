@@ -18,7 +18,9 @@
 | **Checkpoint 1** (counters, harness, oracles) | `61fd698` |
 | **Checkpoint 2** (calibration measurements) | `681a6c9` |
 | **Checkpoint 3 — FREEZE POINT** (model, forecasts, stop rules) | **`bf2a0b00e5e59e002824cbf7bb9fb4029a796480`** |
-| **Checkpoint 4** (blind held-out, 10 STOPs, M1–M5 ablations) | `7be8f34` |
+| **Checkpoint 4** (blind held-out, M1–M5 ablations, initial STOPs receipt) | `7be8f34` |
+| **Checkpoint 5** (Lean `CostVocab` pricing & initial ledger) | `0468d61` |
+| **Receipt Correction** (independent prior-STOP verification via [`verify_known_losers.py`](2026-12-26-cost-model/scripts/verify_known_losers.py); Checkpoint 3 `bf2a0b0` preserved bit-for-bit) | *(see `git log` for this commit)* |
 
 ### Machine & Isolated Binaries
 - **VM**: 4-vCPU KVM, `Intel(R) Xeon(R) CPU @ 2.30GHz` (Haswell, AVX2), 15 GiB RAM. `perf_event_paranoid=2` (no hardware PMCs); profiling via `valgrind 3.22.0` callgrind (`--cache-sim=yes --branch-sim=yes`).
@@ -172,20 +174,35 @@ All 11 requested categories are mapped in [`ops_interface.json`](2026-12-26-cost
 | `ho_github_events_and_usual` | 88.66M / 0.0463s / 0.0183s | 126.7M / 0.0576s / 0.0357s | −30.0% / −19.6% / −48.7% | Unseen `forced_payload` mode (`merge` LOOCV 75.5%) |
 | `ho_adversarial_map_churn` | 22.83M / 0.0187s / 0.0091s | 34.59M / 0.0262s / 0.0163s | −34.0% / −28.6% / −44.4% | High-churn `unify_maps` (`rewrite` R²=0.447) |
 
-### Known Losers Validation — **10/10 Consistent** ([`known_losers.json`](2026-12-26-cost-model/data/losers/known_losers.json))
+### Known Losers Validation — **Stratified Audit (`≥ 8/10` Frozen-Model Gate NOT Established)** ([`known_losers.json`](2026-12-26-cost-model/data/losers/known_losers.json), [`verify_known_losers.py`](2026-12-26-cost-model/scripts/verify_known_losers.py))
 
-| ID | Prior STOP Mechanism | Archived Outcome (`5d32c9a` / `2026-10-*`) | Model & Live `7b97888` Verdict |
-|---|---|---|---|
-| STOP-1 | PGM learned index & p1-predicted-slot | `bench_claims` W 6.86→6.76s (−1.5%) | **STOP** (no sorted array; <3% bar) |
-| STOP-2 | Lasso key interning (#133) / decode interning (#319) | Reverted; bounded by `slots_of` 7% | **STOP** (live `c0`: `next_hit` 86.6%, `hash_hit` 13.4%, `miss` 0) |
-| STOP-3 | Alloc-free typecheck / seq `ListStrategy` fold | −0.1% `Ir` / noise | **STOP** (<3% bar) |
-| STOP-4 | Per-worker fold (`proto_fold.py`) map-heavy | `rows200` W +2.5%, D +9.7%; narrow 8.6× win | **STOP_MAP_HEAVY** (Lean `OrderBand` model: **+2.3% Ir, +2.6% 1T, +30.0% alloc MB**!) |
-| STOP-5 | Polymorphic/successor key caches | claims −1.9%, narrow +0.35%, labels +1.0% | **STOP** (<3% + regressions) |
-| STOP-6 | `FxHashSet` for `seen_hashes` | claims −0.06%, narrow −1.79% | **STOP** (`row_hash_dedup` = 2.45 `Ir`/row) |
-| STOP-7 | Lexer fraction kind | claims −0.27%, narrow −1.09% | **STOP** (<3% + proof burden) |
-| STOP-8 | Direct 64-bit offsets (#314) | +1.3% CPU, **+17.0% RSS** | **STOP** (RSS gate ≤ +5% violated) |
-| STOP-9 | Pre-sized typed decoder builders (#317) | Oracle −2–4% CPU, RSS −1.7% | **STOP** (below 10% gate even at oracle) |
-| STOP-10 | `simd-json::to_tape` vs `tape::lex` + L8–L12 | `tape::lex` 708–891 vs `simd` 571–680 MB/s | **STOP** (live `7b97888`: `simd_tape` **428.8 MB/s** `c0`, **447.1 MB/s** `s30`!) |
+*Corrected from the Checkpoint 4 (`7be8f34`) receipt, which copied `predicted_verdict` into `actual_verdict` and unconditionally set `model_matches_outcome=True`. `verify_known_losers.py` now parses raw pinned historical records directly from committed journal files and evaluates [`stop_rules.md`](2026-12-26-cost-model/stop_rules.md) Section 2 gates independently of [`frozen_forecasts.json`](2026-12-26-cost-model/frozen_forecasts.json). Frozen Checkpoint 3 artifacts (`bf2a0b0`) are preserved unchanged.*
+
+- **Independent historical-source label agreement vs frozen `bf2a0b0` labels**: **10/10** (`9× STOP`, `1× STOP_MAP_HEAVY`; `0` label discrepancies).
+- **Clean frozen-model quantitative bounds**: **2/10** zero-leakage (`STOP-4`, `STOP-6`) · **3/10** including `STOP-8` CPU bound (`−0.73% Ir`, whose `+17.0%` RSS leaked from historical `#314`) · **+1/10** unfitted `trace_prior` bound (`STOP-2` `−1.05% Ir`, `~10.5×` below gross `s90` ceiling).
+- **Historical-only at freeze** (no independent `frozen_model.json` quantitative prediction; includes leaked/hardcoded priors): **6/10** (`STOP-1`, `STOP-3`, `STOP-5`, `STOP-7`, `STOP-9`, `STOP-10`).
+- **Independently reproduced controls on `7b97888`**: **0/10** full-patch reproductions · **1/10** partial live VM micro-control (`STOP-10` `simd_tape` only) · **2/10** live structural counter/ablation checks (`STOP-2`, `STOP-4`).
+- **`stop_rules.md` ≥ 8/10 independent model-predictive gate**: **`NOT_ESTABLISHED_BY_FROZEN_MODEL`** (`3/10` clean quantitative predictions < `8/10`).
+
+| ID | Pinned Historical Record & Derived Verdict | Frozen Forecast & Provenance (`bf2a0b0`) | Verification Tier | Live `7b97888` Controls / Discrepancies |
+|---|---|---|---|---|
+| STOP-1 | `rows200 W` `6.86→6.76s` (`−1.46%`, overlap), `D` `5.56→5.54s` (`−0.36%`, overlap), `add_object` `−2.16%`; no sorted array → **STOP** (G2:F, G4:F) | `STOP` · qualitative rule only | `source_supported_historical` | None; `p1-predicted-slot.diff` not re-run on `7b97888`. |
+| STOP-2 | `#133` reverted; `s90` `slots_of 7% + memcmp 4%` = **`−11.0%` gross of call** (`~−4.6%` of process step CPU, before dict build) → **STOP** (G2:F vs 15% call / 10% E2E) | `STOP` · `−1.05%` (`trace_prior`), RSS `+0.5%` **(hardcoded leak)** | `model_trace_prior_bound_and_live_counter_check` | Structural premise only (`c0` slice: `next_hit` 86.6%, `hash_hit` 13.4%, `miss` 0; full 10k: 88.0% / 12.0% / 0). Unfitted `trace_prior` underestimates gross `11.0%` ceiling by `~10.5×`. |
+| STOP-3 | `proto_norm_typecheck` `4.490→4.486G Ir` (`−0.09%`); `proto_list_seq` within spread → **STOP** (G2:F, G4:F) | `STOP` · qualitative rule only | `source_supported_historical` | None; patches not re-run on `7b97888`. |
+| STOP-4 | `e4_fold_v2` 4T warm: `narrow200k` `−88.3%` (8.55×), `labels` `−77.6%` (4.47×, keyword order changed / 28-snapshot ref); `rows200 W` wall **`+2.46%`** (CPU `−18.7%`), `D` wall **`+9.68%`** (CPU `−16.4%`, 1T order changed) → **STOP_MAP_HEAVY** (G1:F, G2:F) | `STOP_MAP_HEAVY` · clean stage-NNLS `merge` share **`4.41%`**, `narrow_win=true` | `model_derived_bound_and_source_supported_historical` | Structural/ablation check only (live `7b97888` `merge` share: `c0_200` `10.59%`, `pp_30` `13.32%`, collapsed `0.32%`; Lean `OrderBand` model: `+2.3% Ir`, `+2.6% 1T`, `+30.0%` alloc bytes). `proto_fold.py` not re-run on `7b97888`. |
+| STOP-5 | `key_successors_rejected.diff` 1T `Ir`: claims `−1.9%`, events `−2.3%`, entities `−0.75%`, narrow `+0.35%`, labels `+1.0%` (parent variant: claims `−6.6%`, narrow/labels `+4.3%`) → **STOP** (G2:F, G4:F) | `STOP` · qualitative rule only | `source_supported_historical` | None; patch not re-run on `7b97888`. |
+| STOP-6 | `row_hash_set_not_kept.diff` 1T `Ir`: narrow `−1.79%`, events `−0.66%`, usual `−0.59%`, labels `−0.08%`, claims `−0.06%`, entities `0.00%`; RSS `0%`, ABBA noise → **STOP** (G2:F, G4:F) | `STOP` · clean stage-NNLS `row_hash_dedup` **`2.45 Ir/row`** (`−0.0002%` `c0`, `−0.058%` narrow), RSS `0.0%` | `model_derived_bound_and_source_supported_historical` | Zero-leakage model prediction; under-estimates narrow `−1.79% Ir` (both far below 3%/10% gate). Patch not re-run on `7b97888`. |
+| STOP-7 | `number_class_not_kept.diff` 1T `Ir`: narrow `−1.09%`, claims `−0.27%`, events `−0.15%`, entities `−0.14%`, usual `−0.12%`, labels `−0.10%`; noise + `Sink` proof burden → **STOP** (G2:F, G4:F) | `STOP` · qualitative rule only | `source_supported_historical` | None; patch not re-run on `7b97888`. |
+| STOP-8 | `#314` `423e900` vs `1.5.0`: `normalise_in_schema` **`+1.3% ± 1.3%`**, worker peak RSS **`+17.0% ± 3.1%`** → **STOP** (G2:F, G3:F, G4:F) | `STOP` · clean stage-NNLS CPU **`−0.73% Ir`** (`conform_widen_offset_elem`), RSS `+17.0%` **(historical leak)** | `model_derived_bound_and_source_supported_historical` | CPU bound alone rejects under G2/G4, but RSS field leaked `#314` history (`evaluate_model.py:292`). `#314` not re-run on `7b97888`. |
+| STOP-9 | Oracle exact sizes: `c0 −3.09%`, `s30 −4.63%`, `s90 −1.79%` (noise); `#317` bench: norm `−2.3% ± 2.3%`, CPU `−1.9% ± 0.9%`, RSS `−1.7% ± 1.3%` → **STOP** (G2:F) | `STOP` · `−3.0%` CPU, `−1.5%` RSS **(both hardcoded leaks)** | `source_supported_historical` | Both numeric fields hardcoded in `evaluate_model.py:294-295`; `#317` not re-run on `7b97888`. |
+| STOP-10 | `tape::lex` `708–891` vs `simd-json::to_tape` `571–680 MB/s` (`+27.7%` `c0`, `+29.4%` `s90` slower); L8 `+1×` mem, L9 drift, L10 `5d32c9a` snapshots, L12 online keys → **STOP** (G2:F, G3:F, G4:F) | `STOP` · qualitative rule only | `partially_reproduced_live_control_and_source_supported_historical` | Partial live VM micro-control: `simd_tape` **`428.8 MB/s`** (`c0`), **`447.1 MB/s`** (`s30`), slower than `validate_serde_once` (`602.5 MB/s`) and archived `tape::lex`. Standalone `tape::lex` not timed on `7b97888`; L8–L12 historical only. |
+
+**Receipt Correction & Discrepancies**:
+1. **Checkpoint 4 circular receipt removed**: [`verify_known_losers.py`](2026-12-26-cost-model/scripts/verify_known_losers.py) derives `derived_actual_verdict` strictly from raw parsed historical measurements and `stop_rules.md` Section 2 thresholds before comparing with `frozen_forecasts.json`.
+2. **Historical-prior leakage disclosed in frozen `bf2a0b0`** (`evaluate_model.py:281-295`, preserved untouched): `STOP-2` `model_rss_delta_pct=0.5`, `STOP-8` `model_rss_delta_pct=17.0`, and `STOP-9` `model_upper_bound_ir_pct=-3.0` / `model_rss_delta_pct=-1.5` were hardcoded constants rather than outputs of `frozen_model.json`.
+3. **`STOP-2` `trace_prior` underestimate & denominator check**: Leaf profiles in `2026-10-25-claims-call-profile.md:45-49` sum to `78% ≈ 76.7%` decode share of the `s90` call, so `slots_of 7% + memcmp 4%` is a **`−11.0%` gross ceiling of the `s90` call** (`~−4.6%` of the `process` step CPU at `42%` share, still failing the 15% call / 10% E2E gates before subtracting dict-build cost). Frozen `−1.05%` used unfitted `trace_prior` weights (`12 Ir`, `42 Ir`), underestimating that gross ceiling by `~10.5×`.
+4. **`STOP-4` `5d32c9a` vs `7b97888` architectural shift**: Historical `proto_fold.py` ran on pre-interned `5d32c9a` builders where 4T CPU *fell* (`−18.7% W / −16.4% D`) while 4T *wall* regressed (`+2.46% W / +9.68% D`) and keyword order broke; live `7b97888` interned builders were evaluated via callgrind merge shares and post-freeze Lean `OrderBand` pricing, not a ported `proto_fold.py` run.
+5. **`STOP-10` partial control & `OrderBand.lean` refinement**: Only `simd-json::to_tape` was live-measured on `7b97888` (standalone `bench_lex` is not on `master`). `research/genson-lean-foundation@d7e3fc1` `OrderBand.lean` proves first-seen key order IS a left-regular band (`mergeKeys`), refining `literature.md`'s L10 note (which rejected unifying repeated schemas due to snapshot order on `5d32c9a`).
 
 ---
 
@@ -224,7 +241,7 @@ All 11 requested categories are mapped in [`ops_interface.json`](2026-12-26-cost
 | **4** | **M1 + M4**: Compact summaries + Lean `OrderBand` `BinTree` reduction | Cold map-heavy infer (parallel scaling) | Tiny summary per worker + `p−1` merges (~1 MB) | **−14.9% `Ir`, −67.9% alloc MB** (0 penalty over M1!) | **CONDITIONAL (with M1)** | `BinTree` associative/idempotent law (`OrderBand.lean`), `merges = leaves − 1`, exact first-seen key order under arbitrary partition shape. |
 | **5** | **M2**: Validation + inference fusion (skip `serde_ignored_byte`) | Fallback JSON arrays / braces-in-string | Zero new retained intermediate | **−5.6% to −11.5% `Ir`** on fallback only (0% on NDJSON fast path) | **CONDITIONAL (fallback)** | Exact invalid-input errors (`empty`, `bad_syntax`, `trailing_tokens`, `depth_128`, `lone_surrogate`, `control_char`), cold vs explicit-schema invalid norm rows. |
 | **6** | **M1 + M3**: Compact summaries + global ordinal `KeyTable` | Cold infer (`req_rehash`, `Dag::sym`) | `KeyTable` + block remap vec (~512 KB) | **< 0.5% incremental** over M1 (`c0_claims`); **STOP on decode** (STOP-2) | **STOP / DEFER** | Exact `KeyId`↔`&str` bijection across blocks, escaped key canonicalization (`\u0061` == `a`), first-seen order unaffected. |
-| **7** | **M4 standalone**: Uncollapsed `OrderBand` `BinTree` reduction | Cold map-heavy infer (no M1) | Full per-worker `SchemaNode` × 4 (+140 MB!) | **+2.3% `Ir`, +2.6% 1T, +30.0% alloc MB** (reproduces STOP-4!) | **STOP** | Violates net-gain & RSS gates on map-heavy rows; only viable when composed with M1. |
+| **7** | **M4 standalone**: Uncollapsed `OrderBand` `BinTree` reduction | Cold map-heavy infer (no M1) | Full per-worker `SchemaNode` × 4 (+140 MB!) | **+2.3% `Ir`, +2.6% 1T, +30.0% alloc MB** (matches STOP-4 map-heavy regression in Lean model) | **STOP** | Violates net-gain & RSS gates on map-heavy rows; only viable when composed with M1. |
 
 ---
 
