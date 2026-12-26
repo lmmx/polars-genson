@@ -1,0 +1,15 @@
+[package]
+name = "projectors"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "CFAR-style projectors over recorded memory-access logs (dstl 1): footprint, cache, latency. No mibz2 dependency."
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = 1
