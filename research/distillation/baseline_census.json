@@ -1,0 +1,122 @@
+{
+  "source_totals": {
+    "modules": 7,
+    "lines": 9629,
+    "code_lines": 8492,
+    "theorem_or_lemma": 378,
+    "def_like": 285,
+    "distinct_direct_mathlib_imports": 0,
+    "direct_mathlib_imports": []
+  },
+  "modules": [
+    {
+      "module": "Genson.Algebra",
+      "file": "lean/Genson/Algebra.lean",
+      "lines": 4065,
+      "code_lines": 3734,
+      "theorem_or_lemma": 197,
+      "def_like": 76,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand",
+        "Genson.Reference"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.CostVocab",
+      "file": "lean/Genson/CostVocab.lean",
+      "lines": 306,
+      "code_lines": 238,
+      "theorem_or_lemma": 10,
+      "def_like": 12,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand",
+        "Genson.Algebra"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.Counterexamples",
+      "file": "lean/Genson/Counterexamples.lean",
+      "lines": 1695,
+      "code_lines": 1494,
+      "theorem_or_lemma": 63,
+      "def_like": 15,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand",
+        "Genson.Reference",
+        "Genson.Algebra"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.LowerBounds",
+      "file": "lean/Genson/LowerBounds.lean",
+      "lines": 1391,
+      "code_lines": 1263,
+      "theorem_or_lemma": 56,
+      "def_like": 11,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand",
+        "Genson.Reference",
+        "Genson.Algebra"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.OrderBand",
+      "file": "lean/Genson/OrderBand.lean",
+      "lines": 558,
+      "code_lines": 463,
+      "theorem_or_lemma": 41,
+      "def_like": 19,
+      "direct_imports": [],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.Reference",
+      "file": "lean/Genson/Reference.lean",
+      "lines": 1166,
+      "code_lines": 971,
+      "theorem_or_lemma": 0,
+      "def_like": 95,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.Syntax",
+      "file": "lean/Genson/Syntax.lean",
+      "lines": 448,
+      "code_lines": 329,
+      "theorem_or_lemma": 11,
+      "def_like": 57,
+      "direct_imports": [],
+      "mathlib_imports": []
+    }
+  ],
+  "elaborated": {
+    "first_party_modules": 8,
+    "imported_modules_total": 678,
+    "imported_mathlib_modules": 0,
+    "elaborated_first_party_constants": 5101,
+    "public_theorems_all": 1877,
+    "public_theorems_non_internal": 621,
+    "private_theorems": 923,
+    "public_defs": 1716,
+    "private_defs": 392,
+    "inductives": 29,
+    "ctors": 119,
+    "recursors": 29,
+    "axioms_declared": 0,
+    "opaques_declared": 16,
+    "reachable_from_public_thms": 1627,
+    "non_standard_axiom_theorems": []
+  }
+}
