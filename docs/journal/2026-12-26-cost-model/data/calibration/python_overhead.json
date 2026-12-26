@@ -1,0 +1,61 @@
+{
+  "note": "Installed release _polars_genson.abi3.so (43 MB stripped, unmodified 7b97888) vs Rust cost_bench pipe (includes lookup/prune parquet write & Arrow FFI for claims, output parquet write for labels)",
+  "results": {
+    "1t": {
+      "claims_python_s": 5.296,
+      "claims_rust_pipe_s": 5.5904,
+      "claims_boundary_delta_s": -0.2944,
+      "labels_python_s": 0.2522,
+      "labels_rust_pipe_s": 0.1167,
+      "labels_boundary_delta_s": 0.1355,
+      "raw": {
+        "claims": {
+          "runs_s": [
+            12.6526,
+            5.296,
+            4.6998,
+            5.5754
+          ],
+          "warm_med_s": 5.296
+        },
+        "labels": {
+          "runs_s": [
+            0.2635,
+            0.2522,
+            0.2852,
+            0.2443
+          ],
+          "warm_med_s": 0.2522
+        }
+      }
+    },
+    "4t": {
+      "claims_python_s": 1.5336,
+      "claims_rust_pipe_s": 1.4759,
+      "claims_boundary_delta_s": 0.0577,
+      "labels_python_s": 0.1193,
+      "labels_rust_pipe_s": 0.0318,
+      "labels_boundary_delta_s": 0.0875,
+      "raw": {
+        "claims": {
+          "runs_s": [
+            1.7935,
+            1.7699,
+            1.3699,
+            1.5336
+          ],
+          "warm_med_s": 1.5336
+        },
+        "labels": {
+          "runs_s": [
+            0.1325,
+            0.1134,
+            0.1213,
+            0.1193
+          ],
+          "warm_med_s": 0.1193
+        }
+      }
+    }
+  }
+}
