@@ -188,6 +188,8 @@ impl RowStates {
                 unreachable!("a row object's state is its object")
             };
             if *self.objs[obj as usize].props == self.members[first..] {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::row_obj_pos_hit);
                 self.members.truncate(first);
                 return state;
             }
@@ -202,9 +204,13 @@ impl RowStates {
 
     fn new_row_object(&mut self, first: usize) -> StateId {
         if let Some(&state) = self.row_objects.get(&self.members[first..]) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::row_obj_hash_hit);
             self.members.truncate(first);
             return state;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::row_obj_new);
         let props: Box<[(KeyId, StateId)]> = self.members[first..].into();
         self.members.truncate(first);
         let required = (0..props.len() as u32).collect();
@@ -224,6 +230,8 @@ impl RowStates {
         self.key_at += 1;
         if let Some(&last) = self.last_keys.get(at) {
             if *self.keys[last as usize] == *key {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::row_key_pos_hit);
                 return last;
             }
         }
@@ -237,8 +245,12 @@ impl RowStates {
 
     fn key_id(&mut self, key: &str) -> KeyId {
         if let Some(&id) = self.key_ids.get(key) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::row_key_hash_hit);
             return id;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::row_key_insert_new);
         let id = self.keys.len() as KeyId;
         self.keys.push(key.into());
         self.key_hashes
@@ -251,14 +263,22 @@ impl RowStates {
     /// `b`'s values on `a`.
     fn join(&mut self, a: StateId, b: StateId) -> StateId {
         if a == b || b == EMPTY {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::list_join_eq);
             return a;
         }
         if a == EMPTY {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::list_join_eq);
             return b;
         }
         if let Some(&joined) = self.joins.get(&(a, b)) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::list_join_memo_hit);
             return joined;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::list_join_compute);
         let mut strats: Vec<Strat> = self.strats(a).to_vec();
         for i in 0..self.strats(b).len() {
             let other = self.strats(b)[i];
@@ -412,6 +432,8 @@ impl RowStates {
         if let Some(h) = self.hashes[state as usize] {
             return h;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::state_hash_node);
         let strats = self.strats(state).to_vec();
         let mut parts: Vec<u64> = vec![0x4e4f4445];
         let mut bare: Vec<&'static str> = Vec::new();
@@ -451,6 +473,11 @@ impl RowStates {
             .iter()
             .map(|&i| self.key(obj.props[i as usize].0))
             .collect();
+        #[cfg(feature = "cost-counters")]
+        {
+            crate::cost_counters::add(&crate::cost_counters::ids::required_sort_key, required.len() as u64);
+            crate::cost_counters::add(&crate::cost_counters::ids::state_hash_obj_req_rehash, required.len() as u64);
+        }
         required.sort_unstable();
         parts.push(required.len() as u64);
         parts.extend(
@@ -507,6 +534,8 @@ fn hash_words(words: &[u64]) -> u64 {
 /// `}` that brings its count of braces, those inside strings too, back to zero, and reads
 /// each piece apart: no `}` before the end may do so.
 fn read_whole(text: &str, wrapped: bool) -> bool {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::read_whole_byte, text.len() as u64);
     let text = text.trim_end().as_bytes();
     let mut depth = i32::from(wrapped);
     for i in memchr::memchr2_iter(b'{', b'}', text) {
@@ -647,6 +676,8 @@ impl Sink for States<'_, '_> {
         let (first, key) = (object.first, object.key);
         let members = states.members.len() - first;
         if object.positions.is_none() && members == WIDE {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::prop_wide_map_activate);
             let positions = states.members[first..]
                 .iter()
                 .enumerate()
@@ -654,6 +685,8 @@ impl Sink for States<'_, '_> {
             // A key given again is the first one's position
             let mut map = states.position_maps.pop().unwrap_or_default();
             for (k, at) in positions {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::prop_wide_map_insert);
                 map.entry(k).or_insert(at);
             }
             object.positions = Some(map);
@@ -661,6 +694,8 @@ impl Sink for States<'_, '_> {
         // A key given again adds its value to the same property
         let seen = match &mut object.positions {
             Some(positions) => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::prop_wide_map_insert);
                 let next = states.members.len();
                 match positions.entry(key) {
                     std::collections::hash_map::Entry::Occupied(at) => Some(*at.get()),
@@ -670,10 +705,14 @@ impl Sink for States<'_, '_> {
                     }
                 }
             }
-            None => states.members[first..]
-                .iter()
-                .position(|&(k, _)| k == key)
-                .map(|at| first + at),
+            None => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::add(&crate::cost_counters::ids::prop_linear_probe, members as u64);
+                states.members[first..]
+                    .iter()
+                    .position(|&(k, _)| k == key)
+                    .map(|at| first + at)
+            }
         };
         match seen {
             Some(at) => states.members[at].1 = states.join(states.members[at].1, value),
@@ -690,3 +729,806 @@ impl Sink for States<'_, '_> {
         self.states.row_object(object.first)
     }
 }
+
+#[cfg(feature = "m1-early-map")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum EarlyMapPolicy {
+    StrictNonEmpty,
+    AllowEmptyObjects,
+}
+
+#[cfg(feature = "m1-early-map")]
+impl EarlyMapPolicy {
+    pub(crate) fn from_env() -> Self {
+        match std::env::var("GENSON_M1_POLICY").as_deref() {
+            Ok("strict") | Ok("strictNonEmpty") => EarlyMapPolicy::StrictNonEmpty,
+            _ => EarlyMapPolicy::AllowEmptyObjects,
+        }
+    }
+}
+
+#[cfg(feature = "m1-early-map")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum EarlyMapVal {
+    Unseen,
+    EmptyObj,
+    /// `state` is strictly one of `{BOOLEAN, INTEGER, FLOAT, STRING}`.
+    Homogeneous(StateId),
+    Rejected,
+}
+
+#[cfg(feature = "m1-early-map")]
+impl EarlyMapVal {
+    #[inline]
+    pub(crate) fn combine(self, other: Self) -> Self {
+        match (self, other) {
+            (EarlyMapVal::Unseen, b) => b,
+            (a, EarlyMapVal::Unseen) => a,
+            (EarlyMapVal::Rejected, _) | (_, EarlyMapVal::Rejected) => EarlyMapVal::Rejected,
+            (EarlyMapVal::EmptyObj, EarlyMapVal::EmptyObj) => EarlyMapVal::EmptyObj,
+            (EarlyMapVal::EmptyObj, EarlyMapVal::Homogeneous(t))
+            | (EarlyMapVal::Homogeneous(t), EarlyMapVal::EmptyObj) => EarlyMapVal::Homogeneous(t),
+            (EarlyMapVal::Homogeneous(t1), EarlyMapVal::Homogeneous(t2)) => {
+                if t1 == t2 {
+                    EarlyMapVal::Homogeneous(t1)
+                } else {
+                    EarlyMapVal::Rejected
+                }
+            }
+        }
+    }
+}
+
+/// Zero-alloc `Sink` for `m1-early-map` Case A (`wrap_root = Some(w)` forced `"map"`).
+/// Relies on `tape::Lexer::string()` validating UTF-8, escapes, control chars, and
+/// surrogates before calling `Sink::key`, so admitted map keys skip `unescape()`.
+#[cfg(feature = "m1-early-map")]
+struct EarlyMapSink<'t> {
+    text: &'t str,
+    policy: EarlyMapPolicy,
+    depth: usize,
+    val: EarlyMapVal,
+    aborted: bool,
+    #[cfg(feature = "cost-counters")]
+    entries: u64,
+}
+
+#[cfg(feature = "m1-early-map")]
+impl Sink for EarlyMapSink<'_> {
+    type Value = ();
+    type List = ();
+    type Object = ();
+
+    #[inline]
+    fn null(&mut self) {
+        self.aborted = true;
+    }
+
+    #[inline]
+    fn boolean(&mut self, _: bool) {
+        if self.depth != 1 || self.aborted {
+            self.aborted = true;
+            return;
+        }
+        self.val = self.val.combine(EarlyMapVal::Homogeneous(BOOLEAN));
+        if self.val == EarlyMapVal::Rejected {
+            self.aborted = true;
+        }
+    }
+
+    #[inline]
+    fn string(&mut self, _: u32, _: u32, _: bool) {
+        if self.depth != 1 || self.aborted {
+            self.aborted = true;
+            return;
+        }
+        self.val = self.val.combine(EarlyMapVal::Homogeneous(STRING));
+        if self.val == EarlyMapVal::Rejected {
+            self.aborted = true;
+        }
+    }
+
+    #[inline]
+    fn number(&mut self, start: u32, end: u32, short_integer: bool) -> Result<(), Invalid> {
+        if self.depth != 1 || self.aborted {
+            self.aborted = true;
+            return Err(Invalid);
+        }
+        let tag = if short_integer {
+            INTEGER
+        } else {
+            number_kind(&self.text[start as usize..end as usize]).map_err(|_| Invalid)?
+        };
+        self.val = self.val.combine(EarlyMapVal::Homogeneous(tag));
+        if self.val == EarlyMapVal::Rejected {
+            self.aborted = true;
+            return Err(Invalid);
+        }
+        Ok(())
+    }
+
+    #[inline]
+    fn open_list(&mut self) {
+        self.aborted = true;
+    }
+
+    #[inline]
+    fn item(&mut self, _: &mut (), _: ()) {
+        self.aborted = true;
+    }
+
+    #[inline]
+    fn close_list(&mut self, _: (), _: u32) -> Result<(), Invalid> {
+        Err(Invalid)
+    }
+
+    #[inline]
+    fn open_object(&mut self) {
+        self.depth += 1;
+        if self.depth > 1 {
+            self.aborted = true;
+        }
+    }
+
+    #[inline]
+    fn key(&mut self, _: &mut (), _: u32, _: u32, _: bool) {
+        // UTF-8/escape/surrogate validation already ran in Lexer::string().
+        #[cfg(feature = "cost-counters")]
+        {
+            self.entries += 1;
+        }
+    }
+
+    #[inline]
+    fn member(&mut self, _: &mut (), _: ()) {}
+
+    #[inline]
+    fn close_object(&mut self, _: (), len: u32, _: bool) {
+        if self.depth == 1 && len == 0 {
+            if self.policy == EarlyMapPolicy::StrictNonEmpty {
+                self.aborted = true;
+            } else {
+                self.val = self.val.combine(EarlyMapVal::EmptyObj);
+            }
+        }
+        self.depth -= 1;
+    }
+}
+
+#[cfg(feature = "m1-early-map")]
+pub(crate) fn scan_early_map_wrapped_row(
+    row: &str,
+    ndjson: bool,
+    wrap_root: &str,
+    policy: EarlyMapPolicy,
+) -> Result<Option<EarlyMapVal>, Unsupported> {
+    if row.trim().is_empty() {
+        return Ok(None);
+    }
+    let text = if ndjson {
+        if row.contains('\n') {
+            return Err(Unsupported);
+        }
+        row.trim()
+    } else {
+        row
+    };
+    if !ndjson && wrap_root.contains(['{', '}']) {
+        return Err(Unsupported);
+    }
+    if !ndjson && !read_whole(text, true) {
+        return Err(Unsupported);
+    }
+    if !text.trim_start().starts_with('{') {
+        return Err(Unsupported);
+    }
+    let mut sink = EarlyMapSink {
+        text,
+        policy,
+        depth: 0,
+        val: EarlyMapVal::Unseen,
+        aborted: false,
+        #[cfg(feature = "cost-counters")]
+        entries: 0,
+    };
+    read(text, &mut sink).map_err(|_| Unsupported)?;
+    #[cfg(feature = "cost-counters")]
+    {
+        crate::cost_counters::add(&crate::cost_counters::ids::m1_admit_entry, sink.entries);
+        crate::cost_counters::inc(&crate::cost_counters::ids::m1_admit_obj);
+    }
+    if sink.aborted {
+        return Err(Unsupported);
+    }
+    match sink.val {
+        EarlyMapVal::EmptyObj | EarlyMapVal::Homogeneous(_) => Ok(Some(sink.val)),
+        _ => Err(Unsupported),
+    }
+}
+
+/// Build a tiny synthetic `RowStates` holding `{"<wrap_root>": {"k": <scalar>}}` or
+/// `{"<wrap_root>": {}}` for exact `CE1`/Avro/`schema_uri`/`processed_count` emission.
+#[cfg(feature = "m1-early-map")]
+pub(crate) fn make_wrapped_proxy_states(wrap_root: &str, val: EarlyMapVal) -> (RowStates, StateId) {
+    let mut states = RowStates::new();
+    let root_k = states.key_id(wrap_root);
+    let inner = match val {
+        EarlyMapVal::EmptyObj => states.object(Obj {
+            props: Box::new([]),
+            required: Box::new([]),
+        }),
+        EarlyMapVal::Homogeneous(scalar_state) => {
+            let pk = states.key_id("__m1_proxy__");
+            states.object(Obj {
+                props: Box::new([(pk, scalar_state)]),
+                required: Box::new([0]),
+            })
+        }
+        _ => unreachable!("only admitted EarlyMapVal builds a proxy state"),
+    };
+    let root = states.object(Obj {
+        props: Box::new([(root_k, inner)]),
+        required: Box::new([0]),
+    });
+    let _ = states.hash(root);
+    (states, root)
+}
+
+/// `Sink` for `m1-early-map` Case B (`wrap_root = None`, outer record containing
+/// depth-1 forced-map scalar fields). Emits a canonical 1-entry proxy object
+/// `{"__m1_proxy__": <scalar>}` for each admitted depth-1 forced-map object, and
+/// aborts cleanly to baseline on any non-admissible shape (nested forced field name,
+/// duplicate root forced key, outer null/non-object, inner null/non-scalar/mixed,
+/// or `{}` under `StrictNonEmpty`).
+#[cfg(feature = "m1-early-map")]
+struct StatesCaseB<'r, 't, 'f> {
+    states: &'r mut RowStates,
+    text: &'t str,
+    forced_maps: &'f std::collections::HashSet<&'f str>,
+    policy: EarlyMapPolicy,
+    field_stats: &'r mut FxHashMap<KeyId, EarlyMapVal>,
+    depth: usize,
+    root_forced_seen: Vec<KeyId>,
+    active_forced: Option<(KeyId, EarlyMapVal, bool)>,
+    in_forced_obj_depth: Option<usize>,
+    aborted: bool,
+    #[cfg(feature = "cost-counters")]
+    admitted_entries: u64,
+    #[cfg(feature = "cost-counters")]
+    admitted_objs: u64,
+}
+
+#[cfg(feature = "m1-early-map")]
+enum CaseBObj {
+    Normal(OpenObject),
+    Forced { key_id: KeyId, val: EarlyMapVal },
+}
+
+#[cfg(feature = "m1-early-map")]
+impl Sink for StatesCaseB<'_, '_, '_> {
+    type Value = StateId;
+    type List = StateId;
+    type Object = CaseBObj;
+
+    #[inline]
+    fn null(&mut self) -> StateId {
+        if self.in_forced_obj_depth.is_some() || self.active_forced.is_some() {
+            self.aborted = true;
+        }
+        NULL
+    }
+
+    #[inline]
+    fn boolean(&mut self, _: bool) -> StateId {
+        if self.in_forced_obj_depth.is_some() {
+            if let Some((_, val, _)) = &mut self.active_forced {
+                *val = val.combine(EarlyMapVal::Homogeneous(BOOLEAN));
+                if *val == EarlyMapVal::Rejected {
+                    self.aborted = true;
+                }
+            } else {
+                self.aborted = true;
+            }
+        } else if self.active_forced.is_some() {
+            self.aborted = true;
+        }
+        BOOLEAN
+    }
+
+    #[inline]
+    fn string(&mut self, _: u32, _: u32, _: bool) -> StateId {
+        if self.in_forced_obj_depth.is_some() {
+            if let Some((_, val, _)) = &mut self.active_forced {
+                *val = val.combine(EarlyMapVal::Homogeneous(STRING));
+                if *val == EarlyMapVal::Rejected {
+                    self.aborted = true;
+                }
+            } else {
+                self.aborted = true;
+            }
+        } else if self.active_forced.is_some() {
+            self.aborted = true;
+        }
+        STRING
+    }
+
+    #[inline]
+    fn number(&mut self, start: u32, end: u32, short_integer: bool) -> Result<StateId, Invalid> {
+        let tag = if short_integer {
+            INTEGER
+        } else {
+            number_kind(&self.text[start as usize..end as usize]).map_err(|_| Invalid)?
+        };
+        if self.in_forced_obj_depth.is_some() {
+            if let Some((_, val, _)) = &mut self.active_forced {
+                *val = val.combine(EarlyMapVal::Homogeneous(tag));
+                if *val == EarlyMapVal::Rejected {
+                    self.aborted = true;
+                    return Err(Invalid);
+                }
+            } else {
+                self.aborted = true;
+                return Err(Invalid);
+            }
+        } else if self.active_forced.is_some() {
+            self.aborted = true;
+            return Err(Invalid);
+        }
+        Ok(tag)
+    }
+
+    #[inline]
+    fn open_list(&mut self) -> StateId {
+        if self.in_forced_obj_depth.is_some() || self.active_forced.is_some() {
+            self.aborted = true;
+        }
+        EMPTY
+    }
+
+    #[inline]
+    fn item(&mut self, items: &mut StateId, item: StateId) {
+        if !self.aborted {
+            *items = self.states.join(*items, item);
+        }
+    }
+
+    #[inline]
+    fn close_list(&mut self, items: StateId, len: u32) -> Result<StateId, Invalid> {
+        if self.aborted {
+            return Err(Invalid);
+        }
+        let states = &mut *self.states;
+        if len as usize >= LONG_LIST && states.mixed(items) {
+            return Err(Invalid);
+        }
+        Ok(match states.lists.get(&items) {
+            Some(&state) => state,
+            None => {
+                let state = states.state(&[Strat::List(items)]);
+                states.lists.insert(items, state);
+                state
+            }
+        })
+    }
+
+    #[inline]
+    fn open_object(&mut self) -> CaseBObj {
+        self.depth += 1;
+        if self.in_forced_obj_depth.is_some() {
+            // Nested object inside forced map value -> reject to baseline.
+            self.aborted = true;
+            return CaseBObj::Forced {
+                key_id: 0,
+                val: EarlyMapVal::Rejected,
+            };
+        }
+        if self.depth == 2 {
+            if let Some((key_id, _, entered)) = &mut self.active_forced {
+                *entered = true;
+                self.in_forced_obj_depth = Some(2);
+                return CaseBObj::Forced {
+                    key_id: *key_id,
+                    val: EarlyMapVal::EmptyObj,
+                };
+            }
+        }
+        CaseBObj::Normal(OpenObject {
+            first: self.states.members.len(),
+            positions: None,
+            key: 0,
+        })
+    }
+
+    #[inline]
+    fn key(&mut self, object: &mut CaseBObj, start: u32, end: u32, escaped: bool) {
+        match object {
+            CaseBObj::Forced { .. } => {
+                // Skip unescape/intern on admitted forced-map entry keys.
+                #[cfg(feature = "cost-counters")]
+                {
+                    self.admitted_entries += 1;
+                }
+            }
+            CaseBObj::Normal(open) => {
+                let text = &self.text[start as usize..end as usize];
+                let unescaped;
+                let key_str: &str = if escaped {
+                    unescaped = unescape(text);
+                    &unescaped
+                } else {
+                    text
+                };
+                let key_id = self.states.row_key(key_str);
+                open.key = key_id;
+                if self.forced_maps.contains(key_str) {
+                    if self.depth == 1 {
+                        if self.root_forced_seen.contains(&key_id) {
+                            self.aborted = true;
+                        } else {
+                            self.root_forced_seen.push(key_id);
+                            self.active_forced = Some((key_id, EarlyMapVal::Unseen, false));
+                        }
+                    } else {
+                        // Forced-map key at depth >= 2 -> reject to baseline.
+                        self.aborted = true;
+                    }
+                }
+            }
+        }
+    }
+
+    #[inline]
+    fn member(&mut self, object: &mut CaseBObj, value: StateId) {
+        match object {
+            CaseBObj::Forced { val, .. } => {
+                let scalar_val = match value {
+                    BOOLEAN | INTEGER | FLOAT | STRING => EarlyMapVal::Homogeneous(value),
+                    _ => EarlyMapVal::Rejected,
+                };
+                *val = val.combine(scalar_val);
+                if *val == EarlyMapVal::Rejected {
+                    self.aborted = true;
+                }
+            }
+            CaseBObj::Normal(open) => {
+                if self.depth == 1 {
+                    if let Some((_, _, entered)) = self.active_forced.take() {
+                        if !entered {
+                            // Forced-map field value was non-object (null/scalar/array) -> reject.
+                            self.aborted = true;
+                        }
+                    }
+                }
+                if self.aborted {
+                    return;
+                }
+                let states = &mut *self.states;
+                let (first, key) = (open.first, open.key);
+                let members = states.members.len() - first;
+                if open.positions.is_none() && members == WIDE {
+                    let positions = states.members[first..]
+                        .iter()
+                        .enumerate()
+                        .map(|(at, &(k, _))| (k, first + at));
+                    let mut map = states.position_maps.pop().unwrap_or_default();
+                    for (k, at) in positions {
+                        map.entry(k).or_insert(at);
+                    }
+                    open.positions = Some(map);
+                }
+                let seen = match &mut open.positions {
+                    Some(positions) => {
+                        let next = states.members.len();
+                        match positions.entry(key) {
+                            std::collections::hash_map::Entry::Occupied(at) => Some(*at.get()),
+                            std::collections::hash_map::Entry::Vacant(slot) => {
+                                slot.insert(next);
+                                None
+                            }
+                        }
+                    }
+                    None => states.members[first..]
+                        .iter()
+                        .position(|&(k, _)| k == key)
+                        .map(|at| first + at),
+                };
+                match seen {
+                    Some(at) => states.members[at].1 = states.join(states.members[at].1, value),
+                    None => states.members.push((key, value)),
+                }
+            }
+        }
+    }
+
+    #[inline]
+    fn close_object(&mut self, object: CaseBObj, _: u32, _: bool) -> StateId {
+        match object {
+            CaseBObj::Forced { key_id, val } => {
+                self.depth -= 1;
+                if self.in_forced_obj_depth == Some(self.depth + 1) {
+                    self.in_forced_obj_depth = None;
+                }
+                if self.aborted {
+                    return EMPTY;
+                }
+                match val {
+                    EarlyMapVal::EmptyObj => {
+                        if self.policy == EarlyMapPolicy::StrictNonEmpty {
+                            self.aborted = true;
+                            return EMPTY;
+                        }
+                        let entry = self
+                            .field_stats
+                            .entry(key_id)
+                            .or_insert(EarlyMapVal::Unseen);
+                        *entry = entry.combine(EarlyMapVal::EmptyObj);
+                        if *entry == EarlyMapVal::Rejected {
+                            self.aborted = true;
+                            return EMPTY;
+                        }
+                        #[cfg(feature = "cost-counters")]
+                        {
+                            self.admitted_objs += 1;
+                        }
+                        self.states.object(Obj {
+                            props: Box::new([]),
+                            required: Box::new([]),
+                        })
+                    }
+                    EarlyMapVal::Homogeneous(scalar_state) => {
+                        let entry = self
+                            .field_stats
+                            .entry(key_id)
+                            .or_insert(EarlyMapVal::Unseen);
+                        *entry = entry.combine(EarlyMapVal::Homogeneous(scalar_state));
+                        if *entry == EarlyMapVal::Rejected {
+                            self.aborted = true;
+                            return EMPTY;
+                        }
+                        #[cfg(feature = "cost-counters")]
+                        {
+                            self.admitted_objs += 1;
+                        }
+                        let pk = self.states.key_id("__m1_proxy__");
+                        self.states.object(Obj {
+                            props: Box::new([(pk, scalar_state)]),
+                            required: Box::new([0]),
+                        })
+                    }
+                    _ => {
+                        self.aborted = true;
+                        EMPTY
+                    }
+                }
+            }
+            CaseBObj::Normal(open) => {
+                self.depth -= 1;
+                if let Some(mut map) = open.positions {
+                    map.clear();
+                    self.states.position_maps.push(map);
+                }
+                if self.aborted {
+                    self.states.members.truncate(open.first);
+                    return EMPTY;
+                }
+                self.states.row_object(open.first)
+            }
+        }
+    }
+}
+
+#[cfg(feature = "m1-early-map")]
+impl RowStates {
+    pub(crate) fn row_early_map_case_b(
+        &mut self,
+        row: &str,
+        ndjson: bool,
+        forced_maps: &std::collections::HashSet<&str>,
+        policy: EarlyMapPolicy,
+        field_stats: &mut FxHashMap<KeyId, EarlyMapVal>,
+    ) -> Result<RowState, Unsupported> {
+        if row.trim().is_empty() {
+            return Ok(None);
+        }
+        let text = if ndjson {
+            if row.contains('\n') {
+                return Err(Unsupported);
+            }
+            row.trim()
+        } else {
+            row
+        };
+        if !text.trim_start().starts_with('{') {
+            return Err(Unsupported);
+        }
+        if !ndjson && !read_whole(text, false) {
+            return Err(Unsupported);
+        }
+        (self.key_at, self.object_at) = (0, 0);
+        let mut sink = StatesCaseB {
+            states: self,
+            text,
+            forced_maps,
+            policy,
+            field_stats,
+            depth: 0,
+            root_forced_seen: Vec::new(),
+            active_forced: None,
+            in_forced_obj_depth: None,
+            aborted: false,
+            #[cfg(feature = "cost-counters")]
+            admitted_entries: 0,
+            #[cfg(feature = "cost-counters")]
+            admitted_objs: 0,
+        };
+        let state = read(text, &mut sink).map_err(|_| Unsupported)?;
+        #[cfg(feature = "cost-counters")]
+        {
+            crate::cost_counters::add(
+                &crate::cost_counters::ids::m1_admit_entry,
+                sink.admitted_entries,
+            );
+            crate::cost_counters::add(
+                &crate::cost_counters::ids::m1_admit_obj,
+                sink.admitted_objs,
+            );
+        }
+        if sink.aborted {
+            return Err(Unsupported);
+        }
+        Ok(Some((state, self.hash(state))))
+    }
+}
+
+#[cfg(feature = "m1-forced-dag-bypass")]
+impl RowStates {
+    pub(crate) fn is_null_state(state: StateId) -> bool {
+        state == NULL
+    }
+
+    pub(crate) fn has_forced_key(
+        &self,
+        state: StateId,
+        forced_keys: &std::collections::HashSet<&str>,
+        memo: &mut FxHashMap<StateId, bool>,
+    ) -> bool {
+        if let Some(&cached) = memo.get(&state) {
+            return cached;
+        }
+        let mut found = false;
+        for &s in self.strats(state) {
+            if found {
+                break;
+            }
+            match s {
+                Strat::Object(o) => {
+                    let obj = self.obj(o);
+                    for &(k, v) in obj.props.iter() {
+                        if forced_keys.contains(self.key(k))
+                            || self.has_forced_key(v, forced_keys, memo)
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                Strat::List(items) => {
+                    found = self.has_forced_key(items, forced_keys, memo);
+                }
+                _ => {}
+            }
+        }
+        memo.insert(state, found);
+        found
+    }
+
+    /// Convert a `RowStates` `StateId` directly into the exact `dag::Id` that
+    /// `SchemaNode::to_dag` produces, memoized per `StateId`.
+    pub(crate) fn state_to_dag(
+        &self,
+        state: StateId,
+        dag: &mut crate::dag::Dag,
+        memo: &mut FxHashMap<StateId, crate::dag::Id>,
+    ) -> crate::dag::Id {
+        use crate::dag::kw;
+        if let Some(&id) = memo.get(&state) {
+            return id;
+        }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::m1_dag_forced_unique_states);
+        let strats = self.strats(state);
+        let id = if strats.is_empty() {
+            dag.object(&[])
+        } else if strats.len() == 1 {
+            self.strat_to_dag(strats[0], dag, memo)
+        } else {
+            let mut items = Vec::with_capacity(strats.len());
+            let mut bare_types: Vec<&'static str> = Vec::new();
+            for &s in strats {
+                if self.is_bare(s) {
+                    bare_types.push(bare_type(s));
+                } else {
+                    items.push(self.strat_to_dag(s, dag, memo));
+                }
+            }
+            if !bare_types.is_empty() {
+                bare_types.sort_unstable();
+                bare_types.dedup();
+                if bare_types.len() == 1 {
+                    let sym = dag.sym(bare_types[0]);
+                    items.push(dag.typed(sym));
+                } else {
+                    let ts: Vec<crate::dag::Id> =
+                        bare_types.iter().map(|t| dag.str(t)).collect();
+                    let arr = dag.array(&ts);
+                    items.push(dag.object(&[(kw::TYPE, arr)]));
+                }
+            }
+            if items.len() == 1 {
+                items[0]
+            } else {
+                let any_of = dag.array(&items);
+                dag.object(&[(kw::ANY_OF, any_of)])
+            }
+        };
+        memo.insert(state, id);
+        id
+    }
+
+    fn strat_to_dag(
+        &self,
+        strat: Strat,
+        dag: &mut crate::dag::Dag,
+        memo: &mut FxHashMap<StateId, crate::dag::Id>,
+    ) -> crate::dag::Id {
+        use crate::dag::kw;
+        match strat {
+            Strat::Null => dag.typed(kw::NULL),
+            Strat::Boolean => dag.typed(kw::BOOLEAN),
+            Strat::Number(false) => dag.typed(kw::INTEGER),
+            Strat::Number(true) => dag.typed(kw::NUMBER),
+            Strat::String => dag.typed(kw::STRING),
+            Strat::List(items) => {
+                let items_id = self.state_to_dag(items, dag, memo);
+                let arr_sym = dag.string(kw::ARRAY);
+                dag.object(&[(kw::TYPE, arr_sym), (kw::ITEMS, items_id)])
+            }
+            Strat::Object(o) => {
+                let obj = self.obj(o);
+                if obj.props.is_empty() {
+                    return dag.typed(kw::OBJECT);
+                }
+                let prop_entries: Vec<(crate::dag::Sym, crate::dag::Id)> = obj
+                    .props
+                    .iter()
+                    .map(|&(k, v)| {
+                        let k_sym = dag.sym(self.key(k));
+                        let v_id = self.state_to_dag(v, dag, memo);
+                        (k_sym, v_id)
+                    })
+                    .collect();
+                let props_id = dag.object(&prop_entries);
+                let obj_sym = dag.string(kw::OBJECT);
+                if obj.required.is_empty() {
+                    dag.object(&[(kw::TYPE, obj_sym), (kw::PROPERTIES, props_id)])
+                } else {
+                    let mut req_names: Vec<&str> = obj
+                        .required
+                        .iter()
+                        .map(|&i| self.key(obj.props[i as usize].0))
+                        .collect();
+                    req_names.sort_unstable();
+                    let req_ids: Vec<crate::dag::Id> =
+                        req_names.iter().map(|k| dag.str(k)).collect();
+                    let req_id = dag.array(&req_ids);
+                    dag.object(&[
+                        (kw::TYPE, obj_sym),
+                        (kw::PROPERTIES, props_id),
+                        (kw::REQUIRED, req_id),
+                    ])
+                }
+            }
+        }
+    }
+}
+

@@ -475,8 +475,14 @@ impl ObjectStrategy {
         for &(key, state) in rows.obj(obj).props.iter() {
             let name = rows.key(key);
             let at = match self.properties.get_index_of(name) {
-                Some(at) => at,
+                Some(at) => {
+                    #[cfg(feature = "cost-counters")]
+                    crate::cost_counters::inc(&crate::cost_counters::ids::ordermap_lookup);
+                    at
+                }
                 None => {
+                    #[cfg(feature = "cost-counters")]
+                    crate::cost_counters::inc(&crate::cost_counters::ids::ordermap_insert);
                     self.properties.insert(name.to_string(), SchemaNode::new());
                     self.properties.len() - 1
                 }
@@ -530,6 +536,8 @@ impl ObjectStrategy {
             if states.is_empty() || !node.is_empty() {
                 continue;
             }
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::same_states_dedup_prop);
             seen.clear();
             let distinct: Vec<u64> = states
                 .iter()
@@ -549,6 +557,8 @@ impl ObjectStrategy {
     /// The part of `absorb_interned` besides the child nodes: the keyword placeholders and
     /// the intersection of the `required` sets.
     fn absorb_interned_keywords(&mut self, rows: &RowStates, obj: u32) {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::extra_keywords_record);
         let other = rows.obj(obj);
         if let Value::Object(own) = &mut self.extra_keywords {
             // A strategy holds a few keywords: looked for in turn, not by hash
@@ -569,6 +579,8 @@ impl ObjectStrategy {
         match &mut self.required_properties {
             None => self.required_properties = Some(required().map(str::to_string).collect()),
             Some(own) if !own.is_empty() => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::add(&crate::cost_counters::ids::required_intersect_key, other.required.len() as u64);
                 let keys: KeySet<&str> = required().collect();
                 own.retain(|p| keys.contains(p.as_str()));
             }
@@ -697,6 +709,8 @@ impl ObjectStrategy {
     /// Feed `hasher` what identifies `to_schema`'s output, without building it: the
     /// keywords in order, with the child nodes' own hashes in place of their schemas.
     pub(crate) fn hash_schema<H: Hasher>(&self, hasher: &mut H) {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::builder_schema_hash_obj);
         for key in self.schema_keys() {
             hasher.write(key.as_bytes());
             hasher.write_u8(0xff);

@@ -236,9 +236,13 @@ pub fn conform(array: &ArrayRef, target: &DataType) -> Result<ArrayRef, String> 
                 .ok_or_else(|| format!("{have} does not conform to a struct"))?;
             let columns = want
                 .iter()
-                .map(|w| match s.column_by_name(w.name()) {
-                    Some(c) => conform(c, w.data_type()),
-                    None => Ok(new_null_array(w.data_type(), s.len())),
+                .map(|w| {
+                    #[cfg(feature = "cost-counters")]
+                    crate::cost_counters::inc(&crate::cost_counters::ids::conform_struct_field);
+                    match s.column_by_name(w.name()) {
+                        Some(c) => conform(c, w.data_type()),
+                        None => Ok(new_null_array(w.data_type(), s.len())),
+                    }
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             Ok(Arc::new(
@@ -300,9 +304,13 @@ pub fn conform(array: &ArrayRef, target: &DataType) -> Result<ArrayRef, String> 
             let kv = map.entries();
             let columns = want
                 .iter()
-                .map(|w| match kv.column_by_name(w.name()) {
-                    Some(c) => conform(c, w.data_type()),
-                    None => Ok(new_null_array(w.data_type(), kv.len())),
+                .map(|w| {
+                    #[cfg(feature = "cost-counters")]
+                    crate::cost_counters::inc(&crate::cost_counters::ids::conform_struct_field);
+                    match kv.column_by_name(w.name()) {
+                        Some(c) => conform(c, w.data_type()),
+                        None => Ok(new_null_array(w.data_type(), kv.len())),
+                    }
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let kv = StructArray::try_new(want.clone(), columns, kv.nulls().cloned())
@@ -325,6 +333,8 @@ pub fn conform(array: &ArrayRef, target: &DataType) -> Result<ArrayRef, String> 
 }
 
 fn widen(offsets: &OffsetBuffer<i32>) -> OffsetBuffer<i64> {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::conform_widen_offset_elem, offsets.len() as u64);
     let wide: Vec<i64> = offsets.iter().map(|&o| i64::from(o)).collect();
     // Widening keeps the offsets ascending from zero or more
     OffsetBuffer::new(wide.into())

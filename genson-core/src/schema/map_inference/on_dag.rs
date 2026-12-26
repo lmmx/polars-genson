@@ -87,6 +87,8 @@ impl<'c> OnDag<'c> {
 
     /// `forced_map_value_schema`
     pub(crate) fn forced_map_value_schema(&mut self, obj: &ObjBuf, field: Option<Sym>) -> Id {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::force_map_values_node);
         if let Some(values) = obj
             .get(kw::ADDITIONAL_PROPERTIES)
             .filter(|&v| self.dag.as_object(v).is_some())
@@ -145,6 +147,26 @@ impl<'c> OnDag<'c> {
             }
         }
         self.map_value_schema(&values, no_unify, field)
+    }
+
+    #[cfg(feature = "m1-forced-dag-bypass")]
+    pub(crate) fn map_value_schema_pub(
+        &mut self,
+        values: &[Id],
+        no_unify: bool,
+        field: Option<Sym>,
+    ) -> Id {
+        self.map_value_schema(values, no_unify, field)
+    }
+
+    #[cfg(feature = "m1-forced-dag-bypass")]
+    pub(crate) fn non_null_pub(&mut self, id: Id) -> Id {
+        self.non_null(id)
+    }
+
+    #[cfg(feature = "m1-forced-dag-bypass")]
+    pub(crate) fn typed_pub(&mut self, t: Sym) -> Id {
+        self.typed(t)
     }
 
     /// `map_value_schema`
@@ -263,8 +285,12 @@ impl<'c> OnDag<'c> {
     pub(crate) fn rewrite_objects(&mut self, schema: Id, field: Option<Sym>, is_root: bool) -> Id {
         let key = (schema, field.unwrap_or(NO_FIELD), is_root);
         if let Some(&known) = self.rewritten.get(&key) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::rewrite_memo_hit);
             return known;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::rewrite_visit_node);
         let rewritten = self.rewrite_objects_anew(schema, field, is_root);
         self.rewritten.insert(key, rewritten);
         rewritten
@@ -484,6 +510,8 @@ impl<'c> OnDag<'c> {
 
     /// `promote_forced_scalar`: the promoted schema, if promoted.
     fn promote_forced_scalar(&mut self, schema: Id, field: Option<Sym>) -> Option<Id> {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::promote_scalar_node);
         let name = field?;
         let name_str = self.dag.name(name);
         if !self.is_forced_scalar(name_str) || self.config.force_field_types.contains_key(name_str)
@@ -511,6 +539,8 @@ impl<'c> OnDag<'c> {
 
     /// `identical_record_values`
     fn identical_record_values(&mut self, props: Id) -> Option<Id> {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::identical_record_check);
         let values: Vec<Id> = self.dag.as_object(props)?.values().collect();
         let &first = values.first()?;
         let is_record = self
@@ -526,6 +556,8 @@ impl<'c> OnDag<'c> {
     fn unified_values(&mut self, props: Id, field: Option<Sym>) -> Option<Id> {
         let props_obj = self.dag.as_object(props)?;
         let children: Vec<Id> = props_obj.values().collect();
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::add(&crate::cost_counters::ids::map_homog_check_prop, children.len() as u64);
         let no_unify = self.in_no_unify(props_obj);
         let &first = children.first()?;
         let first = self.non_null(first);

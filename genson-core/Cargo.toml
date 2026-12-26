@@ -30,7 +30,15 @@ simd-json.workspace = true
 # Counting allocations by stage (`genson_core::phase`), for the performance scorecard
 alloc-stats = []
 avro = ["avrotize"]
+# Deterministic operation counters for cost modeling (never enable for timing/Callgrind)
+cost-counters = []
 default = []
+# Opt-in M1 crossover proved-domain early forced-map constructor (scalar maps only)
+m1-early-map = []
+# Opt-in M1 crossover CE7/CE8-safe direct RowStates -> OnDag forced-map bypass
+m1-forced-dag-bypass = []
+# Segregated semantic-correction track: defer forced-map rewrite post-merge (fixes CE8)
+m1-semantic-correction-postmerge = []
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 

@@ -171,6 +171,8 @@ impl SchemaNode {
     /// difference: an object that saw no key in all of its values limits `required` to
     /// nothing, where its schema, which has no `required`, would not limit it at all.
     pub fn absorb(&mut self, other: SchemaNode) {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::absorb_builder_node);
         let mut strategies = other.active_strategies;
         match strategies.len() {
             // An empty node's schema is `{}`, which only ever adds a typeless strategy
@@ -278,8 +280,12 @@ impl SchemaNode {
     /// would change nothing.
     pub(crate) fn absorb_interned(&mut self, rows: &RowStates, state: StateId) {
         if !self.absorbed.0.insert(rows.identity(state)) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::absorb_interned_skip);
             return;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::absorb_interned_visit);
         let strats = rows.strats(state);
         match strats.len() {
             0 => self.absorb_strategy(BasicSchemaStrategy::Typeless(TypelessStrategy::new())),
@@ -316,8 +322,12 @@ impl SchemaNode {
         deferred: &mut Deferred<'a>,
     ) {
         if !self.absorbed.0.insert(rows.identity(state)) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::absorb_interned_skip);
             return;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::absorb_interned_visit);
         let strats = rows.strats(state);
         match strats.len() {
             0 => self.absorb_strategy(BasicSchemaStrategy::Typeless(TypelessStrategy::new())),
@@ -578,6 +588,8 @@ impl SchemaNode {
 
     /// Modify the schema to accomodate the object.
     pub fn add_object(&mut self, data: DataType) -> &mut Self {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::builder_add_object_node);
         let object = match data {
             DataType::Object(obj) => obj,
             _ => panic!("Invalid object type"),
@@ -591,6 +603,8 @@ impl SchemaNode {
     /// Convert the current schema node to a JSON schema
     /// `to_schema` as a DAG.
     pub(crate) fn to_dag(&self, dag: &mut Dag) -> Id {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::to_dag_node);
         // A node of one strategy (most are) is that strategy's schema
         if let [strategy] = self.active_strategies.as_slice() {
             let schema = strategy.to_dag(dag);
@@ -646,6 +660,8 @@ impl SchemaNode {
     }
 
     pub fn to_schema(&self) -> Value {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::to_schema_value_node);
         // Scalar strategies produce `{"type": t}`; keep those apart so they can be
         // collapsed into one entry (a single type, or a sorted type list) at the end.
         let mut scalar_schemas: Vec<Value> = vec![];

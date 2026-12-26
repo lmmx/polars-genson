@@ -1,8 +1,19 @@
 #[cfg(not(panic = "unwind"))]
 compile_error!("genson-core requires panic=unwind to catch genson-rs panics. Set [profile.*].panic = \"unwind\" in Cargo.toml.");
 
+#[cfg(all(
+    feature = "m1-semantic-correction-postmerge",
+    any(feature = "m1-early-map", feature = "m1-forced-dag-bypass")
+))]
+compile_error!(
+    "m1-semantic-correction-postmerge is a segregated semantic-correction track and must not be combined with semantics-preserving M1 features"
+);
+
 #[cfg(feature = "parquet")]
 pub mod conform;
+#[cfg(feature = "cost-counters")]
+#[doc(hidden)]
+pub mod cost_counters;
 mod dag;
 pub mod extract;
 pub mod genson_rs;

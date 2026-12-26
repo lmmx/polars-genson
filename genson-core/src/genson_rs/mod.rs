@@ -44,7 +44,11 @@ pub struct BuildConfig {
 /// * `builder` - the schema builder object
 /// * `object_slice` - the JSON object to parse
 pub fn build_single_json_object_schema(builder: &mut SchemaBuilder, object_slice: &mut [u8]) {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::simd_to_tape_byte, object_slice.len() as u64);
     let tape = simd_json::to_tape(object_slice).unwrap();
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::simd_to_tape_node, tape.0.len() as u64);
     builder.add_object(tape.as_value());
 }
 
@@ -122,6 +126,8 @@ fn build_multi_json_objects_schema(
         let object_iter = json_slice.par_split_mut(|byte| *byte == delimiter);
         add_schema_from_object_par_iter(object_iter, builder);
     } else {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::add(&crate::cost_counters::ids::brace_split_byte, json_slice.len() as u64);
         let mut structure_count = 0;
         let object_separator = move |byte: &u8| -> bool {
             if *byte == b'{' {

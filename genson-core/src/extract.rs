@@ -249,7 +249,16 @@ impl From<ExtractedRows<'_>> for Extracted {
             rows: e
                 .rows
                 .into_par_iter()
-                .map(|r| r.map(Cow::into_owned))
+                .map(|r| {
+                    r.map(|s| {
+                        #[cfg(feature = "cost-counters")]
+                        crate::cost_counters::add(
+                            &crate::cost_counters::ids::extract_row_copy_byte,
+                            s.len() as u64,
+                        );
+                        s.into_owned()
+                    })
+                })
                 .collect(),
             lookup: e.lookup,
         }
@@ -309,9 +318,13 @@ fn extract<'r, S: AsRef<str> + Sync>(
                 .map(|row| {
                     let Some(s) = row else { return Ok(None) };
                     let s = s.as_ref();
-                    if scan == Some(Scan::Keyed) && !keyed(s) {
-                        unscanned = true;
-                        return Ok(Some(Cow::Borrowed(s)));
+                    if scan == Some(Scan::Keyed) {
+                        #[cfg(feature = "cost-counters")]
+                        crate::cost_counters::add(&crate::cost_counters::ids::extract_keyed_memmem_byte, s.len() as u64);
+                        if !keyed(s) {
+                            unscanned = true;
+                            return Ok(Some(Cow::Borrowed(s)));
+                        }
                     }
                     // One pass over the row's text when it can be read exactly so, else
                     // the row as a `Value`
@@ -330,6 +343,8 @@ fn extract<'r, S: AsRef<str> + Sync>(
                         }
                         return Ok(Some(scanned.slim));
                     }
+                    #[cfg(feature = "cost-counters")]
+                    crate::cost_counters::inc(&crate::cost_counters::ids::extract_value_fallback_row);
                     let Ok(mut v) = serde_json::from_str::<Value>(s) else {
                         return Ok(Some(Cow::Borrowed(s)));
                     };

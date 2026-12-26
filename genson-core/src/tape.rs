@@ -79,6 +79,8 @@ pub(crate) fn lex(row: &str, toks: &mut Vec<Tok>) -> Result<(), Invalid> {
 /// Read `row` into `sink`, or reject it as `serde_json::from_str::<Value>` would (or as the
 /// sink refuses it).
 pub(crate) fn read<S: Sink>(row: &str, sink: &mut S) -> Result<S::Value, Invalid> {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::tape_lex_byte, row.len() as u64);
     let mut lexer = Lexer {
         b: row.as_bytes(),
         row,
@@ -106,23 +108,33 @@ impl Sink for Tape<'_> {
     type Object = usize;
 
     fn null(&mut self) {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::tape_write_tok);
         self.0.push(Tok::Null);
     }
 
     fn boolean(&mut self, value: bool) {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::tape_write_tok);
         self.0.push(Tok::Bool(value));
     }
 
     fn string(&mut self, start: u32, end: u32, escaped: bool) {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::tape_write_tok);
         self.0.push(Tok::Str(start, end, escaped));
     }
 
     fn number(&mut self, start: u32, end: u32, _: bool) -> Result<(), Invalid> {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::tape_write_tok);
         self.0.push(Tok::Num(start, end));
         Ok(())
     }
 
     fn open_list(&mut self) -> usize {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::tape_write_tok);
         self.0.push(Tok::Null);
         self.0.len() - 1
     }
@@ -136,11 +148,15 @@ impl Sink for Tape<'_> {
     }
 
     fn open_object(&mut self) -> usize {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::tape_write_tok);
         self.0.push(Tok::Null);
         self.0.len() - 1
     }
 
     fn key(&mut self, _: &mut usize, start: u32, end: u32, escaped: bool) {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::tape_write_tok);
         self.0.push(Tok::Str(start, end, escaped));
     }
 
@@ -183,6 +199,8 @@ impl<S: Sink> Lexer<'_, S> {
     }
 
     fn value(&mut self, depth: usize) -> Result<S::Value, Invalid> {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::tape_lex_token);
         match self.peek() {
             Some(b'{') => self.object(depth + 1),
             Some(b'[') => self.array(depth + 1),
@@ -266,6 +284,8 @@ impl<S: Sink> Lexer<'_, S> {
             loop {
                 self.ws();
                 let (key_start, key_end, key_escaped) = self.string()?;
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::tape_lex_token);
                 escaped |= key_escaped;
                 self.sink.key(&mut object, key_start, key_end, key_escaped);
                 self.ws();
@@ -332,12 +352,19 @@ impl<S: Sink> Lexer<'_, S> {
         }
         // Without an exponent, only a very long number can be out of range
         if !plain || self.i - start > 300 {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::tape_lex_long_num);
             let token = &self.row[start..self.i];
             if serde_json::from_str::<Value>(token).is_err() {
                 return Err(Invalid);
             }
         }
-        Ok(integer && whole <= 18)
+        let short_integer = integer && whole <= 18;
+        #[cfg(feature = "cost-counters")]
+        if short_integer {
+            crate::cost_counters::inc(&crate::cost_counters::ids::tape_lex_short_int);
+        }
+        Ok(short_integer)
     }
 
     /// A string: the range of its text inside the quotes, and whether it holds an escape.
@@ -347,7 +374,10 @@ impl<S: Sink> Lexer<'_, S> {
         let start = self.i;
         let mut escaped = false;
         loop {
-            self.i += plain_prefix(&self.b[self.i..]);
+            let run = plain_prefix(&self.b[self.i..]);
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::add(&crate::cost_counters::ids::tape_lex_plain_str_byte, run as u64);
+            self.i += run;
             match self.peek() {
                 Some(b'"') => {
                     self.i += 1;
@@ -366,9 +396,13 @@ impl<S: Sink> Lexer<'_, S> {
                         if (a | b | c | e) & 0xF0 != 0 || (0xD800..=0xDFFF).contains(&code) {
                             break;
                         }
+                        #[cfg(feature = "cost-counters")]
+                        crate::cost_counters::add(&crate::cost_counters::ids::tape_lex_escaped_str_byte, 6);
                         self.i += 6;
                     }
                     if self.peek() == Some(b'\\') {
+                        #[cfg(feature = "cost-counters")]
+                        crate::cost_counters::add(&crate::cost_counters::ids::tape_lex_escaped_str_byte, 2);
                         self.i += 1;
                         self.escape()?;
                     }
@@ -427,6 +461,8 @@ pub(crate) fn unescape(raw: &str) -> String {
 /// `unescape` written to `out` (which cannot fail: a `String`, or a string builder's
 /// value), so that it need not be built apart first. At most `raw.len()` bytes.
 pub(crate) fn unescape_into(raw: &str, out: &mut impl std::fmt::Write) {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::key_unescape_byte, raw.len() as u64);
     let b = raw.as_bytes();
     let hex4 = |i: usize| {
         b[i..i + 4]

@@ -699,8 +699,21 @@ impl<'a, 'r> Decoder<'a, 'r> {
             };
             let key = self.str_of(s, e, escaped);
             let slot = match record.names.get(next) {
-                Some(name) if *name == key => Some(next as u32),
-                _ => record.slots.get(&*key).copied(),
+                Some(name) if *name == key => {
+                    #[cfg(feature = "cost-counters")]
+                    crate::cost_counters::inc(&crate::cost_counters::ids::decode_slot_next_hit);
+                    Some(next as u32)
+                }
+                _ => {
+                    let found = record.slots.get(&*key).copied();
+                    #[cfg(feature = "cost-counters")]
+                    if found.is_some() {
+                        crate::cost_counters::inc(&crate::cost_counters::ids::decode_slot_hash_hit);
+                    } else {
+                        crate::cost_counters::inc(&crate::cost_counters::ids::decode_slot_miss);
+                    }
+                    found
+                }
             };
             match slot {
                 Some(slot) => {
@@ -806,13 +819,19 @@ impl<'a, 'r> Decoder<'a, 'r> {
     /// [`NormalisePlan::to_arrow_strict`]); a record's members are checked as its slots
     /// are found, and the items of an array or map as they are put.
     fn fits(&self, node: &Node<'_>, input: Input<'_>) -> bool {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::strict_fits_node);
         let Input::Tok(i) = input else {
             // The row wrapped as the root record's one field
             return matches!(node, Node::Record(_));
         };
         match (node, self.toks[i]) {
             (Node::String, Tok::Str(..)) => true,
-            (Node::Int, Tok::Num(s, e)) => self.number(s, e).is_i64(),
+            (Node::Int, Tok::Num(s, e)) => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::strict_num_reparse);
+                self.number(s, e).is_i64()
+            }
             (Node::Double, Tok::Num(..)) => true,
             (Node::Boolean, Tok::Bool(_)) => true,
             (Node::Record(_), Tok::Obj { .. }) => true,
@@ -874,6 +893,8 @@ impl<'a, 'r> Decoder<'a, 'r> {
         }
         match (node, col) {
             (Node::String, Column::Utf8(b)) => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::typed_put_scalar);
                 match tok {
                     _ if null => {
                         b.append_null();
@@ -882,45 +903,64 @@ impl<'a, 'r> Decoder<'a, 'r> {
                     // Unescaped into the column, no longer than its text
                     Some(Tok::Str(s, e, true)) => {
                         let raw = self.text((s, e));
+                        #[cfg(feature = "cost-counters")]
+                        crate::cost_counters::add(&crate::cost_counters::ids::typed_put_string_byte, raw.len() as u64);
                         if b.values_slice().len() + raw.len() > i32::MAX as usize {
                             return Err(Unsupported);
                         }
                         unescape_into(raw, b);
                         b.append_value("");
                     }
-                    Some(Tok::Str(s, e, false)) => append_str(b, self.text((s, e)))?,
+                    Some(Tok::Str(s, e, false)) => {
+                        let txt = self.text((s, e));
+                        #[cfg(feature = "cost-counters")]
+                        crate::cost_counters::add(&crate::cost_counters::ids::typed_put_string_byte, txt.len() as u64);
+                        append_str(b, txt)?
+                    }
                     _ => append_str(b, &self.value_of(input).to_string())?,
                 }
                 self.strings += 1;
             }
-            (Node::Int, Column::Int(b)) => match tok {
-                Some(Tok::Num(s, e)) => b.append_option(self.number(s, e).as_i64()),
-                Some(Tok::Str(s, e, escaped)) if cfg.coerce_string => {
-                    b.append_option(self.str_of(s, e, escaped).parse::<i64>().ok())
-                }
-                _ => b.append_null(),
-            },
-            (Node::Double, Column::Float(b)) => match tok {
-                Some(Tok::Num(s, e)) => b.append_option(self.number(s, e).as_f64()),
-                Some(Tok::Str(s, e, escaped)) if cfg.coerce_string => b.append_option(
-                    self.str_of(s, e, escaped)
-                        .parse::<f64>()
-                        .ok()
-                        .filter(|f| f.is_finite()),
-                ),
-                _ => b.append_null(),
-            },
-            (Node::Boolean, Column::Bool(b)) => match tok {
-                Some(Tok::Bool(v)) => b.append_value(v),
-                Some(Tok::Str(s, e, escaped)) if cfg.coerce_string => {
-                    match &*self.str_of(s, e, escaped) {
-                        "true" | "1" => b.append_value(true),
-                        "false" | "0" => b.append_value(false),
-                        _ => b.append_null(),
+            (Node::Int, Column::Int(b)) => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::typed_put_scalar);
+                match tok {
+                    Some(Tok::Num(s, e)) => b.append_option(self.number(s, e).as_i64()),
+                    Some(Tok::Str(s, e, escaped)) if cfg.coerce_string => {
+                        b.append_option(self.str_of(s, e, escaped).parse::<i64>().ok())
                     }
+                    _ => b.append_null(),
                 }
-                _ => b.append_null(),
-            },
+            }
+            (Node::Double, Column::Float(b)) => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::typed_put_scalar);
+                match tok {
+                    Some(Tok::Num(s, e)) => b.append_option(self.number(s, e).as_f64()),
+                    Some(Tok::Str(s, e, escaped)) if cfg.coerce_string => b.append_option(
+                        self.str_of(s, e, escaped)
+                            .parse::<f64>()
+                            .ok()
+                            .filter(|f| f.is_finite()),
+                    ),
+                    _ => b.append_null(),
+                }
+            }
+            (Node::Boolean, Column::Bool(b)) => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::typed_put_scalar);
+                match tok {
+                    Some(Tok::Bool(v)) => b.append_value(v),
+                    Some(Tok::Str(s, e, escaped)) if cfg.coerce_string => {
+                        match &*self.str_of(s, e, escaped) {
+                            "true" | "1" => b.append_value(true),
+                            "false" | "0" => b.append_value(false),
+                            _ => b.append_null(),
+                        }
+                    }
+                    _ => b.append_null(),
+                }
+            }
             (
                 Node::Record(record),
                 Column::Struct {
@@ -935,10 +975,14 @@ impl<'a, 'r> Decoder<'a, 'r> {
                 let row = *len;
                 for (k, (field, child)) in record.fields.iter().zip(children.iter_mut()).enumerate()
                 {
+                    #[cfg(feature = "cost-counters")]
+                    crate::cost_counters::inc(&crate::cost_counters::ids::typed_put_record_field);
                     let field_input = self.field_input(record, input, slots, k, field.promoted);
                     // A field null here is a null its child takes when next written to: of
                     // a wide record's fields, most are absent from each row
                     if matches!(field_input, Input::Null) && field.node.null_is_null() {
+                        #[cfg(feature = "cost-counters")]
+                        crate::cost_counters::inc(&crate::cost_counters::ids::typed_lazy_pad_null);
                         continue;
                     }
                     child.pad(row);
@@ -1021,6 +1065,8 @@ impl<'a, 'r> Decoder<'a, 'r> {
         index: usize,
         field_name: Option<&str>,
     ) -> Result<bool, Unsupported> {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::typed_put_list_item);
         self.path.push(Seg::Index(index));
         let kept = self.put_or_prune(items, col, item, field_name);
         self.path.pop();
@@ -1103,6 +1149,8 @@ impl<'a, 'r> Decoder<'a, 'r> {
                 }
                 let mut j = i + 1;
                 for _ in 0..len {
+                    #[cfg(feature = "cost-counters")]
+                    crate::cost_counters::inc(&crate::cost_counters::ids::typed_put_map_entry);
                     self.members.push((j, j + 1));
                     j = self.after(j + 1);
                 }

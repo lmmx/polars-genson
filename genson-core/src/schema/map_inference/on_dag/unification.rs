@@ -428,8 +428,12 @@ impl OnDag<'_> {
     /// schemas and the path, and the folds below meet the same pairs again and again.
     fn unify_pair(&mut self, a: Id, b: Id, path: Sym) -> Option<Id> {
         if let Some(&known) = self.pairs.get(&(a, b, path)) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::unify_pair_memo_hit);
             return known;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::unify_pair_compute);
         let unified = self.check_unifiable_schemas(&[a, b], path);
         self.pairs.insert((a, b, path), unified);
         unified
