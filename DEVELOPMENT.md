@@ -40,14 +40,13 @@ quotes!) to the `ship-wheels` recipe which will effectively comment out the `--e
 `gh run watch` and thus allow the script to proceed even when the last job 'failed' (one or more
 wheel building failed: i.e. x86 Linux/x86 macOS)
 
-The release process is therefore:
+The release process is therefore to run the
+[Deploy Release](https://github.com/lmmx/polars-genson/actions/workflows/deploy.yml) workflow on
+master, which runs `just release`. Master takes no commit without its attribution checks, which that
+workflow reports for the release commit, so `just release` from a local clone is refused. Run from
+any other branch, the workflow rehearses: it bumps that branch and publishes nothing.
 
-```sh
-just release
-just ship-wheels "#"
-```
-
-- For a non-patch (micro) bump pass a string like "minor"/"major" to the `release` recipe.
+- For a non-patch (micro) bump choose "minor" or "major" as the workflow's bump.
 - You must not push anything that will trigger CI in the meantime or else the watch (which looks at
   the 0'th job) will look at that instead and potentially upload no wheels/wrong wheels!
     - (This means you cannot push to master as a regular commit will skip CI and get no wheels)

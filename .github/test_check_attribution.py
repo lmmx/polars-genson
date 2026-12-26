@@ -35,6 +35,7 @@ BAD_MESSAGES = {
     "session link": f"fix: a\n\nSee {SESSION}\n\nand more",
     "footer": "fix: a\n\nGenerated with [Claude Code](https://example.com)",
     "robot": "fix: a 🤖",
+    "hidden marker": "fix: a\n\n<!-- claude-projects-attribution: {} -->",
 }
 
 

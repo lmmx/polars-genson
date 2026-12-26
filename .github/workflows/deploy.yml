@@ -1,5 +1,9 @@
 name: Deploy Release
 
+# Dispatched from master, a release. From any other branch, a rehearsal: the same steps, with
+# the bump pushed to that branch and a rehearsal-py-* tag that is then deleted. It starts no
+# CI, so publishes nothing.
+
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +20,7 @@ jobs:
     permissions:
       actions: write
       contents: write
+      statuses: write
 
     steps:
       - name: Checkout repository
@@ -38,14 +43,23 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       # Bump the versions (the Python package's, and each changed crate's with its
-      # changelog), commit the changes, tag the Python version, and push both
+      # changelog), commit the changes, tag the Python version, and push both. The commit is
+      # checked for AI attribution before it is pushed (.github/push_release.sh)
       - name: Run just release
-        run: just release ${{ inputs.bump }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_PREFIX: ${{ github.ref == 'refs/heads/master' && 'py-' || 'rehearsal-py-' }}
+        run: just release ${{ inputs.bump }} "$TAG_PREFIX"
+
+      - name: Delete the rehearsal's tag
+        if: github.ref != 'refs/heads/master'
+        run: git push origin --delete "rehearsal-py-$(uv version --short --project polars-genson-py)"
 
       # CI on the release's tag publishes the wheels to PyPI and the crates to crates.io. A
       # tag pushed with this workflow's token starts no workflow, so the run is started
       # here (workflow_dispatch, which crates.io's Trusted Publishing accepts)
       - name: Start CI on the release tag
+        if: github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run CI.yml --ref "py-$(uv version --short --project polars-genson-py)"

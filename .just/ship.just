@@ -1,6 +1,7 @@
-# Release a new version, pass --help for options to `uv version --bump`
+# Release a new version, pass --help for options to `uv version --bump`. Run by the Deploy
+# Release workflow: a push from anywhere else lacks the checks that master requires
 [working-directory: 'polars-genson-py']
-release bump_level="patch":
+release bump_level="patch" tag_prefix="py-":
     #!/usr/bin/env -S echo-comment --shell-flags="-e" --color bright-green
     
     ## Exit early if help was requested
@@ -34,11 +35,11 @@ release bump_level="patch":
     git commit -m  "chore(release): bump 🐍 -> v$new_version"
      
     # 🏷️ Create the git tag for this release
-    git tag -a "py-$new_version" -m "Python Release $new_version"
+    git tag -a "{{tag_prefix}}$new_version" -m "Python Release $new_version"
     
     branch_name=$(git rev-parse --abbrev-ref HEAD);
     # 🚀 Push the release commit to $branch_name
-    git push origin $branch_name
+    ../.github/push_release.sh "$branch_name"
     
     # 🚀 Push the commit tag to the remote
-    git push origin "py-$new_version"
+    git push origin "{{tag_prefix}}$new_version"
