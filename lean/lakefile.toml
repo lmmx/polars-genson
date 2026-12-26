@@ -5,6 +5,12 @@ defaultTargets = ["Genson"]
 [leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
+maxHeartbeats = 200000
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
 
 [[lean_lib]]
 name = "Genson"
