@@ -1,0 +1,336 @@
+{
+  "name": "Perf Swarm 5 \u2014 Lean Interface & Mechanism Composition Pricing (c0 10k rows, 374.8 MB claims / 28.7 MB sitelinks)",
+  "lean_branch": "research/genson-lean-foundation@fceabec0df34380ca10dc21bf5b80c8f03df7eeb",
+  "pipelines": [
+    {
+      "id": "ref_c0_claims_infer_7b97888",
+      "description": "Shipped 7b97888 cold inference on c0 claims (10,000 rows, 374.8 MB)",
+      "ops": {
+        "tape_lex_byte": 374833386,
+        "tape_lex_token": 35864521,
+        "row_key_insert_new": 18176,
+        "row_obj_new": 49364,
+        "state_hash_obj_req_rehash": 653469,
+        "row_hash_dedup": 10000,
+        "absorb_interned_visit": 250374,
+        "ordermap_insert": 51646,
+        "to_dag_node": 124062,
+        "rewrite_visit_node": 54,
+        "unify_pair_compute": 9191,
+        "map_homog_check_prop": 8181,
+        "dag_materialise_node": 391,
+        "reorder_unions_node": 391,
+        "avrotize_node": 391
+      },
+      "intermediates": [
+        {
+          "name": "RowStates_per_block",
+          "build_ops": {
+            "rayon_block_dispatch": 32
+          },
+          "drop_allocs": 280000,
+          "peak_live_bytes": 35000000
+        },
+        {
+          "name": "Dag_intern_scratch",
+          "build_ops": {
+            "dag_intern_lookup": 211319
+          },
+          "drop_allocs": 27000,
+          "peak_live_bytes": 56000000
+        }
+      ],
+      "parallel_threads": 4,
+      "batch_skew": 1.8043
+    },
+    {
+      "id": "lean_orderband_m4_standalone_c0",
+      "description": "STOP-4: Lean OrderBand (mergeKeys + reqInter + BinTree, p-1=3 merges) on UNCOLLAPSED c0 claims",
+      "ops": {
+        "tape_lex_byte": 374833386,
+        "tape_lex_token": 35864521,
+        "row_key_insert_new": 18176,
+        "row_obj_new": 49364,
+        "state_hash_obj_req_rehash": 653469,
+        "row_hash_dedup": 10000,
+        "to_dag_node": 124062,
+        "rewrite_visit_node": 54,
+        "unify_pair_compute": 9191,
+        "map_homog_check_prop": 8181,
+        "dag_materialise_node": 391,
+        "reorder_unions_node": 391,
+        "avrotize_node": 391,
+        "absorb_interned_visit": 363042,
+        "ordermap_insert": 69722
+      },
+      "intermediates": [
+        {
+          "name": "PerWorker_Uncollapsed_SchemaNode_x4",
+          "build_ops": {
+            "rayon_block_dispatch": 4,
+            "ordermap_insert": 154938
+          },
+          "drop_allocs": 400000,
+          "peak_live_bytes": 140000000
+        },
+        {
+          "name": "BinTree_MergeKeys_3_merges",
+          "build_ops": {
+            "required_intersect_key": 660516,
+            "required_sort_key": 653469
+          },
+          "drop_allocs": 30000,
+          "peak_live_bytes": 24000000
+        }
+      ],
+      "parallel_threads": 4,
+      "batch_skew": 1.8043
+    },
+    {
+      "id": "lean_m1_compact_summary_c0",
+      "description": "M1: Early map-path collapse into compact evidence summaries on c0 claims",
+      "ops": {
+        "tape_lex_byte": 374833386,
+        "tape_lex_token": 34429940,
+        "row_key_insert_new": 297,
+        "row_obj_new": 7791,
+        "state_hash_obj_req_rehash": 10926,
+        "row_hash_dedup": 10000,
+        "absorb_interned_visit": 3621,
+        "ordermap_insert": 229,
+        "to_dag_node": 105,
+        "rewrite_visit_node": 48,
+        "unify_pair_compute": 0,
+        "dag_materialise_node": 391,
+        "reorder_unions_node": 391,
+        "avrotize_node": 391
+      },
+      "intermediates": [
+        {
+          "name": "MapPath_Classifier_And_RetryTable",
+          "build_ops": {
+            "row_key_hash_hit": 2316470,
+            "dag_sym_lookup": 5000
+          },
+          "drop_allocs": 256,
+          "peak_live_bytes": 262144
+        }
+      ],
+      "parallel_threads": 4,
+      "batch_skew": 1.8043
+    },
+    {
+      "id": "lean_m1_plus_m4_orderband_c0",
+      "description": "M1+M4: Compact map-path summaries + Lean OrderBand BinTree associative reduction",
+      "ops": {
+        "tape_lex_byte": 374833386,
+        "tape_lex_token": 34429940,
+        "row_key_insert_new": 297,
+        "row_obj_new": 7791,
+        "state_hash_obj_req_rehash": 10926,
+        "row_hash_dedup": 4,
+        "absorb_interned_visit": 3983,
+        "ordermap_insert": 252,
+        "to_dag_node": 105,
+        "rewrite_visit_node": 48,
+        "unify_pair_compute": 0,
+        "dag_materialise_node": 391,
+        "reorder_unions_node": 391,
+        "avrotize_node": 391
+      },
+      "intermediates": [
+        {
+          "name": "MapPath_Classifier_And_RetryTable",
+          "build_ops": {
+            "row_key_hash_hit": 2316470
+          },
+          "drop_allocs": 256,
+          "peak_live_bytes": 262144
+        },
+        {
+          "name": "OrderBand_Compact_BinTree_3_merges",
+          "build_ops": {
+            "rayon_block_dispatch": 4,
+            "required_intersect_key": 2000,
+            "required_sort_key": 500
+          },
+          "drop_allocs": 512,
+          "peak_live_bytes": 1048576
+        }
+      ],
+      "parallel_threads": 4,
+      "batch_skew": 1.8043
+    },
+    {
+      "id": "lean_m1_plus_m3_ordinal_c0",
+      "description": "M1+M3: Compact map-path summaries + shared ordinal KeyTable",
+      "ops": {
+        "tape_lex_byte": 374833386,
+        "tape_lex_token": 34429940,
+        "row_key_insert_new": 297,
+        "row_obj_new": 7791,
+        "state_hash_obj_req_rehash": 0,
+        "row_hash_dedup": 10000,
+        "absorb_interned_visit": 3621,
+        "ordermap_insert": 0,
+        "to_dag_node": 105,
+        "rewrite_visit_node": 48,
+        "unify_pair_compute": 0,
+        "dag_materialise_node": 391,
+        "reorder_unions_node": 391,
+        "avrotize_node": 391
+      },
+      "intermediates": [
+        {
+          "name": "MapPath_Classifier_And_RetryTable",
+          "build_ops": {
+            "row_key_hash_hit": 2316470
+          },
+          "drop_allocs": 256,
+          "peak_live_bytes": 262144
+        },
+        {
+          "name": "Global_KeyTable_And_BlockRemap",
+          "build_ops": {
+            "dag_sym_insert": 400,
+            "prop_wide_map_insert": 4000
+          },
+          "drop_allocs": 64,
+          "peak_live_bytes": 524288
+        }
+      ],
+      "parallel_threads": 4,
+      "batch_skew": 1.8043
+    },
+    {
+      "id": "ref_c0_sitelinks_forced_7b97888",
+      "description": "Shipped 7b97888 cold forced-map inference on c0 sitelinks (10k rows, 28.7 MB)",
+      "ops": {
+        "tape_lex_byte": 28719827,
+        "tape_lex_token": 3374383,
+        "row_key_insert_new": 2490,
+        "row_obj_new": 9779,
+        "state_hash_obj_req_rehash": 427222,
+        "absorb_interned_visit": 2105366,
+        "ordermap_insert": 9718,
+        "to_schema_value_node": 2095648,
+        "to_dag_node": 7,
+        "rewrite_visit_node": 7,
+        "dag_materialise_node": 29,
+        "reorder_unions_node": 29,
+        "avrotize_node": 29
+      },
+      "intermediates": [
+        {
+          "name": "merge_forced_rows_unintern_to_schema_buffers",
+          "build_ops": {
+            "rayon_block_dispatch": 100
+          },
+          "drop_allocs": 3989167,
+          "peak_live_bytes": 10320000
+        }
+      ],
+      "parallel_threads": 4,
+      "batch_skew": 2.3968
+    },
+    {
+      "id": "lean_m1_sitelinks_no_unintern",
+      "description": "M1 direct forced-map handling on c0 sitelinks WITHOUT unintern()/to_schema() round-trip",
+      "ops": {
+        "tape_lex_byte": 28719827,
+        "tape_lex_token": 3374383,
+        "row_key_insert_new": 2490,
+        "row_obj_new": 9779,
+        "state_hash_obj_req_rehash": 427222,
+        "absorb_interned_visit": 2105366,
+        "ordermap_insert": 9718,
+        "to_dag_node": 7,
+        "rewrite_visit_node": 7,
+        "dag_materialise_node": 29,
+        "reorder_unions_node": 29,
+        "avrotize_node": 29
+      },
+      "intermediates": [
+        {
+          "name": "Direct_ForcedMap_Flag_Propagated",
+          "build_ops": {
+            "force_map_values_node": 1
+          },
+          "drop_allocs": 16,
+          "peak_live_bytes": 65536
+        }
+      ],
+      "parallel_threads": 4,
+      "batch_skew": 2.3968
+    },
+    {
+      "id": "ref_c0_claims_strict_7b97888",
+      "description": "Shipped 7b97888 strict avro_schema production pipeline on c0 claims (10k rows, 374.8 MB)",
+      "ops": {
+        "parquet_read_byte": 374833386,
+        "extract_keyed_memmem_byte": 374833386,
+        "extract_row_copy_byte": 374833386,
+        "tape_lex_byte": 374833386,
+        "tape_lex_token": 35864521,
+        "tape_write_tok": 35864521,
+        "strict_fits_node": 45787647,
+        "typed_put_string_byte": 143779544,
+        "typed_put_record_field": 44692487,
+        "typed_put_map_entry": 1316621,
+        "typed_put_scalar": 13329718,
+        "conform_widen_offset_elem": 3832736,
+        "conform_struct_field": 380
+      },
+      "intermediates": [
+        {
+          "name": "Extracted_Owned_Strings",
+          "build_ops": {
+            "extract_row_copy_byte": 0
+          },
+          "drop_allocs": 10000,
+          "peak_live_bytes": 374833386
+        },
+        {
+          "name": "PerRow_Vec_Tok_Tape",
+          "build_ops": {
+            "tape_write_tok": 0
+          },
+          "drop_allocs": 10000,
+          "peak_live_bytes": 35000000
+        }
+      ],
+      "parallel_threads": 4,
+      "batch_skew": 1.8043
+    },
+    {
+      "id": "lean_m5_streaming_typed_decode_c0",
+      "description": "M5 streaming schema-guided Sink -> Arrow on c0 claims (ZERO Vec<Tok>, single-pass strict validation)",
+      "ops": {
+        "parquet_read_byte": 374833386,
+        "extract_keyed_memmem_byte": 374833386,
+        "extract_row_copy_byte": 374833386,
+        "tape_lex_byte": 374833386,
+        "tape_lex_token": 35864521,
+        "typed_put_string_byte": 143779544,
+        "typed_put_record_field": 44692487,
+        "typed_put_map_entry": 1316621,
+        "typed_put_scalar": 13329718,
+        "conform_widen_offset_elem": 3832736,
+        "conform_struct_field": 380
+      },
+      "intermediates": [
+        {
+          "name": "Streaming_Sink_And_PruneRewind_1pct",
+          "build_ops": {
+            "tape_write_tok": 358645,
+            "strict_fits_node": 457876
+          },
+          "drop_allocs": 100,
+          "peak_live_bytes": 1048576
+        }
+      ],
+      "parallel_threads": 4,
+      "batch_skew": 1.8043
+    }
+  ]
+}
