@@ -63,12 +63,16 @@ fn current_time_hms() -> String {
 }
 
 fn validate_json(s: &str) -> Result<(), serde_json::Error> {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::serde_ignored_byte, s.len() as u64);
     let mut de = serde_json::Deserializer::from_str(s);
     serde::de::IgnoredAny::deserialize(&mut de)?; // lightweight: ignores the parsed value
     de.end()
 }
 
 fn validate_ndjson(s: &str) -> Result<(), serde_json::Error> {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::ndjson_line_split_byte, s.len() as u64);
     for line in s.lines() {
         let trimmed = line.trim();
         if trimmed.is_empty() {
@@ -83,6 +87,8 @@ fn validate_ndjson(s: &str) -> Result<(), serde_json::Error> {
 ///
 /// Special case: preserves the common `["null", T]` pattern without reordering.
 pub fn reorder_unions(schema: &mut Value) {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::inc(&crate::cost_counters::ids::reorder_unions_node);
     match schema {
         Value::Object(obj) => {
             if let Some(Value::Array(types)) = obj.get_mut("type") {
@@ -162,6 +168,8 @@ fn prepare_json_bytes<'a>(
     index: usize,
     config: &SchemaInferenceConfig,
 ) -> Result<Cow<'a, [u8]>, String> {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::utf8_check_byte, json_bytes.len() as u64);
     // Early return for empty input
     let json_str = std::str::from_utf8(json_bytes)
         .map_err(|e| format!("Invalid UTF-8 at index {}: {}", index + 1, e))?;
@@ -217,6 +225,8 @@ fn prepare_json_bytes<'a>(
 /// the document's own bytes: the input has already been validated, so there is no need to
 /// parse it into a value and serialise that again.
 fn wrap_documents(json_str: &str, field: &str, ndjson: bool) -> Vec<u8> {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::wrap_doc_copy_byte, json_str.len() as u64);
     let key = serde_json::to_string(field).expect("a string always serialises");
     let documents: Vec<&str> = if ndjson {
         json_str
@@ -532,6 +542,8 @@ fn process_json_strings_interned<S: AsRef<str> + Sync>(
         json_strings
             .par_chunks(block_len)
             .map(|rows| {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::rayon_block_dispatch);
                 let mut states = RowStates::new();
                 let rows = rows
                     .iter()
@@ -567,6 +579,8 @@ fn process_json_strings_interned<S: AsRef<str> + Sync>(
         let mut chunk = Vec::with_capacity(chunk_size);
         for (states, row) in rows.by_ref().take(chunk_size) {
             if let Some((state, hash)) = row {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::row_hash_dedup);
                 if seen_hashes.insert(hash) {
                     processed_count += 1;
                     chunk.push((states, state));
@@ -613,6 +627,8 @@ fn merge_forced_rows(
     }
     let row_uri = config.schema_uri.as_deref();
     let force = |&(states, state): &(&_, _)| {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::forced_row_unintern_rewrite);
         let mut row = SchemaBuilder::new(None);
         row.add_interned_row_chunks([vec![(states, state)]], row_uri);
         // The tree the row's own builder gives, which the forcing reads and the merge
@@ -887,6 +903,20 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
 
             #[cfg(feature = "avro")]
             if config.avro {
+                #[cfg(feature = "cost-counters")]
+                {
+                    fn count_nodes(v: &Value) -> u64 {
+                        match v {
+                            Value::Array(xs) => 1 + xs.iter().map(count_nodes).sum::<u64>(),
+                            Value::Object(m) => 1 + m.values().map(count_nodes).sum::<u64>(),
+                            _ => 1,
+                        }
+                    }
+                    crate::cost_counters::add(
+                        &crate::cost_counters::ids::avrotize_node,
+                        count_nodes(&final_schema),
+                    );
+                }
                 let avro_schema = crate::phase::avro(|| {
                     SchemaInferenceResult {
                         schema: final_schema,

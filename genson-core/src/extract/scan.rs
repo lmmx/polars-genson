@@ -61,6 +61,8 @@ pub(crate) fn scan_known<'a, 'k>(
     spec: &[(String, String)],
     known: &Known<'k>,
 ) -> Result<Scanned<'a>, Fallback> {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::extract_scan_byte, row.len() as u64);
     let bytes = row.as_bytes();
     if memchr::memchr2(b'\n', b'\r', bytes).is_some() {
         return Err(Fallback);
@@ -454,6 +456,11 @@ impl<'a> Scanner<'a, '_, '_> {
         if !opens || depth + nesting > MAX_DEPTH || !self.b[self.i..].starts_with(text.as_bytes()) {
             return None;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::add(
+            &crate::cost_counters::ids::extract_known_skip_byte,
+            text.len() as u64,
+        );
         self.i += text.len();
         Some(nesting)
     }

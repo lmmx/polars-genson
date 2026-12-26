@@ -50,7 +50,7 @@ stages! {
 }
 
 #[cfg(feature = "alloc-stats")]
-pub use stats::{take_stats, Counting, StageAllocs};
+pub use stats::{record_stage, take_stats, Counting, StageAllocs};
 
 #[cfg(feature = "alloc-stats")]
 mod stats {
@@ -77,6 +77,14 @@ mod stats {
     /// The stages recorded since the last call, in the order they ran.
     pub fn take_stats() -> Vec<StageAllocs> {
         std::mem::take(&mut *STAGES.lock().unwrap())
+    }
+
+    /// Record allocations for a named stage outside the fixed inference stages.
+    pub fn record_stage<R>(stage: &'static str, f: impl FnOnce() -> R) -> R {
+        let start = enter();
+        let result = f();
+        leave(stage, start);
+        result
     }
 
     pub(super) fn enter() -> (u64, u64) {

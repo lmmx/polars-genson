@@ -1,0 +1,169 @@
+{
+  "version": "1.0.0",
+  "campaign": "perf-swarm-5",
+  "baseline_commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+  "archaeology_commit": "5d32c9ab970462992be551eefe953068c4bda643",
+  "wikidata_pq_master": "c757354af3335f385431c64e7ef586d222eb90b6",
+  "wikidata_pq_bench_data": "e8c97e1d2b5f66c296e1b880deb66d31b4aeb006",
+  "intermediate_cost_law": {
+    "formula": "Cost(candidate) = Cost(build_intermediate(I)) + Cost(operate_on(I)) + Cost(drop(I)) + Cost_mem(peak_live_bytes(I), minor_page_faults(I))",
+    "note": "No candidate mechanism may omit the construction, hashing, copying, deallocation, or page-fault price of any new intermediate representation I."
+  },
+  "cost_dimensions": [
+    "ir",
+    "d1_miss",
+    "ll_miss",
+    "branch_miss",
+    "allocs",
+    "alloc_bytes",
+    "ns_1t",
+    "wall_scale_class"
+  ],
+  "categories": {
+    "streaming_validation": {
+      "description": "UTF-8 validation, serde_json::IgnoredAny validation, NDJSON line splitting, and brace-depth splitting prior to parsing",
+      "ops": [
+        { "id": "utf8_check_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Validates UTF-8 slice; redundant when input is already &str" },
+        { "id": "serde_ignored_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Full JSON grammar check via serde_json::Deserializer + IgnoredAny" },
+        { "id": "serde_ignored_token", "unit": "token", "scale_class": "parallel", "lean_notes": "Per-value dispatch inside serde_json validation" },
+        { "id": "ndjson_line_split_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Scanning newlines and trimming NDJSON rows" },
+        { "id": "brace_split_byte", "unit": "byte", "scale_class": "serial_or_parallel", "lean_notes": "Unquoted brace counting in build_multi_json_objects_schema when delimiter=None" },
+        { "id": "read_whole_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "memchr2 brace check in interned::read_whole when delimiter=None" }
+      ]
+    },
+    "simd_parsing": {
+      "description": "JSON lexing, simd-json tape construction, document wrapping copy, and token tape emission",
+      "ops": [
+        { "id": "simd_to_tape_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "simd_json::to_tape stage-1 + stage-2 per input byte" },
+        { "id": "simd_to_tape_node", "unit": "node", "scale_class": "parallel", "lean_notes": "simd_json::to_tape per emitted tape node" },
+        { "id": "wrap_doc_copy_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "wrap_documents buffer allocation and memcpy around JSON bytes" },
+        { "id": "tape_lex_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "tape::Lexer total bytes consumed" },
+        { "id": "tape_lex_token", "unit": "token", "scale_class": "parallel", "lean_notes": "tape::Lexer per-value/container dispatch, ws(), expect()" },
+        { "id": "tape_lex_plain_str_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "SWAR 8-byte plain_prefix scan over unescaped string bytes" },
+        { "id": "tape_lex_escaped_str_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Escape validation including \\uXXXX and surrogate pairs" },
+        { "id": "tape_lex_short_int", "unit": "number", "scale_class": "parallel", "lean_notes": "Integer <=18 digits classified inline by Lexer::number" },
+        { "id": "tape_lex_long_num", "unit": "number", "scale_class": "parallel", "lean_notes": "Number with exponent or >300 chars validated via serde_json::from_str::<Value>" },
+        { "id": "tape_write_tok", "unit": "token", "scale_class": "parallel", "lean_notes": "Vec<Tok> push and container back-patch (intermediate construction cost of Tape sink)" }
+      ]
+    },
+    "allocation": {
+      "description": "Heap allocator traffic, realloc copies, and OS page-fault kernel overhead",
+      "ops": [
+        { "id": "alloc_call", "unit": "call", "scale_class": "parallel", "lean_notes": "GlobalAlloc alloc/realloc call overhead" },
+        { "id": "alloc_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Requested heap bytes" },
+        { "id": "dealloc_call", "unit": "call", "scale_class": "parallel", "lean_notes": "GlobalAlloc dealloc call overhead" },
+        { "id": "realloc_copy_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Estimated memcpy on vector/table doubling" },
+        { "id": "minor_page_fault", "unit": "fault", "scale_class": "contested", "lean_notes": "Kernel clear_page_erms / VMA fault tax (measured via ru_minflt and MIMALLOC_PURGE_DELAY=-1)" }
+      ]
+    },
+    "key_interning_lookup": {
+      "description": "Mapping JSON object keys between raw bytes, KeyId ordinals, String keys, decode slot indices, and DAG Sym ordinals",
+      "ops": [
+        { "id": "row_key_pos_hit", "unit": "lookup", "scale_class": "parallel", "lean_notes": "RowStates::last_keys[key_at] equality hit" },
+        { "id": "row_key_hash_hit", "unit": "lookup", "scale_class": "parallel", "lean_notes": "RowStates::key_ids FxHashMap hit on position cache miss" },
+        { "id": "row_key_insert_new", "unit": "insert", "scale_class": "parallel", "lean_notes": "New key interned into RowStates (2x Box<str> alloc + xxh64)" },
+        { "id": "key_unescape_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "unescape() allocating temporary String for escaped key/value" },
+        { "id": "decode_slot_next_hit", "unit": "lookup", "scale_class": "parallel", "lean_notes": "Decoder::object_slots matches record.names[next]" },
+        { "id": "decode_slot_hash_hit", "unit": "lookup", "scale_class": "parallel", "lean_notes": "Decoder::object_slots FxHashMap lookup on out-of-order/extra key" },
+        { "id": "dag_sym_lookup", "unit": "lookup", "scale_class": "serial", "lean_notes": "Dag::syms lookup converting &str -> Sym during to_dag/rewrite" },
+        { "id": "dag_sym_insert", "unit": "insert", "scale_class": "serial", "lean_notes": "Dag::syms new symbol allocation (2x Box<str>)" }
+      ]
+    },
+    "field_order_maintenance": {
+      "description": "Preserving first-seen property order, duplicate-key positioning, keyword order placeholders, and required key sets",
+      "ops": [
+        { "id": "prop_linear_probe", "unit": "probe", "scale_class": "parallel", "lean_notes": "Linear duplicate scan for objects <= 16 members in States::member" },
+        { "id": "prop_wide_map_insert", "unit": "insert", "scale_class": "parallel", "lean_notes": "FxHashMap<KeyId, usize> position map insert for objects > 16 members" },
+        { "id": "ordermap_lookup", "unit": "lookup", "scale_class": "mixed", "lean_notes": "OrderMap<String, SchemaNode> lookup in ObjectStrategy" },
+        { "id": "ordermap_insert", "unit": "insert", "scale_class": "mixed", "lean_notes": "OrderMap<String, SchemaNode> new property insert with String clone" },
+        { "id": "extra_keywords_record", "unit": "call", "scale_class": "mixed", "lean_notes": "absorb_keywords_and_required / absorb_interned_keywords placeholder tracking" },
+        { "id": "required_intersect_key", "unit": "key", "scale_class": "mixed", "lean_notes": "HashSet retention/construction for required property intersection" },
+        { "id": "required_sort_key", "unit": "key", "scale_class": "serial_or_parallel", "lean_notes": "Sorting required key names for hash_obj, hash_schema, and to_dag" }
+      ]
+    },
+    "nested_summary_construction": {
+      "description": "Constructing hash-consed RowStates subtrees, joining array/duplicate states, hashing states, and building SchemaNode trees on the fallback path",
+      "ops": [
+        { "id": "row_obj_pos_hit", "unit": "object", "scale_class": "parallel", "lean_notes": "RowStates::last_objects[object_at] exact props slice hit" },
+        { "id": "row_obj_hash_hit", "unit": "object", "scale_class": "parallel", "lean_notes": "RowStates::row_objects FxHashMap hit" },
+        { "id": "row_obj_new", "unit": "object", "scale_class": "parallel", "lean_notes": "New Obj allocation + required vec + insert into objs/obj_ids/row_objects" },
+        { "id": "list_join_eq", "unit": "call", "scale_class": "parallel", "lean_notes": "Fast path a==b or EMPTY in RowStates::join" },
+        { "id": "list_join_memo_hit", "unit": "call", "scale_class": "parallel", "lean_notes": "RowStates::joins FxHashMap hit" },
+        { "id": "list_join_compute", "unit": "call", "scale_class": "parallel", "lean_notes": "Full strategy/property join computation in RowStates::join" },
+        { "id": "state_hash_node", "unit": "node", "scale_class": "parallel", "lean_notes": "RowStates::hash / hash_obj computing content hash per distinct state" },
+        { "id": "state_hash_obj_req_rehash", "unit": "key", "scale_class": "parallel", "lean_notes": "Redundant xxh64 over required key strings inside RowStates::hash_obj" },
+        { "id": "builder_add_object_node", "unit": "node", "scale_class": "parallel", "lean_notes": "SchemaNode::add_object on fallback/sequential path (simd-json tape -> SchemaNode)" },
+        { "id": "builder_schema_hash_leaf", "unit": "leaf", "scale_class": "parallel", "lean_notes": "BasicSchemaStrategy::hash_schema on scalar leaf (builds Value via to_schema!)" },
+        { "id": "builder_schema_hash_obj", "unit": "object", "scale_class": "parallel", "lean_notes": "ObjectStrategy::hash_schema on fallback parallel path" }
+      ]
+    },
+    "merge": {
+      "description": "Deduplicating row hashes, merging interned states or SchemaBuilders across chunks/blocks, and rayon dispatch",
+      "ops": [
+        { "id": "row_hash_dedup", "unit": "row", "scale_class": "serial", "lean_notes": "seen_hashes HashSet<u64> (SipHash) insertion in schema.rs" },
+        { "id": "absorb_interned_skip", "unit": "visit", "scale_class": "mixed", "lean_notes": "Absorbed FxHashSet<u64> hit skipping already-absorbed subtree" },
+        { "id": "absorb_interned_visit", "unit": "visit", "scale_class": "mixed", "lean_notes": "New interned state absorbed into SchemaNode" },
+        { "id": "same_states_dedup_prop", "unit": "prop", "scale_class": "mixed", "lean_notes": "ObjectStrategy::same_states deduplicating sibling properties with identical state sequences" },
+        { "id": "absorb_builder_node", "unit": "node", "scale_class": "mixed", "lean_notes": "SchemaNode::absorb merging full SchemaBuilders (fallback or forced-map path)" },
+        { "id": "forced_row_unintern_rewrite", "unit": "row", "scale_class": "parallel", "lean_notes": "merge_forced_rows: unintern() + apply_force_field_types_to_node + schema_hash per distinct row" },
+        { "id": "rayon_block_dispatch", "unit": "task", "scale_class": "overhead", "lean_notes": "Chunk/block/property parallel scheduling boundary" }
+      ]
+    },
+    "classification": {
+      "description": "Map-vs-record classification, homogeneity checks, pair unification, scalar promotion, and DAG/Value rewriting",
+      "ops": [
+        { "id": "map_homog_check_prop", "unit": "prop", "scale_class": "serial", "lean_notes": "Checking property values against first value in unified_values / identical_record_values" },
+        { "id": "identical_record_check", "unit": "call", "scale_class": "serial", "lean_notes": "identical_record_values invocation" },
+        { "id": "unify_pair_memo_hit", "unit": "call", "scale_class": "serial", "lean_notes": "OnDag::pairs memo hit" },
+        { "id": "unify_pair_compute", "unit": "call", "scale_class": "serial", "lean_notes": "OnDag::check_unifiable_schemas / unify_pair computation" },
+        { "id": "promote_scalar_node", "unit": "node", "scale_class": "serial", "lean_notes": "force_scalar_promotion / scalar-object promotion node rewrite" },
+        { "id": "force_map_values_node", "unit": "node", "scale_class": "serial", "lean_notes": "forced_map_value_schema / convert_to_map node" },
+        { "id": "rewrite_memo_hit", "unit": "call", "scale_class": "serial", "lean_notes": "OnDag::rewritten memo hit" },
+        { "id": "rewrite_visit_node", "unit": "call", "scale_class": "serial", "lean_notes": "OnDag::rewrite_objects_anew full node visit" }
+      ]
+    },
+    "final_schema_emission": {
+      "description": "Emitting merged builder to DAG or Value, materialising rewritten DAG to Value, canonical union reordering, and Avro conversion",
+      "ops": [
+        { "id": "to_dag_node", "unit": "node", "scale_class": "serial", "lean_notes": "SchemaNode::to_dag writing node into hash-consed Dag" },
+        { "id": "to_schema_value_node", "unit": "node", "scale_class": "serial", "lean_notes": "SchemaNode::to_schema writing serde_json::Value directly (debug/forced path)" },
+        { "id": "dag_intern_lookup", "unit": "lookup", "scale_class": "serial", "lean_notes": "Dag::intern_scratch FxHashMap lookup/insert" },
+        { "id": "dag_materialise_node", "unit": "node", "scale_class": "serial", "lean_notes": "Dag::to_value materialising final serde_json::Value tree" },
+        { "id": "reorder_unions_node", "unit": "node", "scale_class": "serial", "lean_notes": "reorder_unions traversal and type_rank sort" },
+        { "id": "avrotize_node", "unit": "node", "scale_class": "serial", "lean_notes": "avrotize::converter::jsons_to_avro (+ empty array/object pre-passes)" }
+      ]
+    },
+    "normalization": {
+      "description": "Invariant extraction, strict schema conformance check, schema-guided tape->Arrow decoding, Value fallback normalisation, and JSON emission",
+      "ops": [
+        { "id": "extract_keyed_memmem_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Scan::Keyed memmem pre-filter over raw bytes" },
+        { "id": "extract_scan_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "extract::scan::Scanner full JSON validation+span scan" },
+        { "id": "extract_known_skip_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Bytes stepped over via validated-text equality cache in extract::scan" },
+        { "id": "extract_value_fallback_row", "unit": "row", "scale_class": "parallel", "lean_notes": "Rows falling back to serde_json::Value strip & re-serialise" },
+        { "id": "extract_row_copy_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Extracted::from copying slim/unscanned rows into owned Strings" },
+        { "id": "strict_fits_node", "unit": "node", "scale_class": "parallel", "lean_notes": "Decoder::fits check per value in strict mode" },
+        { "id": "strict_num_reparse", "unit": "number", "scale_class": "parallel", "lean_notes": "Redundant Decoder::number parse (e.g. fits + put)" },
+        { "id": "typed_put_scalar", "unit": "value", "scale_class": "parallel", "lean_notes": "Decoder::put for Int/Double/Bool/Null/String leaf" },
+        { "id": "typed_put_string_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "String bytes appended/unescaped into Arrow StringBuilder" },
+        { "id": "typed_put_record_field", "unit": "field", "scale_class": "parallel", "lean_notes": "Record field dispatch in Decoder::put" },
+        { "id": "typed_put_list_item", "unit": "item", "scale_class": "parallel", "lean_notes": "List item dispatch + offset push in Decoder::put" },
+        { "id": "typed_put_map_entry", "unit": "entry", "scale_class": "parallel", "lean_notes": "Map entry dispatch + key append + repeat check in put_map" },
+        { "id": "typed_lazy_pad_null", "unit": "call", "scale_class": "parallel", "lean_notes": "Column::pad bulk null filling on next write" },
+        { "id": "value_parse_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "serde_json::from_str::<Value> in Value fallback path" },
+        { "id": "value_normalise_node", "unit": "node", "scale_class": "parallel", "lean_notes": "NormalisePlan::normalise on serde_json::Value" },
+        { "id": "value_to_arrow_node", "unit": "node", "scale_class": "parallel", "lean_notes": "values_to_struct_array converting Value -> Arrow" },
+        { "id": "arrow_to_json_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "arrow-json encoder writing normalised JSON text" }
+      ]
+    },
+    "conversion": {
+      "description": "Arrow target conformance (32->64-bit offsets, field reordering), Parquet read/write, and RecordBatch construction",
+      "ops": [
+        { "id": "conform_widen_offset_elem", "unit": "elem", "scale_class": "parallel", "lean_notes": "i32 -> i64 offset widening in conform::conform" },
+        { "id": "conform_struct_field", "unit": "field", "scale_class": "parallel", "lean_notes": "Struct field projection/null-fill in conform" },
+        { "id": "parquet_read_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Uncompressed string bytes decoded from Parquet" },
+        { "id": "parquet_write_byte", "unit": "byte", "scale_class": "parallel", "lean_notes": "Arrow payload bytes written to Parquet" },
+        { "id": "arrow_ipc_batches", "unit": "batch", "scale_class": "serial", "lean_notes": "struct_batches assembling output RecordBatches" }
+      ]
+    }
+  }
+}

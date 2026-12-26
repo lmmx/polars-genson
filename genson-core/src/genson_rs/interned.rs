@@ -188,6 +188,8 @@ impl RowStates {
                 unreachable!("a row object's state is its object")
             };
             if *self.objs[obj as usize].props == self.members[first..] {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::row_obj_pos_hit);
                 self.members.truncate(first);
                 return state;
             }
@@ -202,9 +204,13 @@ impl RowStates {
 
     fn new_row_object(&mut self, first: usize) -> StateId {
         if let Some(&state) = self.row_objects.get(&self.members[first..]) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::row_obj_hash_hit);
             self.members.truncate(first);
             return state;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::row_obj_new);
         let props: Box<[(KeyId, StateId)]> = self.members[first..].into();
         self.members.truncate(first);
         let required = (0..props.len() as u32).collect();
@@ -224,6 +230,8 @@ impl RowStates {
         self.key_at += 1;
         if let Some(&last) = self.last_keys.get(at) {
             if *self.keys[last as usize] == *key {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::row_key_pos_hit);
                 return last;
             }
         }
@@ -237,8 +245,12 @@ impl RowStates {
 
     fn key_id(&mut self, key: &str) -> KeyId {
         if let Some(&id) = self.key_ids.get(key) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::row_key_hash_hit);
             return id;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::row_key_insert_new);
         let id = self.keys.len() as KeyId;
         self.keys.push(key.into());
         self.key_hashes
@@ -251,14 +263,22 @@ impl RowStates {
     /// `b`'s values on `a`.
     fn join(&mut self, a: StateId, b: StateId) -> StateId {
         if a == b || b == EMPTY {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::list_join_eq);
             return a;
         }
         if a == EMPTY {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::list_join_eq);
             return b;
         }
         if let Some(&joined) = self.joins.get(&(a, b)) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::list_join_memo_hit);
             return joined;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::list_join_compute);
         let mut strats: Vec<Strat> = self.strats(a).to_vec();
         for i in 0..self.strats(b).len() {
             let other = self.strats(b)[i];
@@ -412,6 +432,8 @@ impl RowStates {
         if let Some(h) = self.hashes[state as usize] {
             return h;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::state_hash_node);
         let strats = self.strats(state).to_vec();
         let mut parts: Vec<u64> = vec![0x4e4f4445];
         let mut bare: Vec<&'static str> = Vec::new();
@@ -451,6 +473,11 @@ impl RowStates {
             .iter()
             .map(|&i| self.key(obj.props[i as usize].0))
             .collect();
+        #[cfg(feature = "cost-counters")]
+        {
+            crate::cost_counters::add(&crate::cost_counters::ids::required_sort_key, required.len() as u64);
+            crate::cost_counters::add(&crate::cost_counters::ids::state_hash_obj_req_rehash, required.len() as u64);
+        }
         required.sort_unstable();
         parts.push(required.len() as u64);
         parts.extend(
@@ -507,6 +534,8 @@ fn hash_words(words: &[u64]) -> u64 {
 /// `}` that brings its count of braces, those inside strings too, back to zero, and reads
 /// each piece apart: no `}` before the end may do so.
 fn read_whole(text: &str, wrapped: bool) -> bool {
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::read_whole_byte, text.len() as u64);
     let text = text.trim_end().as_bytes();
     let mut depth = i32::from(wrapped);
     for i in memchr::memchr2_iter(b'{', b'}', text) {
@@ -647,6 +676,8 @@ impl Sink for States<'_, '_> {
         let (first, key) = (object.first, object.key);
         let members = states.members.len() - first;
         if object.positions.is_none() && members == WIDE {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::prop_wide_map_activate);
             let positions = states.members[first..]
                 .iter()
                 .enumerate()
@@ -654,6 +685,8 @@ impl Sink for States<'_, '_> {
             // A key given again is the first one's position
             let mut map = states.position_maps.pop().unwrap_or_default();
             for (k, at) in positions {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::prop_wide_map_insert);
                 map.entry(k).or_insert(at);
             }
             object.positions = Some(map);
@@ -661,6 +694,8 @@ impl Sink for States<'_, '_> {
         // A key given again adds its value to the same property
         let seen = match &mut object.positions {
             Some(positions) => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::prop_wide_map_insert);
                 let next = states.members.len();
                 match positions.entry(key) {
                     std::collections::hash_map::Entry::Occupied(at) => Some(*at.get()),
@@ -670,10 +705,14 @@ impl Sink for States<'_, '_> {
                     }
                 }
             }
-            None => states.members[first..]
-                .iter()
-                .position(|&(k, _)| k == key)
-                .map(|at| first + at),
+            None => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::add(&crate::cost_counters::ids::prop_linear_probe, members as u64);
+                states.members[first..]
+                    .iter()
+                    .position(|&(k, _)| k == key)
+                    .map(|at| first + at)
+            }
         };
         match seen {
             Some(at) => states.members[at].1 = states.join(states.members[at].1, value),

@@ -1,0 +1,267 @@
+{
+  "version": "1.0.0",
+  "baseline_commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+  "cases": {
+    "field_keyword_order": {
+      "schema": {
+        "$schema": "http://json-schema.org/schema#",
+        "properties": {
+          "z": {
+            "type": "integer"
+          },
+          "a": {
+            "type": "string"
+          },
+          "m": {
+            "type": "boolean"
+          },
+          "b": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "z"
+        ],
+        "type": "object"
+      },
+      "hash": "3241c73a5ad3730c",
+      "top_keys": [
+        "$schema",
+        "properties",
+        "required",
+        "type"
+      ],
+      "prop_keys": [
+        "z",
+        "a",
+        "m",
+        "b"
+      ],
+      "required": [
+        "a",
+        "z"
+      ]
+    },
+    "null_and_empty": {
+      "avro_hash": "f2fdc68fb081216a",
+      "norm_text_empty_null": [
+        "{\"a\":{\"x\":1},\"b\":null}",
+        "{\"a\":null,\"b\":[1]}",
+        "{\"a\":null,\"b\":null}"
+      ],
+      "norm_text_empty_keep": [
+        "{\"a\":{\"x\":1},\"b\":[]}",
+        "{\"a\":null,\"b\":[1]}",
+        "{\"a\":null,\"b\":null}"
+      ],
+      "norm_typed_empty_null": [
+        {
+          "a": {
+            "x": 1
+          },
+          "b": null
+        },
+        {
+          "a": null,
+          "b": [
+            1
+          ]
+        },
+        {
+          "a": null,
+          "b": null
+        }
+      ],
+      "norm_typed_empty_keep": [
+        {
+          "a": {
+            "x": 1
+          },
+          "b": []
+        },
+        {
+          "a": null,
+          "b": [
+            1
+          ]
+        },
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    "dup_and_escaped_keys": {
+      "schema_hash": "5b32becfaa7180b5",
+      "prop_keys": [
+        "a",
+        "b"
+      ],
+      "norm_text": [
+        "{\"a\":{\"a__integer\":null,\"a__string\":\"last\"},\"b\":\"x\"}",
+        "{\"a\":{\"a__integer\":2,\"a__string\":null},\"b\":\"y\"}"
+      ]
+    },
+    "mixed_and_numeric_bounds": {
+      "avro_hash": "f59f00178d300fcc",
+      "norm_text": [
+        "{\"n\":9.223372036854776e18,\"m\":{\"m__boolean\":null,\"m__integer\":1,\"m__string\":null},\"p\":[{\"__integer\":null,\"__string\":null,\"k\":1}]}",
+        "{\"n\":1.8446744073709552e19,\"m\":{\"m__boolean\":null,\"m__integer\":null,\"m__string\":\"str\"},\"p\":[{\"__integer\":42,\"__string\":null,\"k\":null}]}",
+        "{\"n\":-9.223372036854776e18,\"m\":{\"m__boolean\":true,\"m__integer\":null,\"m__string\":null},\"p\":[{\"__integer\":1,\"__string\":null,\"k\":null},{\"__integer\":null,\"__string\":\"a\",\"k\":null}]}",
+        "{\"n\":1.5,\"m\":null,\"p\":[{\"__integer\":null,\"__string\":null,\"k\":null}]}"
+      ]
+    },
+    "forced_and_no_unify": {
+      "avro_hash": "cdb0e3cbb8c6fbbe",
+      "avro": {
+        "type": "record",
+        "name": "document",
+        "namespace": "genson",
+        "fields": [
+          {
+            "name": "m",
+            "type": {
+              "name": "m",
+              "type": "map",
+              "values": {
+                "type": "record",
+                "name": "m_values",
+                "namespace": "genson.document_types",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "int"
+                  },
+                  {
+                    "name": "b",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "q",
+            "type": {
+              "name": "q",
+              "type": "map",
+              "values": {
+                "type": "record",
+                "name": "q_values",
+                "namespace": "genson.document_types",
+                "fields": [
+                  {
+                    "name": "v",
+                    "type": [
+                      "null",
+                      {
+                        "type": "record",
+                        "name": "v",
+                        "namespace": "genson.document_types.q_values_types",
+                        "fields": [
+                          {
+                            "name": "v__integer",
+                            "type": [
+                              "null",
+                              "int"
+                            ]
+                          },
+                          {
+                            "name": "v__string",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "w",
+                    "type": [
+                      "null",
+                      "boolean"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "extract_and_prune": {
+      "lookup": [
+        {
+          "field": "labels",
+          "key": "E1",
+          "value": "{\"en\":\"one\"}"
+        }
+      ],
+      "pruned_count": 1,
+      "pruned_paths": [
+        "[\"items\",1]"
+      ],
+      "rows_hash": "2419de7aa3a51bc8"
+    },
+    "extract_non_invariant_error": {
+      "error": "ValueError: extract_invariants: field 'labels' is not invariant for its determinant 'id' ('E1' has two different values)"
+    },
+    "invalid_inputs": {
+      "empty_input": {
+        "ok": false,
+        "exc": "ComputeError",
+        "msg_prefix": "the plugin failed with message: No valid JSON strings found in column\n\nThis erro"
+      },
+      "bad_syntax": {
+        "ok": false,
+        "exc": "ComputeError",
+        "msg_prefix": "the plugin failed with message: Merged schema processing failed: Genson error: I"
+      },
+      "trailing_tokens": {
+        "ok": false,
+        "exc": "ComputeError",
+        "msg_prefix": "the plugin failed with message: Merged schema processing failed: Genson error: I"
+      },
+      "depth_128": {
+        "ok": true
+      },
+      "lone_surrogate": {
+        "ok": true
+      },
+      "control_char": {
+        "ok": false,
+        "exc": "ComputeError",
+        "msg_prefix": "the plugin failed with message: Merged schema processing failed: Genson error: I"
+      }
+    },
+    "invalid_norm_row": {
+      "cold_error": "ComputeError: the plugin failed with message: Schema inference failed: Invalid JSON input at i",
+      "text_with_schema": [
+        "{\"a\":1}",
+        "{\"a\":null}",
+        "{\"a\":2}"
+      ],
+      "typed_with_schema": [
+        {
+          "a": 1
+        },
+        {
+          "a": null
+        },
+        {
+          "a": 2
+        }
+      ]
+    },
+    "brace_in_string_no_delim": {
+      "ndjson_hash": "27dd32af723ae991",
+      "nodelim_hash": "27dd32af723ae991"
+    }
+  }
+}

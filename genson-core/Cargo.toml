@@ -30,6 +30,8 @@ simd-json.workspace = true
 # Counting allocations by stage (`genson_core::phase`), for the performance scorecard
 alloc-stats = []
 avro = ["avrotize"]
+# Deterministic abstract operation counters for cost modeling (never enable for timing)
+cost-counters = []
 default = []
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]

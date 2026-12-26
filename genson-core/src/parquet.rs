@@ -184,6 +184,20 @@ pub fn read_string_column_parts(
     for part in parts {
         arrays.extend(part?);
     }
+    #[cfg(feature = "cost-counters")]
+    {
+        let mut total_bytes = 0u64;
+        for a in &arrays {
+            if let Some(s) = a.as_any().downcast_ref::<arrow::array::StringArray>() {
+                total_bytes += s.value_data().len() as u64;
+            } else if let Some(s) = a.as_any().downcast_ref::<arrow::array::LargeStringArray>() {
+                total_bytes += s.value_data().len() as u64;
+            } else if let Some(s) = a.as_any().downcast_ref::<arrow::array::StringViewArray>() {
+                total_bytes += s.iter().flatten().map(|v| v.len() as u64).sum::<u64>();
+            }
+        }
+        crate::cost_counters::add(&crate::cost_counters::ids::parquet_read_byte, total_bytes);
+    }
     Ok(StringColumn { arrays })
 }
 
@@ -611,6 +625,8 @@ pub fn values_to_struct_array(
     use arrow::array::StructArray;
     use arrow::buffer::NullBuffer;
 
+    #[cfg(feature = "cost-counters")]
+    crate::cost_counters::add(&crate::cost_counters::ids::value_to_arrow_node, rows.len() as u64);
     let schema = Arc::new(Schema::new(fields.clone()));
     let mut decoder = arrow::json::ReaderBuilder::new(schema)
         .with_batch_size(rows.len().max(1))

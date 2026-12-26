@@ -514,6 +514,8 @@ pub fn normalise_values_pruned(
             .into_iter()
             .enumerate()
             .map(|(row, v)| {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::value_normalise_node);
                 let (out, mut row_pruned) = plan.normalise(v);
                 row_pruned.iter_mut().for_each(|p| p.row = row);
                 pruned.append(&mut row_pruned);

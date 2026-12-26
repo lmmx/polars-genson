@@ -297,6 +297,8 @@ impl BasicSchemaStrategy {
                 strategy.items_node().hash_schema(hasher);
             }
             _ => {
+                #[cfg(feature = "cost-counters")]
+                crate::cost_counters::inc(&crate::cost_counters::ids::builder_schema_hash_leaf);
                 hasher.write_u8(b'S');
                 match self.bare_type() {
                     // A scalar without keywords serialises as `{"type":"<name>"}`, so feed

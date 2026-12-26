@@ -174,8 +174,12 @@ impl Dag {
     /// The symbol of a string.
     pub(crate) fn sym(&mut self, s: &str) -> Sym {
         if let Some(&sym) = self.syms.get(s) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::dag_sym_lookup);
             return sym;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::dag_sym_insert);
         let sym = self.names.len() as Sym;
         self.names.push(s.into());
         self.syms.insert(s.into(), sym);
@@ -189,8 +193,12 @@ impl Dag {
 
     fn intern_scratch(&mut self) -> Id {
         if let Some(&id) = self.ids.get(self.scratch.as_slice()) {
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::inc(&crate::cost_counters::ids::dag_intern_lookup);
             return id;
         }
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::dag_intern_insert);
         let id = self.terms.len() as Id;
         let term: Box<[u32]> = self.scratch.as_slice().into();
         if term[0] == OBJECT && term.len() / 2 > INDEXED_MIN {
@@ -383,6 +391,8 @@ impl Dag {
 
     /// The `Value` an id names.
     pub(crate) fn to_value(&self, id: Id) -> Value {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::inc(&crate::cost_counters::ids::dag_materialise_node);
         match self.term(id) {
             Term::Null => Value::Null,
             Term::Bool(b) => Value::Bool(b),

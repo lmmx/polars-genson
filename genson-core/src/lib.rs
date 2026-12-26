@@ -3,6 +3,9 @@ compile_error!("genson-core requires panic=unwind to catch genson-rs panics. Set
 
 #[cfg(feature = "parquet")]
 pub mod conform;
+#[cfg(feature = "cost-counters")]
+#[doc(hidden)]
+pub mod cost_counters;
 mod dag;
 pub mod extract;
 pub mod genson_rs;

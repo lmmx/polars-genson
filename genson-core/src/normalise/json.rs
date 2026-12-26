@@ -23,6 +23,11 @@ pub fn normalise_to_json(
     rows: &[Option<&str>],
 ) -> Vec<String> {
     let by_value = |row: &Option<&str>| {
+        #[cfg(feature = "cost-counters")]
+        crate::cost_counters::add(
+            &crate::cost_counters::ids::value_parse_byte,
+            row.map_or(0, str::len) as u64,
+        );
         let value = row
             .and_then(|row| serde_json::from_str(row).ok())
             .unwrap_or(serde_json::Value::Null);
@@ -103,6 +108,11 @@ fn written(
             }
             buf.clear();
             encoder.encode(i, &mut buf);
+            #[cfg(feature = "cost-counters")]
+            crate::cost_counters::add(
+                &crate::cost_counters::ids::arrow_to_json_byte,
+                buf.len() as u64,
+            );
             String::from_utf8(buf.clone()).ok()
         })
         .collect()
