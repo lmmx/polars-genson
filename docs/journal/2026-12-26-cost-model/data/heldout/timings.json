@@ -1,0 +1,2992 @@
+{
+  "ho_wd_s30_claims": {
+    "cmd": "pipe",
+    "mode": "claims_strict_and_infer",
+    "rows": 7301,
+    "bytes": 212464414,
+    "threads": {
+      "1": {
+        "cmd": "pipe",
+        "mode": "claims_strict",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "runs": [
+          {
+            "wall": 8.614146,
+            "pq_read": 2.018873,
+            "extract": 1.811847,
+            "decode": 4.179419,
+            "conform": 0.585046,
+            "user": 2.007662,
+            "sys": 6.330582,
+            "minflt": 44774,
+            "maxrss_kb": 890328
+          },
+          {
+            "wall": 3.170218,
+            "pq_read": 0.638343,
+            "extract": 0.150075,
+            "decode": 2.330649,
+            "conform": 0.048883,
+            "user": 1.949456,
+            "sys": 1.122804,
+            "minflt": 33111,
+            "maxrss_kb": 1014348
+          },
+          {
+            "wall": 2.302318,
+            "pq_read": 0.194174,
+            "extract": 0.122846,
+            "decode": 1.940282,
+            "conform": 0.04267,
+            "user": 2.104915,
+            "sys": 0.160337,
+            "minflt": 21049,
+            "maxrss_kb": 1029632
+          },
+          {
+            "wall": 2.071923,
+            "pq_read": 0.171003,
+            "extract": 0.123228,
+            "decode": 1.734656,
+            "conform": 0.040737,
+            "user": 1.924802,
+            "sys": 0.127312,
+            "minflt": 16233,
+            "maxrss_kb": 1032340
+          },
+          {
+            "wall": 2.984278,
+            "pq_read": 0.181622,
+            "extract": 0.346505,
+            "decode": 2.410581,
+            "conform": 0.043186,
+            "user": 1.871877,
+            "sys": 1.104131,
+            "minflt": 23653,
+            "maxrss_kb": 1032340
+          },
+          {
+            "wall": 2.342275,
+            "pq_read": 0.167298,
+            "extract": 0.114312,
+            "decode": 2.015261,
+            "conform": 0.043111,
+            "user": 1.880481,
+            "sys": 0.456127,
+            "minflt": 21192,
+            "maxrss_kb": 1032340
+          }
+        ]
+      },
+      "2": {
+        "cmd": "pipe",
+        "mode": "claims_strict",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 2,
+        "runs": [
+          {
+            "wall": 1.206127,
+            "pq_read": 0.137686,
+            "extract": 0.072318,
+            "decode": 0.93113,
+            "conform": 0.061147,
+            "user": 1.941435,
+            "sys": 0.258286,
+            "minflt": 8126,
+            "maxrss_kb": 969564
+          },
+          {
+            "wall": 1.922106,
+            "pq_read": 0.312102,
+            "extract": 0.077467,
+            "decode": 1.213351,
+            "conform": 0.313993,
+            "user": 2.021756,
+            "sys": 1.437605,
+            "minflt": 19023,
+            "maxrss_kb": 1141816
+          },
+          {
+            "wall": 1.116608,
+            "pq_read": 0.115378,
+            "extract": 0.079963,
+            "decode": 0.895474,
+            "conform": 0.023044,
+            "user": 1.951982,
+            "sys": 0.162998,
+            "minflt": 17422,
+            "maxrss_kb": 1159924
+          },
+          {
+            "wall": 1.084385,
+            "pq_read": 0.103862,
+            "extract": 0.06911,
+            "decode": 0.873769,
+            "conform": 0.025167,
+            "user": 1.941331,
+            "sys": 0.164149,
+            "minflt": 14008,
+            "maxrss_kb": 1182356
+          },
+          {
+            "wall": 1.150149,
+            "pq_read": 0.105036,
+            "extract": 0.070496,
+            "decode": 0.931574,
+            "conform": 0.031231,
+            "user": 1.886776,
+            "sys": 0.24448,
+            "minflt": 16619,
+            "maxrss_kb": 1184160
+          },
+          {
+            "wall": 1.214577,
+            "pq_read": 0.115678,
+            "extract": 0.066329,
+            "decode": 0.863584,
+            "conform": 0.151758,
+            "user": 1.935692,
+            "sys": 0.320698,
+            "minflt": 13088,
+            "maxrss_kb": 1186212
+          }
+        ]
+      },
+      "4": {
+        "cmd": "pipe",
+        "mode": "claims_strict",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 4,
+        "runs": [
+          {
+            "wall": 0.641283,
+            "pq_read": 0.078935,
+            "extract": 0.038149,
+            "decode": 0.498384,
+            "conform": 0.01924,
+            "user": 2.041699,
+            "sys": 0.213927,
+            "minflt": 2567,
+            "maxrss_kb": 963208
+          },
+          {
+            "wall": 0.561762,
+            "pq_read": 0.057048,
+            "extract": 0.03704,
+            "decode": 0.44619,
+            "conform": 0.015046,
+            "user": 1.949032,
+            "sys": 0.121959,
+            "minflt": 11798,
+            "maxrss_kb": 1045068
+          },
+          {
+            "wall": 0.541895,
+            "pq_read": 0.054046,
+            "extract": 0.035075,
+            "decode": 0.429888,
+            "conform": 0.014838,
+            "user": 1.935475,
+            "sys": 0.112022,
+            "minflt": 7693,
+            "maxrss_kb": 1081724
+          },
+          {
+            "wall": 0.752984,
+            "pq_read": 0.060625,
+            "extract": 0.040803,
+            "decode": 0.578415,
+            "conform": 0.06613,
+            "user": 1.983848,
+            "sys": 0.459959,
+            "minflt": 14693,
+            "maxrss_kb": 1081724
+          },
+          {
+            "wall": 0.731577,
+            "pq_read": 0.158669,
+            "extract": 0.041799,
+            "decode": 0.485944,
+            "conform": 0.034298,
+            "user": 1.915811,
+            "sys": 0.587937,
+            "minflt": 19337,
+            "maxrss_kb": 1097668
+          },
+          {
+            "wall": 0.679443,
+            "pq_read": 0.084521,
+            "extract": 0.035463,
+            "decode": 0.513698,
+            "conform": 0.036268,
+            "user": 2.11864,
+            "sys": 0.312309,
+            "minflt": 20101,
+            "maxrss_kb": 1114636
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "pipe",
+      "mode": "claims_strict",
+      "rows": 7301,
+      "bytes": 212464414,
+      "threads": 4,
+      "runs": [
+        {
+          "wall": 1.266185,
+          "pq_read": 0.063718,
+          "extract": 0.033688,
+          "decode": 0.927819,
+          "conform": 0.232899,
+          "user": 2.173172,
+          "sys": 2.208483,
+          "minflt": 605,
+          "maxrss_kb": 965980
+        },
+        {
+          "wall": 1.082146,
+          "pq_read": 0.335153,
+          "extract": 0.029818,
+          "decode": 0.556235,
+          "conform": 0.152189,
+          "user": 1.969812,
+          "sys": 1.634568,
+          "minflt": 119,
+          "maxrss_kb": 1158392
+        },
+        {
+          "wall": 0.745966,
+          "pq_read": 0.089543,
+          "extract": 0.042184,
+          "decode": 0.572338,
+          "conform": 0.036919,
+          "user": 2.29596,
+          "sys": 0.262562,
+          "minflt": 29,
+          "maxrss_kb": 1188140
+        },
+        {
+          "wall": 0.703267,
+          "pq_read": 0.129494,
+          "extract": 0.034974,
+          "decode": 0.51457,
+          "conform": 0.019707,
+          "user": 2.215831,
+          "sys": 0.167358,
+          "minflt": 162,
+          "maxrss_kb": 1204252
+        },
+        {
+          "wall": 0.659015,
+          "pq_read": 0.108411,
+          "extract": 0.035667,
+          "decode": 0.490506,
+          "conform": 0.020226,
+          "user": 2.194262,
+          "sys": 0.179669,
+          "minflt": 1152,
+          "maxrss_kb": 1216668
+        },
+        {
+          "wall": 0.56543,
+          "pq_read": 0.05062,
+          "extract": 0.030494,
+          "decode": 0.468229,
+          "conform": 0.011428,
+          "user": 2.018194,
+          "sys": 0.011083,
+          "minflt": 52,
+          "maxrss_kb": 1216668
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "pipe",
+      "mode": "claims_strict",
+      "rows": 7301,
+      "bytes": 212464414,
+      "threads": 1,
+      "runs": [
+        {
+          "wall": 3.321155,
+          "pq_read": 0.242167,
+          "extract": 0.147785,
+          "decode": 2.308864,
+          "conform": 0.620174,
+          "user": 1.930132,
+          "sys": 1.253391,
+          "minflt": 525,
+          "maxrss_kb": 910824
+        },
+        {
+          "wall": 3.182641,
+          "pq_read": 1.230121,
+          "extract": 0.113794,
+          "decode": 1.784263,
+          "conform": 0.052843,
+          "user": 2.062217,
+          "sys": 0.938383,
+          "minflt": 60,
+          "maxrss_kb": 1033720
+        },
+        {
+          "wall": 2.001263,
+          "pq_read": 0.189263,
+          "extract": 0.166536,
+          "decode": 1.608424,
+          "conform": 0.035563,
+          "user": 1.904501,
+          "sys": 0.078784,
+          "minflt": 6,
+          "maxrss_kb": 1043960
+        },
+        {
+          "wall": 1.873778,
+          "pq_read": 0.164876,
+          "extract": 0.102092,
+          "decode": 1.569729,
+          "conform": 0.035623,
+          "user": 1.859553,
+          "sys": 0.008518,
+          "minflt": 0,
+          "maxrss_kb": 1043960
+        },
+        {
+          "wall": 1.887948,
+          "pq_read": 0.162258,
+          "extract": 0.103938,
+          "decode": 1.583939,
+          "conform": 0.036282,
+          "user": 1.880746,
+          "sys": 0.004041,
+          "minflt": 0,
+          "maxrss_kb": 1043960
+        },
+        {
+          "wall": 2.051767,
+          "pq_read": 0.171105,
+          "extract": 0.106301,
+          "decode": 1.73442,
+          "conform": 0.038392,
+          "user": 1.988195,
+          "sys": 0.007616,
+          "minflt": 0,
+          "maxrss_kb": 1043960
+        }
+      ]
+    }
+  },
+  "ho_wd_r50_claims_and_desc": {
+    "cmd": "infer",
+    "mode": "claims_infer",
+    "rows": 7000,
+    "bytes": 27114296,
+    "threads": {
+      "1": {
+        "cmd": "infer",
+        "mode": "claims_infer",
+        "rows": 7000,
+        "bytes": 27114296,
+        "threads": 1,
+        "processed": 1632,
+        "schema_len": 5916,
+        "schema_hash": "2184ac2333c5000a",
+        "runs": [
+          {
+            "wall": 0.149842,
+            "user": 0.144502,
+            "sys": 0.004077,
+            "minflt": 61,
+            "maxrss_kb": 115708
+          },
+          {
+            "wall": 0.163885,
+            "user": 0.156531,
+            "sys": 0.0042,
+            "minflt": 1796,
+            "maxrss_kb": 115708
+          },
+          {
+            "wall": 0.152847,
+            "user": 0.149755,
+            "sys": 0.000158,
+            "minflt": 79,
+            "maxrss_kb": 115708
+          },
+          {
+            "wall": 0.162109,
+            "user": 0.144786,
+            "sys": 0.01597,
+            "minflt": 1781,
+            "maxrss_kb": 115708
+          },
+          {
+            "wall": 0.150862,
+            "user": 0.142658,
+            "sys": 7.6e-05,
+            "minflt": 166,
+            "maxrss_kb": 115708
+          },
+          {
+            "wall": 0.147133,
+            "user": 0.145131,
+            "sys": 4e-05,
+            "minflt": 30,
+            "maxrss_kb": 115708
+          }
+        ]
+      },
+      "2": {
+        "cmd": "infer",
+        "mode": "claims_infer",
+        "rows": 7000,
+        "bytes": 27114296,
+        "threads": 2,
+        "processed": 1632,
+        "schema_len": 5916,
+        "schema_hash": "2184ac2333c5000a",
+        "runs": [
+          {
+            "wall": 0.103185,
+            "user": 0.146492,
+            "sys": 0.022123,
+            "minflt": 158,
+            "maxrss_kb": 130376
+          },
+          {
+            "wall": 0.094848,
+            "user": 0.151176,
+            "sys": 0.003746,
+            "minflt": 1072,
+            "maxrss_kb": 130376
+          },
+          {
+            "wall": 0.101362,
+            "user": 0.157582,
+            "sys": 0.0,
+            "minflt": 423,
+            "maxrss_kb": 130376
+          },
+          {
+            "wall": 0.09309,
+            "user": 0.142111,
+            "sys": 0.007838,
+            "minflt": 266,
+            "maxrss_kb": 132260
+          },
+          {
+            "wall": 0.099505,
+            "user": 0.155764,
+            "sys": 8e-06,
+            "minflt": 31,
+            "maxrss_kb": 132388
+          },
+          {
+            "wall": 0.098972,
+            "user": 0.155966,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 132388
+          }
+        ]
+      },
+      "4": {
+        "cmd": "infer",
+        "mode": "claims_infer",
+        "rows": 7000,
+        "bytes": 27114296,
+        "threads": 4,
+        "processed": 1632,
+        "schema_len": 5916,
+        "schema_hash": "2184ac2333c5000a",
+        "runs": [
+          {
+            "wall": 0.0779,
+            "user": 0.151291,
+            "sys": 0.027162,
+            "minflt": 535,
+            "maxrss_kb": 148816
+          },
+          {
+            "wall": 0.071284,
+            "user": 0.170267,
+            "sys": 0.002794,
+            "minflt": 462,
+            "maxrss_kb": 148816
+          },
+          {
+            "wall": 0.068292,
+            "user": 0.189473,
+            "sys": 0.004346,
+            "minflt": 618,
+            "maxrss_kb": 148816
+          },
+          {
+            "wall": 0.077419,
+            "user": 0.185587,
+            "sys": 0.004473,
+            "minflt": 1082,
+            "maxrss_kb": 148816
+          },
+          {
+            "wall": 0.097299,
+            "user": 0.234853,
+            "sys": 0.003495,
+            "minflt": 846,
+            "maxrss_kb": 148816
+          },
+          {
+            "wall": 0.099317,
+            "user": 0.274149,
+            "sys": 0.004334,
+            "minflt": 479,
+            "maxrss_kb": 148816
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "infer",
+      "mode": "claims_infer",
+      "rows": 7000,
+      "bytes": 27114296,
+      "threads": 4,
+      "processed": 1632,
+      "schema_len": 5916,
+      "schema_hash": "2184ac2333c5000a",
+      "runs": [
+        {
+          "wall": 0.088239,
+          "user": 0.180152,
+          "sys": 0.024976,
+          "minflt": 66,
+          "maxrss_kb": 151120
+        },
+        {
+          "wall": 0.068679,
+          "user": 0.183818,
+          "sys": 0.002541,
+          "minflt": 1,
+          "maxrss_kb": 151120
+        },
+        {
+          "wall": 0.065881,
+          "user": 0.163551,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 151120
+        },
+        {
+          "wall": 0.066363,
+          "user": 0.191629,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 151120
+        },
+        {
+          "wall": 0.066112,
+          "user": 0.182478,
+          "sys": 0.007222,
+          "minflt": 0,
+          "maxrss_kb": 151120
+        },
+        {
+          "wall": 0.066782,
+          "user": 0.189725,
+          "sys": 0.00055,
+          "minflt": 0,
+          "maxrss_kb": 151120
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "infer",
+      "mode": "claims_infer",
+      "rows": 7000,
+      "bytes": 27114296,
+      "threads": 1,
+      "processed": 1632,
+      "schema_len": 5916,
+      "schema_hash": "2184ac2333c5000a",
+      "runs": [
+        {
+          "wall": 0.170702,
+          "user": 0.14549,
+          "sys": 0.004585,
+          "minflt": 38,
+          "maxrss_kb": 115952
+        },
+        {
+          "wall": 0.148969,
+          "user": 0.147183,
+          "sys": 0.000118,
+          "minflt": 0,
+          "maxrss_kb": 115952
+        },
+        {
+          "wall": 0.148708,
+          "user": 0.145421,
+          "sys": 4.9e-05,
+          "minflt": 0,
+          "maxrss_kb": 115952
+        },
+        {
+          "wall": 0.151864,
+          "user": 0.14842,
+          "sys": 2.6e-05,
+          "minflt": 0,
+          "maxrss_kb": 115952
+        },
+        {
+          "wall": 0.14851,
+          "user": 0.145296,
+          "sys": 1.7e-05,
+          "minflt": 0,
+          "maxrss_kb": 115952
+        },
+        {
+          "wall": 0.145616,
+          "user": 0.140647,
+          "sys": 1e-05,
+          "minflt": 0,
+          "maxrss_kb": 115952
+        }
+      ]
+    }
+  },
+  "ho_wd_r50_desc": {
+    "cmd": "infer",
+    "mode": "map_descriptions",
+    "rows": 7000,
+    "bytes": 2032204,
+    "threads": {
+      "1": {
+        "cmd": "infer",
+        "mode": "map_descriptions",
+        "rows": 7000,
+        "bytes": 2032204,
+        "threads": 1,
+        "processed": 396,
+        "schema_len": 153,
+        "schema_hash": "af91f4bd248a8592",
+        "runs": [
+          {
+            "wall": 0.017736,
+            "user": 0.007631,
+            "sys": 0.004892,
+            "minflt": 26,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.010827,
+            "user": 0.009986,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.010426,
+            "user": 0.010015,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.010714,
+            "user": 0.010062,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.01338,
+            "user": 0.010368,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.011838,
+            "user": 0.011048,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "2": {
+        "cmd": "infer",
+        "mode": "map_descriptions",
+        "rows": 7000,
+        "bytes": 2032204,
+        "threads": 2,
+        "processed": 396,
+        "schema_len": 153,
+        "schema_hash": "af91f4bd248a8592",
+        "runs": [
+          {
+            "wall": 0.011034,
+            "user": 0.014317,
+            "sys": 0.00098,
+            "minflt": 35,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.012745,
+            "user": 0.015297,
+            "sys": 0.000646,
+            "minflt": 9,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.009134,
+            "user": 0.01312,
+            "sys": 0.000501,
+            "minflt": 3,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.011411,
+            "user": 0.011739,
+            "sys": 0.0,
+            "minflt": 13,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.00754,
+            "user": 0.011743,
+            "sys": 1.9e-05,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.008988,
+            "user": 0.013234,
+            "sys": 0.000292,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "4": {
+        "cmd": "infer",
+        "mode": "map_descriptions",
+        "rows": 7000,
+        "bytes": 2032204,
+        "threads": 4,
+        "processed": 396,
+        "schema_len": 153,
+        "schema_hash": "af91f4bd248a8592",
+        "runs": [
+          {
+            "wall": 0.007998,
+            "user": 0.015227,
+            "sys": 0.005997,
+            "minflt": 52,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.006576,
+            "user": 0.01272,
+            "sys": 0.00257,
+            "minflt": 4,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.008146,
+            "user": 0.010567,
+            "sys": 0.005346,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.005671,
+            "user": 0.015177,
+            "sys": 0.000494,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.009084,
+            "user": 0.018121,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.006595,
+            "user": 0.013274,
+            "sys": 0.001664,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "infer",
+      "mode": "map_descriptions",
+      "rows": 7000,
+      "bytes": 2032204,
+      "threads": 4,
+      "processed": 396,
+      "schema_len": 153,
+      "schema_hash": "af91f4bd248a8592",
+      "runs": [
+        {
+          "wall": 0.00895,
+          "user": 0.011708,
+          "sys": 0.015624,
+          "minflt": 59,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.007519,
+          "user": 0.018278,
+          "sys": 0.002082,
+          "minflt": 2,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.007605,
+          "user": 0.01546,
+          "sys": 0.001504,
+          "minflt": 4,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.013661,
+          "user": 0.014428,
+          "sys": 4.8e-05,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.015235,
+          "user": 0.023478,
+          "sys": 0.004475,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.010573,
+          "user": 0.012943,
+          "sys": 0.001821,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "infer",
+      "mode": "map_descriptions",
+      "rows": 7000,
+      "bytes": 2032204,
+      "threads": 1,
+      "processed": 396,
+      "schema_len": 153,
+      "schema_hash": "af91f4bd248a8592",
+      "runs": [
+        {
+          "wall": 0.012893,
+          "user": 0.00998,
+          "sys": 0.002554,
+          "minflt": 22,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.012818,
+          "user": 0.009461,
+          "sys": 0.000228,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.009014,
+          "user": 0.008867,
+          "sys": 0.000179,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.009552,
+          "user": 0.005987,
+          "sys": 0.003487,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.010114,
+          "user": 0.009278,
+          "sys": 0.000396,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.012032,
+          "user": 0.010442,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    }
+  },
+  "ho_wd_r90_sitelinks": {
+    "cmd": "infer",
+    "mode": "sitelinks",
+    "rows": 1081,
+    "bytes": 38742,
+    "threads": {
+      "1": {
+        "cmd": "infer",
+        "mode": "sitelinks_forced",
+        "rows": 1081,
+        "bytes": 38742,
+        "threads": 1,
+        "processed": 3,
+        "schema_len": 353,
+        "schema_hash": "a20fa4a0c3a8ab78",
+        "runs": [
+          {
+            "wall": 0.006267,
+            "user": 0.004794,
+            "sys": 0.0,
+            "minflt": 24,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003242,
+            "user": 0.003145,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.009776,
+            "user": 0.005349,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.004367,
+            "user": 0.003536,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.006828,
+            "user": 0.003291,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003377,
+            "user": 0.003262,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "2": {
+        "cmd": "infer",
+        "mode": "sitelinks_forced",
+        "rows": 1081,
+        "bytes": 38742,
+        "threads": 2,
+        "processed": 3,
+        "schema_len": 353,
+        "schema_hash": "a20fa4a0c3a8ab78",
+        "runs": [
+          {
+            "wall": 0.003486,
+            "user": 0.0,
+            "sys": 0.006168,
+            "minflt": 31,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.004634,
+            "user": 0.004739,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003943,
+            "user": 0.004747,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003693,
+            "user": 0.00487,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.002246,
+            "user": 0.004069,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.002303,
+            "user": 0.004357,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "4": {
+        "cmd": "infer",
+        "mode": "sitelinks_forced",
+        "rows": 1081,
+        "bytes": 38742,
+        "threads": 4,
+        "processed": 3,
+        "schema_len": 353,
+        "schema_hash": "a20fa4a0c3a8ab78",
+        "runs": [
+          {
+            "wall": 0.003818,
+            "user": 0.010317,
+            "sys": 0.000368,
+            "minflt": 43,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003932,
+            "user": 0.008421,
+            "sys": 0.002645,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.00364,
+            "user": 0.005898,
+            "sys": 0.00452,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003796,
+            "user": 0.007075,
+            "sys": 0.003534,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003624,
+            "user": 0.00505,
+            "sys": 0.004855,
+            "minflt": 2,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003352,
+            "user": 0.00414,
+            "sys": 0.005882,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "infer",
+      "mode": "sitelinks_forced",
+      "rows": 1081,
+      "bytes": 38742,
+      "threads": 4,
+      "processed": 3,
+      "schema_len": 353,
+      "schema_hash": "a20fa4a0c3a8ab78",
+      "runs": [
+        {
+          "wall": 0.006325,
+          "user": 0.003403,
+          "sys": 0.012619,
+          "minflt": 47,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.003956,
+          "user": 0.011155,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.004017,
+          "user": 0.010012,
+          "sys": 0.0,
+          "minflt": 2,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.002637,
+          "user": 0.007675,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.002123,
+          "user": 0.006985,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.002205,
+          "user": 0.007163,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "infer",
+      "mode": "sitelinks_forced",
+      "rows": 1081,
+      "bytes": 38742,
+      "threads": 1,
+      "processed": 3,
+      "schema_len": 353,
+      "schema_hash": "a20fa4a0c3a8ab78",
+      "runs": [
+        {
+          "wall": 0.00674,
+          "user": 0.005363,
+          "sys": 0.0,
+          "minflt": 23,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.003511,
+          "user": 0.00332,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.003547,
+          "user": 0.00326,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.005266,
+          "user": 0.004135,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.005523,
+          "user": 0.004795,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.005673,
+          "user": 0.005446,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    }
+  },
+  "ho_wd_r90_aliases": {
+    "cmd": "infer",
+    "mode": "map_aliases",
+    "rows": 1081,
+    "bytes": 76718,
+    "threads": {
+      "1": {
+        "cmd": "infer",
+        "mode": "map_aliases",
+        "rows": 1081,
+        "bytes": 76718,
+        "threads": 1,
+        "processed": 35,
+        "schema_len": 168,
+        "schema_hash": "a54c74c867b6f2fd",
+        "runs": [
+          {
+            "wall": 0.069462,
+            "user": 0.000733,
+            "sys": 0.053519,
+            "minflt": 22,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.001244,
+            "user": 0.000148,
+            "sys": 0.001042,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.001223,
+            "user": 0.0012,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.001152,
+            "user": 0.001119,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.002057,
+            "user": 0.001345,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.001204,
+            "user": 0.001083,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "2": {
+        "cmd": "infer",
+        "mode": "map_aliases",
+        "rows": 1081,
+        "bytes": 76718,
+        "threads": 2,
+        "processed": 35,
+        "schema_len": 168,
+        "schema_hash": "a54c74c867b6f2fd",
+        "runs": [
+          {
+            "wall": 0.002014,
+            "user": 0.000881,
+            "sys": 0.002643,
+            "minflt": 32,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.002311,
+            "user": 0.00188,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.001005,
+            "user": 0.00144,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.001717,
+            "user": 0.00162,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.000861,
+            "user": 0.001319,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.002577,
+            "user": 0.000446,
+            "sys": 0.001535,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "4": {
+        "cmd": "infer",
+        "mode": "map_aliases",
+        "rows": 1081,
+        "bytes": 76718,
+        "threads": 4,
+        "processed": 35,
+        "schema_len": 168,
+        "schema_hash": "a54c74c867b6f2fd",
+        "runs": [
+          {
+            "wall": 0.002818,
+            "user": 0.00357,
+            "sys": 0.002288,
+            "minflt": 42,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.001142,
+            "user": 0.000732,
+            "sys": 0.001605,
+            "minflt": 3,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.00195,
+            "user": 0.0,
+            "sys": 0.002838,
+            "minflt": 3,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.000944,
+            "user": 0.0,
+            "sys": 0.001927,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.000723,
+            "user": 0.0,
+            "sys": 0.001762,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.000747,
+            "user": 0.000322,
+            "sys": 0.001402,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "infer",
+      "mode": "map_aliases",
+      "rows": 1081,
+      "bytes": 76718,
+      "threads": 4,
+      "processed": 35,
+      "schema_len": 168,
+      "schema_hash": "a54c74c867b6f2fd",
+      "runs": [
+        {
+          "wall": 0.003116,
+          "user": 0.00358,
+          "sys": 0.0,
+          "minflt": 29,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.001834,
+          "user": 0.001987,
+          "sys": 0.001462,
+          "minflt": 18,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.001426,
+          "user": 0.0,
+          "sys": 0.002768,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.002625,
+          "user": 0.000417,
+          "sys": 0.003,
+          "minflt": 3,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.001245,
+          "user": 0.0,
+          "sys": 0.00268,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.001084,
+          "user": 0.0,
+          "sys": 0.002205,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "infer",
+      "mode": "map_aliases",
+      "rows": 1081,
+      "bytes": 76718,
+      "threads": 1,
+      "processed": 35,
+      "schema_len": 168,
+      "schema_hash": "a54c74c867b6f2fd",
+      "runs": [
+        {
+          "wall": 0.007358,
+          "user": 0.00275,
+          "sys": 5e-05,
+          "minflt": 22,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.001129,
+          "user": 0.000317,
+          "sys": 0.000777,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.001158,
+          "user": 0.001106,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.001277,
+          "user": 0.001062,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.001177,
+          "user": 0.001142,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.001154,
+          "user": 0.001058,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    }
+  },
+  "ho_github_events_and_usual": {
+    "cmd": "infer",
+    "mode": "events_and_forced_map",
+    "rows": 20000,
+    "bytes": 7643295,
+    "threads": {
+      "1": {
+        "cmd": "infer",
+        "mode": "forced_payload",
+        "rows": 20000,
+        "bytes": 7643295,
+        "threads": 1,
+        "processed": 96,
+        "schema_len": 2321,
+        "schema_hash": "218e2ab26163404d",
+        "runs": [
+          {
+            "wall": 0.063412,
+            "user": 0.056905,
+            "sys": 0.0,
+            "minflt": 52,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.054566,
+            "user": 0.053376,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.05603,
+            "user": 0.054562,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.071243,
+            "user": 0.060194,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.066623,
+            "user": 0.05834,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.063293,
+            "user": 0.057663,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "2": {
+        "cmd": "infer",
+        "mode": "forced_payload",
+        "rows": 20000,
+        "bytes": 7643295,
+        "threads": 2,
+        "processed": 96,
+        "schema_len": 2321,
+        "schema_hash": "218e2ab26163404d",
+        "runs": [
+          {
+            "wall": 0.04446,
+            "user": 0.059235,
+            "sys": 0.005729,
+            "minflt": 68,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.033493,
+            "user": 0.061026,
+            "sys": 0.000132,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.033787,
+            "user": 0.058174,
+            "sys": 0.003418,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.033661,
+            "user": 0.060058,
+            "sys": 7e-05,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.036563,
+            "user": 0.05885,
+            "sys": 0.000374,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.031484,
+            "user": 0.05022,
+            "sys": 0.008093,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "4": {
+        "cmd": "infer",
+        "mode": "forced_payload",
+        "rows": 20000,
+        "bytes": 7643295,
+        "threads": 4,
+        "processed": 96,
+        "schema_len": 2321,
+        "schema_hash": "218e2ab26163404d",
+        "runs": [
+          {
+            "wall": 0.044367,
+            "user": 0.076866,
+            "sys": 0.023987,
+            "minflt": 74,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.046485,
+            "user": 0.090542,
+            "sys": 0.020212,
+            "minflt": 195,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.037659,
+            "user": 0.10694,
+            "sys": 0.0,
+            "minflt": 318,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.035158,
+            "user": 0.07499,
+            "sys": 0.007742,
+            "minflt": 273,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.035694,
+            "user": 0.086117,
+            "sys": 0.015261,
+            "minflt": 273,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.034809,
+            "user": 0.090891,
+            "sys": 0.010099,
+            "minflt": 283,
+            "maxrss_kb": 101376
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "infer",
+      "mode": "forced_payload",
+      "rows": 20000,
+      "bytes": 7643295,
+      "threads": 4,
+      "processed": 96,
+      "schema_len": 2321,
+      "schema_hash": "218e2ab26163404d",
+      "runs": [
+        {
+          "wall": 0.033241,
+          "user": 0.073224,
+          "sys": 0.015089,
+          "minflt": 78,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.029791,
+          "user": 0.064761,
+          "sys": 0.015725,
+          "minflt": 2,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.028981,
+          "user": 0.073799,
+          "sys": 0.006538,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.026695,
+          "user": 0.07167,
+          "sys": 0.003588,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.024244,
+          "user": 0.070146,
+          "sys": 0.002674,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.03628,
+          "user": 0.073898,
+          "sys": 0.012342,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "infer",
+      "mode": "forced_payload",
+      "rows": 20000,
+      "bytes": 7643295,
+      "threads": 1,
+      "processed": 96,
+      "schema_len": 2321,
+      "schema_hash": "218e2ab26163404d",
+      "runs": [
+        {
+          "wall": 0.057563,
+          "user": 0.056297,
+          "sys": 0.0,
+          "minflt": 52,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.064217,
+          "user": 0.057365,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.053089,
+          "user": 0.052551,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.052605,
+          "user": 0.052295,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.052279,
+          "user": 0.052073,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.054917,
+          "user": 0.05366,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    }
+  },
+  "ho_api_logs_json_array": {
+    "cmd": "infer",
+    "mode": "fallback_no_delim",
+    "rows": 8000,
+    "bytes": 1152704,
+    "threads": {
+      "1": {
+        "cmd": "infer",
+        "mode": "default_nodelim",
+        "rows": 8000,
+        "bytes": 1152704,
+        "threads": 1,
+        "processed": 64,
+        "schema_len": 577,
+        "schema_hash": "2790dfdffcdab9d7",
+        "runs": [
+          {
+            "wall": 0.011411,
+            "user": 0.010668,
+            "sys": 0.0,
+            "minflt": 42,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.00728,
+            "user": 0.006966,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.006028,
+            "user": 0.006004,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.010044,
+            "user": 0.009569,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.007389,
+            "user": 0.00678,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.005737,
+            "user": 0.005741,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "2": {
+        "cmd": "infer",
+        "mode": "default_nodelim",
+        "rows": 8000,
+        "bytes": 1152704,
+        "threads": 2,
+        "processed": 64,
+        "schema_len": 577,
+        "schema_hash": "2790dfdffcdab9d7",
+        "runs": [
+          {
+            "wall": 0.004955,
+            "user": 0.006036,
+            "sys": 0.003263,
+            "minflt": 63,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.004338,
+            "user": 0.006211,
+            "sys": 0.000668,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003456,
+            "user": 0.006385,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.00402,
+            "user": 0.002429,
+            "sys": 0.004256,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.004727,
+            "user": 0.006159,
+            "sys": 0.000816,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.003723,
+            "user": 0.006725,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "4": {
+        "cmd": "infer",
+        "mode": "default_nodelim",
+        "rows": 8000,
+        "bytes": 1152704,
+        "threads": 4,
+        "processed": 64,
+        "schema_len": 577,
+        "schema_hash": "2790dfdffcdab9d7",
+        "runs": [
+          {
+            "wall": 0.006264,
+            "user": 0.01028,
+            "sys": 0.010152,
+            "minflt": 57,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.004146,
+            "user": 0.012995,
+            "sys": 0.000852,
+            "minflt": 2,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.004153,
+            "user": 0.013269,
+            "sys": 0.000423,
+            "minflt": 2,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.005321,
+            "user": 0.012119,
+            "sys": 0.000848,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.005597,
+            "user": 0.014014,
+            "sys": 0.000194,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.006505,
+            "user": 0.011732,
+            "sys": 0.000464,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "infer",
+      "mode": "default_nodelim",
+      "rows": 8000,
+      "bytes": 1152704,
+      "threads": 4,
+      "processed": 64,
+      "schema_len": 577,
+      "schema_hash": "2790dfdffcdab9d7",
+      "runs": [
+        {
+          "wall": 0.007822,
+          "user": 0.016193,
+          "sys": 0.000753,
+          "minflt": 58,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.005014,
+          "user": 0.008418,
+          "sys": 0.000733,
+          "minflt": 3,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.006826,
+          "user": 0.012553,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.003271,
+          "user": 0.010229,
+          "sys": 0.000403,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.00379,
+          "user": 0.005704,
+          "sys": 0.004965,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.003575,
+          "user": 0.010982,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "infer",
+      "mode": "default_nodelim",
+      "rows": 8000,
+      "bytes": 1152704,
+      "threads": 1,
+      "processed": 64,
+      "schema_len": 577,
+      "schema_hash": "2790dfdffcdab9d7",
+      "runs": [
+        {
+          "wall": 0.008617,
+          "user": 0.00791,
+          "sys": 0.000682,
+          "minflt": 43,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.006986,
+          "user": 0.006937,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.008159,
+          "user": 0.007246,
+          "sys": 5.8e-05,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.006213,
+          "user": 0.005833,
+          "sys": 0.000279,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.006694,
+          "user": 0.006314,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.006844,
+          "user": 0.006514,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    }
+  },
+  "ho_adversarial_map_churn": {
+    "cmd": "infer",
+    "mode": "unify_maps_high_churn",
+    "rows": 1500,
+    "bytes": 1342958,
+    "threads": {
+      "1": {
+        "cmd": "infer",
+        "mode": "unify_maps",
+        "rows": 1500,
+        "bytes": 1342958,
+        "threads": 1,
+        "processed": 1500,
+        "schema_len": 293,
+        "schema_hash": "05c7e23dc9a1f082",
+        "runs": [
+          {
+            "wall": 0.029907,
+            "user": 0.027833,
+            "sys": 0.00151,
+            "minflt": 53,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.026229,
+            "user": 0.02619,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.026094,
+            "user": 0.026035,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.028889,
+            "user": 0.028548,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.026785,
+            "user": 0.02663,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.025805,
+            "user": 0.025735,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "2": {
+        "cmd": "infer",
+        "mode": "unify_maps",
+        "rows": 1500,
+        "bytes": 1342958,
+        "threads": 2,
+        "processed": 1500,
+        "schema_len": 293,
+        "schema_hash": "05c7e23dc9a1f082",
+        "runs": [
+          {
+            "wall": 0.039067,
+            "user": 0.03773,
+            "sys": 0.014416,
+            "minflt": 290,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.02102,
+            "user": 0.031352,
+            "sys": 0.000353,
+            "minflt": 26,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.023221,
+            "user": 0.033355,
+            "sys": 0.0,
+            "minflt": 211,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.029657,
+            "user": 0.04333,
+            "sys": 0.000416,
+            "minflt": 233,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.026843,
+            "user": 0.04227,
+            "sys": 0.0,
+            "minflt": 120,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.019644,
+            "user": 0.03212,
+            "sys": 0.0,
+            "minflt": 75,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "4": {
+        "cmd": "infer",
+        "mode": "unify_maps",
+        "rows": 1500,
+        "bytes": 1342958,
+        "threads": 4,
+        "processed": 1500,
+        "schema_len": 293,
+        "schema_hash": "05c7e23dc9a1f082",
+        "runs": [
+          {
+            "wall": 0.019943,
+            "user": 0.029676,
+            "sys": 0.014509,
+            "minflt": 86,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.014977,
+            "user": 0.032453,
+            "sys": 0.0,
+            "minflt": 85,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.020845,
+            "user": 0.026939,
+            "sys": 0.006734,
+            "minflt": 28,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.017883,
+            "user": 0.030085,
+            "sys": 0.011526,
+            "minflt": 222,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.016322,
+            "user": 0.038173,
+            "sys": 0.000522,
+            "minflt": 169,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.01551,
+            "user": 0.037848,
+            "sys": 0.000119,
+            "minflt": 47,
+            "maxrss_kb": 101376
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "infer",
+      "mode": "unify_maps",
+      "rows": 1500,
+      "bytes": 1342958,
+      "threads": 4,
+      "processed": 1500,
+      "schema_len": 293,
+      "schema_hash": "05c7e23dc9a1f082",
+      "runs": [
+        {
+          "wall": 0.017768,
+          "user": 0.033027,
+          "sys": 0.011466,
+          "minflt": 90,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.014046,
+          "user": 0.028975,
+          "sys": 0.00153,
+          "minflt": 2,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.019464,
+          "user": 0.035518,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.016407,
+          "user": 0.035694,
+          "sys": 0.002712,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.01581,
+          "user": 0.038295,
+          "sys": 0.000109,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.015264,
+          "user": 0.03671,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "infer",
+      "mode": "unify_maps",
+      "rows": 1500,
+      "bytes": 1342958,
+      "threads": 1,
+      "processed": 1500,
+      "schema_len": 293,
+      "schema_hash": "05c7e23dc9a1f082",
+      "runs": [
+        {
+          "wall": 0.029692,
+          "user": 0.0236,
+          "sys": 0.004245,
+          "minflt": 52,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.030908,
+          "user": 0.031442,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.026563,
+          "user": 0.0265,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.027456,
+          "user": 0.02622,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.0301,
+          "user": 0.026927,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.029677,
+          "user": 0.027498,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    }
+  },
+  "ho_wd_s30_claims_infer": {
+    "cmd": "infer",
+    "mode": "claims_infer",
+    "rows": 7301,
+    "bytes": 212464414,
+    "threads": {
+      "1": {
+        "cmd": "infer",
+        "mode": "claims_infer",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "processed": 4133,
+        "schema_len": 4344,
+        "schema_hash": "3e83651a85debd2f",
+        "runs": [
+          {
+            "wall": 0.985272,
+            "user": 0.863761,
+            "sys": 0.057264,
+            "minflt": 911,
+            "maxrss_kb": 529288
+          },
+          {
+            "wall": 0.928304,
+            "user": 0.890532,
+            "sys": 0.009762,
+            "minflt": 1525,
+            "maxrss_kb": 529288
+          },
+          {
+            "wall": 0.939116,
+            "user": 0.923451,
+            "sys": 0.00812,
+            "minflt": 1552,
+            "maxrss_kb": 529288
+          },
+          {
+            "wall": 0.910414,
+            "user": 0.895788,
+            "sys": 0.00321,
+            "minflt": 1280,
+            "maxrss_kb": 529288
+          },
+          {
+            "wall": 0.900246,
+            "user": 0.881593,
+            "sys": 0.008028,
+            "minflt": 1470,
+            "maxrss_kb": 529288
+          },
+          {
+            "wall": 0.919028,
+            "user": 0.898209,
+            "sys": 0.007712,
+            "minflt": 1389,
+            "maxrss_kb": 529288
+          }
+        ]
+      },
+      "2": {
+        "cmd": "infer",
+        "mode": "claims_infer",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 2,
+        "processed": 4133,
+        "schema_len": 4344,
+        "schema_hash": "3e83651a85debd2f",
+        "runs": [
+          {
+            "wall": 0.567194,
+            "user": 0.872583,
+            "sys": 0.145874,
+            "minflt": 565,
+            "maxrss_kb": 567604
+          },
+          {
+            "wall": 0.499478,
+            "user": 0.892521,
+            "sys": 0.003412,
+            "minflt": 1066,
+            "maxrss_kb": 567856
+          },
+          {
+            "wall": 0.485474,
+            "user": 0.874943,
+            "sys": 0.003002,
+            "minflt": 761,
+            "maxrss_kb": 567856
+          },
+          {
+            "wall": 0.533477,
+            "user": 0.964214,
+            "sys": 0.003205,
+            "minflt": 1506,
+            "maxrss_kb": 567856
+          },
+          {
+            "wall": 0.485379,
+            "user": 0.888717,
+            "sys": 0.000248,
+            "minflt": 1814,
+            "maxrss_kb": 567856
+          },
+          {
+            "wall": 0.465387,
+            "user": 0.892031,
+            "sys": 0.007376,
+            "minflt": 1687,
+            "maxrss_kb": 567856
+          }
+        ]
+      },
+      "4": {
+        "cmd": "infer",
+        "mode": "claims_infer",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 4,
+        "processed": 4133,
+        "schema_len": 4344,
+        "schema_hash": "3e83651a85debd2f",
+        "runs": [
+          {
+            "wall": 0.395505,
+            "user": 0.978604,
+            "sys": 0.300053,
+            "minflt": 244,
+            "maxrss_kb": 653064
+          },
+          {
+            "wall": 0.280817,
+            "user": 0.870061,
+            "sys": 0.035062,
+            "minflt": 909,
+            "maxrss_kb": 653064
+          },
+          {
+            "wall": 0.266228,
+            "user": 0.883595,
+            "sys": 0.013117,
+            "minflt": 790,
+            "maxrss_kb": 653064
+          },
+          {
+            "wall": 0.257117,
+            "user": 0.888594,
+            "sys": 0.0,
+            "minflt": 740,
+            "maxrss_kb": 653064
+          },
+          {
+            "wall": 0.278916,
+            "user": 0.925972,
+            "sys": 0.011092,
+            "minflt": 959,
+            "maxrss_kb": 653064
+          },
+          {
+            "wall": 0.275511,
+            "user": 0.958489,
+            "sys": 0.001809,
+            "minflt": 771,
+            "maxrss_kb": 653064
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "infer",
+      "mode": "claims_infer",
+      "rows": 7301,
+      "bytes": 212464414,
+      "threads": 4,
+      "processed": 4133,
+      "schema_len": 4344,
+      "schema_hash": "3e83651a85debd2f",
+      "runs": [
+        {
+          "wall": 0.281157,
+          "user": 0.927138,
+          "sys": 0.026199,
+          "minflt": 66,
+          "maxrss_kb": 638128
+        },
+        {
+          "wall": 0.298388,
+          "user": 0.878944,
+          "sys": 0.031036,
+          "minflt": 6,
+          "maxrss_kb": 642224
+        },
+        {
+          "wall": 0.250014,
+          "user": 0.879845,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 642224
+        },
+        {
+          "wall": 0.250674,
+          "user": 0.857653,
+          "sys": 2.1e-05,
+          "minflt": 4,
+          "maxrss_kb": 642224
+        },
+        {
+          "wall": 0.257793,
+          "user": 0.857207,
+          "sys": 0.003668,
+          "minflt": 0,
+          "maxrss_kb": 642224
+        },
+        {
+          "wall": 0.233724,
+          "user": 0.860652,
+          "sys": 0.000201,
+          "minflt": 0,
+          "maxrss_kb": 642224
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "infer",
+      "mode": "claims_infer",
+      "rows": 7301,
+      "bytes": 212464414,
+      "threads": 1,
+      "processed": 4133,
+      "schema_len": 4344,
+      "schema_hash": "3e83651a85debd2f",
+      "runs": [
+        {
+          "wall": 1.008638,
+          "user": 0.885668,
+          "sys": 0.105735,
+          "minflt": 32,
+          "maxrss_kb": 529180
+        },
+        {
+          "wall": 0.868312,
+          "user": 0.847675,
+          "sys": 0.000298,
+          "minflt": 0,
+          "maxrss_kb": 531360
+        },
+        {
+          "wall": 0.970332,
+          "user": 0.904809,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 531360
+        },
+        {
+          "wall": 0.986014,
+          "user": 0.936461,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 531360
+        },
+        {
+          "wall": 0.846645,
+          "user": 0.843163,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 531360
+        },
+        {
+          "wall": 0.837454,
+          "user": 0.830699,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 531360
+        }
+      ]
+    }
+  },
+  "ho_wd_r50_desc_pipe": {
+    "cmd": "pipe",
+    "mode": "map_descriptions_pipe",
+    "rows": 7000,
+    "bytes": 2032204,
+    "threads": {
+      "1": {
+        "cmd": "pipe",
+        "mode": "map_descriptions_pipe",
+        "rows": 7000,
+        "bytes": 2032204,
+        "threads": 1,
+        "runs": [
+          {
+            "wall": 0.01761,
+            "pq_read": 0.005527,
+            "extract": 0.0,
+            "decode": 0.009309,
+            "conform": 0.000669,
+            "user": 0.0148,
+            "sys": 0.000117,
+            "minflt": 84,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.01139,
+            "pq_read": 0.001963,
+            "extract": 0.0,
+            "decode": 0.009018,
+            "conform": 0.000218,
+            "user": 0.010971,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.011666,
+            "pq_read": 0.002312,
+            "extract": 0.0,
+            "decode": 0.008372,
+            "conform": 0.000784,
+            "user": 0.007467,
+            "sys": 0.003788,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.010261,
+            "pq_read": 0.001848,
+            "extract": 0.0,
+            "decode": 0.008039,
+            "conform": 0.000215,
+            "user": 0.009927,
+            "sys": 0.000346,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.010719,
+            "pq_read": 0.002007,
+            "extract": 0.0,
+            "decode": 0.008298,
+            "conform": 0.000179,
+            "user": 0.010582,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.011271,
+            "pq_read": 0.00293,
+            "extract": 0.0,
+            "decode": 0.007887,
+            "conform": 0.000228,
+            "user": 0.010491,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "2": {
+        "cmd": "pipe",
+        "mode": "map_descriptions_pipe",
+        "rows": 7000,
+        "bytes": 2032204,
+        "threads": 2,
+        "runs": [
+          {
+            "wall": 0.014224,
+            "pq_read": 0.004336,
+            "extract": 0.0,
+            "decode": 0.008524,
+            "conform": 0.000362,
+            "user": 0.017222,
+            "sys": 0.006893,
+            "minflt": 99,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.01045,
+            "pq_read": 0.001917,
+            "extract": 0.0,
+            "decode": 0.008063,
+            "conform": 0.000171,
+            "user": 0.016937,
+            "sys": 0.000869,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.011575,
+            "pq_read": 0.003014,
+            "extract": 0.0,
+            "decode": 0.008027,
+            "conform": 0.000164,
+            "user": 0.01507,
+            "sys": 0.003768,
+            "minflt": 13,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.010996,
+            "pq_read": 0.00257,
+            "extract": 0.0,
+            "decode": 0.007979,
+            "conform": 0.00016,
+            "user": 0.018307,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.01051,
+            "pq_read": 0.001966,
+            "extract": 0.0,
+            "decode": 0.008056,
+            "conform": 0.000164,
+            "user": 0.017463,
+            "sys": 0.00031,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.0104,
+            "pq_read": 0.001916,
+            "extract": 0.0,
+            "decode": 0.00806,
+            "conform": 0.000163,
+            "user": 0.01785,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      },
+      "4": {
+        "cmd": "pipe",
+        "mode": "map_descriptions_pipe",
+        "rows": 7000,
+        "bytes": 2032204,
+        "threads": 4,
+        "runs": [
+          {
+            "wall": 0.009905,
+            "pq_read": 0.004213,
+            "extract": 0.0,
+            "decode": 0.004221,
+            "conform": 0.000777,
+            "user": 0.024216,
+            "sys": 0.000124,
+            "minflt": 105,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.006715,
+            "pq_read": 0.002257,
+            "extract": 0.0,
+            "decode": 0.003557,
+            "conform": 0.000639,
+            "user": 0.012795,
+            "sys": 0.003405,
+            "minflt": 2,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.005284,
+            "pq_read": 0.001776,
+            "extract": 0.0,
+            "decode": 0.003198,
+            "conform": 0.000134,
+            "user": 0.012366,
+            "sys": 0.001655,
+            "minflt": 1,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.00518,
+            "pq_read": 0.001605,
+            "extract": 0.0,
+            "decode": 0.003268,
+            "conform": 0.000111,
+            "user": 0.008746,
+            "sys": 0.002479,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.005147,
+            "pq_read": 0.001659,
+            "extract": 0.0,
+            "decode": 0.003249,
+            "conform": 0.00012,
+            "user": 0.011222,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          },
+          {
+            "wall": 0.006296,
+            "pq_read": 0.001805,
+            "extract": 0.0,
+            "decode": 0.003981,
+            "conform": 0.000351,
+            "user": 0.007663,
+            "sys": 0.004621,
+            "minflt": 0,
+            "maxrss_kb": 101376
+          }
+        ]
+      }
+    },
+    "purge_off_4t": {
+      "cmd": "pipe",
+      "mode": "map_descriptions_pipe",
+      "rows": 7000,
+      "bytes": 2032204,
+      "threads": 4,
+      "runs": [
+        {
+          "wall": 0.014725,
+          "pq_read": 0.004183,
+          "extract": 0.0,
+          "decode": 0.009743,
+          "conform": 0.000216,
+          "user": 0.017192,
+          "sys": 0.004918,
+          "minflt": 105,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.009052,
+          "pq_read": 0.004723,
+          "extract": 0.0,
+          "decode": 0.003921,
+          "conform": 0.000258,
+          "user": 0.015448,
+          "sys": 0.002161,
+          "minflt": 16,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.006111,
+          "pq_read": 0.001967,
+          "extract": 0.0,
+          "decode": 0.00377,
+          "conform": 0.000167,
+          "user": 0.01441,
+          "sys": 0.000373,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.006093,
+          "pq_read": 0.002544,
+          "extract": 0.0,
+          "decode": 0.003142,
+          "conform": 0.000171,
+          "user": 0.00945,
+          "sys": 0.005316,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.005516,
+          "pq_read": 0.001763,
+          "extract": 0.0,
+          "decode": 0.00337,
+          "conform": 0.000183,
+          "user": 0.014381,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.005893,
+          "pq_read": 0.001816,
+          "extract": 0.0,
+          "decode": 0.003627,
+          "conform": 0.000103,
+          "user": 0.008266,
+          "sys": 0.006085,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    },
+    "purge_off_1t": {
+      "cmd": "pipe",
+      "mode": "map_descriptions_pipe",
+      "rows": 7000,
+      "bytes": 2032204,
+      "threads": 1,
+      "runs": [
+        {
+          "wall": 0.016939,
+          "pq_read": 0.005921,
+          "extract": 0.0,
+          "decode": 0.008566,
+          "conform": 0.000664,
+          "user": 0.00769,
+          "sys": 0.007099,
+          "minflt": 84,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.010768,
+          "pq_read": 0.002047,
+          "extract": 0.0,
+          "decode": 0.008245,
+          "conform": 0.000205,
+          "user": 0.010423,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.010864,
+          "pq_read": 0.00178,
+          "extract": 0.0,
+          "decode": 0.008135,
+          "conform": 0.000647,
+          "user": 0.010722,
+          "sys": 0.0,
+          "minflt": 1,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.01069,
+          "pq_read": 0.002043,
+          "extract": 0.0,
+          "decode": 0.008249,
+          "conform": 0.000171,
+          "user": 0.010323,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.01072,
+          "pq_read": 0.001974,
+          "extract": 0.0,
+          "decode": 0.00834,
+          "conform": 0.000171,
+          "user": 0.010279,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        },
+        {
+          "wall": 0.014391,
+          "pq_read": 0.001735,
+          "extract": 0.0,
+          "decode": 0.012234,
+          "conform": 0.000185,
+          "user": 0.010675,
+          "sys": 0.0,
+          "minflt": 0,
+          "maxrss_kb": 101376
+        }
+      ]
+    }
+  }
+}

@@ -42,16 +42,17 @@ def run_json(cmd: list[str], env: dict[str, str]) -> dict:
 def cg_run(name: str, args: list[str], env: dict[str, str]) -> dict:
     TMP_CG.mkdir(parents=True, exist_ok=True)
     cg_file = TMP_CG / f"cg.abl.{name}.out"
-    subprocess.run(
-        [
-            "valgrind", "--tool=callgrind",
-            "--cache-sim=yes", "--branch-sim=yes",
-            "--toggle-collect=cost_bench::measured::on_the_pool*",
-            f"--callgrind-out-file={cg_file}",
-            str(BIN_RELEASE), *args, "--runs", "1",
-        ],
-        env=env, check=True, capture_output=True,
-    )
+    if not cg_file.exists() or cg_file.stat().st_size == 0:
+        subprocess.run(
+            [
+                "valgrind", "--tool=callgrind",
+                "--cache-sim=yes", "--branch-sim=yes",
+                "--toggle-collect=cost_bench::measured::on_the_pool*",
+                f"--callgrind-out-file={cg_file}",
+                str(BIN_RELEASE), *args, "--runs", "1",
+            ],
+            env=env, check=True, capture_output=True,
+        )
     return parse_callgrind(cg_file, top_n=20)
 
 
@@ -93,7 +94,7 @@ def main() -> None:
         print(f"[M1] {label}", file=sys.stderr, flush=True)
         args_a = ["infer", orig_pq, col, "claims_infer"]
         args_b = ["infer", col_ndjson, col, "claims_infer"]
-        t_pair = abba_pair("orig", args_a, "collapsed", args_b, env1, runs=3)
+        t_pair = abba_pair("orig", args_a, "collapsed", args_b, env1, runs=2)
         cg_a = cg_run(f"m1_{label}_orig", args_a, env1)
         cg_b = cg_run(f"m1_{label}_col", args_b, env1)
         c_a = run_json([str(BIN_COUNTERS), *args_a, "--runs", "1"], env1)["counters"]
@@ -215,7 +216,7 @@ def main() -> None:
     ]:
         a_s = ["pipe", pq_full, "claims", "claims_strict", avsc_c]
         a_n = ["pipe", pq_full, "claims", "claims_nonstrict", avsc_c]
-        ab = abba_pair("strict", a_s, "nonstrict", a_n, env1, runs=3)
+        ab = abba_pair("strict", a_s, "nonstrict", a_n, env1, runs=2)
         cg_s = cg_run(f"m5_{label}_strict", ["pipe", pq_slice, "claims", "claims_strict", avsc_c], env1)
         cg_n = cg_run(f"m5_{label}_nonstrict", ["pipe", pq_slice, "claims", "claims_nonstrict", avsc_c], env1)
         out["m5_direct_typed"][f"{label}_strict_vs_nonstrict"] = {

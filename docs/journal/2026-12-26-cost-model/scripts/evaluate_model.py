@@ -403,18 +403,15 @@ def cmd_residual(args: argparse.Namespace) -> None:
     tm = json.loads((ho / "timings.json").read_text())
 
     rows = []
-    ir_errs, u1_errs, w4_errs, al_errs = [], [], [], []
+    ir_errs, u1_errs, w4_errs, al_errs, ab_errs = [], [], [], [], []
     for name, f in forecasts.items():
         pred_cg = f["cg_slice_forecast"]
         pred_full = f["full_forecast"]
         act_cg_ir = float(cg[name]["totals"].get("Ir", 0))
         act_cg_dlm = float(cg[name]["totals"].get("DLmr", 0) + cg[name]["totals"].get("DLmw", 0))
         act_cg_stages = {k: int(v.get("Ir", 0)) for k, v in cg[name].get("stages", {}).items()}
-        ho_c_entry = json.loads((ho / "counters.json").read_text())[name] if (ho / "counters.json").exists() else {}
-        al_bytes = float(al[name].get("bytes", 0))
-        full_bytes = float(ho_c_entry.get("bytes", 0))
-        al_scale = (full_bytes / al_bytes) if (al_bytes > 0 and full_bytes > 0) else (f["rows"] / max(al[name]["rows"], 1))
-        act_al = float(al[name]["total_allocs"]) * al_scale
+        act_cg_al = float(al[name]["total_allocs"])
+        act_cg_ab = float(al[name]["total_bytes"])
         t1_runs = tm[name]["threads"]["1"]["runs"]
         t4_runs = tm[name]["threads"]["4"]["runs"]
         t4np_runs = tm[name]["purge_off_4t"]["runs"]
@@ -431,11 +428,13 @@ def cmd_residual(args: argparse.Namespace) -> None:
         ir_err = (pred_cg["pred_ir"] - act_cg_ir) / max(act_cg_ir, 1.0) * 100.0
         u1_err = (pred_full["pred_user_1t_s"] - act_u1) / max(act_u1, 1e-9) * 100.0
         w4_err = (pred_full["pred_wall_4t_s"] - act_w4) / max(act_w4, 1e-9) * 100.0
-        al_err = (pred_full["pred_allocs"] - act_al) / max(act_al, 1.0) * 100.0
+        al_err = (pred_cg["pred_allocs"] - act_cg_al) / max(act_cg_al, 1.0) * 100.0
+        ab_err = (pred_cg["pred_alloc_bytes"] - act_cg_ab) / max(act_cg_ab, 1.0) * 100.0
         ir_errs.append(abs(ir_err))
         u1_errs.append(abs(u1_err))
         w4_errs.append(abs(w4_err))
         al_errs.append(abs(al_err))
+        ab_errs.append(abs(ab_err))
 
         rows.append({
             "corpus": name,
@@ -444,23 +443,26 @@ def cmd_residual(args: argparse.Namespace) -> None:
                 "cg_ir": pred_cg["pred_ir"],
                 "cg_dlm": pred_cg["pred_dlm"],
                 "cg_stages_ir": pred_cg["ir_by_stage"],
+                "cg_allocs": pred_cg["pred_allocs"],
+                "cg_alloc_bytes": pred_cg["pred_alloc_bytes"],
                 "user_1t_s": pred_full["pred_user_1t_s"],
                 "wall_4t_s": pred_full["pred_wall_4t_s"],
-                "allocs_full": pred_full["pred_allocs"],
             },
             "vm_measurements": {
                 "cg_ir": int(act_cg_ir),
                 "cg_dlm": int(act_cg_dlm),
                 "cg_stages_ir": act_cg_stages,
+                "cg_allocs": int(act_cg_al),
+                "cg_alloc_bytes": int(act_cg_ab),
                 "user_1t_s": round(act_u1, 6),
                 "wall_4t_s": round(act_w4, 6),
-                "allocs_full": int(act_al),
             },
             "residuals_pct": {
                 "ir": round(ir_err, 2),
                 "user_1t": round(u1_err, 2),
                 "wall_4t": round(w4_err, 2),
-                "allocs": round(al_err, 2),
+                "cg_allocs": round(al_err, 2),
+                "cg_alloc_bytes": round(ab_err, 2),
             },
             "unknown_physical_effects": {
                 "sys_cpu_4t_s": round(act_s4, 6),
@@ -477,10 +479,12 @@ def cmd_residual(args: argparse.Namespace) -> None:
             "ir_medape_pct": round(float(np.median(ir_errs)), 2),
             "user_1t_medape_pct": round(float(np.median(u1_errs)), 2),
             "wall_4t_medape_pct": round(float(np.median(w4_errs)), 2),
-            "allocs_medape_pct": round(float(np.median(al_errs)), 2),
+            "cg_allocs_medape_pct": round(float(np.median(al_errs)), 2),
+            "cg_alloc_bytes_medape_pct": round(float(np.median(ab_errs)), 2),
             "ir_gate_20pct_pass": bool(float(np.median(ir_errs)) <= 20.0),
             "user_1t_gate_25pct_pass": bool(float(np.median(u1_errs)) <= 25.0),
-            "allocs_gate_25pct_pass": bool(float(np.median(al_errs)) <= 25.0),
+            "cg_alloc_bytes_gate_25pct_pass": bool(float(np.median(ab_errs)) <= 25.0),
+            "cg_allocs_gate_25pct_pass": bool(float(np.median(al_errs)) <= 25.0),
         },
         "corpora": rows,
     }

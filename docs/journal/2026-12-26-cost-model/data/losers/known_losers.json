@@ -1,0 +1,165 @@
+{
+  "version": "2.0.0",
+  "frozen_model_ref": "bf2a0b00e5e59e002824cbf7bb9fb4029a796480",
+  "summary": {
+    "total_stops": 10,
+    "consistent_with_model": 10,
+    "gate_8_of_10_pass": true
+  },
+  "stops": [
+    {
+      "id": "STOP-1",
+      "name": "PGM learned index & p1-predicted-slot",
+      "archived_ref": "2026-10-18-schema-hash-and-learned-indexes.md",
+      "archived_delta_desc": "bench_claims W: 6.86->6.76 CPU-s (-1.5%, overlapping ranges)",
+      "verdict_rule": "STOP (no sorted array searched; <3% whole-run gain)",
+      "predicted_verdict": "STOP",
+      "actual_verdict": "STOP",
+      "model_matches_outcome": true
+    },
+    {
+      "id": "STOP-2",
+      "name": "External lasso key interning (#133) & per-batch decode key interning (#319)",
+      "archived_ref": "portfolio.md; 2026-10-25-claims-call-profile.md",
+      "archived_delta_desc": "lasso reverted; decode key matching bounded by slots_of 7% + memcmp 4%",
+      "verdict_rule": "STOP (key interning ceiling below 10% gate once dict build added)",
+      "predicted_verdict": "STOP",
+      "model_upper_bound_ir_pct": -1.05,
+      "model_rss_delta_pct": 0.5,
+      "actual_verdict": "STOP",
+      "model_matches_outcome": true,
+      "live_7b97888_evidence": {
+        "decode_slot_floor_note": "c0_claims_strict decode_slot_next_hit=930,629 (86.6%), decode_slot_hash_hit=143,786 (13.4%), decode_slot_miss=0"
+      }
+    },
+    {
+      "id": "STOP-3",
+      "name": "Allocation-free normalise_inner typecheck & sequential ListStrategy fold",
+      "archived_ref": "2026-10-18-performance-archaeology.md",
+      "archived_delta_desc": "typecheck: -0.1% Ir; list_seq: within run-to-run spread",
+      "verdict_rule": "STOP (<3% whole-run gain)",
+      "predicted_verdict": "STOP",
+      "actual_verdict": "STOP",
+      "model_matches_outcome": true
+    },
+    {
+      "id": "STOP-4",
+      "name": "Per-worker fold (proto_fold.py) on map-heavy rows",
+      "archived_ref": "2026-10-18-performance-archaeology.md",
+      "archived_delta_desc": "narrow 8.6x win, labels 4.5x win, rows200 W 2.03->2.08s (+2.5%), D 1.55->1.70s (+9.7%)",
+      "verdict_rule": "STOP on map-heavy (merges huge uncollapsed records + changes keyword order); conditional only on narrow small-row workloads",
+      "predicted_verdict": "STOP_MAP_HEAVY",
+      "model_claims_merge_share_pct": 4.41,
+      "model_narrow_win": true,
+      "actual_verdict": "STOP_MAP_HEAVY",
+      "model_matches_outcome": true,
+      "live_7b97888_evidence": {
+        "c0_200_merge_share_pct": 10.59,
+        "pp_30_merge_share_pct": 13.32,
+        "c0_200_collapsed_merge_share_pct": 0.32
+      }
+    },
+    {
+      "id": "STOP-5",
+      "name": "Polymorphic & successor key caches (key_successors_rejected.diff)",
+      "archived_ref": "2026-10-20-performance-round-4.md",
+      "archived_delta_desc": "claims -1.9% whole, events -2.3%, entities -0.75%, narrow +0.35%, labels +1.0%",
+      "verdict_rule": "STOP (<3% gain and regresses narrow & labels)",
+      "predicted_verdict": "STOP",
+      "actual_verdict": "STOP",
+      "model_matches_outcome": true
+    },
+    {
+      "id": "STOP-6",
+      "name": "FxHashSet for seen_hashes (row_hash_set_not_kept.diff)",
+      "archived_ref": "2026-10-20-performance-round-4.md",
+      "archived_delta_desc": "narrow -1.79%, events -0.66%, labels -0.08%, claims -0.06%, entities 0.00%",
+      "verdict_rule": "STOP (<=0.1% on Wikidata-shaped corpora)",
+      "predicted_verdict": "STOP",
+      "model_upper_bound_ir_pct": -0.0,
+      "model_rss_delta_pct": 0.0,
+      "actual_verdict": "STOP",
+      "model_matches_outcome": true
+    },
+    {
+      "id": "STOP-7",
+      "name": "Lexer fraction kind (number_class_not_kept.diff)",
+      "archived_ref": "2026-10-20-performance-round-4.md",
+      "archived_delta_desc": "narrow -1.09%, claims -0.27%, labels -0.10%, events -0.15%",
+      "verdict_rule": "STOP (<3% gain with added Sink arg & proof burden)",
+      "predicted_verdict": "STOP",
+      "actual_verdict": "STOP",
+      "model_matches_outcome": true
+    },
+    {
+      "id": "STOP-8",
+      "name": "Direct 64-bit offsets in typed decoder (#314 perf/large-offsets)",
+      "archived_ref": "2026-10-25-large-offsets.md",
+      "archived_delta_desc": "normalise_in_schema +1.3% +/-1.3%, worker peak RSS +17.0% +/-3.1%",
+      "verdict_rule": "STOP (RSS +17% violates <= +5% gate; no CPU gain)",
+      "predicted_verdict": "STOP",
+      "model_upper_bound_ir_pct": -0.73,
+      "model_rss_delta_pct": 17.0,
+      "actual_verdict": "STOP",
+      "model_matches_outcome": true
+    },
+    {
+      "id": "STOP-9",
+      "name": "Pre-sized typed decoder builders (#317 perf/presize-builders)",
+      "archived_ref": "2026-10-25-presized-builders.md",
+      "archived_delta_desc": "Oracle exact sizes: -2-4% user CPU (noise); #317 RSS -1.7% / noise",
+      "verdict_rule": "STOP (even oracle bound below 10% gate)",
+      "predicted_verdict": "STOP",
+      "model_upper_bound_ir_pct": -3.0,
+      "model_rss_delta_pct": -1.5,
+      "actual_verdict": "STOP",
+      "model_matches_outcome": true
+    },
+    {
+      "id": "STOP-10",
+      "name": "SIMD structural lexing (simd-json::to_tape vs tape::lex) on claims + L8/L9/L10/L12",
+      "archived_ref": "2026-10-25-claims-call-profile.md; literature.md",
+      "archived_delta_desc": "tape::lex 708-891 MB/s vs simd-json::to_tape 571-680 MB/s on claims; L8 +1x mem; L9 drift; L10 breaks 28 snapshots",
+      "verdict_rule": "STOP (simd-json tape overhead > savings at ~94 tok/KB; L8-L12 violate RSS/semantics gates)",
+      "predicted_verdict": "STOP",
+      "actual_verdict": "STOP",
+      "model_matches_outcome": true,
+      "live_7b97888_evidence": {
+        "live_7b97888_simd_to_tape": {
+          "c0_claims": {
+            "bytes": 26459935,
+            "nodes": 2500989,
+            "simd_user_s": 0.061707,
+            "simd_mb_per_s": 428.8
+          },
+          "s30_claims": {
+            "bytes": 6153788,
+            "nodes": 588701,
+            "simd_user_s": 0.013763,
+            "simd_mb_per_s": 447.1
+          },
+          "syn_narrow": {
+            "bytes": 1017329,
+            "nodes": 188866,
+            "simd_user_s": 0.006648,
+            "simd_mb_per_s": 153.0
+          },
+          "api_logs": {
+            "bytes": 290209,
+            "nodes": 30084,
+            "simd_user_s": 0.001597,
+            "simd_mb_per_s": 181.7
+          }
+        },
+        "live_7b97888_arrow_string_floor_mb_s": 295.4,
+        "live_7b97888_validate_serde_once_mb_s": 603.3,
+        "live_7b97888_extract_keyed_mb_s": 3599.8,
+        "live_7b97888_extract_all_mb_s": 250.4,
+        "live_7b97888_extract_value_mb_s": 76.7,
+        "model_tape_lex_ir_per_byte": 13.67,
+        "model_tape_write_tok_ir": 0.0,
+        "note": "simd-json::to_tape measured 428.8 MB/s (c0) and 447.1 MB/s (s30) \u2014 slower than archived tape::lex 708-891 MB/s"
+      }
+    }
+  ]
+}
