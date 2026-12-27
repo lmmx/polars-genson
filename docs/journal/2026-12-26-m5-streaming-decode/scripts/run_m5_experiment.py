@@ -480,21 +480,36 @@ def phase_ctor_fallback() -> None:
                 res["delta_user_pct"] = round((median(mu) - median(su)) / max(median(su), 1e-9) * 100.0, 2)
                 fallback[ds_name][key] = res
     # Isolated batch-granularity fallback measurements at 4T batch size on c0_full
-    for kind in ("pruned", "dup_key"):
-        for rate, label in [(0.0625, "1of16"), (0.125, "2of16")]:
-            key = f"{kind}_{label}_batches"
-            print(f"[fallback] c0_full.{key}", file=sys.stderr, flush=True)
-            res = run_json(
-                [str(BIN_RELEASE), "fallback", C0_FULL, "claims", CLAIMS_AVSC, "--kind", kind, "--rate", str(rate), "--batch-rows", "625", "--batch-mode", "--limit", "10000", "--runs", "5"],
-                env1,
-            )
-            su = [r["user"] for r in res["stock"][1:]]
-            mu = [r["user"] for r in res["m5"][1:]]
-            res["stock_user_med"] = round(median(su), 6)
-            res["m5_user_med"] = round(median(mu), 6)
-            res["delta_user_pct"] = round((median(mu) - median(su)) / max(median(su), 1e-9) * 100.0, 2)
-            fallback["c0_full"][key] = res
-    out = {"ctor": ctor, "fallback": fallback}
+    batch_cases = [
+        ("pruned", 0.0625, "last", "pruned_1of16_last"),
+        ("pruned", 0.125, "last", "pruned_2of16_last"),
+        ("dup_key", 0.0625, "last", "dup_key_1of16_last"),
+        ("dup_key", 0.125, "last", "dup_key_2of16_last"),
+        ("dup_key", 1.0, "last", "dup_key_all16_last"),
+        ("pruned", 0.0625, "first", "pruned_1of16_first"),
+        ("dup_key", 0.0625, "first", "dup_key_1of16_first"),
+    ]
+    for kind, rate, pos, key in batch_cases:
+        print(f"[fallback] c0_full.{key}", file=sys.stderr, flush=True)
+        res = run_json(
+            [
+                str(BIN_RELEASE), "fallback", C0_FULL, "claims", CLAIMS_AVSC,
+                "--kind", kind, "--rate", str(rate), "--pos", pos,
+                "--batch-rows", "625", "--batch-mode", "--limit", "10000", "--runs", "5",
+            ],
+            env1,
+        )
+        su = [r["user"] for r in res["stock"][1:]]
+        mu = [r["user"] for r in res["m5"][1:]]
+        res["stock_user_med"] = round(median(su), 6)
+        res["m5_user_med"] = round(median(mu), 6)
+        res["delta_user_pct"] = round((median(mu) - median(su)) / max(median(su), 1e-9) * 100.0, 2)
+        fallback["c0_full"][key] = res
+    out = {
+        "binary_sha256_prefix": sha256_file(BIN_RELEASE)[:16],
+        "ctor": ctor,
+        "fallback": fallback,
+    }
     (DATA_DIR / "ctor_and_fallback.json").write_text(json.dumps(out, indent=2) + "\n")
     print(f"Wrote {DATA_DIR / 'ctor_and_fallback.json'}", file=sys.stderr)
 

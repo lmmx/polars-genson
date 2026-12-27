@@ -1,0 +1,455 @@
+{
+  "lean_source": "lmmx/polars-genson@69993b0e5fd0709099bc516da7bea94d6b5db0e0:research/data/heldout_census.json",
+  "price_map": "lean_costvocab_v39_map.json",
+  "note": "Sums are additive upper bounds over Layer-1 ReferenceTracedEngine op counts only (scanKey/classifyScalar share the C0 tape_lex_pure_per_tok upper bound); Layer-2 heuristics (3 documented gaps) and CE8 are outside ReferenceTracedEngine.",
+  "datasets": [
+    {
+      "id": "claims_parquet",
+      "rows": 4,
+      "unique_row_summaries": 4,
+      "total_input_bytes": 1174826,
+      "base_schema_nodes": 19453,
+      "all_6_partitions_byte_identical": true,
+      "summary_eq_shipped_seq_builder_exact": true,
+      "partitions": {
+        "left_fold": {
+          "tree_merges": 3,
+          "prop_lookups": 55,
+          "prop_inserts": 38,
+          "total_ir_est": 11498056,
+          "total_ns_1t_est": 1916381,
+          "top_ops_ir": {
+            "scanKey": 3873391.9,
+            "singletonObj": 3788197.1,
+            "classifyScalar": 3783251.9,
+            "singletonArr": 28440.0,
+            "treeMergeStep": 7500.0,
+            "mergeObjProps": 6428.0
+          }
+        },
+        "balanced_tree": {
+          "tree_merges": 3,
+          "prop_lookups": 75,
+          "prop_inserts": 58,
+          "total_ir_est": 11498696,
+          "total_ns_1t_est": 1916488,
+          "top_ops_ir": {
+            "scanKey": 3873391.9,
+            "singletonObj": 3788197.1,
+            "classifyScalar": 3783251.9,
+            "singletonArr": 28440.0,
+            "treeMergeStep": 7500.0,
+            "mergeObjProps": 6428.0
+          }
+        },
+        "dedup_first": {
+          "tree_merges": 3,
+          "prop_lookups": 55,
+          "prop_inserts": 38,
+          "total_ir_est": 11498066,
+          "total_ns_1t_est": 1916383,
+          "top_ops_ir": {
+            "scanKey": 3873391.9,
+            "singletonObj": 3788197.1,
+            "classifyScalar": 3783251.9,
+            "singletonArr": 28440.0,
+            "treeMergeStep": 7500.0,
+            "mergeObjProps": 6428.0
+          }
+        }
+      }
+    },
+    {
+      "id": "labels_parquet",
+      "rows": 1000,
+      "unique_row_summaries": 996,
+      "total_input_bytes": 6124488,
+      "base_schema_nodes": 1420,
+      "all_6_partitions_byte_identical": true,
+      "summary_eq_shipped_seq_builder_exact": true,
+      "partitions": {
+        "left_fold": {
+          "tree_merges": 999,
+          "prop_lookups": 105265,
+          "prop_inserts": 385,
+          "total_ir_est": 670114143,
+          "total_ns_1t_est": 111687924,
+          "top_ops_ir": {
+            "singletonObj": 586442683.2,
+            "scanKey": 43762793.4,
+            "classifyScalar": 29175195.6,
+            "keyLookup": 3368480.0,
+            "treeMergeStep": 2497500.0,
+            "mergeObjProps": 2140539.9
+          }
+        },
+        "balanced_tree": {
+          "tree_merges": 999,
+          "prop_lookups": 155051,
+          "prop_inserts": 50171,
+          "total_ir_est": 671707295,
+          "total_ns_1t_est": 111953455,
+          "top_ops_ir": {
+            "singletonObj": 586442683.2,
+            "scanKey": 43762793.4,
+            "classifyScalar": 29175195.6,
+            "keyLookup": 4961632.0,
+            "treeMergeStep": 2497500.0,
+            "mergeObjProps": 2140539.9
+          }
+        },
+        "dedup_first": {
+          "tree_merges": 995,
+          "prop_lookups": 105228,
+          "prop_inserts": 385,
+          "total_ir_est": 670087860,
+          "total_ns_1t_est": 111683544,
+          "top_ops_ir": {
+            "singletonObj": 586442683.2,
+            "scanKey": 43762793.4,
+            "classifyScalar": 29175195.6,
+            "keyLookup": 3367296.0,
+            "treeMergeStep": 2487500.0,
+            "mergeObjProps": 2131969.2
+          }
+        }
+      }
+    },
+    {
+      "id": "claims_fixture_json",
+      "rows": 1,
+      "unique_row_summaries": 1,
+      "total_input_bytes": 6065,
+      "base_schema_nodes": 174,
+      "all_6_partitions_byte_identical": true,
+      "summary_eq_shipped_seq_builder_exact": true,
+      "partitions": {
+        "left_fold": {
+          "tree_merges": 0,
+          "prop_lookups": 0,
+          "prop_inserts": 0,
+          "total_ir_est": 311032,
+          "total_ns_1t_est": 51840,
+          "top_ops_ir": {
+            "singletonObj": 270191.6,
+            "scanKey": 22569.6,
+            "classifyScalar": 15923.4,
+            "singletonArr": 1800.0,
+            "hashConsState": 470.7,
+            "classifyInt64VsFloat": 64.0
+          }
+        },
+        "balanced_tree": {
+          "tree_merges": 0,
+          "prop_lookups": 0,
+          "prop_inserts": 0,
+          "total_ir_est": 311032,
+          "total_ns_1t_est": 51840,
+          "top_ops_ir": {
+            "singletonObj": 270191.6,
+            "scanKey": 22569.6,
+            "classifyScalar": 15923.4,
+            "singletonArr": 1800.0,
+            "hashConsState": 470.7,
+            "classifyInt64VsFloat": 64.0
+          }
+        },
+        "dedup_first": {
+          "tree_merges": 0,
+          "prop_lookups": 0,
+          "prop_inserts": 0,
+          "total_ir_est": 311035,
+          "total_ns_1t_est": 51840,
+          "top_ops_ir": {
+            "singletonObj": 270191.6,
+            "scanKey": 22569.6,
+            "classifyScalar": 15923.4,
+            "singletonArr": 1800.0,
+            "hashConsState": 470.7,
+            "classifyInt64VsFloat": 64.0
+          }
+        }
+      }
+    },
+    {
+      "id": "claims_fixture_x4_jsonl",
+      "rows": 4,
+      "unique_row_summaries": 4,
+      "total_input_bytes": 1174826,
+      "base_schema_nodes": 19453,
+      "all_6_partitions_byte_identical": true,
+      "summary_eq_shipped_seq_builder_exact": true,
+      "partitions": {
+        "left_fold": {
+          "tree_merges": 3,
+          "prop_lookups": 55,
+          "prop_inserts": 38,
+          "total_ir_est": 11498056,
+          "total_ns_1t_est": 1916381,
+          "top_ops_ir": {
+            "scanKey": 3873391.9,
+            "singletonObj": 3788197.1,
+            "classifyScalar": 3783251.9,
+            "singletonArr": 28440.0,
+            "treeMergeStep": 7500.0,
+            "mergeObjProps": 6428.0
+          }
+        },
+        "balanced_tree": {
+          "tree_merges": 3,
+          "prop_lookups": 75,
+          "prop_inserts": 58,
+          "total_ir_est": 11498696,
+          "total_ns_1t_est": 1916488,
+          "top_ops_ir": {
+            "scanKey": 3873391.9,
+            "singletonObj": 3788197.1,
+            "classifyScalar": 3783251.9,
+            "singletonArr": 28440.0,
+            "treeMergeStep": 7500.0,
+            "mergeObjProps": 6428.0
+          }
+        },
+        "dedup_first": {
+          "tree_merges": 3,
+          "prop_lookups": 55,
+          "prop_inserts": 38,
+          "total_ir_est": 11498066,
+          "total_ns_1t_est": 1916383,
+          "top_ops_ir": {
+            "scanKey": 3873391.9,
+            "singletonObj": 3788197.1,
+            "classifyScalar": 3783251.9,
+            "singletonArr": 28440.0,
+            "treeMergeStep": 7500.0,
+            "mergeObjProps": 6428.0
+          }
+        }
+      }
+    },
+    {
+      "id": "prune_sensors_jsonl",
+      "rows": 3,
+      "unique_row_summaries": 3,
+      "total_input_bytes": 258,
+      "base_schema_nodes": 13,
+      "all_6_partitions_byte_identical": true,
+      "summary_eq_shipped_seq_builder_exact": true,
+      "partitions": {
+        "left_fold": {
+          "tree_merges": 2,
+          "prop_lookups": 4,
+          "prop_inserts": 0,
+          "total_ir_est": 64365,
+          "total_ns_1t_est": 10728,
+          "top_ops_ir": {
+            "singletonObj": 44112.9,
+            "treeMergeStep": 5000.0,
+            "mergeObjProps": 4285.4,
+            "mergeScalars": 4285.4,
+            "scanKey": 2353.9,
+            "classifyScalar": 1938.5
+          }
+        },
+        "balanced_tree": {
+          "tree_merges": 2,
+          "prop_lookups": 4,
+          "prop_inserts": 0,
+          "total_ir_est": 64365,
+          "total_ns_1t_est": 10728,
+          "top_ops_ir": {
+            "singletonObj": 44112.9,
+            "treeMergeStep": 5000.0,
+            "mergeObjProps": 4285.4,
+            "mergeScalars": 4285.4,
+            "scanKey": 2353.9,
+            "classifyScalar": 1938.5
+          }
+        },
+        "dedup_first": {
+          "tree_merges": 2,
+          "prop_lookups": 4,
+          "prop_inserts": 0,
+          "total_ir_est": 64372,
+          "total_ns_1t_est": 10729,
+          "top_ops_ir": {
+            "singletonObj": 44112.9,
+            "treeMergeStep": 5000.0,
+            "mergeObjProps": 4285.4,
+            "mergeScalars": 4285.4,
+            "scanKey": 2353.9,
+            "classifyScalar": 1938.5
+          }
+        }
+      }
+    },
+    {
+      "id": "chunk_ddminv2_reduced_jsonl",
+      "rows": 3,
+      "unique_row_summaries": 3,
+      "total_input_bytes": 8308,
+      "base_schema_nodes": 157,
+      "all_6_partitions_byte_identical": true,
+      "summary_eq_shipped_seq_builder_exact": true,
+      "partitions": {
+        "left_fold": {
+          "tree_merges": 2,
+          "prop_lookups": 2,
+          "prop_inserts": 1,
+          "total_ir_est": 231700,
+          "total_ns_1t_est": 38618,
+          "top_ops_ir": {
+            "singletonObj": 170937.6,
+            "scanKey": 23954.3,
+            "classifyScalar": 20077.3,
+            "treeMergeStep": 5000.0,
+            "mergeObjProps": 4285.4,
+            "mergeScalars": 4285.4
+          }
+        },
+        "balanced_tree": {
+          "tree_merges": 2,
+          "prop_lookups": 2,
+          "prop_inserts": 1,
+          "total_ir_est": 231700,
+          "total_ns_1t_est": 38618,
+          "top_ops_ir": {
+            "singletonObj": 170937.6,
+            "scanKey": 23954.3,
+            "classifyScalar": 20077.3,
+            "treeMergeStep": 5000.0,
+            "mergeObjProps": 4285.4,
+            "mergeScalars": 4285.4
+          }
+        },
+        "dedup_first": {
+          "tree_merges": 2,
+          "prop_lookups": 2,
+          "prop_inserts": 1,
+          "total_ir_est": 231708,
+          "total_ns_1t_est": 38619,
+          "top_ops_ir": {
+            "singletonObj": 170937.6,
+            "scanKey": 23954.3,
+            "classifyScalar": 20077.3,
+            "treeMergeStep": 5000.0,
+            "mergeObjProps": 4285.4,
+            "mergeScalars": 4285.4
+          }
+        }
+      }
+    },
+    {
+      "id": "chunk_x750_t30_rewritten_jsonl",
+      "rows": 1,
+      "unique_row_summaries": 1,
+      "total_input_bytes": 588,
+      "base_schema_nodes": 46,
+      "all_6_partitions_byte_identical": true,
+      "summary_eq_shipped_seq_builder_exact": true,
+      "partitions": {
+        "left_fold": {
+          "tree_merges": 0,
+          "prop_lookups": 0,
+          "prop_inserts": 0,
+          "total_ir_est": 125205,
+          "total_ns_1t_est": 20868,
+          "top_ops_ir": {
+            "singletonObj": 115796.4,
+            "scanKey": 5123.2,
+            "classifyScalar": 2353.9,
+            "singletonArr": 1440.0,
+            "hashConsState": 470.7,
+            "jsonValidate": 12.6
+          }
+        },
+        "balanced_tree": {
+          "tree_merges": 0,
+          "prop_lookups": 0,
+          "prop_inserts": 0,
+          "total_ir_est": 125205,
+          "total_ns_1t_est": 20868,
+          "top_ops_ir": {
+            "singletonObj": 115796.4,
+            "scanKey": 5123.2,
+            "classifyScalar": 2353.9,
+            "singletonArr": 1440.0,
+            "hashConsState": 470.7,
+            "jsonValidate": 12.6
+          }
+        },
+        "dedup_first": {
+          "tree_merges": 0,
+          "prop_lookups": 0,
+          "prop_inserts": 0,
+          "total_ir_est": 125207,
+          "total_ns_1t_est": 20868,
+          "top_ops_ir": {
+            "singletonObj": 115796.4,
+            "scanKey": 5123.2,
+            "classifyScalar": 2353.9,
+            "singletonArr": 1440.0,
+            "hashConsState": 470.7,
+            "jsonValidate": 12.6
+          }
+        }
+      }
+    },
+    {
+      "id": "x1818_L12_jsonl",
+      "rows": 1,
+      "unique_row_summaries": 1,
+      "total_input_bytes": 1419022,
+      "base_schema_nodes": 21244,
+      "all_6_partitions_byte_identical": true,
+      "summary_eq_shipped_seq_builder_exact": true,
+      "partitions": {
+        "left_fold": {
+          "tree_merges": 0,
+          "prop_lookups": 0,
+          "prop_inserts": 0,
+          "total_ir_est": 13087202,
+          "total_ns_1t_est": 2181244,
+          "top_ops_ir": {
+            "singletonObj": 5061957.7,
+            "scanKey": 4049241.2,
+            "classifyScalar": 3927116.0,
+            "singletonArr": 47700.0,
+            "classifyInt64VsFloat": 704.0,
+            "hashConsState": 470.7
+          }
+        },
+        "balanced_tree": {
+          "tree_merges": 0,
+          "prop_lookups": 0,
+          "prop_inserts": 0,
+          "total_ir_est": 13087202,
+          "total_ns_1t_est": 2181244,
+          "top_ops_ir": {
+            "singletonObj": 5061957.7,
+            "scanKey": 4049241.2,
+            "classifyScalar": 3927116.0,
+            "singletonArr": 47700.0,
+            "classifyInt64VsFloat": 704.0,
+            "hashConsState": 470.7
+          }
+        },
+        "dedup_first": {
+          "tree_merges": 0,
+          "prop_lookups": 0,
+          "prop_inserts": 0,
+          "total_ir_est": 13087205,
+          "total_ns_1t_est": 2181244,
+          "top_ops_ir": {
+            "singletonObj": 5061957.7,
+            "scanKey": 4049241.2,
+            "classifyScalar": 3927116.0,
+            "singletonArr": 47700.0,
+            "classifyInt64VsFloat": 704.0,
+            "hashConsState": 470.7
+          }
+        }
+      }
+    }
+  ]
+}

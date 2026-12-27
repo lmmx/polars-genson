@@ -146,8 +146,20 @@ def main() -> None:
     ctor_stock_al = alloc_stage_sum(cf["ctor"]["stock_alloc"], "stage_ctor")
     ctor_m5_al = alloc_stage_sum(cf["ctor"]["m5_alloc"], "stage_ctor")
 
-    # Average fallback delta on c0_full at 1% injected pruned
-    fb_c0_pruned_1 = cf["fallback"]["c0_full"]["pruned_1pct"]
+    # Fallback summaries: worst-case late-row batch fallback + 100% double-work ceiling + row-rate amplification
+    fb_c0 = cf["fallback"]["c0_full"]
+    def fb_summary(key: str) -> dict:
+        e = fb_c0[key]
+        return {
+            "fallback_batches": e["fallback_batches"],
+            "total_batches": e["total_batches"],
+            "ok_batches": e["stock"][0]["ok_batches"],
+            "pruned_total": e.get("pruned_total", 0),
+            "pos": e.get("pos", "unknown"),
+            "stock_user_med_s": e["stock_user_med"],
+            "m5_user_med_s": e["m5_user_med"],
+            "delta_user_pct": e["delta_user_pct"],
+        }
 
     revised_prices = {
         "tape_lex_pure_per_byte": {
@@ -170,7 +182,7 @@ def main() -> None:
         "strict_num_reparse": {
             "ir": round(c0_comp["num_reparse_C5a_minus_C6"]["ir"] / max(c0_reparse, 1), 4),
             "ns_1t_est": round(c0_comp["num_reparse_C5a_minus_C6"]["ir"] / max(c0_reparse, 1) * ns_per_ir, 4),
-            "note": "C5a - C6 divided by c0_200 strict_num_reparse count",
+            "note": "C5a - C6 divided by c0_200 strict_num_reparse count; slight upper bound vs typed.rs because REPARSE_NUM=true calls serde_json::Number::from_str twice whereas typed.rs uses a <=18-digit i64 fast path",
         },
         "strict_fits_node_structural": {
             "ir": round(c0_comp["strict_structural_fit_est"]["ir"] / max(c0_fits, 1), 4),
@@ -198,13 +210,10 @@ def main() -> None:
             "bytes_stock": round(ctor_stock_al["bytes"] / 100.0, 1),
             "bytes_m5": round(ctor_m5_al["bytes"] / 100.0, 1),
         },
-        "stream_fallback_batch_c0_pruned_1pct": {
-            "fallback_batches": fb_c0_pruned_1["fallback_batches"],
-            "total_batches": fb_c0_pruned_1["total_batches"],
-            "stock_user_med_s": fb_c0_pruned_1["stock_user_med"],
-            "m5_user_med_s": fb_c0_pruned_1["m5_user_med"],
-            "delta_user_pct": fb_c0_pruned_1["delta_user_pct"],
-        },
+        "stream_fallback_pruned_1of16_last": fb_summary("pruned_1of16_last"),
+        "stream_fallback_dup_key_1of16_last": fb_summary("dup_key_1of16_last"),
+        "stream_fallback_dup_key_all16_last": fb_summary("dup_key_all16_last"),
+        "stream_fallback_pruned_1pct_rows": fb_summary("pruned_1pct"),
     }
 
     # 3. Stop-rule evaluation across c0_full & s30_full (1T/4T, default/nopurge)
@@ -364,13 +373,13 @@ def main() -> None:
         "jsonValidate": {"ir": fp["serde_ignored_byte"]["ir"], "source": "frozen_v2:serde_ignored_byte", "unit": "per byte"},
         "ndjsonSplit": {"ir": fp["ndjson_line_split_byte"]["ir"], "source": "frozen_v2:ndjson_line_split_byte", "unit": "per byte"},
         "wrapRoot": {"ir": fp["wrap_doc_copy_byte"]["ir"], "source": "frozen_v2:wrap_doc_copy_byte", "unit": "per byte"},
-        "scanKey": {"ir": revised_prices["tape_lex_pure_per_tok"]["ir"], "source": "v2.1-m5:tape_lex_pure_per_tok (de-collinearized C0)", "unit": "per key token"},
+        "scanKey": {"ir": revised_prices["tape_lex_pure_per_tok"]["ir"], "source": "v2.1-m5:tape_lex_pure_per_tok (de-collinearized C0; shared upper bound across token kinds)", "unit": "per key token"},
         "unescapeKey": {"ir": fp["key_unescape_byte"]["ir"], "source": "frozen_v2:key_unescape_byte", "unit": "per byte"},
         "internKey": {"ir": fp["row_key_insert_new"]["ir"], "source": "frozen_v2:row_key_insert_new", "unit": "per distinct key"},
         "keyLookup": {"ir": fp["row_key_hash_hit"]["ir"], "source": "frozen_v2:row_key_hash_hit", "unit": "per lookup"},
         "keyInsert": {"ir": fp["ordermap_insert"]["ir"], "source": "frozen_v2:ordermap_insert", "unit": "per new prop"},
         "dupKeyMerge": {"ir": round(fp["row_key_hash_hit"]["ir"] + fp["absorb_interned_visit"]["ir"], 4), "source": "v2.1-m5:composite (key lookup + value merge; Lean 39-op addition)", "unit": "per duplicate key merge"},
-        "classifyScalar": {"ir": revised_prices["tape_lex_pure_per_tok"]["ir"], "source": "v2.1-m5:tape_lex_pure_per_tok (de-collinearized C0)", "unit": "per scalar token"},
+        "classifyScalar": {"ir": revised_prices["tape_lex_pure_per_tok"]["ir"], "source": "v2.1-m5:tape_lex_pure_per_tok (de-collinearized C0; shared upper bound across token kinds)", "unit": "per scalar token"},
         "classifyInt64VsFloat": {"ir": fp["tape_lex_short_int"]["ir"], "source": "frozen_v2:tape_lex_short_int", "unit": "per number"},
         "initEmpty": {"ir": fp["row_obj_new"]["ir"], "source": "frozen_v2:row_obj_new (upper bound)", "unit": "per empty state"},
         "singletonObj": {"ir": fp["row_obj_new"]["ir"], "source": "frozen_v2:row_obj_new", "unit": "per distinct obj"},
@@ -466,7 +475,7 @@ def main() -> None:
             {
                 "lean_source": f"lmmx/polars-genson@{LEAN_SHA}:research/data/heldout_census.json",
                 "price_map": "lean_costvocab_v39_map.json",
-                "note": "Prices Layer-1 ReferenceTracedEngine op counts only; Layer-2 heuristics (3 documented gaps) and CE8 are outside ReferenceTracedEngine.",
+                "note": "Sums are additive upper bounds over Layer-1 ReferenceTracedEngine op counts only (scanKey/classifyScalar share the C0 tape_lex_pure_per_tok upper bound); Layer-2 heuristics (3 documented gaps) and CE8 are outside ReferenceTracedEngine.",
                 "datasets": priced_datasets,
             },
             indent=2,

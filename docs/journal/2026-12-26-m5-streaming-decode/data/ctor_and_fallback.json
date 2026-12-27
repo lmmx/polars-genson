@@ -1,4 +1,5 @@
 {
+  "binary_sha256_prefix": "3fd7255fbc8e8cef",
   "ctor": {
     "stock": {
       "cmd": "ctor",
@@ -6,38 +7,38 @@
       "iters": 500,
       "runs": [
         {
-          "wall": 0.007247,
-          "user": 0.003849,
-          "sys": 0.00343,
+          "wall": 0.007345,
+          "user": 0.003853,
+          "sys": 0.003457,
           "out": 0
         },
         {
-          "wall": 0.006738,
-          "user": 0.006729,
+          "wall": 0.006637,
+          "user": 0.006617,
           "sys": 0.0,
           "out": 0
         },
         {
-          "wall": 0.006655,
-          "user": 0.006664,
+          "wall": 0.006665,
+          "user": 0.006648,
           "sys": 0.0,
           "out": 0
         },
         {
-          "wall": 0.006537,
-          "user": 0.00638,
-          "sys": 0.00017,
+          "wall": 0.006877,
+          "user": 0.006649,
+          "sys": 0.00021,
           "out": 0
         },
         {
-          "wall": 0.00685,
-          "user": 0.006847,
+          "wall": 0.006664,
+          "user": 0.006638,
           "sys": 0.0,
           "out": 0
         },
         {
-          "wall": 0.006634,
-          "user": 0.006623,
+          "wall": 0.006518,
+          "user": 0.006503,
           "sys": 0.0,
           "out": 0
         }
@@ -49,9 +50,9 @@
       "iters": 100,
       "runs": [
         {
-          "wall": 0.002545,
-          "user": 0.0,
-          "sys": 0.002604,
+          "wall": 0.015006,
+          "user": 0.003811,
+          "sys": 0.011188,
           "out": 0
         }
       ],
@@ -70,38 +71,38 @@
       "iters": 500,
       "runs": [
         {
-          "wall": 0.013681,
-          "user": 0.012841,
-          "sys": 0.000888,
+          "wall": 0.028053,
+          "user": 0.011732,
+          "sys": 0.016068,
           "out": 0
         },
         {
-          "wall": 0.013337,
-          "user": 0.013258,
-          "sys": 6.7e-05,
-          "out": 0
-        },
-        {
-          "wall": 0.013507,
-          "user": 0.013504,
+          "wall": 0.014068,
+          "user": 0.013849,
           "sys": 0.0,
           "out": 0
         },
         {
-          "wall": 0.013229,
-          "user": 0.013227,
+          "wall": 0.014229,
+          "user": 0.013942,
           "sys": 0.0,
           "out": 0
         },
         {
-          "wall": 0.013137,
-          "user": 0.013148,
+          "wall": 0.013344,
+          "user": 0.01323,
           "sys": 0.0,
           "out": 0
         },
         {
-          "wall": 0.013003,
-          "user": 0.013013,
+          "wall": 0.013896,
+          "user": 0.013669,
+          "sys": 0.0,
+          "out": 0
+        },
+        {
+          "wall": 0.013054,
+          "user": 0.012997,
           "sys": 0.0,
           "out": 0
         }
@@ -113,9 +114,9 @@
       "iters": 100,
       "runs": [
         {
-          "wall": 0.004255,
-          "user": 0.004118,
-          "sys": 0.000113,
+          "wall": 0.004159,
+          "user": 0.004188,
+          "sys": 0.0,
           "out": 0
         }
       ],
@@ -136,632 +137,648 @@
         "kind": "pruned",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 2,
         "total_batches": 4,
         "fallback_batches": 2,
+        "pruned_total": 2,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.206223,
-            "user": 0.103564,
-            "sys": 0.10147,
-            "ok_batches": 2
+            "wall": 0.352083,
+            "user": 0.215424,
+            "sys": 0.129986,
+            "ok_batches": 4
           },
           {
-            "wall": 0.097763,
-            "user": 0.096468,
-            "sys": 0.001018,
-            "ok_batches": 2
-          },
-          {
-            "wall": 0.093784,
-            "user": 0.09375,
+            "wall": 0.20722,
+            "user": 0.205464,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.093783,
-            "user": 0.093736,
+            "wall": 0.210457,
+            "user": 0.209931,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.094244,
-            "user": 0.094157,
+            "wall": 0.206258,
+            "user": 0.205552,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.205448,
+            "user": 0.204985,
+            "sys": 0.0,
+            "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.054145,
-            "user": 0.05414,
+            "wall": 0.198331,
+            "user": 0.19773,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.054324,
-            "user": 0.054289,
+            "wall": 0.20397,
+            "user": 0.202701,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.055535,
-            "user": 0.055517,
+            "wall": 0.20346,
+            "user": 0.202358,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.054586,
-            "user": 0.054578,
+            "wall": 0.204943,
+            "user": 0.202126,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.054679,
-            "user": 0.054625,
-            "sys": 0.0,
-            "ok_batches": 2
+            "wall": 0.201301,
+            "user": 0.199423,
+            "sys": 0.00025,
+            "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.093953,
-        "m5_user_med": 0.054601,
-        "delta_user_pct": -41.88
+        "stock_user_med": 0.205508,
+        "m5_user_med": 0.202242,
+        "delta_user_pct": -1.59
       },
       "pruned_5pct": {
         "cmd": "fallback",
         "kind": "pruned",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 10,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 10,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.075655,
-            "user": 0.023557,
-            "sys": 0.051268,
-            "ok_batches": 0
+            "wall": 0.23172,
+            "user": 0.221631,
+            "sys": 0.003827,
+            "ok_batches": 4
           },
           {
-            "wall": 0.021972,
-            "user": 0.020387,
-            "sys": 0.001541,
-            "ok_batches": 0
+            "wall": 0.209065,
+            "user": 0.208233,
+            "sys": 8.6e-05,
+            "ok_batches": 4
           },
           {
-            "wall": 0.02164,
-            "user": 0.021589,
+            "wall": 0.206971,
+            "user": 0.206225,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.021533,
-            "user": 0.021504,
+            "wall": 0.21474,
+            "user": 0.208323,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.021503,
-            "user": 0.021086,
-            "sys": 0.000388,
-            "ok_batches": 0
+            "wall": 0.210144,
+            "user": 0.208992,
+            "sys": 0.0,
+            "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.030046,
-            "user": 0.029468,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 0.236838,
+            "user": 0.235942,
+            "sys": 1e-06,
+            "ok_batches": 4
           },
           {
-            "wall": 0.029498,
-            "user": 0.029381,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 0.235847,
+            "user": 0.234665,
+            "sys": 0.000116,
+            "ok_batches": 4
           },
           {
-            "wall": 0.029918,
-            "user": 0.029848,
+            "wall": 0.2473,
+            "user": 0.246253,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.030122,
-            "user": 0.029863,
+            "wall": 0.241384,
+            "user": 0.240017,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.030157,
-            "user": 0.029934,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 0.239559,
+            "user": 0.234482,
+            "sys": 0.003849,
+            "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.021295,
-        "m5_user_med": 0.029856,
-        "delta_user_pct": 40.2
+        "stock_user_med": 0.208278,
+        "m5_user_med": 0.237341,
+        "delta_user_pct": 13.95
       },
       "dup_key_1pct": {
         "cmd": "fallback",
         "kind": "dup_key",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 2,
         "total_batches": 4,
         "fallback_batches": 2,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.324174,
-            "user": 0.20032,
-            "sys": 0.120015,
+            "wall": 0.297794,
+            "user": 0.207685,
+            "sys": 0.087953,
             "ok_batches": 4
           },
           {
-            "wall": 0.198925,
-            "user": 0.198795,
+            "wall": 0.209932,
+            "user": 0.202484,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.197871,
-            "user": 0.197682,
+            "wall": 0.204518,
+            "user": 0.202349,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.198127,
-            "user": 0.197956,
+            "wall": 0.20945,
+            "user": 0.208631,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.197868,
-            "user": 0.197733,
+            "wall": 0.207777,
+            "user": 0.205248,
             "sys": 0.0,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.174677,
-            "user": 0.168924,
+            "wall": 0.207438,
+            "user": 0.206168,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.176214,
-            "user": 0.175043,
+            "wall": 0.208421,
+            "user": 0.205986,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.159249,
-            "user": 0.159051,
+            "wall": 0.201713,
+            "user": 0.200287,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.158566,
-            "user": 0.158458,
-            "sys": 0.0,
+            "wall": 0.203133,
+            "user": 0.195779,
+            "sys": 0.003749,
             "ok_batches": 4
           },
           {
-            "wall": 0.158695,
-            "user": 0.158602,
-            "sys": 0.0,
+            "wall": 0.207127,
+            "user": 0.202023,
+            "sys": 0.000164,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.197844,
-        "m5_user_med": 0.158826,
-        "delta_user_pct": -19.72
+        "stock_user_med": 0.203866,
+        "m5_user_med": 0.201155,
+        "delta_user_pct": -1.33
       },
       "dup_key_5pct": {
         "cmd": "fallback",
         "kind": "dup_key",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 10,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.216194,
-            "user": 0.207848,
-            "sys": 4.1e-05,
+            "wall": 0.230073,
+            "user": 0.211795,
+            "sys": 0.004164,
             "ok_batches": 4
           },
           {
-            "wall": 0.207002,
-            "user": 0.20101,
+            "wall": 0.207388,
+            "user": 0.203846,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.212681,
-            "user": 0.203583,
+            "wall": 0.210875,
+            "user": 0.208885,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.214311,
-            "user": 0.205809,
-            "sys": 0.000112,
+            "wall": 0.204238,
+            "user": 0.201389,
+            "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.199396,
-            "user": 0.197738,
+            "wall": 0.209106,
+            "user": 0.205538,
             "sys": 0.0,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.222595,
-            "user": 0.215098,
+            "wall": 0.238727,
+            "user": 0.237641,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.231483,
-            "user": 0.222739,
+            "wall": 0.23494,
+            "user": 0.232933,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.210031,
-            "user": 0.208819,
+            "wall": 0.233406,
+            "user": 0.23253,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.210085,
-            "user": 0.209386,
+            "wall": 0.231797,
+            "user": 0.23065,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.20645,
-            "user": 0.206401,
+            "wall": 0.232789,
+            "user": 0.231451,
             "sys": 0.0,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.202296,
-        "m5_user_med": 0.209102,
-        "delta_user_pct": 3.36
+        "stock_user_med": 0.204692,
+        "m5_user_med": 0.23199,
+        "delta_user_pct": 13.34
       },
       "malformed_1pct": {
         "cmd": "fallback",
         "kind": "malformed",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 2,
         "total_batches": 4,
         "fallback_batches": 2,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.206052,
-            "user": 0.195677,
-            "sys": 0.007883,
+            "wall": 0.218435,
+            "user": 0.197794,
+            "sys": 0.020211,
             "ok_batches": 4
           },
           {
-            "wall": 0.194984,
-            "user": 0.194812,
+            "wall": 0.20222,
+            "user": 0.201397,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.19957,
-            "user": 0.199289,
+            "wall": 0.206416,
+            "user": 0.201532,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.19765,
-            "user": 0.197151,
-            "sys": 8e-06,
+            "wall": 0.200178,
+            "user": 0.196554,
+            "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.197259,
-            "user": 0.196767,
-            "sys": 3.2e-05,
+            "wall": 0.207093,
+            "user": 0.198336,
+            "sys": 0.0,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.160534,
-            "user": 0.160155,
-            "sys": 9e-06,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.159466,
-            "user": 0.157567,
+            "wall": 0.202615,
+            "user": 0.197928,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.155969,
-            "user": 0.155837,
+            "wall": 0.203517,
+            "user": 0.199754,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.159195,
-            "user": 0.158709,
+            "wall": 0.201095,
+            "user": 0.198383,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.156041,
-            "user": 0.155372,
+            "wall": 0.198917,
+            "user": 0.198097,
+            "sys": 0.0,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.202517,
+            "user": 0.201548,
             "sys": 0.0,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.196959,
-        "m5_user_med": 0.156702,
-        "delta_user_pct": -20.44
+        "stock_user_med": 0.199867,
+        "m5_user_med": 0.199068,
+        "delta_user_pct": -0.4
       },
       "malformed_5pct": {
         "cmd": "fallback",
         "kind": "malformed",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 10,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.255605,
-            "user": 0.18616,
-            "sys": 0.066877,
+            "wall": 0.201243,
+            "user": 0.195361,
+            "sys": 0.004114,
             "ok_batches": 4
           },
           {
-            "wall": 0.191059,
-            "user": 0.190474,
-            "sys": 0.0,
+            "wall": 0.210904,
+            "user": 0.202139,
+            "sys": 7e-06,
             "ok_batches": 4
           },
           {
-            "wall": 0.201284,
-            "user": 0.19664,
-            "sys": 0.000114,
+            "wall": 0.209283,
+            "user": 0.202853,
+            "sys": 7.9e-05,
             "ok_batches": 4
           },
           {
-            "wall": 0.195814,
-            "user": 0.19387,
-            "sys": 1e-06,
+            "wall": 0.210255,
+            "user": 0.194853,
+            "sys": 0.003945,
             "ok_batches": 4
           },
           {
-            "wall": 0.18902,
-            "user": 0.188914,
-            "sys": 0.0,
+            "wall": 0.194014,
+            "user": 0.189539,
+            "sys": 0.003943,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.20316,
-            "user": 0.202892,
-            "sys": 4.4e-05,
+            "wall": 0.23716,
+            "user": 0.229766,
+            "sys": 6e-05,
             "ok_batches": 4
           },
           {
-            "wall": 0.199761,
-            "user": 0.199633,
-            "sys": 0.0,
+            "wall": 0.225987,
+            "user": 0.223998,
+            "sys": 5.8e-05,
             "ok_batches": 4
           },
           {
-            "wall": 0.201445,
-            "user": 0.200992,
-            "sys": 0.0,
+            "wall": 0.228696,
+            "user": 0.222287,
+            "sys": 0.003924,
             "ok_batches": 4
           },
           {
-            "wall": 0.200564,
-            "user": 0.200392,
-            "sys": 0.0,
+            "wall": 0.234907,
+            "user": 0.231819,
+            "sys": 8e-05,
             "ok_batches": 4
           },
           {
-            "wall": 0.199446,
-            "user": 0.1993,
-            "sys": 0.0,
+            "wall": 0.223761,
+            "user": 0.222568,
+            "sys": 2e-06,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.192172,
-        "m5_user_med": 0.200012,
-        "delta_user_pct": 4.08
+        "stock_user_med": 0.198496,
+        "m5_user_med": 0.223283,
+        "delta_user_pct": 12.49
       },
       "misfit_1pct": {
         "cmd": "fallback",
         "kind": "misfit",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 2,
         "total_batches": 4,
         "fallback_batches": 2,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.097408,
-            "user": 0.089125,
-            "sys": 0.008201,
+            "wall": 0.206429,
+            "user": 0.197011,
+            "sys": 0.007877,
             "ok_batches": 2
           },
           {
-            "wall": 0.093276,
-            "user": 0.093096,
-            "sys": 9.3e-05,
+            "wall": 0.199983,
+            "user": 0.198821,
+            "sys": 1.2e-05,
             "ok_batches": 2
           },
           {
-            "wall": 0.093119,
-            "user": 0.09299,
-            "sys": 5e-05,
+            "wall": 0.207917,
+            "user": 0.203432,
+            "sys": 5e-06,
             "ok_batches": 2
           },
           {
-            "wall": 0.100728,
-            "user": 0.097893,
-            "sys": 0.0,
+            "wall": 0.204211,
+            "user": 0.20284,
+            "sys": 1.3e-05,
             "ok_batches": 2
           },
           {
-            "wall": 0.097143,
-            "user": 0.096035,
+            "wall": 0.202204,
+            "user": 0.200454,
             "sys": 0.0,
             "ok_batches": 2
           }
         ],
         "m5": [
           {
-            "wall": 0.055709,
-            "user": 0.055016,
+            "wall": 0.208738,
+            "user": 0.201756,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.055355,
-            "user": 0.054482,
+            "wall": 0.1978,
+            "user": 0.196891,
+            "sys": 2.5e-05,
+            "ok_batches": 2
+          },
+          {
+            "wall": 0.198947,
+            "user": 0.197615,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.054999,
-            "user": 0.054469,
+            "wall": 0.198645,
+            "user": 0.198281,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.055322,
-            "user": 0.055081,
-            "sys": 0.0,
-            "ok_batches": 2
-          },
-          {
-            "wall": 0.055018,
-            "user": 0.054564,
+            "wall": 0.198363,
+            "user": 0.19823,
             "sys": 0.0,
             "ok_batches": 2
           }
         ],
-        "stock_user_med": 0.094565,
-        "m5_user_med": 0.054523,
-        "delta_user_pct": -42.34
+        "stock_user_med": 0.201647,
+        "m5_user_med": 0.197923,
+        "delta_user_pct": -1.85
       },
       "misfit_5pct": {
         "cmd": "fallback",
         "kind": "misfit",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 10,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.025176,
-            "user": 0.024638,
-            "sys": 8.7e-05,
-            "ok_batches": 0
-          },
-          {
-            "wall": 0.02332,
-            "user": 0.023195,
+            "wall": 0.067418,
+            "user": 0.066729,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.024588,
-            "user": 0.023743,
+            "wall": 0.06129,
+            "user": 0.061169,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.022908,
-            "user": 0.022874,
+            "wall": 0.062518,
+            "user": 0.061973,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.0231,
-            "user": 0.02297,
+            "wall": 0.063126,
+            "user": 0.061238,
+            "sys": 0.0,
+            "ok_batches": 0
+          },
+          {
+            "wall": 0.0612,
+            "user": 0.061026,
             "sys": 0.0,
             "ok_batches": 0
           }
         ],
         "m5": [
           {
-            "wall": 0.03024,
-            "user": 0.030206,
+            "wall": 0.093667,
+            "user": 0.091654,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.030743,
-            "user": 0.030651,
+            "wall": 0.098801,
+            "user": 0.095262,
+            "sys": 4.9e-05,
+            "ok_batches": 0
+          },
+          {
+            "wall": 0.090295,
+            "user": 0.089806,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.033043,
-            "user": 0.032411,
+            "wall": 0.092013,
+            "user": 0.09122,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.038032,
-            "user": 0.037627,
-            "sys": 0.0,
-            "ok_batches": 0
-          },
-          {
-            "wall": 0.036439,
-            "user": 0.035746,
+            "wall": 0.093671,
+            "user": 0.092118,
             "sys": 0.0,
             "ok_batches": 0
           }
         ],
-        "stock_user_med": 0.023082,
-        "m5_user_med": 0.034078,
-        "delta_user_pct": 47.64
+        "stock_user_med": 0.061204,
+        "m5_user_med": 0.091669,
+        "delta_user_pct": 49.78
       }
     },
     "s30_200": {
@@ -770,632 +787,648 @@
         "kind": "pruned",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 2,
         "total_batches": 4,
         "fallback_batches": 2,
+        "pruned_total": 2,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.027458,
-            "user": 0.027232,
-            "sys": 0.0,
-            "ok_batches": 2
+            "wall": 0.051282,
+            "user": 0.048578,
+            "sys": 0.000117,
+            "ok_batches": 4
           },
           {
-            "wall": 0.02322,
-            "user": 0.023031,
+            "wall": 0.045361,
+            "user": 0.045267,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.022424,
-            "user": 0.02237,
+            "wall": 0.056277,
+            "user": 0.047514,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.023225,
-            "user": 0.023026,
+            "wall": 0.049319,
+            "user": 0.047965,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.022964,
-            "user": 0.022863,
+            "wall": 0.045296,
+            "user": 0.044906,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.012334,
-            "user": 0.012282,
+            "wall": 0.044389,
+            "user": 0.044313,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.012044,
-            "user": 0.01201,
+            "wall": 0.044396,
+            "user": 0.044359,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.01217,
-            "user": 0.012119,
+            "wall": 0.044725,
+            "user": 0.044652,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.012389,
-            "user": 0.012314,
+            "wall": 0.044551,
+            "user": 0.044515,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           },
           {
-            "wall": 0.012649,
-            "user": 0.012443,
+            "wall": 0.04462,
+            "user": 0.044597,
             "sys": 0.0,
-            "ok_batches": 2
+            "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.022944,
-        "m5_user_med": 0.012216,
-        "delta_user_pct": -46.76
+        "stock_user_med": 0.046391,
+        "m5_user_med": 0.044556,
+        "delta_user_pct": -3.95
       },
       "pruned_5pct": {
         "cmd": "fallback",
         "kind": "pruned",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 10,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 10,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.007642,
-            "user": 0.00683,
-            "sys": 0.000776,
-            "ok_batches": 0
+            "wall": 0.047127,
+            "user": 0.046859,
+            "sys": 0.000279,
+            "ok_batches": 4
           },
           {
-            "wall": 0.006232,
-            "user": 0.006192,
+            "wall": 0.045415,
+            "user": 0.045359,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.006187,
-            "user": 0.006171,
+            "wall": 0.045206,
+            "user": 0.045121,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.00602,
-            "user": 0.006029,
+            "wall": 0.044645,
+            "user": 0.044523,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.00607,
-            "user": 0.006059,
+            "wall": 0.046189,
+            "user": 0.046069,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.008849,
-            "user": 0.00886,
+            "wall": 0.065922,
+            "user": 0.065319,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.009378,
-            "user": 0.009123,
+            "wall": 0.054348,
+            "user": 0.053999,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.008714,
-            "user": 0.008703,
+            "wall": 0.051057,
+            "user": 0.051039,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.00871,
-            "user": 0.008674,
+            "wall": 0.051185,
+            "user": 0.050884,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           },
           {
-            "wall": 0.008659,
-            "user": 0.008632,
+            "wall": 0.050885,
+            "user": 0.050851,
             "sys": 0.0,
-            "ok_batches": 0
+            "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.006115,
-        "m5_user_med": 0.008689,
-        "delta_user_pct": 42.09
+        "stock_user_med": 0.04524,
+        "m5_user_med": 0.050961,
+        "delta_user_pct": 12.65
       },
       "dup_key_1pct": {
         "cmd": "fallback",
         "kind": "dup_key",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 2,
         "total_batches": 4,
         "fallback_batches": 2,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.048234,
-            "user": 0.039821,
-            "sys": 0.00799,
+            "wall": 0.047279,
+            "user": 0.046988,
+            "sys": 4.5e-05,
             "ok_batches": 4
           },
           {
-            "wall": 0.054695,
-            "user": 0.053763,
+            "wall": 0.047287,
+            "user": 0.046412,
+            "sys": 2.7e-05,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.046066,
+            "user": 0.045935,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.053693,
-            "user": 0.053257,
-            "sys": 5e-06,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.043922,
-            "user": 0.043826,
+            "wall": 0.045187,
+            "user": 0.045056,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.044324,
-            "user": 0.044231,
-            "sys": 1.6e-05,
+            "wall": 0.044976,
+            "user": 0.04485,
+            "sys": 0.0,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.03643,
-            "user": 0.035515,
-            "sys": 1.9e-05,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.033696,
-            "user": 0.033587,
+            "wall": 0.045648,
+            "user": 0.044872,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.034945,
-            "user": 0.034486,
+            "wall": 0.045436,
+            "user": 0.044716,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.035522,
-            "user": 0.035308,
-            "sys": 2e-06,
+            "wall": 0.046753,
+            "user": 0.0463,
+            "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.035414,
-            "user": 0.034866,
+            "wall": 0.044938,
+            "user": 0.044862,
+            "sys": 0.0,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.044959,
+            "user": 0.044864,
             "sys": 0.0,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.048744,
-        "m5_user_med": 0.034676,
-        "delta_user_pct": -28.86
+        "stock_user_med": 0.045495,
+        "m5_user_med": 0.044863,
+        "delta_user_pct": -1.39
       },
       "dup_key_5pct": {
         "cmd": "fallback",
         "kind": "dup_key",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 10,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.084114,
-            "user": 0.047765,
-            "sys": 0.035886,
+            "wall": 0.098613,
+            "user": 0.042807,
+            "sys": 0.055651,
             "ok_batches": 4
           },
           {
-            "wall": 0.043942,
-            "user": 0.04392,
+            "wall": 0.045122,
+            "user": 0.044674,
+            "sys": 0.00029,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.046326,
+            "user": 0.045672,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.043262,
-            "user": 0.042632,
-            "sys": 0.000594,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.04528,
-            "user": 0.04463,
+            "wall": 0.051435,
+            "user": 0.048314,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.057618,
-            "user": 0.045592,
-            "sys": 0.011307,
+            "wall": 0.049333,
+            "user": 0.049052,
+            "sys": 0.0,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.047397,
-            "user": 0.047384,
+            "wall": 0.052629,
+            "user": 0.052219,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.046888,
-            "user": 0.046891,
+            "wall": 0.051237,
+            "user": 0.051053,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.046694,
-            "user": 0.04658,
-            "sys": 4e-05,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.046633,
-            "user": 0.046582,
+            "wall": 0.050659,
+            "user": 0.050594,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.04703,
-            "user": 0.046702,
+            "wall": 0.050699,
+            "user": 0.0505,
+            "sys": 0.0,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.051056,
+            "user": 0.050628,
             "sys": 0.0,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.044275,
-        "m5_user_med": 0.046642,
-        "delta_user_pct": 5.35
+        "stock_user_med": 0.046993,
+        "m5_user_med": 0.050611,
+        "delta_user_pct": 7.7
       },
       "malformed_1pct": {
         "cmd": "fallback",
         "kind": "malformed",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 2,
         "total_batches": 4,
         "fallback_batches": 2,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.045846,
-            "user": 0.045571,
-            "sys": 0.000231,
+            "wall": 0.098761,
+            "user": 0.045754,
+            "sys": 0.052769,
             "ok_batches": 4
           },
           {
-            "wall": 0.047386,
-            "user": 0.045964,
+            "wall": 0.044168,
+            "user": 0.044008,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.043887,
-            "user": 0.043833,
-            "sys": 1e-05,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.043512,
-            "user": 0.043507,
+            "wall": 0.04471,
+            "user": 0.044359,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.043447,
-            "user": 0.043399,
+            "wall": 0.044989,
+            "user": 0.044917,
+            "sys": 0.0,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.044407,
+            "user": 0.044335,
             "sys": 0.0,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.033307,
-            "user": 0.033214,
-            "sys": 4.4e-05,
+            "wall": 0.045409,
+            "user": 0.045306,
+            "sys": 2.1e-05,
             "ok_batches": 4
           },
           {
-            "wall": 0.036962,
-            "user": 0.03673,
-            "sys": 3.3e-05,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.034613,
-            "user": 0.033808,
+            "wall": 0.044828,
+            "user": 0.04478,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.033543,
-            "user": 0.033474,
-            "sys": 8e-06,
+            "wall": 0.044975,
+            "user": 0.044832,
+            "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.033988,
-            "user": 0.033929,
+            "wall": 0.045062,
+            "user": 0.044645,
+            "sys": 0.0,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.044688,
+            "user": 0.044603,
             "sys": 0.0,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.04367,
-        "m5_user_med": 0.033868,
-        "delta_user_pct": -22.44
+        "stock_user_med": 0.044347,
+        "m5_user_med": 0.044713,
+        "delta_user_pct": 0.82
       },
       "malformed_5pct": {
         "cmd": "fallback",
         "kind": "malformed",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 10,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.04579,
-            "user": 0.045234,
-            "sys": 0.000138,
+            "wall": 0.093159,
+            "user": 0.045257,
+            "sys": 0.040806,
             "ok_batches": 4
           },
           {
-            "wall": 0.046525,
-            "user": 0.044215,
-            "sys": 0.000128,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.043703,
-            "user": 0.043412,
+            "wall": 0.068263,
+            "user": 0.046643,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.043147,
-            "user": 0.042865,
+            "wall": 0.052289,
+            "user": 0.046482,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.042645,
-            "user": 0.042572,
+            "wall": 0.047667,
+            "user": 0.045692,
+            "sys": 0.0,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.045261,
+            "user": 0.044519,
             "sys": 0.0,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.045632,
-            "user": 0.041793,
-            "sys": 0.003865,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.045804,
-            "user": 0.04569,
-            "sys": 5.6e-05,
-            "ok_batches": 4
-          },
-          {
-            "wall": 0.045836,
-            "user": 0.045774,
+            "wall": 0.052245,
+            "user": 0.05111,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.045321,
-            "user": 0.045339,
+            "wall": 0.050872,
+            "user": 0.050467,
             "sys": 0.0,
             "ok_batches": 4
           },
           {
-            "wall": 0.04554,
-            "user": 0.045528,
+            "wall": 0.050984,
+            "user": 0.050935,
             "sys": 0.0,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.049635,
+            "user": 0.049518,
+            "sys": 0.0,
+            "ok_batches": 4
+          },
+          {
+            "wall": 0.049662,
+            "user": 0.046261,
+            "sys": 0.003431,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.043138,
-        "m5_user_med": 0.045609,
-        "delta_user_pct": 5.73
+        "stock_user_med": 0.046087,
+        "m5_user_med": 0.049992,
+        "delta_user_pct": 8.47
       },
       "misfit_1pct": {
         "cmd": "fallback",
         "kind": "misfit",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 2,
         "total_batches": 4,
         "fallback_batches": 2,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.024032,
-            "user": 0.024069,
+            "wall": 0.04944,
+            "user": 0.04387,
+            "sys": 0.00417,
+            "ok_batches": 2
+          },
+          {
+            "wall": 0.044879,
+            "user": 0.044807,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.027327,
-            "user": 0.025424,
+            "wall": 0.045116,
+            "user": 0.045078,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.027263,
-            "user": 0.026617,
+            "wall": 0.044419,
+            "user": 0.044243,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.025026,
-            "user": 0.024891,
-            "sys": 0.0,
-            "ok_batches": 2
-          },
-          {
-            "wall": 0.022578,
-            "user": 0.022523,
+            "wall": 0.046355,
+            "user": 0.045734,
             "sys": 0.0,
             "ok_batches": 2
           }
         ],
         "m5": [
           {
-            "wall": 0.012363,
-            "user": 0.012249,
+            "wall": 0.046016,
+            "user": 0.045278,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.011878,
-            "user": 0.011871,
+            "wall": 0.045277,
+            "user": 0.045059,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.011938,
-            "user": 0.01193,
+            "wall": 0.043893,
+            "user": 0.043836,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.012505,
-            "user": 0.012415,
+            "wall": 0.044868,
+            "user": 0.044753,
             "sys": 0.0,
             "ok_batches": 2
           },
           {
-            "wall": 0.015133,
-            "user": 0.010806,
-            "sys": 0.003787,
+            "wall": 0.045253,
+            "user": 0.044606,
+            "sys": 0.0,
             "ok_batches": 2
           }
         ],
-        "stock_user_med": 0.025157,
-        "m5_user_med": 0.0119,
-        "delta_user_pct": -52.7
+        "stock_user_med": 0.044942,
+        "m5_user_med": 0.044679,
+        "delta_user_pct": -0.59
       },
       "misfit_5pct": {
         "cmd": "fallback",
         "kind": "misfit",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 50,
         "rows": 200,
         "injected": 10,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.008339,
-            "user": 0.008167,
-            "sys": 6.5e-05,
+            "wall": 0.013942,
+            "user": 0.013662,
+            "sys": 0.000321,
             "ok_batches": 0
           },
           {
-            "wall": 0.006037,
-            "user": 0.006011,
+            "wall": 0.01423,
+            "user": 0.013346,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.006087,
-            "user": 0.00595,
+            "wall": 0.020136,
+            "user": 0.013164,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.006313,
-            "user": 0.006086,
+            "wall": 0.014386,
+            "user": 0.012334,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.005964,
-            "user": 0.005863,
+            "wall": 0.013135,
+            "user": 0.012377,
             "sys": 0.0,
             "ok_batches": 0
           }
         ],
         "m5": [
           {
-            "wall": 0.008813,
-            "user": 0.008688,
+            "wall": 0.019138,
+            "user": 0.018971,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.008923,
-            "user": 0.008794,
+            "wall": 0.01851,
+            "user": 0.018451,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.009114,
-            "user": 0.008913,
+            "wall": 0.018863,
+            "user": 0.018466,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.008681,
-            "user": 0.00867,
+            "wall": 0.018566,
+            "user": 0.018473,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.009448,
-            "user": 0.009082,
+            "wall": 0.018382,
+            "user": 0.018337,
             "sys": 0.0,
             "ok_batches": 0
           }
         ],
-        "stock_user_med": 0.00598,
-        "m5_user_med": 0.008854,
-        "delta_user_pct": 48.04
+        "stock_user_med": 0.012771,
+        "m5_user_med": 0.018458,
+        "delta_user_pct": 44.54
       }
     },
     "c0_full": {
@@ -1404,948 +1437,1215 @@
         "kind": "pruned",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 2500,
         "rows": 10000,
         "injected": 100,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 100,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.061662,
-            "user": 0.007757,
-            "sys": 0.052559,
-            "ok_batches": 0
+            "wall": 3.155267,
+            "user": 2.991239,
+            "sys": 0.119018,
+            "ok_batches": 4
           },
           {
-            "wall": 0.021769,
-            "user": 0.007821,
-            "sys": 0.013275,
-            "ok_batches": 0
+            "wall": 3.077342,
+            "user": 2.955583,
+            "sys": 0.112112,
+            "ok_batches": 4
           },
           {
-            "wall": 0.008523,
-            "user": 0.007603,
-            "sys": 0.000415,
-            "ok_batches": 0
+            "wall": 3.183386,
+            "user": 2.949896,
+            "sys": 0.213198,
+            "ok_batches": 4
           },
           {
-            "wall": 0.008607,
-            "user": 0.007435,
-            "sys": 0.000577,
-            "ok_batches": 0
+            "wall": 3.182765,
+            "user": 2.984297,
+            "sys": 0.119617,
+            "ok_batches": 4
           },
           {
-            "wall": 0.007631,
-            "user": 0.007238,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.160717,
+            "user": 2.977733,
+            "sys": 0.159508,
+            "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.009242,
-            "user": 0.007948,
-            "sys": 0.000519,
-            "ok_batches": 0
+            "wall": 3.210512,
+            "user": 3.07977,
+            "sys": 0.106926,
+            "ok_batches": 4
           },
           {
-            "wall": 0.007558,
-            "user": 0.007292,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 4.3282,
+            "user": 4.005778,
+            "sys": 0.308479,
+            "ok_batches": 4
           },
           {
-            "wall": 0.006965,
-            "user": 0.006947,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.442555,
+            "user": 3.310561,
+            "sys": 0.107128,
+            "ok_batches": 4
           },
           {
-            "wall": 0.008672,
-            "user": 0.007968,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.177481,
+            "user": 3.065031,
+            "sys": 0.102733,
+            "ok_batches": 4
           },
           {
-            "wall": 0.008375,
-            "user": 0.007453,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.251339,
+            "user": 3.051227,
+            "sys": 0.178393,
+            "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.007519,
-        "m5_user_med": 0.007373,
-        "delta_user_pct": -1.95
+        "stock_user_med": 2.966658,
+        "m5_user_med": 3.187796,
+        "delta_user_pct": 7.45
       },
       "pruned_5pct": {
         "cmd": "fallback",
         "kind": "pruned",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 2500,
         "rows": 10000,
         "injected": 500,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 500,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.009017,
-            "user": 0.004583,
-            "sys": 0.004422,
-            "ok_batches": 0
+            "wall": 3.118984,
+            "user": 2.946591,
+            "sys": 0.150996,
+            "ok_batches": 4
           },
           {
-            "wall": 0.007608,
-            "user": 0.003768,
-            "sys": 0.003731,
-            "ok_batches": 0
+            "wall": 3.078315,
+            "user": 2.964891,
+            "sys": 0.103754,
+            "ok_batches": 4
           },
           {
-            "wall": 0.006969,
-            "user": 0.006962,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.222043,
+            "user": 2.944859,
+            "sys": 0.268157,
+            "ok_batches": 4
           },
           {
-            "wall": 0.006821,
-            "user": 0.006802,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.065554,
+            "user": 2.955571,
+            "sys": 0.103257,
+            "ok_batches": 4
           },
           {
-            "wall": 0.006762,
-            "user": 0.006722,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.195445,
+            "user": 2.973629,
+            "sys": 0.208114,
+            "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 0.006956,
-            "user": 0.006946,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.226607,
+            "user": 3.081086,
+            "sys": 0.083385,
+            "ok_batches": 4
           },
           {
-            "wall": 0.006797,
-            "user": 0.00679,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.17427,
+            "user": 3.024011,
+            "sys": 0.117932,
+            "ok_batches": 4
           },
           {
-            "wall": 0.010887,
-            "user": 0.010749,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.224023,
+            "user": 3.039361,
+            "sys": 0.125307,
+            "ok_batches": 4
           },
           {
-            "wall": 0.007659,
-            "user": 0.007634,
-            "sys": 0.0,
-            "ok_batches": 0
+            "wall": 3.37131,
+            "user": 2.965602,
+            "sys": 0.380119,
+            "ok_batches": 4
           },
           {
-            "wall": 0.007572,
-            "user": 0.007396,
-            "sys": 0.000105,
-            "ok_batches": 0
+            "wall": 3.171857,
+            "user": 2.956808,
+            "sys": 0.183395,
+            "ok_batches": 4
           }
         ],
-        "stock_user_med": 0.006762,
-        "m5_user_med": 0.007515,
-        "delta_user_pct": 11.14
+        "stock_user_med": 2.960231,
+        "m5_user_med": 2.994807,
+        "delta_user_pct": 1.17
       },
       "dup_key_1pct": {
         "cmd": "fallback",
         "kind": "dup_key",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 2500,
         "rows": 10000,
         "injected": 100,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 3.162658,
-            "user": 2.95917,
-            "sys": 0.162256,
+            "wall": 3.159426,
+            "user": 2.96318,
+            "sys": 0.141137,
             "ok_batches": 4
           },
           {
-            "wall": 3.307551,
-            "user": 2.920984,
-            "sys": 0.360853,
+            "wall": 3.217324,
+            "user": 2.95233,
+            "sys": 0.235407,
             "ok_batches": 4
           },
           {
-            "wall": 3.131562,
-            "user": 2.952745,
-            "sys": 0.141948,
+            "wall": 3.210164,
+            "user": 2.927625,
+            "sys": 0.267052,
             "ok_batches": 4
           },
           {
-            "wall": 3.279913,
-            "user": 2.994976,
-            "sys": 0.245428,
+            "wall": 3.220911,
+            "user": 2.939738,
+            "sys": 0.258647,
             "ok_batches": 4
           },
           {
-            "wall": 3.104149,
-            "user": 2.925122,
-            "sys": 0.143402,
+            "wall": 3.107855,
+            "user": 2.939892,
+            "sys": 0.155425,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 3.294525,
-            "user": 2.890951,
-            "sys": 0.391924,
+            "wall": 3.248547,
+            "user": 3.051212,
+            "sys": 0.187966,
             "ok_batches": 4
           },
           {
-            "wall": 3.124746,
-            "user": 2.927689,
-            "sys": 0.129769,
+            "wall": 3.365903,
+            "user": 3.038425,
+            "sys": 0.318893,
             "ok_batches": 4
           },
           {
-            "wall": 3.087877,
-            "user": 2.916137,
-            "sys": 0.162708,
+            "wall": 3.177769,
+            "user": 3.024631,
+            "sys": 0.131927,
             "ok_batches": 4
           },
           {
-            "wall": 3.062658,
-            "user": 2.886416,
-            "sys": 0.158926,
+            "wall": 3.23758,
+            "user": 3.085529,
+            "sys": 0.135857,
             "ok_batches": 4
           },
           {
-            "wall": 3.063055,
-            "user": 2.899645,
-            "sys": 0.135625,
+            "wall": 3.262958,
+            "user": 3.088361,
+            "sys": 0.138726,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 2.938934,
-        "m5_user_med": 2.907891,
-        "delta_user_pct": -1.06
+        "stock_user_med": 2.939815,
+        "m5_user_med": 3.061977,
+        "delta_user_pct": 4.16
       },
       "dup_key_5pct": {
         "cmd": "fallback",
         "kind": "dup_key",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 2500,
         "rows": 10000,
         "injected": 500,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 3.092497,
-            "user": 2.895801,
-            "sys": 0.155008,
+            "wall": 3.156687,
+            "user": 2.985268,
+            "sys": 0.139992,
             "ok_batches": 4
           },
           {
-            "wall": 3.126149,
-            "user": 2.916484,
-            "sys": 0.203533,
+            "wall": 3.0963,
+            "user": 2.989194,
+            "sys": 0.099925,
             "ok_batches": 4
           },
           {
-            "wall": 3.237633,
-            "user": 2.992401,
-            "sys": 0.20612,
+            "wall": 3.158852,
+            "user": 2.98735,
+            "sys": 0.151736,
             "ok_batches": 4
           },
           {
-            "wall": 3.131836,
-            "user": 2.92698,
-            "sys": 0.183234,
+            "wall": 3.248501,
+            "user": 3.05933,
+            "sys": 0.130188,
             "ok_batches": 4
           },
           {
-            "wall": 3.077725,
-            "user": 2.954569,
-            "sys": 0.08693,
+            "wall": 3.37201,
+            "user": 3.141213,
+            "sys": 0.210082,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 3.246272,
-            "user": 2.913247,
-            "sys": 0.301785,
+            "wall": 3.20784,
+            "user": 3.057233,
+            "sys": 0.119663,
             "ok_batches": 4
           },
           {
-            "wall": 3.080175,
-            "user": 2.913415,
-            "sys": 0.151903,
+            "wall": 3.258115,
+            "user": 2.963635,
+            "sys": 0.26293,
             "ok_batches": 4
           },
           {
-            "wall": 3.053698,
-            "user": 2.92047,
-            "sys": 0.11492,
+            "wall": 3.196006,
+            "user": 3.016848,
+            "sys": 0.147477,
             "ok_batches": 4
           },
           {
-            "wall": 3.031954,
-            "user": 2.922382,
-            "sys": 0.099621,
+            "wall": 3.146052,
+            "user": 3.009806,
+            "sys": 0.130686,
             "ok_batches": 4
           },
           {
-            "wall": 3.063581,
-            "user": 2.938648,
-            "sys": 0.083599,
+            "wall": 3.391814,
+            "user": 2.992473,
+            "sys": 0.383157,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 2.940774,
-        "m5_user_med": 2.921426,
-        "delta_user_pct": -0.66
+        "stock_user_med": 3.024262,
+        "m5_user_med": 3.001139,
+        "delta_user_pct": -0.76
       },
       "malformed_1pct": {
         "cmd": "fallback",
         "kind": "malformed",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 2500,
         "rows": 10000,
         "injected": 100,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 3.093021,
-            "user": 2.940516,
-            "sys": 0.092729,
+            "wall": 3.157277,
+            "user": 3.00864,
+            "sys": 0.078829,
             "ok_batches": 4
           },
           {
-            "wall": 3.265532,
-            "user": 2.893856,
-            "sys": 0.327783,
+            "wall": 3.257384,
+            "user": 2.997466,
+            "sys": 0.202959,
             "ok_batches": 4
           },
           {
-            "wall": 3.326815,
-            "user": 2.871384,
-            "sys": 0.445577,
+            "wall": 3.217671,
+            "user": 2.967124,
+            "sys": 0.214087,
             "ok_batches": 4
           },
           {
-            "wall": 3.038835,
-            "user": 2.91565,
-            "sys": 0.120348,
+            "wall": 3.440771,
+            "user": 3.002083,
+            "sys": 0.28425,
             "ok_batches": 4
           },
           {
-            "wall": 3.050164,
-            "user": 2.88718,
-            "sys": 0.147673,
+            "wall": 3.068077,
+            "user": 2.952045,
+            "sys": 0.099888,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 3.277907,
-            "user": 2.932872,
-            "sys": 0.31781,
+            "wall": 3.157939,
+            "user": 3.020115,
+            "sys": 0.132004,
             "ok_batches": 4
           },
           {
-            "wall": 3.079406,
-            "user": 2.925679,
-            "sys": 0.128925,
+            "wall": 3.312512,
+            "user": 2.981662,
+            "sys": 0.327308,
             "ok_batches": 4
           },
           {
-            "wall": 3.19784,
-            "user": 2.878964,
-            "sys": 0.298241,
+            "wall": 3.318989,
+            "user": 3.055773,
+            "sys": 0.260091,
             "ok_batches": 4
           },
           {
-            "wall": 3.069611,
-            "user": 2.930298,
-            "sys": 0.111783,
+            "wall": 3.263635,
+            "user": 3.098487,
+            "sys": 0.114865,
             "ok_batches": 4
           },
           {
-            "wall": 3.207825,
-            "user": 2.919017,
-            "sys": 0.267641,
+            "wall": 3.391193,
+            "user": 3.075717,
+            "sys": 0.256507,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 2.890518,
-        "m5_user_med": 2.922348,
-        "delta_user_pct": 1.1
+        "stock_user_med": 2.982295,
+        "m5_user_med": 3.065745,
+        "delta_user_pct": 2.8
       },
       "malformed_5pct": {
         "cmd": "fallback",
         "kind": "malformed",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 2500,
         "rows": 10000,
         "injected": 500,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 2.954486,
-            "user": 2.80359,
-            "sys": 0.113073,
+            "wall": 2.981153,
+            "user": 2.869478,
+            "sys": 0.098376,
             "ok_batches": 4
           },
           {
-            "wall": 3.061194,
-            "user": 2.840634,
-            "sys": 0.124332,
+            "wall": 3.017457,
+            "user": 2.840516,
+            "sys": 0.136899,
             "ok_batches": 4
           },
           {
-            "wall": 2.992658,
-            "user": 2.78528,
-            "sys": 0.166431,
+            "wall": 2.987777,
+            "user": 2.842319,
+            "sys": 0.111192,
             "ok_batches": 4
           },
           {
-            "wall": 3.051946,
-            "user": 2.872612,
-            "sys": 0.112082,
+            "wall": 2.98671,
+            "user": 2.855665,
+            "sys": 0.094238,
             "ok_batches": 4
           },
           {
-            "wall": 3.033344,
-            "user": 2.804052,
-            "sys": 0.197996,
+            "wall": 3.186011,
+            "user": 2.925724,
+            "sys": 0.159001,
             "ok_batches": 4
           }
         ],
         "m5": [
           {
-            "wall": 2.942518,
-            "user": 2.794736,
-            "sys": 0.132118,
+            "wall": 3.32017,
+            "user": 3.024281,
+            "sys": 0.273638,
             "ok_batches": 4
           },
           {
-            "wall": 2.986418,
-            "user": 2.770925,
-            "sys": 0.211676,
+            "wall": 3.356852,
+            "user": 3.05935,
+            "sys": 0.226085,
             "ok_batches": 4
           },
           {
-            "wall": 2.95818,
-            "user": 2.843901,
-            "sys": 0.104005,
+            "wall": 3.190866,
+            "user": 2.997546,
+            "sys": 0.157064,
             "ok_batches": 4
           },
           {
-            "wall": 2.958168,
-            "user": 2.847399,
-            "sys": 0.095111,
+            "wall": 3.190579,
+            "user": 3.061921,
+            "sys": 0.086672,
             "ok_batches": 4
           },
           {
-            "wall": 2.946888,
-            "user": 2.802764,
-            "sys": 0.127578,
+            "wall": 3.080252,
+            "user": 2.907263,
+            "sys": 0.117086,
             "ok_batches": 4
           }
         ],
-        "stock_user_med": 2.822343,
-        "m5_user_med": 2.823332,
-        "delta_user_pct": 0.04
+        "stock_user_med": 2.848992,
+        "m5_user_med": 3.028448,
+        "delta_user_pct": 6.3
       },
       "misfit_1pct": {
         "cmd": "fallback",
         "kind": "misfit",
         "rate": 0.01,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 2500,
         "rows": 10000,
         "injected": 100,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.008807,
-            "user": 0.006449,
-            "sys": 0.002417,
+            "wall": 0.395421,
+            "user": 0.208136,
+            "sys": 0.17872,
             "ok_batches": 0
           },
           {
-            "wall": 0.007155,
-            "user": 0.001558,
-            "sys": 0.005591,
-            "ok_batches": 0
-          },
-          {
-            "wall": 0.006765,
-            "user": 0.006724,
+            "wall": 0.22603,
+            "user": 0.221295,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.006821,
-            "user": 0.006787,
+            "wall": 0.227943,
+            "user": 0.224033,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.006624,
-            "user": 0.006556,
+            "wall": 0.223031,
+            "user": 0.220233,
             "sys": 8e-05,
+            "ok_batches": 0
+          },
+          {
+            "wall": 0.221026,
+            "user": 0.220133,
+            "sys": 0.000205,
             "ok_batches": 0
           }
         ],
         "m5": [
           {
-            "wall": 0.006868,
-            "user": 0.005391,
-            "sys": 0.00137,
+            "wall": 0.341279,
+            "user": 0.338724,
+            "sys": 0.000199,
             "ok_batches": 0
           },
           {
-            "wall": 0.006962,
-            "user": 0.006947,
+            "wall": 0.332964,
+            "user": 0.33176,
+            "sys": 0.000106,
+            "ok_batches": 0
+          },
+          {
+            "wall": 0.33078,
+            "user": 0.330488,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.007249,
-            "user": 0.007198,
+            "wall": 0.330812,
+            "user": 0.330558,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.007032,
-            "user": 0.006415,
-            "sys": 0.000502,
-            "ok_batches": 0
-          },
-          {
-            "wall": 0.007296,
-            "user": 0.005691,
-            "sys": 0.001588,
+            "wall": 0.331504,
+            "user": 0.331071,
+            "sys": 0.0,
             "ok_batches": 0
           }
         ],
-        "stock_user_med": 0.00664,
-        "m5_user_med": 0.006681,
-        "delta_user_pct": 0.62
+        "stock_user_med": 0.220764,
+        "m5_user_med": 0.330815,
+        "delta_user_pct": 49.85
       },
       "misfit_5pct": {
         "cmd": "fallback",
         "kind": "misfit",
         "rate": 0.05,
         "batch_mode": false,
+        "pos": "last",
         "batch_rows": 2500,
         "rows": 10000,
         "injected": 500,
         "total_batches": 4,
         "fallback_batches": 4,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 0.051732,
-            "user": 0.006491,
-            "sys": 0.043519,
+            "wall": 0.053155,
+            "user": 0.05277,
+            "sys": 0.000363,
             "ok_batches": 0
           },
           {
-            "wall": 0.020374,
-            "user": 0.005559,
-            "sys": 0.014544,
-            "ok_batches": 0
-          },
-          {
-            "wall": 0.007865,
-            "user": 0.007546,
+            "wall": 0.051991,
+            "user": 0.051196,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.007105,
-            "user": 0.006027,
-            "sys": 0.000989,
+            "wall": 0.054287,
+            "user": 0.052905,
+            "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.006788,
-            "user": 0.006786,
+            "wall": 0.053518,
+            "user": 0.051703,
+            "sys": 0.0,
+            "ok_batches": 0
+          },
+          {
+            "wall": 0.05154,
+            "user": 0.051081,
             "sys": 0.0,
             "ok_batches": 0
           }
         ],
         "m5": [
           {
-            "wall": 0.007712,
-            "user": 0.007385,
+            "wall": 0.073081,
+            "user": 0.072894,
+            "sys": 7.8e-05,
+            "ok_batches": 0
+          },
+          {
+            "wall": 0.075952,
+            "user": 0.075165,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.007527,
-            "user": 0.00732,
+            "wall": 0.074045,
+            "user": 0.073998,
             "sys": 0.0,
             "ok_batches": 0
           },
           {
-            "wall": 0.006903,
-            "user": 0.006915,
-            "sys": 0.0,
+            "wall": 0.074585,
+            "user": 0.074242,
+            "sys": 0.00011,
             "ok_batches": 0
           },
           {
-            "wall": 0.006747,
-            "user": 0.006717,
-            "sys": 0.0,
-            "ok_batches": 0
-          },
-          {
-            "wall": 0.006788,
-            "user": 0.006795,
+            "wall": 0.074015,
+            "user": 0.073992,
             "sys": 0.0,
             "ok_batches": 0
           }
         ],
-        "stock_user_med": 0.006407,
-        "m5_user_med": 0.006855,
-        "delta_user_pct": 7.0
+        "stock_user_med": 0.051449,
+        "m5_user_med": 0.07412,
+        "delta_user_pct": 44.06
       },
-      "pruned_1of16_batches": {
+      "pruned_1of16_last": {
         "cmd": "fallback",
         "kind": "pruned",
         "rate": 0.0625,
         "batch_mode": true,
+        "pos": "last",
         "batch_rows": 625,
         "rows": 10000,
         "injected": 1,
         "total_batches": 16,
         "fallback_batches": 1,
+        "pruned_total": 1,
         "exact_match": true,
         "stock": [
           {
-            "wall": 2.779772,
-            "user": 2.575282,
-            "sys": 0.162094,
-            "ok_batches": 15
+            "wall": 3.080261,
+            "user": 3.022241,
+            "sys": 0.028188,
+            "ok_batches": 16
           },
           {
-            "wall": 2.5981,
-            "user": 2.583025,
-            "sys": 0.0,
-            "ok_batches": 15
+            "wall": 4.934603,
+            "user": 4.79903,
+            "sys": 0.035773,
+            "ok_batches": 16
           },
           {
-            "wall": 2.591614,
-            "user": 2.578367,
-            "sys": 0.003822,
-            "ok_batches": 15
+            "wall": 3.155222,
+            "user": 3.087438,
+            "sys": 0.003957,
+            "ok_batches": 16
           },
           {
-            "wall": 2.560466,
-            "user": 2.546068,
-            "sys": 0.008156,
-            "ok_batches": 15
+            "wall": 2.98614,
+            "user": 2.963921,
+            "sys": 0.012371,
+            "ok_batches": 16
           },
           {
-            "wall": 2.593427,
-            "user": 2.580545,
-            "sys": 0.000235,
-            "ok_batches": 15
+            "wall": 3.018586,
+            "user": 2.978504,
+            "sys": 0.031771,
+            "ok_batches": 16
           }
         ],
         "m5": [
           {
-            "wall": 1.496493,
-            "user": 1.492331,
-            "sys": 7.3e-05,
-            "ok_batches": 15
+            "wall": 2.114055,
+            "user": 2.045855,
+            "sys": 0.064232,
+            "ok_batches": 16
           },
           {
-            "wall": 1.526782,
-            "user": 1.511753,
-            "sys": 0.0,
-            "ok_batches": 15
+            "wall": 2.13268,
+            "user": 2.114137,
+            "sys": 0.011675,
+            "ok_batches": 16
           },
           {
-            "wall": 1.520526,
-            "user": 1.505467,
-            "sys": 0.0,
-            "ok_batches": 15
+            "wall": 2.100439,
+            "user": 2.061533,
+            "sys": 0.003902,
+            "ok_batches": 16
           },
           {
-            "wall": 1.527098,
-            "user": 1.511386,
-            "sys": 0.0,
-            "ok_batches": 15
+            "wall": 2.087307,
+            "user": 2.060136,
+            "sys": 0.011954,
+            "ok_batches": 16
           },
           {
-            "wall": 1.547478,
-            "user": 1.525565,
-            "sys": 0.0,
-            "ok_batches": 15
+            "wall": 2.15798,
+            "user": 2.052866,
+            "sys": 0.065235,
+            "ok_batches": 16
           }
         ],
-        "stock_user_med": 2.579456,
-        "m5_user_med": 1.511569,
-        "delta_user_pct": -41.4
+        "stock_user_med": 3.032971,
+        "m5_user_med": 2.060834,
+        "delta_user_pct": -32.05
       },
-      "pruned_2of16_batches": {
+      "pruned_2of16_last": {
         "cmd": "fallback",
         "kind": "pruned",
         "rate": 0.125,
         "batch_mode": true,
+        "pos": "last",
         "batch_rows": 625,
         "rows": 10000,
         "injected": 2,
         "total_batches": 16,
         "fallback_batches": 2,
+        "pruned_total": 2,
         "exact_match": true,
         "stock": [
           {
-            "wall": 2.541244,
-            "user": 2.424688,
-            "sys": 0.091833,
-            "ok_batches": 14
+            "wall": 3.146066,
+            "user": 3.060858,
+            "sys": 0.02847,
+            "ok_batches": 16
           },
           {
-            "wall": 2.429788,
-            "user": 2.417383,
-            "sys": 0.0,
-            "ok_batches": 14
+            "wall": 3.006972,
+            "user": 2.969771,
+            "sys": 0.023833,
+            "ok_batches": 16
           },
           {
-            "wall": 2.442746,
-            "user": 2.412522,
-            "sys": 0.0,
-            "ok_batches": 14
+            "wall": 3.065318,
+            "user": 2.983321,
+            "sys": 0.07216,
+            "ok_batches": 16
           },
           {
-            "wall": 2.429184,
-            "user": 2.411523,
-            "sys": 0.0,
-            "ok_batches": 14
+            "wall": 2.99713,
+            "user": 2.974045,
+            "sys": 0.016136,
+            "ok_batches": 16
           },
           {
-            "wall": 2.47099,
-            "user": 2.435831,
-            "sys": 0.0,
-            "ok_batches": 14
+            "wall": 3.058971,
+            "user": 3.012366,
+            "sys": 0.015873,
+            "ok_batches": 16
           }
         ],
         "m5": [
           {
-            "wall": 1.414381,
-            "user": 1.400842,
-            "sys": 0.0,
-            "ok_batches": 14
+            "wall": 2.260052,
+            "user": 2.229661,
+            "sys": 0.015928,
+            "ok_batches": 16
           },
           {
-            "wall": 1.424404,
-            "user": 1.403622,
-            "sys": 0.0,
-            "ok_batches": 14
+            "wall": 2.2565,
+            "user": 2.222703,
+            "sys": 0.018751,
+            "ok_batches": 16
           },
           {
-            "wall": 1.379588,
-            "user": 1.37672,
-            "sys": 0.0,
-            "ok_batches": 14
+            "wall": 2.330712,
+            "user": 2.275723,
+            "sys": 0.011912,
+            "ok_batches": 16
           },
           {
-            "wall": 1.37927,
-            "user": 1.377963,
-            "sys": 0.0,
-            "ok_batches": 14
+            "wall": 2.462664,
+            "user": 2.231227,
+            "sys": 0.219221,
+            "ok_batches": 16
           },
           {
-            "wall": 1.392304,
-            "user": 1.391082,
-            "sys": 0.0,
-            "ok_batches": 14
+            "wall": 2.441299,
+            "user": 2.229255,
+            "sys": 0.179024,
+            "ok_batches": 16
           }
         ],
-        "stock_user_med": 2.414953,
-        "m5_user_med": 1.384523,
-        "delta_user_pct": -42.67
+        "stock_user_med": 2.978683,
+        "m5_user_med": 2.230241,
+        "delta_user_pct": -25.13
       },
-      "dup_key_1of16_batches": {
+      "dup_key_1of16_last": {
         "cmd": "fallback",
         "kind": "dup_key",
         "rate": 0.0625,
         "batch_mode": true,
+        "pos": "last",
         "batch_rows": 625,
         "rows": 10000,
         "injected": 1,
         "total_batches": 16,
         "fallback_batches": 1,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 2.949566,
-            "user": 2.904705,
-            "sys": 0.015969,
+            "wall": 3.024142,
+            "user": 2.979384,
+            "sys": 0.015835,
             "ok_batches": 16
           },
           {
-            "wall": 3.024568,
-            "user": 2.930129,
-            "sys": 0.035968,
+            "wall": 3.069104,
+            "user": 2.992521,
+            "sys": 0.027256,
             "ok_batches": 16
           },
           {
-            "wall": 3.040029,
-            "user": 2.939772,
-            "sys": 0.082974,
+            "wall": 3.062459,
+            "user": 2.984156,
+            "sys": 0.067494,
             "ok_batches": 16
           },
           {
-            "wall": 2.92809,
-            "user": 2.911122,
-            "sys": 0.007983,
+            "wall": 3.093802,
+            "user": 2.931543,
+            "sys": 0.15588,
             "ok_batches": 16
           },
           {
-            "wall": 2.935035,
-            "user": 2.906628,
-            "sys": 0.012066,
+            "wall": 3.187975,
+            "user": 2.939174,
+            "sys": 0.203447,
             "ok_batches": 16
           }
         ],
         "m5": [
           {
-            "wall": 1.935758,
-            "user": 1.822503,
-            "sys": 0.099875,
+            "wall": 2.206905,
+            "user": 2.031836,
+            "sys": 0.148531,
             "ok_batches": 16
           },
           {
-            "wall": 1.872247,
-            "user": 1.852996,
-            "sys": 0.0,
+            "wall": 2.184636,
+            "user": 2.061676,
+            "sys": 0.105744,
             "ok_batches": 16
           },
           {
-            "wall": 1.864424,
-            "user": 1.836749,
-            "sys": 0.011676,
+            "wall": 2.289547,
+            "user": 2.134019,
+            "sys": 0.114488,
             "ok_batches": 16
           },
           {
-            "wall": 1.870988,
-            "user": 1.837883,
-            "sys": 0.015952,
+            "wall": 2.267478,
+            "user": 2.073208,
+            "sys": 0.173596,
             "ok_batches": 16
           },
           {
-            "wall": 1.975379,
-            "user": 1.907859,
-            "sys": 0.003894,
+            "wall": 2.370119,
+            "user": 2.12529,
+            "sys": 0.167545,
             "ok_batches": 16
           }
         ],
-        "stock_user_med": 2.920625,
-        "m5_user_med": 1.845439,
-        "delta_user_pct": -36.81
+        "stock_user_med": 2.961665,
+        "m5_user_med": 2.099249,
+        "delta_user_pct": -29.12
       },
-      "dup_key_2of16_batches": {
+      "dup_key_2of16_last": {
         "cmd": "fallback",
         "kind": "dup_key",
         "rate": 0.125,
         "batch_mode": true,
+        "pos": "last",
         "batch_rows": 625,
         "rows": 10000,
         "injected": 2,
         "total_batches": 16,
         "fallback_batches": 2,
+        "pruned_total": 0,
         "exact_match": true,
         "stock": [
           {
-            "wall": 2.975027,
-            "user": 2.902242,
-            "sys": 0.031745,
+            "wall": 3.187233,
+            "user": 3.135819,
+            "sys": 0.019721,
             "ok_batches": 16
           },
           {
-            "wall": 3.10429,
-            "user": 3.000617,
-            "sys": 0.007958,
+            "wall": 3.324162,
+            "user": 3.252377,
+            "sys": 0.030332,
             "ok_batches": 16
           },
           {
-            "wall": 3.018195,
-            "user": 2.968574,
-            "sys": 0.023753,
+            "wall": 3.330231,
+            "user": 3.142165,
+            "sys": 0.086064,
             "ok_batches": 16
           },
           {
-            "wall": 2.916432,
-            "user": 2.890426,
-            "sys": 0.004032,
+            "wall": 4.546767,
+            "user": 3.849698,
+            "sys": 0.161122,
             "ok_batches": 16
           },
           {
-            "wall": 2.913347,
-            "user": 2.883195,
-            "sys": 0.015974,
+            "wall": 4.533749,
+            "user": 4.188224,
+            "sys": 0.047529,
             "ok_batches": 16
           }
         ],
         "m5": [
           {
-            "wall": 1.856739,
-            "user": 1.83331,
-            "sys": 0.020021,
+            "wall": 4.144971,
+            "user": 3.836006,
+            "sys": 0.035111,
             "ok_batches": 16
           },
           {
-            "wall": 1.991131,
-            "user": 1.873145,
-            "sys": 0.115837,
+            "wall": 4.336874,
+            "user": 3.965327,
+            "sys": 0.03714,
             "ok_batches": 16
           },
           {
-            "wall": 1.962122,
-            "user": 1.863725,
-            "sys": 0.091773,
+            "wall": 2.489991,
+            "user": 2.312131,
+            "sys": 0.125088,
             "ok_batches": 16
           },
           {
-            "wall": 1.897796,
-            "user": 1.88213,
-            "sys": 0.008033,
+            "wall": 2.339378,
+            "user": 2.288,
+            "sys": 0.007777,
             "ok_batches": 16
           },
           {
-            "wall": 1.862699,
-            "user": 1.855103,
-            "sys": 0.003965,
+            "wall": 2.316823,
+            "user": 2.255034,
+            "sys": 0.027529,
             "ok_batches": 16
           }
         ],
-        "stock_user_med": 2.9295,
-        "m5_user_med": 1.868435,
-        "delta_user_pct": -36.22
+        "stock_user_med": 3.551038,
+        "m5_user_med": 2.300065,
+        "delta_user_pct": -35.23
+      },
+      "dup_key_all16_last": {
+        "cmd": "fallback",
+        "kind": "dup_key",
+        "rate": 1,
+        "batch_mode": true,
+        "pos": "last",
+        "batch_rows": 625,
+        "rows": 10000,
+        "injected": 16,
+        "total_batches": 16,
+        "fallback_batches": 16,
+        "pruned_total": 0,
+        "exact_match": true,
+        "stock": [
+          {
+            "wall": 3.092817,
+            "user": 3.016075,
+            "sys": 0.00767,
+            "ok_batches": 16
+          },
+          {
+            "wall": 3.128951,
+            "user": 3.050543,
+            "sys": 0.004005,
+            "ok_batches": 16
+          },
+          {
+            "wall": 3.042186,
+            "user": 2.976647,
+            "sys": 0.027719,
+            "ok_batches": 16
+          },
+          {
+            "wall": 2.997666,
+            "user": 2.97182,
+            "sys": 0.008048,
+            "ok_batches": 16
+          },
+          {
+            "wall": 3.102339,
+            "user": 3.030315,
+            "sys": 0.055933,
+            "ok_batches": 16
+          }
+        ],
+        "m5": [
+          {
+            "wall": 5.037088,
+            "user": 4.86331,
+            "sys": 0.103678,
+            "ok_batches": 16
+          },
+          {
+            "wall": 4.871527,
+            "user": 4.779126,
+            "sys": 0.019978,
+            "ok_batches": 16
+          },
+          {
+            "wall": 4.850645,
+            "user": 4.688598,
+            "sys": 0.103519,
+            "ok_batches": 16
+          },
+          {
+            "wall": 4.754727,
+            "user": 4.691842,
+            "sys": 0.012061,
+            "ok_batches": 16
+          },
+          {
+            "wall": 4.69605,
+            "user": 4.665921,
+            "sys": 0.011971,
+            "ok_batches": 16
+          }
+        ],
+        "stock_user_med": 3.003481,
+        "m5_user_med": 4.69022,
+        "delta_user_pct": 56.16
+      },
+      "pruned_1of16_first": {
+        "cmd": "fallback",
+        "kind": "pruned",
+        "rate": 0.0625,
+        "batch_mode": true,
+        "pos": "first",
+        "batch_rows": 625,
+        "rows": 10000,
+        "injected": 1,
+        "total_batches": 16,
+        "fallback_batches": 1,
+        "pruned_total": 1,
+        "exact_match": true,
+        "stock": [
+          {
+            "wall": 3.011848,
+            "user": 2.956674,
+            "sys": 0.03581,
+            "ok_batches": 16
+          },
+          {
+            "wall": 3.041103,
+            "user": 2.981355,
+            "sys": 0.012081,
+            "ok_batches": 16
+          },
+          {
+            "wall": 3.09011,
+            "user": 3.000128,
+            "sys": 0.016045,
+            "ok_batches": 16
+          },
+          {
+            "wall": 2.97895,
+            "user": 2.954442,
+            "sys": 0.007971,
+            "ok_batches": 16
+          },
+          {
+            "wall": 2.969059,
+            "user": 2.95422,
+            "sys": 0.00404,
+            "ok_batches": 16
+          }
+        ],
+        "m5": [
+          {
+            "wall": 1.904433,
+            "user": 1.874013,
+            "sys": 0.016009,
+            "ok_batches": 16
+          },
+          {
+            "wall": 1.905803,
+            "user": 1.866055,
+            "sys": 0.004042,
+            "ok_batches": 16
+          },
+          {
+            "wall": 1.896908,
+            "user": 1.857308,
+            "sys": 0.016009,
+            "ok_batches": 16
+          },
+          {
+            "wall": 1.935533,
+            "user": 1.875056,
+            "sys": 0.047819,
+            "ok_batches": 16
+          },
+          {
+            "wall": 1.84912,
+            "user": 1.813989,
+            "sys": 0.032008,
+            "ok_batches": 16
+          }
+        ],
+        "stock_user_med": 2.967898,
+        "m5_user_med": 1.861681,
+        "delta_user_pct": -37.27
+      },
+      "dup_key_1of16_first": {
+        "cmd": "fallback",
+        "kind": "dup_key",
+        "rate": 0.0625,
+        "batch_mode": true,
+        "pos": "first",
+        "batch_rows": 625,
+        "rows": 10000,
+        "injected": 1,
+        "total_batches": 16,
+        "fallback_batches": 1,
+        "pruned_total": 0,
+        "exact_match": true,
+        "stock": [
+          {
+            "wall": 2.95734,
+            "user": 2.927385,
+            "sys": 0.020327,
+            "ok_batches": 16
+          },
+          {
+            "wall": 3.070072,
+            "user": 2.995712,
+            "sys": 0.012263,
+            "ok_batches": 16
+          },
+          {
+            "wall": 2.987465,
+            "user": 2.948196,
+            "sys": 0.019873,
+            "ok_batches": 16
+          },
+          {
+            "wall": 2.947841,
+            "user": 2.908137,
+            "sys": 0.027891,
+            "ok_batches": 16
+          },
+          {
+            "wall": 2.975473,
+            "user": 2.932528,
+            "sys": 0.007883,
+            "ok_batches": 16
+          }
+        ],
+        "m5": [
+          {
+            "wall": 1.886367,
+            "user": 1.858144,
+            "sys": 0.015542,
+            "ok_batches": 16
+          },
+          {
+            "wall": 1.911628,
+            "user": 1.873179,
+            "sys": 0.01197,
+            "ok_batches": 16
+          },
+          {
+            "wall": 1.89567,
+            "user": 1.847028,
+            "sys": 0.024266,
+            "ok_batches": 16
+          },
+          {
+            "wall": 2.34666,
+            "user": 2.286438,
+            "sys": 0.023632,
+            "ok_batches": 16
+          },
+          {
+            "wall": 1.841822,
+            "user": 1.835501,
+            "sys": 0.003846,
+            "ok_batches": 16
+          }
+        ],
+        "stock_user_med": 2.940362,
+        "m5_user_med": 1.860103,
+        "delta_user_pct": -36.74
       }
     }
   }

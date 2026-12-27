@@ -858,6 +858,46 @@ fn inject_perturbation(row: &str, kind: &str) -> String {
     }
 }
 
+fn add_pruned_error_field(schema: &mut Value) {
+    if let Some(fields) = schema
+        .get_mut("fields")
+        .and_then(Value::as_array_mut)
+    {
+        for f in fields {
+            if f.get("name").and_then(Value::as_str) == Some("claims") {
+                if let Some(item_fields) = f
+                    .get_mut("type")
+                    .and_then(|t| t.get_mut("values"))
+                    .and_then(|v| v.get_mut("items"))
+                    .and_then(|i| i.get_mut("fields"))
+                    .and_then(Value::as_array_mut)
+                {
+                    for imf in item_fields {
+                        if imf.get("name").and_then(Value::as_str) == Some("mainsnak") {
+                            if let Some(ms_fields) = imf
+                                .get_mut("type")
+                                .and_then(|t| t.get_mut("fields"))
+                                .and_then(Value::as_array_mut)
+                            {
+                                let exists = ms_fields
+                                    .iter()
+                                    .any(|x| x.get("name").and_then(Value::as_str) == Some("error"));
+                                if !exists {
+                                    ms_fields.push(json!({
+                                        "name": "error",
+                                        "type": ["null", "string"],
+                                        "default": null
+                                    }));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn run_fallback(args: &[String]) {
     let path = &args[2];
     let col = &args[3];
@@ -868,10 +908,15 @@ fn run_fallback(args: &[String]) {
     let runs = flag_val(args, "--runs").map_or(4, |s| s.parse().unwrap());
     let batch_mode = has_flag(args, "--batch-mode");
     let batch_rows_opt: Option<usize> = flag_val(args, "--batch-rows").map(|s| s.parse().unwrap());
+    let pos = flag_val(args, "--pos").unwrap_or("last");
+    assert!(pos == "first" || pos == "last", "--pos must be first or last");
 
-    let known: Value =
+    let mut known: Value =
         serde_json::from_str(&std::fs::read_to_string(avsc_path).expect("read avsc"))
             .expect("parse avsc");
+    if kind == "pruned" {
+        add_pruned_error_field(&mut known);
+    }
     let invariants = claims_invariants();
     let prune = claims_prune();
     let norm_cfg = NormaliseConfig {
@@ -905,28 +950,41 @@ fn run_fallback(args: &[String]) {
     if batch_mode {
         for (b, chunk) in slim_owned.rows.chunks(batch_rows).enumerate() {
             let want_perturb = b % step == 0;
-            let mut done_in_batch = false;
-            for r in chunk {
-                if let Some(s) = r.as_deref() {
-                    if want_perturb && !done_in_batch {
-                        let p = inject_perturbation(s, kind);
-                        if p != s {
-                            injected += 1;
-                            done_in_batch = true;
+            let mut batch_out: Vec<Option<String>> = chunk
+                .iter()
+                .map(|r| r.as_deref().map(str::to_string))
+                .collect();
+            if want_perturb {
+                if pos == "first" {
+                    for slot in &mut batch_out {
+                        if let Some(s) = slot.as_deref() {
+                            let p = inject_perturbation(s, kind);
+                            if p != s {
+                                *slot = Some(p);
+                                injected += 1;
+                                break;
+                            }
                         }
-                        perturbed.push(Some(p));
-                    } else {
-                        perturbed.push(Some(s.to_string()));
                     }
                 } else {
-                    perturbed.push(None);
+                    for slot in batch_out.iter_mut().rev() {
+                        if let Some(s) = slot.as_deref() {
+                            let p = inject_perturbation(s, kind);
+                            if p != s {
+                                *slot = Some(p);
+                                injected += 1;
+                                break;
+                            }
+                        }
+                    }
                 }
             }
+            perturbed.extend(batch_out);
         }
     } else {
         for (i, r) in slim_owned.rows.iter().enumerate() {
             if let Some(s) = r.as_deref() {
-                if i % step == 0 {
+                if i % step == step - 1 {
                     let p = inject_perturbation(s, kind);
                     if p != s {
                         injected += 1;
@@ -946,12 +1004,16 @@ fn run_fallback(args: &[String]) {
     // Verify 100% parity first
     let mut fallback_batches = 0usize;
     let mut total_batches = 0usize;
+    let mut pruned_total = 0usize;
     for (b, chunk) in refs.chunks(batch_rows).enumerate() {
         total_batches += 1;
         let off = b * batch_rows;
         let st = ap_s.normalise(chunk, off);
         let (m5, stats) = sp_s.normalise_with_stats(chunk, off);
         assert_eq!(m5, st, "fallback parity mismatch kind={kind} batch={b}");
+        if let Some((_, p)) = &m5 {
+            pruned_total += p.len();
+        }
         if stats.fell_back {
             fallback_batches += 1;
         }
@@ -990,7 +1052,7 @@ fn run_fallback(args: &[String]) {
     let stock_runs = measure_variant(false);
     let m5_runs = measure_variant(true);
     println!(
-        "{{\"cmd\":\"fallback\",\"kind\":\"{kind}\",\"rate\":{rate},\"batch_mode\":{batch_mode},\"batch_rows\":{batch_rows},\"rows\":{},\"injected\":{injected},\"total_batches\":{total_batches},\"fallback_batches\":{fallback_batches},\"exact_match\":true,\"stock\":[{}],\"m5\":[{}]}}",
+        "{{\"cmd\":\"fallback\",\"kind\":\"{kind}\",\"rate\":{rate},\"batch_mode\":{batch_mode},\"pos\":\"{pos}\",\"batch_rows\":{batch_rows},\"rows\":{},\"injected\":{injected},\"total_batches\":{total_batches},\"fallback_batches\":{fallback_batches},\"pruned_total\":{pruned_total},\"exact_match\":true,\"stock\":[{}],\"m5\":[{}]}}",
         refs.len(),
         stock_runs.join(","),
         m5_runs.join(",")

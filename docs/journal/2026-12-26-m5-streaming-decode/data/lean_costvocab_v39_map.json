@@ -1,0 +1,219 @@
+{
+  "schema_version": "2.0.0-v39",
+  "lean_source": "lmmx/polars-genson@69993b0e5fd0709099bc516da7bea94d6b5db0e0:research/OP-VOCABULARY.json",
+  "frozen_model_ref": "bf2a0b00e5e59e002824cbf7bb9fb4029a796480",
+  "op_count": 39,
+  "decollinearized_updates": [
+    "scanKey",
+    "classifyScalar",
+    "normParseRow",
+    "normPruneField",
+    "dupKeyMerge"
+  ],
+  "explicit_layer2_reference_gaps": [
+    "Anonymous scalar promotion on array items (observed on prune_sensors_jsonl default config)",
+    "All-array map-value unification via check_unifiable_item_schemas (observed on wikidata_claims P813/P31/P500/P248)",
+    "map_threshold == 0 empty-object map conversion on 'labels': {}"
+  ],
+  "live_divergences_preserved": [
+    "CE8: force_field_types={'m':'map'} with no_unify={'b'} on [{'m':{'a':1}},{'m':{'b':1.5}}] emits additionalProperties:{type:string} under GENSON_PARALLEL=0 vs {type:number} under GENSON_PARALLEL=1",
+    "CE1: infer_json_schema_from_strings keyword order reorders properties/required before type even at GENSON_PARALLEL=0 due to absorb"
+  ],
+  "mapping": {
+    "utf8Check": {
+      "ir": 0.25,
+      "source": "frozen_v2:utf8_check_byte",
+      "unit": "per byte"
+    },
+    "jsonValidate": {
+      "ir": 12.6123,
+      "source": "frozen_v2:serde_ignored_byte",
+      "unit": "per byte"
+    },
+    "ndjsonSplit": {
+      "ir": 0.5,
+      "source": "frozen_v2:ndjson_line_split_byte",
+      "unit": "per byte"
+    },
+    "wrapRoot": {
+      "ir": 0.3,
+      "source": "frozen_v2:wrap_doc_copy_byte",
+      "unit": "per byte"
+    },
+    "scanKey": {
+      "ir": 138.464,
+      "source": "v2.1-m5:tape_lex_pure_per_tok (de-collinearized C0; shared upper bound across token kinds)",
+      "unit": "per key token"
+    },
+    "unescapeKey": {
+      "ir": 6.0,
+      "source": "frozen_v2:key_unescape_byte",
+      "unit": "per byte"
+    },
+    "internKey": {
+      "ir": 218.4053,
+      "source": "frozen_v2:row_key_insert_new",
+      "unit": "per distinct key"
+    },
+    "keyLookup": {
+      "ir": 32.0,
+      "source": "frozen_v2:row_key_hash_hit",
+      "unit": "per lookup"
+    },
+    "keyInsert": {
+      "ir": 0.0,
+      "source": "frozen_v2:ordermap_insert",
+      "unit": "per new prop"
+    },
+    "dupKeyMerge": {
+      "ir": 2174.6826,
+      "source": "v2.1-m5:composite (key lookup + value merge; Lean 39-op addition)",
+      "unit": "per duplicate key merge"
+    },
+    "classifyScalar": {
+      "ir": 138.464,
+      "source": "v2.1-m5:tape_lex_pure_per_tok (de-collinearized C0; shared upper bound across token kinds)",
+      "unit": "per scalar token"
+    },
+    "classifyInt64VsFloat": {
+      "ir": 8.0,
+      "source": "frozen_v2:tape_lex_short_int",
+      "unit": "per number"
+    },
+    "initEmpty": {
+      "ir": 5514.1151,
+      "source": "frozen_v2:row_obj_new (upper bound)",
+      "unit": "per empty state"
+    },
+    "singletonObj": {
+      "ir": 5514.1151,
+      "source": "frozen_v2:row_obj_new",
+      "unit": "per distinct obj"
+    },
+    "singletonArr": {
+      "ir": 180.0,
+      "source": "frozen_v2:list_join_compute",
+      "unit": "per distinct arr"
+    },
+    "hashConsState": {
+      "ir": 470.6521,
+      "source": "frozen_v2:state_hash_obj_req_rehash",
+      "unit": "per state"
+    },
+    "dedupRowLookup": {
+      "ir": 2.4543,
+      "source": "frozen_v2:row_hash_dedup",
+      "unit": "per row"
+    },
+    "mergeScalars": {
+      "ir": 2142.6826,
+      "source": "frozen_v2:absorb_interned_visit",
+      "unit": "per merge"
+    },
+    "mergeCompoundOrder": {
+      "ir": 65.0,
+      "source": "frozen_v2:extra_keywords_record",
+      "unit": "per call"
+    },
+    "mergeReqIntersect": {
+      "ir": 38.0,
+      "source": "frozen_v2:required_intersect_key",
+      "unit": "per call"
+    },
+    "mergeObjProps": {
+      "ir": 2142.6826,
+      "source": "frozen_v2:absorb_interned_visit",
+      "unit": "per prop"
+    },
+    "mergeListItems": {
+      "ir": 180.0,
+      "source": "frozen_v2:list_join_compute",
+      "unit": "per list merge"
+    },
+    "skipAbsorbed": {
+      "ir": 26.0,
+      "source": "frozen_v2:absorb_interned_skip",
+      "unit": "per skipped subtree"
+    },
+    "treeMergeStep": {
+      "ir": 2500.0,
+      "source": "frozen_v2:rayon_block_dispatch",
+      "unit": "per binary merge"
+    },
+    "emitBaseSchema": {
+      "ir": 1521.964,
+      "source": "frozen_v2:to_dag_node",
+      "unit": "per DAG node"
+    },
+    "preprocessForcedMaps": {
+      "ir": 4730.9007,
+      "source": "frozen_v2:force_map_values_node + to_schema_value_node",
+      "unit": "per forced node"
+    },
+    "classifyMapVsRecord": {
+      "ir": 1381.5049,
+      "source": "frozen_v2:rewrite_visit_node",
+      "unit": "per object visit"
+    },
+    "checkHomogeneity": {
+      "ir": 95.8214,
+      "source": "frozen_v2:map_homog_check_prop",
+      "unit": "per checked prop"
+    },
+    "unifyRecords": {
+      "ir": 44405.9537,
+      "source": "frozen_v2:unify_pair_compute",
+      "unit": "per pair"
+    },
+    "unifyFields": {
+      "ir": 44405.9537,
+      "source": "frozen_v2:unify_pair_compute",
+      "unit": "per field pair"
+    },
+    "promoteScalar": {
+      "ir": 95.0,
+      "source": "frozen_v2:promote_scalar_node",
+      "unit": "per promotion"
+    },
+    "reorderUnions": {
+      "ir": 76.887,
+      "source": "frozen_v2:reorder_unions_node",
+      "unit": "per node"
+    },
+    "avroEmptyFixup": {
+      "ir": 4373.0468,
+      "source": "frozen_v2:avrotize_node",
+      "unit": "per node"
+    },
+    "normParseRow": {
+      "ir": 13.0876,
+      "source": "v2.1-m5:tape_lex_pure_per_byte (de-collinearized C0)",
+      "unit": "per byte"
+    },
+    "normRoutePromoted": {
+      "ir": 79.2097,
+      "source": "frozen_v2:typed_put_record_field",
+      "unit": "per record field"
+    },
+    "normFillAbsentVsNull": {
+      "ir": 22.0,
+      "source": "frozen_v2:typed_lazy_pad_null",
+      "unit": "per lazy pad"
+    },
+    "normCoerceScalar": {
+      "ir": 224.491,
+      "source": "frozen_v2:typed_put_scalar",
+      "unit": "per scalar"
+    },
+    "normEncodeMap": {
+      "ir": 70.2494,
+      "source": "frozen_v2:typed_put_map_entry",
+      "unit": "per map entry"
+    },
+    "normPruneField": {
+      "ir": 30.785,
+      "source": "v2.1-m5:strict_fits_node_structural (excludes num_reparse)",
+      "unit": "per strict check node"
+    }
+  }
+}
