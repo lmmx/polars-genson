@@ -305,69 +305,31 @@ private theorem mem_bare_helper {α : Type} [DecidableEq α] (c : Bool) (x y : �
     y ∈ (if c then [x] else []) ↔ (c = true ∧ y = x) := by
   cases c <;> simp
 
-private theorem mem_null_bareTypeList (n b : Bool) (num : Option NumKind) (st bo : Bool) :
-    .null ∈ bareTypeList n b num st bo ↔ n = true := by
+private theorem mem_bareTypeList_iff (n b : Bool) (num : Option NumKind) (st bo : Bool)
+    (t : TypeAtom) :
+    t ∈ bareTypeList n b num st bo ↔
+      (t = .null ∧ n = true) ∨ (t = .boolean ∧ b = true) ∨
+      (t = .integer ∧ num = some .int) ∨ (t = .number ∧ num = some .float) ∨
+      (t = .string ∧ st = true) ∨ (t = .object ∧ bo = true) := by
   unfold bareTypeList
   simp only [List.mem_append, mem_bare_helper]
   cases num with
-  | none => simp
-  | some k => cases k <;> simp
-
-private theorem mem_boolean_bareTypeList (n b : Bool) (num : Option NumKind) (st bo : Bool) :
-    .boolean ∈ bareTypeList n b num st bo ↔ b = true := by
-  unfold bareTypeList
-  simp only [List.mem_append, mem_bare_helper]
-  cases num with
-  | none => simp
-  | some k => cases k <;> simp
-
-private theorem mem_string_bareTypeList (n b : Bool) (num : Option NumKind) (st bo : Bool) :
-    .string ∈ bareTypeList n b num st bo ↔ st = true := by
-  unfold bareTypeList
-  simp only [List.mem_append, mem_bare_helper]
-  cases num with
-  | none => simp
-  | some k => cases k <;> simp
-
-private theorem mem_object_bareTypeList (n b : Bool) (num : Option NumKind) (st bo : Bool) :
-    .object ∈ bareTypeList n b num st bo ↔ bo = true := by
-  unfold bareTypeList
-  simp only [List.mem_append, mem_bare_helper]
-  cases num with
-  | none => simp
-  | some k => cases k <;> simp
-
-private theorem mem_integer_bareTypeList (n b : Bool) (num : Option NumKind) (st bo : Bool) :
-    .integer ∈ bareTypeList n b num st bo ↔ num = some .int := by
-  unfold bareTypeList
-  simp only [List.mem_append, mem_bare_helper]
-  cases num with
-  | none => simp
-  | some k => cases k <;> simp
-
-private theorem mem_number_bareTypeList (n b : Bool) (num : Option NumKind) (st bo : Bool) :
-    .number ∈ bareTypeList n b num st bo ↔ num = some .float := by
-  unfold bareTypeList
-  simp only [List.mem_append, mem_bare_helper]
-  cases num with
-  | none => simp
-  | some k => cases k <;> simp
+  | none => simp [or_comm, or_left_comm, and_comm]
+  | some k => cases k <;> simp [or_comm, or_left_comm, and_comm]
 
 private theorem bareTypeList_inj {n1 b1 st1 bo1 n2 b2 st2 bo2 : Bool} {num1 num2 : Option NumKind}
     (h : bareTypeList n1 b1 num1 st1 bo1 = bareTypeList n2 b2 num2 st2 bo2) :
     n1 = n2 ∧ b1 = b2 ∧ num1 = num2 ∧ st1 = st2 ∧ bo1 = bo2 := by
-  have hn : n1 = true ↔ n2 = true := by
-    rw [← mem_null_bareTypeList n1 b1 num1 st1 bo1, ← mem_null_bareTypeList n2 b2 num2 st2 bo2, h]
-  have hb : b1 = true ↔ b2 = true := by
-    rw [← mem_boolean_bareTypeList n1 b1 num1 st1 bo1, ← mem_boolean_bareTypeList n2 b2 num2 st2 bo2, h]
-  have hst : st1 = true ↔ st2 = true := by
-    rw [← mem_string_bareTypeList n1 b1 num1 st1 bo1, ← mem_string_bareTypeList n2 b2 num2 st2 bo2, h]
-  have hbo : bo1 = true ↔ bo2 = true := by
-    rw [← mem_object_bareTypeList n1 b1 num1 st1 bo1, ← mem_object_bareTypeList n2 b2 num2 st2 bo2, h]
+  have hmem : ∀ t, t ∈ bareTypeList n1 b1 num1 st1 bo1 ↔ t ∈ bareTypeList n2 b2 num2 st2 bo2 :=
+    fun t => by rw [h]
+  have hn : n1 = true ↔ n2 = true := by simpa [mem_bareTypeList_iff] using hmem .null
+  have hb : b1 = true ↔ b2 = true := by simpa [mem_bareTypeList_iff] using hmem .boolean
   have hi : num1 = some .int ↔ num2 = some .int := by
-    rw [← mem_integer_bareTypeList n1 b1 num1 st1 bo1, ← mem_integer_bareTypeList n2 b2 num2 st2 bo2, h]
+    simpa [mem_bareTypeList_iff] using hmem .integer
   have hf : num1 = some .float ↔ num2 = some .float := by
-    rw [← mem_number_bareTypeList n1 b1 num1 st1 bo1, ← mem_number_bareTypeList n2 b2 num2 st2 bo2, h]
+    simpa [mem_bareTypeList_iff] using hmem .number
+  have hst : st1 = true ↔ st2 = true := by simpa [mem_bareTypeList_iff] using hmem .string
+  have hbo : bo1 = true ↔ bo2 = true := by simpa [mem_bareTypeList_iff] using hmem .object
   refine ⟨Bool.eq_iff_iff.mpr hn, Bool.eq_iff_iff.mpr hb, ?_,
           Bool.eq_iff_iff.mpr hst, Bool.eq_iff_iff.mpr hbo⟩
   cases num1 with
@@ -1120,102 +1082,6 @@ theorem lb_cannot_conflate_absent_and_null :
     ↓reduceIte, PropList.merge_cons, PropList.merge_nil, Summary.toBaseSchema_eq]
   decide
 
-/-! ### Unfolding helpers for well-founded `Ref.rewriteObjectsAux` -/
-
-private theorem rewriteProps_nil (f : Nat) (cfg : Config) :
-    Ref.rewriteProps f cfg .nil = .nil := by
-  rw [Ref.rewriteProps]
-
-private theorem rewriteProps_cons (f : Nat) (cfg : Config)
-    (k : String) (v : JSchema) (t : SchemaProps) :
-    Ref.rewriteProps f cfg (.cons k v t) =
-      .cons k (Ref.rewriteObjectsAux f cfg (some k) false v) (Ref.rewriteProps f cfg t) := by
-  rw [Ref.rewriteProps]
-
-private theorem rewriteObjects_typeOnly (f : Nat) (cfg : Config)
-    (fn : Option String) (isRoot : Bool) (ts : List TypeAtom)
-    (hnoF : cfg.forceFieldTypes = []) (hnoS : cfg.forceScalarPromotion = []) :
-    Ref.rewriteObjectsAux (f + 1) cfg fn isRoot (.typeOnly ts) = .typeOnly ts := by
-  rw [Ref.rewriteObjectsAux.eq_def]
-  cases fn with
-  | none => simp
-  | some name => simp [Config.lookupForce, Config.isForcedScalar, hnoF, hnoS]
-
-private theorem rewriteProps_all_typeOnly (f : Nat) (cfg : Config)
-    (hnoF : cfg.forceFieldTypes = []) (hnoS : cfg.forceScalarPromotion = [])
-    (k : String) (ts : List TypeAtom) (t : SchemaProps) :
-    Ref.rewriteProps (f + 1) cfg (.cons k (.typeOnly ts) t) =
-      .cons k (.typeOnly ts) (Ref.rewriteProps (f + 1) cfg t) := by
-  rw [rewriteProps_cons, rewriteObjects_typeOnly f cfg (some k) false ts hnoF hnoS]
-
-private theorem any_parent_false (cfg : Config) (h : cfg.forceParentFieldTypes = [])
-    (xs : List (String × JSchema)) :
-    xs.any (fun (k, _) => cfg.lookupForceParent k == some ForceKind.record) = false := by
-  induction xs <;> simp [Config.lookupForceParent, *]
-
-private theorem any_scalar_false (cfg : Config) (h : cfg.forceScalarPromotion = [])
-    (xs : List (String × JSchema)) :
-    xs.any (fun (k, _) => cfg.isForcedScalar k) = false := by
-  induction xs <;> simp [Config.isForcedScalar, *]
-
-private theorem rewriteObjects_record_cons_map (f : Nat) (cfg : Config)
-    (isRoot nb : Bool) (k0 : String) (v0 : JSchema) (t0 : SchemaProps)
-    (req : Option (List String)) (kw : List String) (uv : JSchema)
-    (hnoP : cfg.forceParentFieldTypes = [])
-    (hnoS : cfg.forceScalarPromotion = [])
-    (hmay : (decide ((SchemaProps.cons k0 v0 t0).toList.length ≥ cfg.mapThreshold) &&
-             !(isRoot && cfg.noRootMap)) = true)
-    (hid : Ref.identicalRecordValues (SchemaProps.cons k0 v0 t0).toList = none)
-    (hfew : (match cfg.mapMaxRequiredKeys with
-              | none => true
-              | some maxR =>
-                  decide ((match req with | none => 0 | some rs => rs.length) ≤ maxR)) = true)
-    (huniv : Ref.unifiedValues cfg none (SchemaProps.cons k0 v0 t0).toList = some uv) :
-    Ref.rewriteObjectsAux (f + 1) cfg none isRoot (.record nb (.some (.cons k0 v0 t0)) req kw) =
-      .map false (Ref.rewriteObjectsAux f cfg none false uv) defaultMapKwOrder := by
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp only [Option.bind_none, Option.isSome_none, Bool.false_and,
-    Bool.or_false, any_parent_false cfg hnoP, any_scalar_false cfg hnoS,
-    Bool.false_eq_true, ↓reduceIte]
-  rw [hmay, hid]
-  simp only [↓reduceIte, Bool.true_and]
-  cases hmr : cfg.mapMaxRequiredKeys with
-  | none =>
-      simp only [↓reduceIte, huniv]
-  | some maxR =>
-      rw [hmr] at hfew
-      cases req <;> simp_all
-
-private theorem rewriteObjects_record_cons_keep (f : Nat) (cfg : Config)
-    (isRoot nb : Bool) (k0 : String) (v0 : JSchema) (t0 : SchemaProps)
-    (req : Option (List String)) (kw : List String)
-    (hnoP : cfg.forceParentFieldTypes = [])
-    (hnoS : cfg.forceScalarPromotion = [])
-    (hid : Ref.identicalRecordValues (SchemaProps.cons k0 v0 t0).toList = none)
-    (hskip : (decide ((SchemaProps.cons k0 v0 t0).toList.length ≥ cfg.mapThreshold) &&
-              !(isRoot && cfg.noRootMap)) = false ∨
-             (match cfg.mapMaxRequiredKeys with
-              | none => true
-              | some maxR =>
-                  decide ((match req with | none => 0 | some rs => rs.length) ≤ maxR)) = false ∨
-             Ref.unifiedValues cfg none (SchemaProps.cons k0 v0 t0).toList = none) :
-    Ref.rewriteObjectsAux (f + 1) cfg none isRoot (.record nb (.some (.cons k0 v0 t0)) req kw) =
-      .record nb (.some (Ref.rewriteProps f cfg (.cons k0 v0 t0))) req kw := by
-  rw [Ref.rewriteObjectsAux.eq_def]
-  have hpf := any_parent_false cfg hnoP (SchemaProps.cons k0 v0 t0).toList
-  have hhp := any_scalar_false cfg hnoS (SchemaProps.cons k0 v0 t0).toList
-  simp only [Option.bind_none, Option.isSome_none, Bool.false_and,
-    Bool.or_false, hpf, hhp, Bool.false_eq_true, ↓reduceIte]
-  rcases hskip with h1 | h2 | h3
-  · rw [h1]; simp
-  · rw [hid]
-    cases hmr : cfg.mapMaxRequiredKeys with
-    | none => rw [hmr] at h2; cases h2
-    | some maxR =>
-        rw [hmr] at h2
-        cases req <;> simp_all
-  · rw [hid, h3]; simp
-
 /-- **Early key collapse impossibility (`Ref.rewriteObjects`):**
     Under `cfg := { mapThreshold := 2, noRootMap := false }`, `s1 = {"a":1,"b":1}` and
     `s2 = {"a":1,"c":1}` both rewrite to the **identical** map schema
@@ -1282,29 +1148,9 @@ theorem lb_cannot_merge_keys_before_commit_general :
       ArrOpt.combine_none_right, optNumJoin, NumKind.join, Summary.toBaseSchema_eq]
     decide
   refine ⟨Summary.wf_ofVal_all _, Summary.wf_ofVal_all _, ?_, ?_, ?_⟩
-  · rw [Ref.rewriteObjects, hs1,
-        rewriteObjects_record_cons_map 15 cfg true false _ _ _ _ _ (.typeOnly [.integer])
-          rfl rfl (by decide) (by decide) rfl (by decide),
-        rewriteObjects_typeOnly 14 cfg none false [.integer] rfl rfl]
-  · rw [Ref.rewriteObjects, hs2,
-        rewriteObjects_record_cons_map 15 cfg true false _ _ _ _ _ (.typeOnly [.integer])
-          rfl rfl (by decide) (by decide) rfl (by decide),
-        rewriteObjects_typeOnly 14 cfg none false [.integer] rfl rfl]
-  · rw [Ref.rewriteObjects, hs1', Ref.rewriteObjects, hs2',
-        rewriteObjects_record_cons_keep 15 cfg true false _ _ _ _ _ rfl rfl (by decide)
-          (Or.inr (Or.inr (by decide))),
-        rewriteObjects_record_cons_keep 15 cfg true false _ _ _ _ _ rfl rfl (by decide)
-          (Or.inr (Or.inr (by decide))),
-        rewriteProps_all_typeOnly 14 cfg rfl rfl,
-        rewriteProps_all_typeOnly 14 cfg rfl rfl,
-        rewriteProps_all_typeOnly 14 cfg rfl rfl,
-        rewriteProps_nil,
-        rewriteProps_all_typeOnly 14 cfg rfl rfl,
-        rewriteProps_all_typeOnly 14 cfg rfl rfl,
-        rewriteProps_all_typeOnly 14 cfg rfl rfl,
-        rewriteProps_all_typeOnly 14 cfg rfl rfl,
-        rewriteProps_nil]
-    decide
+  · rw [hs1]; rfl
+  · rw [hs2]; rfl
+  · rw [hs1', hs2']; decide
 
 /-- Companion witness for `mapMaxRequiredKeys`: `{"a":1,"b":1}` (`reqCount = 2 > 1`) stays a
     record, then flips to a map once `{"a":1}` lowers `reqCount` to `1 ≤ 1`. -/
@@ -1335,12 +1181,7 @@ theorem lb_mapMaxRequiredKeys_flip :
       ObjOpt.combine_none_left, ArrOpt.combine_none_right, optNumJoin, NumKind.join,
       Summary.toBaseSchema_eq]
     decide
-  rw [Ref.rewriteObjects, hs1, Ref.rewriteObjects, hs2,
-      rewriteObjects_record_cons_keep 15 cfg true false _ _ _ _ _ rfl rfl (by decide)
-        (Or.inr (Or.inl (by decide))),
-      rewriteObjects_record_cons_map 15 cfg true false _ _ _ _ _ (.typeOnly [.integer])
-        rfl rfl (by decide) (by decide) (by decide) (by decide)]
-  intro h; cases h
+  rw [hs1, hs2]; decide
 
 /-- Companion witness for `noUnify`: under `noUnify := ["special"]`, seeing a `"special"` key
     blocks map unification in `Ref.unifiedValues` and keeps the object as a record. -/
@@ -1362,34 +1203,7 @@ theorem lb_noUnify_prevents_map :
       Summary.singletonStr, PropList.insertOrMerge_nil, PropList.insertOrMerge_cons,
       Summary.toBaseSchema_eq]
     decide
-  have hnonHomog :
-      (Ref.nonNullView (.record false (.some (.cons "y" (.typeOnly [.string]) .nil))
-          (some ["y"]) ["type", "properties", "required"]) ==
-       Ref.nonNullView (.record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
-          (some ["x"]) ["type", "properties", "required"])) = false := by decide
-  have hnoUnif :
-      Ref.unifiedValues cfg none
-        (SchemaProps.cons "k1" (.record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
-                  (some ["x"]) ["type", "properties", "required"])
-         (.cons "special" (.record false (.some (.cons "y" (.typeOnly [.string]) .nil))
-                  (some ["y"]) ["type", "properties", "required"]) .nil)).toList = none := by
-    change Ref.unifiedValues cfg none
-        [("k1", .record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
-                  (some ["x"]) ["type", "properties", "required"]),
-         ("special", .record false (.some (.cons "y" (.typeOnly [.string]) .nil))
-                  (some ["y"]) ["type", "properties", "required"])] = none
-    unfold Ref.unifiedValues
-    simp only [List.all_cons, List.all_nil, Bool.and_true, hnonHomog, Bool.false_eq_true, ↓reduceIte]
-    have hu : (!cfg.unifyMaps) = false := rfl
-    have hnu : [("k1", JSchema.record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
-                  (some ["x"]) ["type", "properties", "required"]),
-                ("special", JSchema.record false (.some (.cons "y" (.typeOnly [.string]) .nil))
-                  (some ["y"]) ["type", "properties", "required"])].any
-               (fun (k, _) => cfg.isNoUnify k) = true := by decide
-    simp only [hu, hnu, Bool.false_eq_true, ↓reduceIte]
-  rw [Ref.rewriteObjects, hs,
-      rewriteObjects_record_cons_keep 15 cfg true false _ _ _ _ _ rfl rfl (by decide)
-        (Or.inr (Or.inr hnoUnif))]
+  rw [hs]
   exact ⟨_, _, _, _, rfl⟩
 
 end Genson.LowerBounds

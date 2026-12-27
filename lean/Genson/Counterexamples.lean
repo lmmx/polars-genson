@@ -202,342 +202,6 @@ private theorem eval_acceptsObjFields_cons (ps : SchemaProps) (k : String) (v : 
   dsimp only
   rfl
 
-/-! ## Parametric evaluation lemmas for well-founded `Ref` helpers
-
-Parameterizing fuel by `f : Nat` lets `rw` unfold exact step counts without
-forcing the Lean kernel to reduce `WellFounded.fix`. -/
-
-private theorem eval_absorb_empty_empty (f : Nat) :
-    Ref.shippedAbsorbAux (f + 1) .empty .empty = ⟨.cons (.typeless []) .nil⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  rw [Ref.shippedAbsorbStrategy]
-  simp [Ref.ShippedNode.empty, Ref.ShippedStratList.toList]
-
-private theorem eval_absorb_empty_nodeInt (f : Nat) :
-    Ref.shippedAbsorbAux (f + 2) .empty nodeInt = nodeInt := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [nodeInt, Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  dsimp only [Ref.ShippedNode.empty, Ref.ShippedStratList.toList, List.findIdx?,
-    List.findIdx?.go, Ref.ShippedStrat.newOfSameKind]
-  rw [Ref.absorbStratAux]
-  · simp [Ref.ShippedStratList.ofList]
-  · intro _ h; cases h
-
-private theorem eval_absorb_nil_nodeInt (f : Nat) :
-    Ref.shippedAbsorbAux (f + 2) ⟨.nil⟩ nodeInt = nodeInt :=
-  eval_absorb_empty_nodeInt f
-
-private theorem eval_absorb_nodeInt_nodeInt (f : Nat) :
-    Ref.shippedAbsorbAux (f + 2) nodeInt nodeInt = nodeInt := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [nodeInt, Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  dsimp only [Ref.ShippedStratList.toList, Ref.ShippedStrat.kind]
-  simp only [stratKind_beq_eq, decide_true, List.findIdx?, List.findIdx?.go,
-    List.mapIdx, List.mapIdx.go, ↓reduceIte]
-  rw [Ref.absorbStratAux]
-  · simp [Ref.ShippedStratList.ofList]
-  · intro _ h; cases h
-
-private theorem eval_absorb_empty_nodeA (f : Nat) :
-    Ref.shippedAbsorbAux (f + 4) .empty nodeA =
-      ⟨.cons (.obj (.cons "a" nodeInt .nil) (some ["a"]) ["properties", "required"]) .nil⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [nodeA, Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  dsimp only [Ref.ShippedNode.empty, Ref.ShippedStratList.toList, List.findIdx?,
-    List.findIdx?.go, Ref.ShippedStrat.newOfSameKind]
-  rw [Ref.absorbStratAux]
-  · simp [Ref.absorbProps.eq_def, Ref.insertOrAbsorb.eq_def, eval_absorb_empty_nodeInt f,
-      Ref.ShippedStratList.ofList, Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-      Ref.ShippedStrat.writesReq, Ref.mergeExtraKw, mergeKeys]
-  · intro _ h; cases h
-
-private theorem eval_absorb_empty_nodeAB (f : Nat) :
-    Ref.shippedAbsorbAux (f + 4) .empty nodeAB =
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some ["a", "b"])
-        ["properties", "required"]) .nil⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [nodeAB, Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  dsimp only [Ref.ShippedNode.empty, Ref.ShippedStratList.toList, List.findIdx?,
-    List.findIdx?.go, Ref.ShippedStrat.newOfSameKind]
-  rw [Ref.absorbStratAux]
-  · dsimp only
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    rw [eval_absorb_empty_nodeInt f]
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_iff_eq, String.reduceEq, ↓reduceIte]
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    rw [eval_absorb_empty_nodeInt f]
-    rw [Ref.absorbProps.eq_def]
-    simp [Ref.ShippedStratList.ofList, Ref.ShippedStrat.objSchemaKeys,
-      Ref.ShippedStrat.isEmptyProps, Ref.ShippedStrat.writesReq, Ref.mergeExtraKw, mergeKeys]
-  · intro _ h; cases h
-
-private theorem eval_absorb_nodeInt_nodeEmptyObjArr (f : Nat) :
-    Ref.shippedAbsorbAux (f + 4) nodeInt nodeEmptyObjArr =
-      ⟨.cons (.num .int [])
-        (.cons (.arr nodeInt [])
-          (.cons (.obj .nil (some []) []) .nil))⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  have hord : Ref.schemaOrder nodeEmptyObjArr.strats.toList =
-      [.arr nodeInt [], .obj .nil (some []) []] := by decide
-  simp only [nodeEmptyObjArr, Ref.ShippedStratList.toList] at hord ⊢
-  rw [hord]
-  simp only [List.foldl_cons, List.foldl_nil]
-  have hstep1 : Ref.shippedAbsorbStrategy (f + 3) nodeInt (.arr nodeInt []) =
-      ⟨.cons (.num .int []) (.cons (.arr nodeInt []) .nil)⟩ := by
-    rw [Ref.shippedAbsorbStrategy]
-    dsimp only
-    have hfi1 : (nodeInt.strats.toList.findIdx? (fun e => e.kind == (Ref.ShippedStrat.arr nodeInt []).kind)) = none := by
-      decide
-    rw [hfi1]
-    dsimp only [Ref.ShippedStrat.newOfSameKind]
-    rw [Ref.absorbStratAux]
-    · rw [eval_absorb_nil_nodeInt f]; rfl
-    · intro _ h; cases h
-  rw [hstep1, Ref.shippedAbsorbStrategy]
-  have hfi2 : (([Ref.ShippedStrat.num .int [], Ref.ShippedStrat.arr nodeInt []]).findIdx?
-      (fun e => e.kind == (Ref.ShippedStrat.obj .nil (some []) []).kind)) = none := by decide
-  dsimp only [Ref.ShippedStratList.toList]
-  rw [hfi2]
-  dsimp only [Ref.ShippedStrat.newOfSameKind]
-  rw [Ref.absorbStratAux]
-  · rw [Ref.absorbProps.eq_def]
-    simp [Ref.ShippedStratList.ofList, Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-      Ref.ShippedStrat.writesReq, Ref.mergeExtraKw, mergeKeys]
-  · intro _ h; cases h
-
-private theorem eval_absorb_ce2_left (f : Nat) :
-    Ref.shippedAbsorbAux (f + 4)
-      ⟨.cons (.num .int []) (.cons (.arr nodeInt []) (.cons (.obj .nil (some []) []) .nil))⟩
-      nodeA =
-      ⟨.cons (.num .int [])
-        (.cons (.arr nodeInt [])
-          (.cons (.obj (.cons "a" nodeInt .nil) (some []) ["properties", "required"]) .nil))⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [nodeA, Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  have hfi : (([Ref.ShippedStrat.num .int [], Ref.ShippedStrat.arr nodeInt [],
-      Ref.ShippedStrat.obj .nil (some []) []]).findIdx?
-      (fun e => e.kind == (Ref.ShippedStrat.obj (.cons "a" nodeInt .nil) (some ["a"]) []).kind)) = some 2 := by
-    decide
-  dsimp only [Ref.ShippedStratList.toList]
-  rw [hfi]
-  simp [List.mapIdx, List.mapIdx.go, Ref.ShippedStratList.ofList]
-  rw [Ref.absorbStratAux]
-  · dsimp only
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    rw [eval_absorb_empty_nodeInt f]
-    rw [Ref.absorbProps.eq_def]
-    simp [Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-      Ref.ShippedStrat.writesReq, Ref.mergeExtraKw, mergeKeys, reqInter]
-  · intro _ h; cases h
-
-private theorem eval_absorb_nodeEmptyObjArr_nodeA (f : Nat) :
-    Ref.shippedAbsorbAux (f + 4) nodeEmptyObjArr nodeA =
-      ⟨.cons (.obj (.cons "a" nodeInt .nil) (some []) ["properties", "required"])
-        (.cons (.arr nodeInt []) .nil)⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [nodeA, Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  have hfi : (nodeEmptyObjArr.strats.toList.findIdx?
-      (fun e => e.kind == (Ref.ShippedStrat.obj (.cons "a" nodeInt .nil) (some ["a"]) []).kind)) = some 0 := by
-    decide
-  dsimp only [nodeEmptyObjArr, Ref.ShippedStratList.toList] at hfi ⊢
-  rw [hfi]
-  simp [List.mapIdx, List.mapIdx.go, Ref.ShippedStratList.ofList]
-  rw [Ref.absorbStratAux]
-  · dsimp only
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    rw [eval_absorb_empty_nodeInt f]
-    rw [Ref.absorbProps.eq_def]
-    simp [Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-      Ref.ShippedStrat.writesReq, Ref.mergeExtraKw, mergeKeys, reqInter]
-  · intro _ h; cases h
-
-private theorem eval_absorb_ce2_right (f : Nat) :
-    Ref.shippedAbsorbAux (f + 4) nodeInt
-      ⟨.cons (.obj (.cons "a" nodeInt .nil) (some []) ["properties", "required"])
-        (.cons (.arr nodeInt []) .nil)⟩ =
-      ⟨.cons (.num .int [])
-        (.cons (.obj (.cons "a" nodeInt .nil) (some []) ["properties"])
-          (.cons (.arr nodeInt []) .nil))⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  have hord : Ref.schemaOrder
-      [.obj (.cons "a" nodeInt .nil) (some []) ["properties", "required"], .arr nodeInt []] =
-      [.obj (.cons "a" nodeInt .nil) (some []) ["properties", "required"], .arr nodeInt []] := by
-    decide
-  simp only [Ref.ShippedStratList.toList, hord, List.foldl_cons, List.foldl_nil]
-  have hstep1 : Ref.shippedAbsorbStrategy (f + 3) nodeInt
-      (.obj (.cons "a" nodeInt .nil) (some []) ["properties", "required"]) =
-      ⟨.cons (.num .int [])
-        (.cons (.obj (.cons "a" nodeInt .nil) (some []) ["properties"]) .nil)⟩ := by
-    rw [Ref.shippedAbsorbStrategy]
-    dsimp only
-    have hfi1 : (nodeInt.strats.toList.findIdx?
-        (fun e => e.kind == (Ref.ShippedStrat.obj (.cons "a" nodeInt .nil) (some [])
-          ["properties", "required"]).kind)) = none := by decide
-    rw [hfi1]
-    dsimp only [Ref.ShippedStrat.newOfSameKind]
-    rw [Ref.absorbStratAux]
-    · dsimp only
-      rw [Ref.absorbProps.eq_def]; dsimp only
-      rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-      have harg : Ref.shippedAbsorbAux (f + 2) Ref.ShippedNode.empty nodeInt = nodeInt :=
-        eval_absorb_empty_nodeInt f
-      rw [harg]
-      rw [Ref.absorbProps.eq_def]
-      simp [nodeInt, Ref.ShippedStratList.toList, Ref.ShippedStratList.ofList,
-        Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-        Ref.ShippedStrat.writesReq, Ref.mergeExtraKw, mergeKeys]
-    · intro _ h; cases h
-  rw [hstep1, Ref.shippedAbsorbStrategy]
-  have hfi2 : (([Ref.ShippedStrat.num .int [],
-      Ref.ShippedStrat.obj (.cons "a" nodeInt .nil) (some []) ["properties"]]).findIdx?
-      (fun e => e.kind == (Ref.ShippedStrat.arr nodeInt []).kind)) = none := by decide
-  dsimp only [Ref.ShippedStratList.toList]
-  rw [hfi2]
-  dsimp only [Ref.ShippedStrat.newOfSameKind, List.reverse, List.reverseAux]
-  rw [Ref.absorbStratAux]
-  · rw [eval_absorb_nil_nodeInt f]; rfl
-  · intro _ h; cases h
-
-private theorem eval_absorb_nodeAB_nodeA (f : Nat) (kw : List String) :
-    Ref.shippedAbsorbAux (f + 4)
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some ["a", "b"]) kw) .nil⟩
-      nodeA =
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some ["a"])
-        (Ref.mergeExtraKw kw ["properties", "required"])) .nil⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [nodeA, Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  dsimp only [Ref.ShippedStratList.toList]
-  simp only [List.findIdx?, List.findIdx?.go, Ref.ShippedStrat.kind, stratKind_beq_eq,
-    decide_true, List.mapIdx, List.mapIdx.go, ↓reduceIte]
-  rw [Ref.absorbStratAux]
-  · dsimp only
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_self_eq_true, ↓reduceIte]
-    rw [eval_absorb_nodeInt_nodeInt f]
-    rw [Ref.absorbProps.eq_def]
-    simp [Ref.ShippedStratList.ofList, Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-      Ref.ShippedStrat.writesReq, reqInter]
-  · intro _ h; cases h
-
-private theorem eval_absorb_ce3_left (f : Nat) (kw : List String) :
-    Ref.shippedAbsorbAux (f + 4)
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some ["a"]) kw) .nil⟩
-      nodeB2 =
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some [])
-        (Ref.mergeExtraKw kw ["properties", "required"])) .nil⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [nodeB2, Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  dsimp only [Ref.ShippedStratList.toList]
-  simp only [List.findIdx?, List.findIdx?.go, Ref.ShippedStrat.kind, stratKind_beq_eq,
-    decide_true, List.mapIdx, List.mapIdx.go, ↓reduceIte]
-  rw [Ref.absorbStratAux]
-  · dsimp only
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_iff_eq, String.reduceEq, ↓reduceIte]
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_self_eq_true, ↓reduceIte]
-    rw [eval_absorb_nodeInt_nodeInt f]
-    rw [Ref.absorbProps.eq_def]
-    simp [Ref.ShippedStratList.ofList, Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-      Ref.ShippedStrat.writesReq, reqInter]
-  · intro _ h; cases h
-
-private theorem eval_absorb_nodeA_nodeB2 (f : Nat) :
-    Ref.shippedAbsorbAux (f + 4) nodeA nodeB2 =
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some [])
-        ["properties", "required"]) .nil⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [nodeB2, Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  dsimp only [nodeA, Ref.ShippedStratList.toList]
-  simp only [List.findIdx?, List.findIdx?.go, Ref.ShippedStrat.kind, stratKind_beq_eq,
-    decide_true, List.mapIdx, List.mapIdx.go, ↓reduceIte]
-  rw [Ref.absorbStratAux]
-  · dsimp only
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_iff_eq, String.reduceEq, ↓reduceIte]
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    rw [eval_absorb_empty_nodeInt f]
-    rw [Ref.absorbProps.eq_def]
-    simp [Ref.ShippedStratList.ofList, Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-      Ref.ShippedStrat.writesReq, Ref.mergeExtraKw, mergeKeys, reqInter]
-  · intro _ h; cases h
-
-private theorem eval_absorb_nodeAB_reqNone (f : Nat) (kw : List String) :
-    Ref.shippedAbsorbAux (f + 4)
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some ["a", "b"]) kw) .nil⟩
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) none
-        ["properties", "required"]) .nil⟩ =
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some ["a", "b"])
-        (Ref.mergeExtraKw kw ["properties"])) .nil⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  dsimp only [Ref.ShippedStratList.toList]
-  simp only [List.findIdx?, List.findIdx?.go, Ref.ShippedStrat.kind, stratKind_beq_eq,
-    decide_true, List.mapIdx, List.mapIdx.go, ↓reduceIte]
-  rw [Ref.absorbStratAux]
-  · dsimp only
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_self_eq_true, ↓reduceIte]
-    rw [eval_absorb_nodeInt_nodeInt f]
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_iff_eq, String.reduceEq, ↓reduceIte]
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_self_eq_true, ↓reduceIte]
-    rw [eval_absorb_nodeInt_nodeInt f]
-    rw [Ref.absorbProps.eq_def]
-    simp [Ref.ShippedStratList.ofList, Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-      Ref.ShippedStrat.writesReq]
-  · intro _ h; cases h
-
-private theorem eval_absorb_nodeAB_reqEmpty (f : Nat) :
-    Ref.shippedAbsorbAux (f + 4) nodeAB
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some [])
-        ["properties", "required"]) .nil⟩ =
-      ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some [])
-        ["properties"]) .nil⟩ := by
-  rw [Ref.shippedAbsorbAux]
-  simp only [Ref.ShippedStratList.toList]
-  rw [Ref.shippedAbsorbStrategy]
-  dsimp only [nodeAB, Ref.ShippedStratList.toList]
-  simp only [List.findIdx?, List.findIdx?.go, Ref.ShippedStrat.kind, stratKind_beq_eq,
-    decide_true, List.mapIdx, List.mapIdx.go, ↓reduceIte]
-  rw [Ref.absorbStratAux]
-  · dsimp only
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_self_eq_true, ↓reduceIte]
-    rw [eval_absorb_nodeInt_nodeInt f]
-    rw [Ref.absorbProps.eq_def]; dsimp only
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_iff_eq, String.reduceEq, ↓reduceIte]
-    rw [Ref.insertOrAbsorb.eq_def]; dsimp only
-    simp only [beq_self_eq_true, ↓reduceIte]
-    rw [eval_absorb_nodeInt_nodeInt f]
-    rw [Ref.absorbProps.eq_def]
-    simp [Ref.ShippedStratList.ofList, Ref.ShippedStrat.objSchemaKeys, Ref.ShippedStrat.isEmptyProps,
-      Ref.ShippedStrat.writesReq, Ref.mergeExtraKw, mergeKeys, reqInter]
-  · intro _ h; cases h
-
 private theorem eval_nodeToSchema_nodeInt :
     Ref.shippedNodeToSchema nodeInt = .typeOnly [.integer] := by
   rw [Ref.shippedNodeToSchema.eq_def]
@@ -668,8 +332,7 @@ theorem ce_absorb_not_identity_keywords :
     Ref.shippedAbsorb .empty .empty ≠ .empty := by
   rw [shippedSeqBuild_docA]
   have hAbs : Ref.shippedAbsorb .empty nodeA =
-      ⟨.cons (.obj (.cons "a" nodeInt .nil) (some ["a"]) ["properties", "required"]) .nil⟩ :=
-    eval_absorb_empty_nodeA 60
+      ⟨.cons (.obj (.cons "a" nodeInt .nil) (some ["a"]) ["properties", "required"]) .nil⟩ := rfl
   have hL : Ref.shippedNodeToSchema (Ref.shippedAbsorb .empty nodeA) =
       .record false (.some (.cons "a" (.typeOnly [.integer]) .nil)) (some ["a"])
         ["properties", "required", "type"] := by
@@ -681,8 +344,7 @@ theorem ce_absorb_not_identity_keywords :
     have : nodeA = ⟨.cons (.obj (.cons "a" nodeInt .nil) (some ["a"]) []) .nil⟩ := rfl
     rw [this, eval_nodeToSchema_obj, eval_stratToSchema_objA]
     rfl
-  have hTypeless : Ref.shippedAbsorb .empty .empty = ⟨.cons (.typeless []) .nil⟩ :=
-    eval_absorb_empty_empty 63
+  have hTypeless : Ref.shippedAbsorb .empty .empty = ⟨.cons (.typeless []) .nil⟩ := rfl
   refine ⟨hL, hR, ?_, ?_⟩
   · rw [hL, hR]; decide
   · rw [hTypeless]; decide
@@ -707,23 +369,16 @@ theorem ce_absorb_not_assoc_schema_order :
       Ref.shippedNodeToSchema (Ref.shippedAbsorb a (Ref.shippedAbsorb b c)) := by
   dsimp only
   rw [shippedSeqBuild_docInt1, shippedSeqBuild_docEmptyObjArr, shippedSeqBuild_docA]
-  have hAB : Ref.shippedAbsorb nodeInt nodeEmptyObjArr =
-      ⟨.cons (.num .int []) (.cons (.arr nodeInt []) (.cons (.obj .nil (some []) []) .nil))⟩ :=
-    eval_absorb_nodeInt_nodeEmptyObjArr 60
   have hLnode : Ref.shippedAbsorb (Ref.shippedAbsorb nodeInt nodeEmptyObjArr) nodeA =
       ⟨.cons (.num .int [])
         (.cons (.arr nodeInt [])
           (.cons (.obj (.cons "a" nodeInt .nil) (some []) ["properties", "required"]) .nil))⟩ := by
-    rw [hAB]; exact eval_absorb_ce2_left 60
-  have hBC : Ref.shippedAbsorb nodeEmptyObjArr nodeA =
-      ⟨.cons (.obj (.cons "a" nodeInt .nil) (some []) ["properties", "required"])
-        (.cons (.arr nodeInt []) .nil)⟩ :=
-    eval_absorb_nodeEmptyObjArr_nodeA 60
+    decide
   have hRnode : Ref.shippedAbsorb nodeInt (Ref.shippedAbsorb nodeEmptyObjArr nodeA) =
       ⟨.cons (.num .int [])
         (.cons (.obj (.cons "a" nodeInt .nil) (some []) ["properties"])
           (.cons (.arr nodeInt []) .nil))⟩ := by
-    rw [hBC]; exact eval_absorb_ce2_right 60
+    decide
   have hLsch : Ref.shippedNodeToSchema (Ref.shippedAbsorb (Ref.shippedAbsorb nodeInt nodeEmptyObjArr) nodeA) =
       .anyOf (.cons (.array false (.some (.typeOnly [.integer])) (defaultArrayKwOrder true))
         (.cons (.record false (.some (.cons "a" (.typeOnly [.integer]) .nil)) none
@@ -791,69 +446,12 @@ theorem ce_addBuilder_auto_non_assoc_and_unsound :
       Ref.acceptsBase (Summary.fold [docAB, docA1B2_A, docA1B2_B]).toBaseSchema d = true) := by
   dsimp only
   rw [shippedSeqBuild_docAB, shippedSeqBuild_docA1B2_A, shippedSeqBuild_docA1B2_B]
-  have hL3 : Ref.shippedAddBuilderAuto
-      (Ref.shippedAddBuilderAuto ⟨false, nodeAB⟩ ⟨false, nodeA⟩) ⟨false, nodeB2⟩ =
-      ⟨true, ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some [])
-        ["properties", "required"]) .nil⟩⟩ := by
-    simp only [Ref.shippedAddBuilderAuto, Bool.not_false, Bool.not_true, ↓reduceIte,
-      Bool.false_eq_true]
-    congr 1
-    simp only [Ref.shippedAbsorb]
-    dsimp only [nodeAB]
-    rw [eval_absorb_nodeAB_nodeA 60 []]
-    have hstrip : Ref.stripEmptyReqNode nodeB2 = nodeB2 := by decide
-    rw [hstrip, eval_absorb_ce3_left 60 (Ref.mergeExtraKw [] ["properties", "required"])]
-    rfl
-  have h23 : Ref.shippedAddBuilderAuto ⟨false, nodeA⟩ ⟨false, nodeB2⟩ =
-      ⟨true, ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some [])
-        ["properties", "required"]) .nil⟩⟩ := by
-    simp only [Ref.shippedAddBuilderAuto, Bool.not_false, ↓reduceIte]
-    congr 1
-    exact eval_absorb_nodeA_nodeB2 60
-  have hR3 : Ref.shippedAddBuilderAuto ⟨false, nodeAB⟩
-      (Ref.shippedAddBuilderAuto ⟨false, nodeA⟩ ⟨false, nodeB2⟩) =
-      ⟨true, ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some [])
-        ["properties"]) .nil⟩⟩ := by
-    rw [h23]
-    simp only [Ref.shippedAddBuilderAuto, Bool.not_false, ↓reduceIte]
-    congr 1
-    exact eval_absorb_nodeAB_reqEmpty 60
-  have hb1' : Ref.shippedAddBuilderAuto ⟨false, .empty⟩ ⟨false, nodeAB⟩ =
-      ⟨true, ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some ["a", "b"])
-        ["properties", "required"]) .nil⟩⟩ := by
-    simp only [Ref.shippedAddBuilderAuto, Bool.not_false, ↓reduceIte]
-    congr 1
-    exact eval_absorb_empty_nodeAB 60
-  have hL4 : Ref.shippedAddBuilderAuto
-      (Ref.shippedAddBuilderAuto (Ref.shippedAddBuilderAuto ⟨false, .empty⟩ ⟨false, nodeAB⟩)
-        ⟨false, nodeA⟩) ⟨false, nodeB2⟩ =
-      ⟨true, ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some [])
-        ["properties", "required"]) .nil⟩⟩ := by
-    rw [hb1']
-    simp only [Ref.shippedAddBuilderAuto, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-    congr 1
-    simp only [Ref.shippedAbsorb]
-    have hstripA : Ref.stripEmptyReqNode nodeA = nodeA := by decide
-    have hstripB : Ref.stripEmptyReqNode nodeB2 = nodeB2 := by decide
-    rw [hstripA, eval_absorb_nodeAB_nodeA 60 ["properties", "required"]]
-    rw [hstripB, eval_absorb_ce3_left 60 (Ref.mergeExtraKw ["properties", "required"] ["properties", "required"])]
-    rfl
   have hR4 : Ref.shippedAddBuilderAuto
       (Ref.shippedAddBuilderAuto ⟨false, .empty⟩ ⟨false, nodeAB⟩)
       (Ref.shippedAddBuilderAuto ⟨false, nodeA⟩ ⟨false, nodeB2⟩) =
       ⟨true, ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some ["a", "b"])
         ["properties", "required"]) .nil⟩⟩ := by
-    rw [hb1', h23]
-    simp only [Ref.shippedAddBuilderAuto, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-    congr 1
-    simp only [Ref.shippedAbsorb]
-    have hstrip : Ref.stripEmptyReqNode
-        ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) (some [])
-          ["properties", "required"]) .nil⟩ =
-        ⟨.cons (.obj (.cons "a" nodeInt (.cons "b" nodeInt .nil)) none
-          ["properties", "required"]) .nil⟩ := by decide
-    rw [hstrip, eval_absorb_nodeAB_reqNone 60 ["properties", "required"]]
-    rfl
+    decide
   have hR4sch : Ref.shippedNodeToSchema
       (Ref.shippedAddBuilderAuto
         (Ref.shippedAddBuilderAuto ⟨false, .empty⟩ ⟨false, nodeAB⟩)
@@ -863,9 +461,7 @@ theorem ce_addBuilder_auto_non_assoc_and_unsound :
         ["properties", "required", "type"] := by
     rw [hR4, eval_nodeToSchema_objAB, eval_stratToSchema_objAB]
     rfl
-  refine ⟨?_, ?_, ?_, ?_, Summary.fold_sound [docAB, docA1B2_A, docA1B2_B]⟩
-  · rw [hL3, hR3]; decide
-  · rw [hL4, hR4]; decide
+  refine ⟨by decide, by decide, ?_, ?_, Summary.fold_sound [docAB, docA1B2_A, docA1B2_B]⟩
   · rw [hR4sch, eval_acceptsBase_record]; decide
   · rw [hR4sch, eval_acceptsBase_record]; decide
 
@@ -1063,93 +659,6 @@ Shipped Rust bug: `unification.rs:513-589, 592-607, 770-803`.
   `["null", "string"]`), proving non-idempotence.
 - `Ref.unifyPairNoPromo` returns `none` on `(integer, string)`, dropping mixed scalar
   promotion relative to sequential unification. -/
-private theorem eval_unifyPairSeq_int_str (f : Nat) :
-    Ref.unifyFieldPairSeq (f + 1) {} "x" (.typeOnly [.integer]) (.typeOnly [.string]) =
-      some (.record false
-        (.some (.cons "x__integer" (.typeOnly [.integer])
-          (.cons "x__string" (.typeOnly [.string]) .nil)))
-        none (defaultRecordKwOrder true false)) := by
-  rw [Ref.unifyFieldPairSeq.eq_def]
-  simp [Ref.schemasCompatible, Ref.isNullSchema, Ref.nonNullView, Ref.isArraySchema,
-    Ref.isRecordSchema, Ref.isEmptyRecordSchema, Ref.isScalarSchema,
-    Ref.tryMixedScalarPromotion, Ref.baseTypeAtom, Ref.schemaTypes,
-    Config.promotedScalarKey, defaultRecordKwOrder, TypeAtom.name, TypeAtom.isScalar]
-  decide
-
-private theorem eval_unifySeq_int_str (f : Nat) :
-    Ref.unifyFieldSchemasSeq (f + 2) {} "x" [.typeOnly [.integer], .typeOnly [.string]] =
-      some (.record false
-        (.some (.cons "x__integer" (.typeOnly [.integer])
-          (.cons "x__string" (.typeOnly [.string]) .nil)))
-        none (defaultRecordKwOrder true false)) := by
-  rw [Ref.unifyFieldSchemasSeq.eq_def]
-  simp only [List.foldlM_cons, List.foldlM_nil]
-  have hne : (JSchema.typeOnly [.integer] == JSchema.typeOnly [.string]) = false := by decide
-  simp only [hne, Bool.false_eq_true, ↓reduceIte, eval_unifyPairSeq_int_str f, bind, Option.bind, pure]
-
-private theorem eval_unifySeq_int_str_int (f : Nat) :
-    Ref.unifyFieldSchemasSeq (f + 3) {} "x"
-      [.typeOnly [.integer], .typeOnly [.string], .typeOnly [.integer]] =
-      some (.record false
-        (.some (.cons "x__integer" (.typeOnly [.null, .integer])
-          (.cons "x__string" (.typeOnly [.null, .string]) .nil)))
-        none (defaultRecordKwOrder true false)) := by
-  rw [Ref.unifyFieldSchemasSeq.eq_def]
-  simp only [List.foldlM_cons, List.foldlM_nil]
-  have hne : (JSchema.typeOnly [.integer] == JSchema.typeOnly [.string]) = false := by decide
-  simp only [hne, Bool.false_eq_true, ↓reduceIte, eval_unifyPairSeq_int_str (f + 1), bind, Option.bind]
-  have hne2 : (JSchema.record false
-      (.some (.cons "x__integer" (.typeOnly [.integer])
-        (.cons "x__string" (.typeOnly [.string]) .nil)))
-      none (defaultRecordKwOrder true false) == JSchema.typeOnly [.integer]) = false := by decide
-  simp only [hne2, Bool.false_eq_true, ↓reduceIte]
-  rw [Ref.unifyFieldPairSeq.eq_def]
-  have hSingleInt : Ref.unifyFieldSchemasSeq (f + 1) {} "x__integer"
-      [.typeOnly [.integer], .typeOnly [.integer]] = some (.typeOnly [.integer]) := by
-    rw [Ref.unifyFieldSchemasSeq.eq_def]; simp [List.foldlM_cons, List.foldlM_nil]
-  have hSingleStr : Ref.unifyFieldSchemasSeq (f + 1) {} "x__string"
-      [.typeOnly [.string]] = some (.typeOnly [.string]) := by
-    rw [Ref.unifyFieldSchemasSeq.eq_def]; rfl
-  have hRec : ∀ uf u1 u2,
-      uf {} "x__integer" [.typeOnly [.integer], .typeOnly [.integer]] = some u1 →
-      uf {} "x__string" [.typeOnly [.string]] = some u2 →
-      Ref.unifyRecordSchemas {}
-        [.record false
-          (.some (.cons "x__integer" (.typeOnly [.integer])
-            (.cons "x__string" (.typeOnly [.string]) .nil)))
-          none (defaultRecordKwOrder true false),
-         .record false (.some (.cons "x__integer" (.typeOnly [.integer]) .nil))
-          none (defaultRecordKwOrder true false)] uf =
-      some (.record false
-        (.some (.cons "x__integer" (Ref.makeNullable u1)
-          (.cons "x__string" (Ref.makeNullable u2) .nil)))
-        none (defaultRecordKwOrder true false)) := by
-    intro uf u1 u2 h1 h2
-    unfold Ref.unifyRecordSchemas
-    simp [Ref.isRecordSchema, Ref.isEmptyRecordSchema, Ref.recordPropsList, Ref.recordReqList,
-      Ref.addFieldSchema, Ref.incCount, Ref.getCount, Ref.nonNullView, SchemaProps.toList,
-      SchemaProps.ofList, defaultRecordKwOrder, h1, h2]
-  have hCompat : Ref.schemasCompatible
-      (.record false
-        (.some (.cons "x__integer" (.typeOnly [.integer])
-          (.cons "x__string" (.typeOnly [.string]) .nil)))
-        none (defaultRecordKwOrder true false))
-      (.typeOnly [.integer]) = none := by decide
-  simp only [hCompat, Ref.isArraySchema, Ref.isRecordSchema, Ref.isEmptyRecordSchema,
-    Ref.isScalarSchema, Ref.baseTypeAtom, Ref.schemaTypes, Config.promotedScalarKey,
-    TypeAtom.name, TypeAtom.isScalar, Bool.false_eq_true, Bool.false_and, Bool.true_and,
-    Bool.and_true, Bool.or_false, Bool.not_true, ↓reduceIte]
-  change (Ref.unifyRecordSchemas {}
-      [.record false
-        (.some (.cons "x__integer" (.typeOnly [.integer])
-          (.cons "x__string" (.typeOnly [.string]) .nil)))
-        none (defaultRecordKwOrder true false),
-       .record false (.some (.cons "x__integer" (.typeOnly [.integer]) .nil))
-        none (defaultRecordKwOrder true false)]
-      (Ref.unifyFieldSchemasSeq (f + 1))).bind pure = _
-  rw [hRec _ _ _ hSingleInt hSingleStr]
-  rfl
-
 theorem ce_mixed_scalar_promo_not_idempotent :
     let ti := JSchema.typeOnly [.integer]
     let ts := JSchema.typeOnly [.string]
@@ -1166,23 +675,9 @@ theorem ce_mixed_scalar_promo_not_idempotent :
       Ref.unifyFieldSchemasSeqDefault {} "x" [ti, ts, ti] ∧
     Ref.unifyPairNoPromo 16 {} "x" ti ts = none := by
   dsimp only
-  have h2 : Ref.unifyFieldSchemasSeqDefault {} "x" [.typeOnly [.integer], .typeOnly [.string]] =
-      some (.record false
-        (.some (.cons "x__integer" (.typeOnly [.integer])
-          (.cons "x__string" (.typeOnly [.string]) .nil)))
-        none (defaultRecordKwOrder true false)) :=
-    eval_unifySeq_int_str 14
-  have h3 : Ref.unifyFieldSchemasSeqDefault {} "x"
-      [.typeOnly [.integer], .typeOnly [.string], .typeOnly [.integer]] =
-      some (.record false
-        (.some (.cons "x__integer" (.typeOnly [.null, .integer])
-          (.cons "x__string" (.typeOnly [.null, .string]) .nil)))
-        none (defaultRecordKwOrder true false)) :=
-    eval_unifySeq_int_str_int 13
   have hnp : Ref.unifyPairNoPromo 16 {} "x" (.typeOnly [.integer]) (.typeOnly [.string]) = none := by
     rw [Ref.unifyPairNoPromo]; decide
-  refine ⟨h2, h3, ?_, hnp⟩
-  rw [h2, h3]; decide
+  exact ⟨by decide, by decide, by decide, hnp⟩
 
 /-! ## 8. Early per-row forced-map rewriting diverges from post-merge `finalizeShipped`
 
@@ -1197,74 +692,6 @@ Shipped Rust bug: `map_inference.rs:59-164`, `schema.rs:459`.
    - Combining early map values `[integer, number]` via `Ref.unifyFieldSchemasSeqDefault`
      promotes to `{m__integer: integer, m__number: number}`, whereas post-merge
      `Ref.finalizeShipped` widens them to `map(number)`. -/
-private theorem eval_rewrite_forced_map_scalar (f : Nat) (cfg : Config)
-    (k : String) (t : TypeAtom)
-    (hforce : cfg.lookupForce "m" = some .map)
-    (hnp : cfg.lookupForceParent "m" = none)
-    (hnotScalar : cfg.isForcedScalar "m" = false)
-    (hThresh : 1 < cfg.mapThreshold)
-    (ht : t = .integer ∨ t = .number) :
-    Ref.rewriteObjectsAux (f + 3) cfg none true
-      (.record false
-        (.some (.cons "m"
-          (.record false (.some (.cons k (.typeOnly [t]) .nil)) (some [k])
-            (defaultRecordKwOrder true true)) .nil))
-        (some ["m"]) (defaultRecordKwOrder true true)) =
-      .record false (.some (.cons "m" (.map false (.typeOnly [t]) defaultMapKwOrder) .nil))
-        (some ["m"]) (defaultRecordKwOrder true true) := by
-  have hnot : ¬ (0 + 1 ≥ cfg.mapThreshold) := by omega
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp only [Option.bind, Option.isSome_none, SchemaProps.toList, hnp, hnotScalar,
-    List.any_cons, List.any_nil, List.length_cons, List.length_nil,
-    decide_false, Bool.false_and, Bool.or_false, Bool.false_eq_true,
-    ↓reduceIte, hnot]
-  have hnsr : (none == some ForceKind.record) = false := rfl
-  simp only [hnsr, Bool.false_eq_true, ↓reduceIte]
-  rw [Ref.rewriteProps.eq_def]; dsimp only
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp only [hnotScalar, Bool.false_eq_true, Bool.false_and, ↓reduceIte,
-    Option.bind, hforce, Ref.forcedMapValueSchema, SchemaProps.toList,
-    List.map_cons, List.map_nil, Ref.mapValueSchema]
-  rcases ht with rfl | rfl
-  · simp [Ref.isNullSchema, Ref.nonNullView, Ref.schemaTypes, Ref.rewriteObjectsAux.eq_def,
-      Ref.rewriteProps.eq_def]; decide
-  · simp [Ref.isNullSchema, Ref.nonNullView, Ref.schemaTypes, Ref.rewriteObjectsAux.eq_def,
-      Ref.rewriteProps.eq_def]; decide
-
-private theorem eval_rewrite_forced_map_pair (f : Nat) (cfg : Config) (outAtom : TypeAtom)
-    (hforce : cfg.lookupForce "m" = some .map)
-    (hnp : cfg.lookupForceParent "m" = none)
-    (hnotScalar : cfg.isForcedScalar "m" = false)
-    (hThresh : 1 < cfg.mapThreshold)
-    (hmapVal : Ref.forcedMapValueSchema cfg (some "m")
-      (.record false
-        (.some (.cons "a" (.typeOnly [.integer]) (.cons "b" (.typeOnly [.number]) .nil)))
-        none (defaultRecordKwOrder true false)) = .typeOnly [outAtom])
-    (hout : outAtom = .string ∨ outAtom = .number) :
-    Ref.rewriteObjectsAux (f + 3) cfg none true
-      (.record false
-        (.some (.cons "m"
-          (.record false
-            (.some (.cons "a" (.typeOnly [.integer]) (.cons "b" (.typeOnly [.number]) .nil)))
-            none (defaultRecordKwOrder true false)) .nil))
-        (some ["m"]) (defaultRecordKwOrder true true)) =
-      .record false (.some (.cons "m" (.map false (.typeOnly [outAtom]) defaultMapKwOrder) .nil))
-        (some ["m"]) (defaultRecordKwOrder true true) := by
-  have hnot : ¬ (0 + 1 ≥ cfg.mapThreshold) := by omega
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp only [Option.bind, Option.isSome_none, SchemaProps.toList, hnp, hnotScalar,
-    List.any_cons, List.any_nil, List.length_cons, List.length_nil,
-    decide_false, Bool.false_and, Bool.or_false, Bool.false_eq_true,
-    ↓reduceIte, hnot]
-  have hnsr : (none == some ForceKind.record) = false := rfl
-  simp only [hnsr, Bool.false_eq_true, ↓reduceIte]
-  rw [Ref.rewriteProps.eq_def]; dsimp only
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp only [hnotScalar, Bool.false_eq_true, Bool.false_and, ↓reduceIte,
-    Option.bind, hforce, hmapVal, Ref.schemaTypes, List.contains]
-  rcases hout with rfl | rfl <;>
-    (simp [Ref.rewriteObjectsAux.eq_def, Ref.rewriteProps.eq_def]; rfl)
-
 theorem ce_early_forced_map_diverges :
     let cfgNoUnify : Config := { forceFieldTypes := [("m", .map)], noUnify := ["b"] }
     let cfgPlain : Config := { forceFieldTypes := [("m", .map)] }
@@ -1326,54 +753,10 @@ theorem ce_early_forced_map_diverges :
       beq_iff_eq, String.reduceEq, ↓reduceIte, PropList.merge_cons, PropList.merge_nil,
       ObjOpt.combine_some, ArrOpt.combine_none_right, optNumJoin, Summary.toBaseSchema_eq]
     decide
-  have hE1 : Ref.rewriteObjects { forceFieldTypes := [("m", .map)], noUnify := ["b"] } none true
-      (Summary.ofVal (.obj (.cons "m" (.obj (.cons "a" (.int 1) .nil)) .nil))).toBaseSchema =
-      .record false (.some (.cons "m" (.map false (.typeOnly [.integer]) defaultMapKwOrder) .nil))
-        (some ["m"]) (defaultRecordKwOrder true true) := by
-    rw [hS1]
-    exact eval_rewrite_forced_map_scalar 13 _ "a" .integer rfl rfl rfl (by decide) (Or.inl rfl)
-  have hE2 : Ref.rewriteObjects { forceFieldTypes := [("m", .map)], noUnify := ["b"] } none true
-      (Summary.ofVal (.obj (.cons "m" (.obj (.cons "b" (.float "1.5") .nil)) .nil))).toBaseSchema =
-      .record false (.some (.cons "m" (.map false (.typeOnly [.number]) defaultMapKwOrder) .nil))
-        (some ["m"]) (defaultRecordKwOrder true true) := by
-    rw [hS2]
-    exact eval_rewrite_forced_map_scalar 13 _ "b" .number rfl rfl rfl (by decide) (Or.inr rfl)
-  have hPostNoUnify : Ref.finalizeShipped { forceFieldTypes := [("m", .map)], noUnify := ["b"] }
-      (Summary.fold
-        [.obj (.cons "m" (.obj (.cons "a" (.int 1) .nil)) .nil),
-         .obj (.cons "m" (.obj (.cons "b" (.float "1.5") .nil)) .nil)]).toBaseSchema =
-      .record false (.some (.cons "m" (.map false (.typeOnly [.string]) defaultMapKwOrder) .nil))
-        (some ["m"]) (defaultRecordKwOrder true true) := by
-    rw [Ref.finalizeShipped, hS12, Ref.rewriteObjects,
-      eval_rewrite_forced_map_pair 13 _ .string rfl rfl rfl (by decide) (by decide) (Or.inl rfl)]
-    decide
-  have hPostPlain : Ref.finalizeShipped { forceFieldTypes := [("m", .map)] }
-      (Summary.fold
-        [.obj (.cons "m" (.obj (.cons "a" (.int 1) .nil)) .nil),
-         .obj (.cons "m" (.obj (.cons "b" (.float "1.5") .nil)) .nil)]).toBaseSchema =
-      .record false (.some (.cons "m" (.map false (.typeOnly [.number]) defaultMapKwOrder) .nil))
-        (some ["m"]) (defaultRecordKwOrder true true) := by
-    rw [Ref.finalizeShipped, hS12, Ref.rewriteObjects,
-      eval_rewrite_forced_map_pair 13 _ .number rfl rfl rfl (by decide) (by decide) (Or.inr rfl)]
-    decide
-  have hSeqPromo : Ref.unifyFieldSchemasSeqDefault { forceFieldTypes := [("m", .map)] } "m"
-      [.typeOnly [.integer], .typeOnly [.number]] =
-      some (.record false
-        (.some (.cons "m__integer" (.typeOnly [.integer])
-          (.cons "m__number" (.typeOnly [.number]) .nil)))
-        none (defaultRecordKwOrder true false)) := by
-    rw [Ref.unifyFieldSchemasSeqDefault, Ref.unifyFieldSchemasSeq.eq_def]
-    simp only [List.foldlM_cons, List.foldlM_nil]
-    have hne : (JSchema.typeOnly [.integer] == JSchema.typeOnly [.number]) = false := by decide
-    simp only [hne, Bool.false_eq_true, ↓reduceIte]
-    rw [Ref.unifyFieldPairSeq.eq_def]
-    simp only [Ref.schemasCompatible, Ref.isArraySchema, Ref.isRecordSchema,
-      Ref.isEmptyRecordSchema, Ref.isScalarSchema, Ref.tryMixedScalarPromotion,
-      Ref.baseTypeAtom, Ref.schemaTypes, Config.promotedScalarKey, defaultRecordKwOrder,
-      Bool.false_eq_true, Bool.and_false, Bool.or_false,
-      Bool.not_true, ↓reduceIte]
-    decide
-  exact ⟨hE1, hE2, by decide, hPostNoUnify, hPostPlain, hSeqPromo⟩
+  refine ⟨by rw [hS1]; rfl, by rw [hS2]; rfl, by decide,
+    by rw [Ref.finalizeShipped, hS12]; decide,
+    by rw [Ref.finalizeShipped, hS12]; decide,
+    by decide⟩
 
 /-! ## 9. Pre-fix `required` unsoundness (`5d32c9ab`) & `normaliseVal` null vs struct-of-nulls
 
@@ -1400,35 +783,6 @@ theorem ce_legacy_required_unsound_5d32c9ab :
     (match legacy with | some s => Ref.acceptsBase s (.obj .nil) | none => true) = false ∧
     (match master with | some s => Ref.acceptsBase s (.obj .nil) | none => false) = true := by
   dsimp only
-  have hSameInt : ∀ f, Ref.unifyFieldSchemasSeq (f + 1) {} "x"
-      [.typeOnly [.integer], .typeOnly [.integer]] = some (.typeOnly [.integer]) := by
-    intro f; rw [Ref.unifyFieldSchemasSeq.eq_def]; simp [List.foldlM_cons, List.foldlM_nil]
-  have hLegStep : ∀ uf u, uf 15 {} "x" [.typeOnly [.integer], .typeOnly [.integer]] = some u →
-      Ref.unifyRecordSchemas5d32 16 {}
-        [.record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
-            (some ["x"]) (defaultRecordKwOrder true true),
-         .record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
-            none (defaultRecordKwOrder true false)] uf =
-      some (.record false (.some (.cons "x" u .nil))
-        (some ["x"]) (defaultRecordKwOrder true true)) := by
-    intro uf u hu
-    unfold Ref.unifyRecordSchemas5d32
-    simp [Ref.isRecordSchema, Ref.isEmptyRecordSchema, Ref.recordPropsList,
-      Ref.addFieldSchema, Ref.incCount, Ref.getCount, Ref.nonNullView, SchemaProps.toList,
-      SchemaProps.ofList, defaultRecordKwOrder, hu]
-  have hMasStep : ∀ uf u, uf {} "x" [.typeOnly [.integer], .typeOnly [.integer]] = some u →
-      Ref.unifyRecordSchemas {}
-        [.record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
-            (some ["x"]) (defaultRecordKwOrder true true),
-         .record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
-            none (defaultRecordKwOrder true false)] uf =
-      some (.record false (.some (.cons "x" (Ref.makeNullable u) .nil))
-        none (defaultRecordKwOrder true false)) := by
-    intro uf u hu
-    unfold Ref.unifyRecordSchemas
-    simp [Ref.isRecordSchema, Ref.isEmptyRecordSchema, Ref.recordPropsList, Ref.recordReqList,
-      Ref.addFieldSchema, Ref.incCount, Ref.getCount, Ref.nonNullView, SchemaProps.toList,
-      SchemaProps.ofList, defaultRecordKwOrder, hu]
   have hLegacy : Ref.unifyRecordSchemas5d32 16 {}
       [.record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
           (some ["x"]) (defaultRecordKwOrder true true),
@@ -1436,8 +790,7 @@ theorem ce_legacy_required_unsound_5d32c9ab :
           none (defaultRecordKwOrder true false)]
       Ref.unifyFieldSchemasSeq =
       some (.record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
-        (some ["x"]) (defaultRecordKwOrder true true)) :=
-    hLegStep Ref.unifyFieldSchemasSeq (.typeOnly [.integer]) (hSameInt 14)
+        (some ["x"]) (defaultRecordKwOrder true true)) := by decide
   have hMaster : Ref.unifyRecordSchemas {}
       [.record false (.some (.cons "x" (.typeOnly [.integer]) .nil))
           (some ["x"]) (defaultRecordKwOrder true true),
@@ -1445,8 +798,7 @@ theorem ce_legacy_required_unsound_5d32c9ab :
           none (defaultRecordKwOrder true false)]
       Ref.unifyFieldSchemasSeqDefault =
       some (.record false (.some (.cons "x" (.typeOnly [.null, .integer]) .nil))
-        none (defaultRecordKwOrder true false)) :=
-    hMasStep Ref.unifyFieldSchemasSeqDefault (.typeOnly [.integer]) (hSameInt 15)
+        none (defaultRecordKwOrder true false)) := by decide
   refine ⟨hLegacy, hMaster, ?_, ?_, ?_⟩
   · rw [eval_acceptsBase_record]; dsimp only; rw [eval_acceptsObjFields_nil]; decide
   · rw [hLegacy]; dsimp only; rw [eval_acceptsBase_record]; decide
@@ -1514,22 +866,6 @@ Shipped Rust bug: `map_inference.rs:476`.
 When `rewriteObjects` classifies a nullable record `["null", "object"]` as a map via
 `unifiedValues`, it overwrites `nullable` with `false` (emitting `"type": "object"`
 instead of `["null", "object"]`), rejecting `null`. -/
-private theorem eval_rewrite_nullable_map (f : Nat) :
-    Ref.rewriteObjectsAux (f + 2) { mapThreshold := 2, noRootMap := false } none true
-      (.record true
-        (.some (.cons "a" (.typeOnly [.string]) (.cons "b" (.typeOnly [.string]) .nil)))
-        none (defaultRecordKwOrder true false)) =
-      .map false (.typeOnly [.string]) defaultMapKwOrder := by
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp only [Option.bind, Option.isSome_none, Option.map,
-    Config.lookupForceParent, Config.isForcedScalar, SchemaProps.toList,
-    Ref.identicalRecordValues, Ref.isRecordSchema, Ref.unifiedValues, Ref.nonNullView,
-    defaultMapKwOrder, List.find?, List.contains, List.elem, List.any_cons, List.any_nil,
-    List.all_cons, List.all_nil, List.length_cons, List.length_nil, beq_iff_eq,
-    Bool.false_and, Bool.or_false, Bool.true_and, Bool.and_true, ↓reduceIte]
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp
-
 theorem ce_heuristic_map_drops_outer_null :
     let cfg : Config := { mapThreshold := 2, noRootMap := false }
     let s := JSchema.record true
@@ -1543,8 +879,7 @@ theorem ce_heuristic_map_drops_outer_null :
       (.record true
         (.some (.cons "a" (.typeOnly [.string]) (.cons "b" (.typeOnly [.string]) .nil)))
         none (defaultRecordKwOrder true false)) =
-      .map false (.typeOnly [.string]) defaultMapKwOrder :=
-    eval_rewrite_nullable_map 14
+      .map false (.typeOnly [.string]) defaultMapKwOrder := rfl
   refine ⟨h, ?_, ?_⟩
   · rw [eval_acceptsBase_record]
   · rw [h, eval_acceptsBase_map]
@@ -1555,64 +890,6 @@ theorem ce_heuristic_map_drops_outer_null :
    from `.record` to `.map` under both `mapThreshold` and `mapMaxRequiredKeys`.
 2. `ce_absence_vs_null`: absent key `{"a": 1}` and explicit null `{"a": 1, "b": null}`
    yield distinct `Summary` values and distinct `toBaseSchema` outputs. -/
-private theorem eval_rewrite_single_str_rec (f : Nat) :
-    Ref.rewriteObjectsAux (f + 2) { mapThreshold := 2, noRootMap := false } none true
-      (.record false (.some (.cons "a" (.typeOnly [.string]) .nil)) (some ["a"])
-        (defaultRecordKwOrder true true)) =
-      .record false (.some (.cons "a" (.typeOnly [.string]) .nil)) (some ["a"])
-        (defaultRecordKwOrder true true) := by
-  have hnsr : (none == some ForceKind.record) = false := rfl
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp [Option.bind, Config.lookupForceParent, Config.isForcedScalar, SchemaProps.toList, hnsr]
-  rw [Ref.rewriteProps.eq_def]; dsimp only
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp [Config.lookupForce, Config.isForcedScalar, Option.bind, Ref.rewriteProps.eq_def]
-
-private theorem eval_rewrite_two_str_to_map (f : Nat) (maxR : Option Nat) (req : Option (List String))
-    (kw : List String)
-    (hfew : (match maxR with
-      | none => true
-      | some m => decide ((match req with | none => 0 | some rs => rs.length) ≤ m)) = true) :
-    Ref.rewriteObjectsAux (f + 2)
-      { mapThreshold := 2, mapMaxRequiredKeys := maxR, noRootMap := false } none true
-      (.record false
-        (.some (.cons "a" (.typeOnly [.string]) (.cons "b" (.typeOnly [.string]) .nil)))
-        req kw) =
-      .map false (.typeOnly [.string]) defaultMapKwOrder := by
-  have hnsr : (none == some ForceKind.record) = false := rfl
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp [Option.bind, Config.lookupForceParent, Config.isForcedScalar,
-    SchemaProps.toList, Ref.identicalRecordValues, Ref.isRecordSchema, Ref.unifiedValues,
-    Ref.nonNullView, defaultMapKwOrder, hnsr]
-  cases maxR with
-  | none =>
-      simp only [↓reduceIte]
-      rw [Ref.rewriteObjectsAux.eq_def]; simp
-  | some m =>
-      dsimp only at hfew
-      cases req <;> simp_all
-      all_goals (rw [Ref.rewriteObjectsAux.eq_def]; simp)
-
-private theorem eval_rewrite_two_req_stays_rec (f : Nat) :
-    Ref.rewriteObjectsAux (f + 2)
-      { mapThreshold := 2, mapMaxRequiredKeys := some 1, noRootMap := false } none true
-      (.record false
-        (.some (.cons "a" (.typeOnly [.string]) (.cons "b" (.typeOnly [.string]) .nil)))
-        (some ["a", "b"]) (defaultRecordKwOrder true true)) =
-      .record false
-        (.some (.cons "a" (.typeOnly [.string]) (.cons "b" (.typeOnly [.string]) .nil)))
-        (some ["a", "b"]) (defaultRecordKwOrder true true) := by
-  have hnsr : (none == some ForceKind.record) = false := rfl
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp [Option.bind, Config.lookupForceParent, Config.isForcedScalar,
-    SchemaProps.toList, Ref.identicalRecordValues, Ref.isRecordSchema, hnsr]
-  rw [Ref.rewriteProps.eq_def]; dsimp only
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp [Config.lookupForce, Config.isForcedScalar, Option.bind]
-  rw [Ref.rewriteProps.eq_def]; dsimp only
-  rw [Ref.rewriteObjectsAux.eq_def]
-  simp [Config.lookupForce, Config.isForcedScalar, Option.bind, Ref.rewriteProps.eq_def]
-
 theorem ce_map_classification_non_monotone :
     let cfgThresh : Config := { mapThreshold := 2, noRootMap := false }
     let cfgMaxReq : Config := { mapThreshold := 2, mapMaxRequiredKeys := some 1, noRootMap := false }
@@ -1676,13 +953,10 @@ theorem ce_map_classification_non_monotone :
       ObjOpt.combine_none_left, ArrOpt.combine_none_right, optNumJoin,
       Summary.toBaseSchema_eq]
     decide
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [Ref.finalizeShipped, h1, Ref.rewriteObjects, eval_rewrite_single_str_rec 14]; decide
-  · rw [Ref.finalizeShipped, h2, Ref.rewriteObjects,
-      eval_rewrite_two_str_to_map 14 none none _ rfl]; decide
-  · rw [Ref.finalizeShipped, h3, Ref.rewriteObjects, eval_rewrite_two_req_stays_rec 14]; decide
-  · rw [Ref.finalizeShipped, h4, Ref.rewriteObjects,
-      eval_rewrite_two_str_to_map 14 (some 1) (some ["a"]) _ (by decide)]; decide
+  exact ⟨by rw [Ref.finalizeShipped, h1]; decide,
+    by rw [Ref.finalizeShipped, h2]; decide,
+    by rw [Ref.finalizeShipped, h3]; decide,
+    by rw [Ref.finalizeShipped, h4]; decide⟩
 
 theorem ce_absence_vs_null :
     let docAbsent : JVal := .obj (.cons "a" (.int 1) .nil)

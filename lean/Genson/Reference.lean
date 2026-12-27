@@ -354,49 +354,44 @@ def shippedSeqBuild (docs : List JVal) : ShippedNode :=
 def mergeExtraKw (own : List String) (otherKeys : List String) : List String :=
   mergeKeys own otherKeys
 
-mutual
-def absorbStratAux (fuel : Nat) (own other : ShippedStrat) : ShippedStrat :=
-  match fuel with
-  | 0 => own
-  | f + 1 =>
-      match own, other with
-      | .obj p1 r1 kw1, .obj p2 r2 kw2 =>
-          -- `absorb_keywords_and_required` (object.rs:613-648)
-          let otherKeys := ShippedStrat.objSchemaKeys p2 r2 kw2
-          let kw' := mergeExtraKw kw1 otherKeys
-          let r' := match r1, r2 with
-            | _, none => r1
-            | none, some rs => some rs
-            | some rs1, some rs2 => some (reqInter rs1 rs2)
-          let p' := absorbProps f p1 p2
-          .obj p' r' kw'
-      | .arr i1 kw1, .arr i2 _ =>
-          .arr (shippedAbsorbAux f i1 i2) kw1
-      | .num k1 kw1, .num k2 _ =>
-          .num (NumKind.join k1 k2) kw1
-      | o, _ => o
-termination_by (fuel, 0, 0)
-
-def absorbProps (f : Nat) (p1 p2 : ShippedProps) : ShippedProps :=
-  match p2 with
-  | .nil => p1
-  | .cons k v2 t => absorbProps f (insertOrAbsorb f k v2 p1) t
-termination_by (f, 4, sizeOf p2)
-
-def insertOrAbsorb (f : Nat) (k : String) (v2 : ShippedNode) (p : ShippedProps) : ShippedProps :=
-  match p with
-  | .nil => .cons k (shippedAbsorbAux f .empty v2) .nil
+def insertOrAbsorbWith (absorbNode : ShippedNode → ShippedNode → ShippedNode)
+    (k : String) (v2 : ShippedNode) : ShippedProps → ShippedProps
+  | .nil => .cons k (absorbNode .empty v2) .nil
   | .cons k' v1 t =>
-      if k == k' then .cons k' (shippedAbsorbAux f v1 v2) t
-      else .cons k' v1 (insertOrAbsorb f k v2 t)
-termination_by (f, 3, sizeOf p)
+      if k == k' then .cons k' (absorbNode v1 v2) t
+      else .cons k' v1 (insertOrAbsorbWith absorbNode k v2 t)
 
-def shippedAbsorbStrategy (f : Nat) (n : ShippedNode) (s : ShippedStrat) : ShippedNode :=
+def absorbPropsWith (absorbNode : ShippedNode → ShippedNode → ShippedNode)
+    (p1 : ShippedProps) : ShippedProps → ShippedProps
+  | .nil => p1
+  | .cons k v2 t => absorbPropsWith absorbNode (insertOrAbsorbWith absorbNode k v2 p1) t
+
+def absorbStratWith (absorbNode : ShippedNode → ShippedNode → ShippedNode)
+    (own other : ShippedStrat) : ShippedStrat :=
+  match own, other with
+  | .obj p1 r1 kw1, .obj p2 r2 kw2 =>
+      -- `absorb_keywords_and_required` (object.rs:613-648)
+      let otherKeys := ShippedStrat.objSchemaKeys p2 r2 kw2
+      let kw' := mergeExtraKw kw1 otherKeys
+      let r' := match r1, r2 with
+        | _, none => r1
+        | none, some rs => some rs
+        | some rs1, some rs2 => some (reqInter rs1 rs2)
+      let p' := absorbPropsWith absorbNode p1 p2
+      .obj p' r' kw'
+  | .arr i1 kw1, .arr i2 _ =>
+      .arr (absorbNode i1 i2) kw1
+  | .num k1 kw1, .num k2 _ =>
+      .num (NumKind.join k1 k2) kw1
+  | o, _ => o
+
+def shippedAbsorbStrategyWith (absorbNode : ShippedNode → ShippedNode → ShippedNode)
+    (n : ShippedNode) (s : ShippedStrat) : ShippedNode :=
   let ss := n.strats.toList
   match ss.findIdx? (fun e => e.kind == s.kind) with
   | some idx =>
       let updated := ss.mapIdx (fun i e =>
-        if i == idx then absorbStratAux f e s else e)
+        if i == idx then absorbStratWith absorbNode e s else e)
       ⟨ShippedStratList.ofList updated⟩
   | none =>
       match s with
@@ -408,21 +403,33 @@ def shippedAbsorbStrategy (f : Nat) (n : ShippedNode) (s : ShippedStrat) : Shipp
           let base := match ss.reverse with
             | .typeless _ :: revRest => revRest.reverse
             | _ => ss
-          let created := absorbStratAux f s.newOfSameKind s
+          let created := absorbStratWith absorbNode s.newOfSameKind s
           ⟨ShippedStratList.ofList (base ++ [created])⟩
-termination_by (f, 1, 0)
 
 def shippedAbsorbAux (f : Nat) (a b : ShippedNode) : ShippedNode :=
   match f with
   | 0 => a
   | f' + 1 =>
+      let step := shippedAbsorbStrategyWith (shippedAbsorbAux f')
       let bs := b.strats.toList
       match bs with
-      | [] => shippedAbsorbStrategy f' a (.typeless [])
-      | [s] => shippedAbsorbStrategy f' a s
-      | _ => (schemaOrder bs).foldl (shippedAbsorbStrategy f') a
-termination_by (f, 2, 0)
-end
+      | [] => step a (.typeless [])
+      | [s] => step a s
+      | _ => (schemaOrder bs).foldl step a
+
+def absorbStratAux (fuel : Nat) (own other : ShippedStrat) : ShippedStrat :=
+  match fuel with
+  | 0 => own
+  | f + 1 => absorbStratWith (shippedAbsorbAux f) own other
+
+def absorbProps (f : Nat) (p1 p2 : ShippedProps) : ShippedProps :=
+  absorbPropsWith (shippedAbsorbAux f) p1 p2
+
+def insertOrAbsorb (f : Nat) (k : String) (v2 : ShippedNode) (p : ShippedProps) : ShippedProps :=
+  insertOrAbsorbWith (shippedAbsorbAux f) k v2 p
+
+def shippedAbsorbStrategy (f : Nat) (n : ShippedNode) (s : ShippedStrat) : ShippedNode :=
+  shippedAbsorbStrategyWith (shippedAbsorbAux f) n s
 
 def shippedAbsorb (a b : ShippedNode) : ShippedNode :=
   shippedAbsorbAux 64 a b
@@ -721,13 +728,24 @@ def unifyRecordPair (cfg : Config) (a b : JSchema)
         some (.record false (if hasP then .some (SchemaProps.ofList props) else .none)
           (if hasR then some req else none) (defaultRecordKwOrder hasP hasR))
 
-mutual
+def unifyFieldSchemasSeqWith (pairFn : String → JSchema → JSchema → Option JSchema)
+    (fieldName : String) (schemas : List JSchema) : Option JSchema :=
+  match schemas with
+  | [] => none
+  | first :: rest =>
+      rest.foldlM (fun acc s =>
+        if acc == s then some acc else pairFn fieldName acc s) first
+
 /-- Sequential field unification (`unification.rs:513-589`) with `tryMixedScalarPromotion`. -/
 def unifyFieldPairSeq (fuel : Nat) (cfg : Config) (fieldName : String)
     (a b : JSchema) : Option JSchema :=
   match fuel with
   | 0 => none
   | f + 1 =>
+      let seqFn : Config → String → List JSchema → Option JSchema :=
+        match f with
+        | 0 => fun _ _ _ => none
+        | f' + 1 => fun c fn ss => unifyFieldSchemasSeqWith (unifyFieldPairSeq f' c) fn ss
       match schemasCompatible a b with
       | some u => some u
       | none =>
@@ -742,37 +760,31 @@ def unifyFieldPairSeq (fuel : Nat) (cfg : Config) (fieldName : String)
             | _, _ => none
           else if (isRecordSchema a || isEmptyRecordSchema a) &&
                   (isRecordSchema b || isEmptyRecordSchema b) then
-            unifyRecordSchemas cfg [a, b] (unifyFieldSchemasSeq f)
+            unifyRecordSchemas cfg [a, b] seqFn
           else if !cfg.wrapScalars then none
           else if isRecordSchema a && isScalarSchema b then
             match baseTypeAtom b with
             | some tb =>
                 let wk := Config.promotedScalarKey fieldName tb.name
                 let prom := .record false (.some (.cons wk b .nil)) none (defaultRecordKwOrder true false)
-                unifyRecordSchemas cfg [a, prom] (unifyFieldSchemasSeq f)
+                unifyRecordSchemas cfg [a, prom] seqFn
             | none => none
           else if isRecordSchema b && isScalarSchema a then
             match baseTypeAtom a with
             | some ta =>
                 let wk := Config.promotedScalarKey fieldName ta.name
                 let prom := .record false (.some (.cons wk a .nil)) none (defaultRecordKwOrder true false)
-                unifyRecordSchemas cfg [b, prom] (unifyFieldSchemasSeq f)
+                unifyRecordSchemas cfg [b, prom] seqFn
             | none => none
           else if isScalarSchema a && isScalarSchema b then
             tryMixedScalarPromotion a b fieldName
           else none
-termination_by fuel
 
 def unifyFieldSchemasSeq (fuel : Nat) (cfg : Config) (fieldName : String)
     (schemas : List JSchema) : Option JSchema :=
-  match fuel, schemas with
-  | 0, _ => none
-  | _, [] => none
-  | f + 1, first :: rest =>
-      rest.foldlM (fun acc s =>
-        if acc == s then some acc else unifyFieldPairSeq f cfg fieldName acc s) first
-termination_by fuel
-end
+  match fuel with
+  | 0 => none
+  | f + 1 => unifyFieldSchemasSeqWith (unifyFieldPairSeq f cfg) fieldName schemas
 
 def unifyFieldSchemasSeqDefault (cfg : Config) (fieldName : String) (schemas : List JSchema) :
     Option JSchema :=
@@ -915,13 +927,18 @@ def identicalRecordValues (props : List (String × JSchema)) : Option JSchema :=
       else none
   | [] => none
 
-mutual
+def rewritePropsWith (rwFn : Option String → Bool → JSchema → JSchema) :
+    SchemaProps → SchemaProps
+  | .nil => .nil
+  | .cons k v t => .cons k (rwFn (some k) false v) (rewritePropsWith rwFn t)
+
 /-- `rewrite_objects` (`map_inference.rs:266-502`) core model. -/
 def rewriteObjectsAux (fuel : Nat) (cfg : Config) (fieldName : Option String)
     (isRoot : Bool) (s : JSchema) : JSchema :=
   match fuel with
   | 0 => s
   | f + 1 =>
+      let rwProps := rewritePropsWith (rewriteObjectsAux f cfg)
       -- Force scalar promotion
       let promoted : Option JSchema := match fieldName with
         | some name =>
@@ -947,7 +964,7 @@ def rewriteObjectsAux (fuel : Nat) (cfg : Config) (fieldName : Option String)
           | some .record =>
               match s with
               | .record nb (.some ps) req kw =>
-                  .record nb (.some (rewriteProps f cfg ps)) req kw
+                  .record nb (.some (rwProps ps)) req kw
               | .record nb .none req kw => .record nb .none req kw
               | other => other
           | none =>
@@ -972,7 +989,7 @@ def rewriteObjectsAux (fuel : Nat) (cfg : Config) (fieldName : Option String)
                   let holdsPromoted := pl.any (fun (k, _) => cfg.isForcedScalar k)
                   let isPromoted := fieldName.isSome && cfg.isForcedScalar (fieldName.getD "")
                   if parentForcedRecord || holdsPromoted || isPromoted then
-                    .record nb (.some (rewriteProps f cfg ps)) req kw
+                    .record nb (.some (rwProps ps)) req kw
                   else
                     let mayBeMap := pl.length ≥ cfg.mapThreshold && !(isRoot && cfg.noRootMap)
                     -- Line 442: identical_record_values bypasses map_max_required_keys!
@@ -989,20 +1006,16 @@ def rewriteObjectsAux (fuel : Nat) (cfg : Config) (fieldName : Option String)
                           | some v =>
                               -- Line 476: overwrites type to non-nullable "object"!
                               .map false (rewriteObjectsAux f cfg none false v) defaultMapKwOrder
-                          | none => .record nb (.some (rewriteProps f cfg ps)) req kw
-                        else .record nb (.some (rewriteProps f cfg ps)) req kw
+                          | none => .record nb (.some (rwProps ps)) req kw
+                        else .record nb (.some (rwProps ps)) req kw
               | .array nb (.some it) kw =>
                   .array nb (.some (rewriteObjectsAux f cfg none false it)) kw
               | .map nb v kw =>
                   .map nb (rewriteObjectsAux f cfg none false v) kw
               | other => other
-termination_by (fuel, 0)
 
-def rewriteProps (f : Nat) (cfg : Config) : SchemaProps → SchemaProps
-  | .nil => .nil
-  | .cons k v t => .cons k (rewriteObjectsAux f cfg (some k) false v) (rewriteProps f cfg t)
-termination_by ps => (f, sizeOf ps + 1)
-end
+def rewriteProps (f : Nat) (cfg : Config) : SchemaProps → SchemaProps :=
+  rewritePropsWith (rewriteObjectsAux f cfg)
 
 def rewriteObjects (cfg : Config) (fieldName : Option String) (isRoot : Bool) (s : JSchema) :
     JSchema :=
