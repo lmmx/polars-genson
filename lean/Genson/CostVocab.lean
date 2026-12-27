@@ -1,6 +1,8 @@
-import Genson.Syntax
-import Genson.OrderBand
-import Genson.Algebra
+module
+
+public import Genson.Syntax
+public import Genson.OrderBand
+public import Genson.Algebra
 
 /-!
 # `Genson.CostVocab`: Explicit Operation Vocabulary and Traced Cost Accounting
@@ -27,6 +29,8 @@ Proved structural identities (zero `sorry`, standard axioms only):
 - `tracedDedupReduce_merges_le`: dedup-first never increases `treeMerges` (exact `u - 1 ≤ n - 1`).
 - `evalCost_additive`: additive cost composition across concatenated operation traces.
 -/
+
+@[expose] public section
 
 namespace Genson.Cost
 
@@ -157,14 +161,7 @@ def evalCost (m : CostModel) (ops : List Op) : Nat :=
 theorem evalCost_additive (m : CostModel) (ops1 ops2 : List Op) :
     evalCost m (ops1 ++ ops2) = evalCost m ops1 + evalCost m ops2 := by
   unfold evalCost
-  rw [List.map_append, List.foldl_append]
-  have hshift : ∀ (xs : List Nat) (acc : Nat), xs.foldl (· + ·) acc = acc + xs.foldl (· + ·) 0 := by
-    intro xs; induction xs with
-    | nil => intro acc; simp
-    | cons x xs ih =>
-        intro acc; simp only [List.foldl_cons]
-        rw [ih (acc + x), ih (0 + x)]; omega
-  exact hshift (ops2.map m.weight) ((ops1.map m.weight).foldl (· + ·) 0)
+  rw [List.map_append, ← List.sum_eq_foldl, ← List.sum_eq_foldl, ← List.sum_eq_foldl, List.sum_append]
 
 /-! ## Traced Summary Evaluators & Structural Identities -/
 

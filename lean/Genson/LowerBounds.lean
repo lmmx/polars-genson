@@ -1,7 +1,9 @@
-import Genson.Syntax
-import Genson.OrderBand
-import Genson.Reference
-import Genson.Algebra
+module
+
+public import Genson.Syntax
+public import Genson.OrderBand
+public import Genson.Reference
+public import Genson.Algebra
 
 /-!
 # `Genson.LowerBounds`: Minimality and Compression Impossibility Lower Bounds
@@ -24,6 +26,8 @@ establishing that the sufficient-statistics summary algebra `Genson.Summary` is 
    - `lb_cannot_merge_keys_before_commit_general`
    plus `lb_mapMaxRequiredKeys_flip` and `lb_noUnify_prevents_map` for the Layer-2 rewrite flags.
 -/
+
+@[expose] public section
 
 namespace Genson.LowerBounds
 
@@ -564,7 +568,7 @@ private theorem wf_singletonArr {ui : Summary} (hui : ui.WF) :
 private theorem wf_singletonObj_one (k : String) {uv : Summary} (huv : uv.WF) :
     (Summary.singletonObj (.cons k uv .nil) []).WF := by
   refine ⟨by simp, ?_, ?_, trivial,
-          ⟨⟨rfl, huv, trivial⟩, trivial, fun _ h => nomatch h⟩⟩ <;>
+          ⟨⟨rfl, huv, trivial⟩, List.Pairwise.nil, fun _ h => nomatch h⟩⟩ <;>
     simp [ArrOpt.isSome, ObjOpt.isSome]
 
 private theorem summary_minimal_aux : ∀ (d : Nat) (s1 s2 : Summary),
@@ -1055,9 +1059,9 @@ theorem lb_cannot_compress_required_to_count :
     ⟨by simp [PropList.hasKey], hwf_int, ⟨by simp [PropList.hasKey], hwf_int, trivial⟩⟩
   refine ⟨?_, ?_, Summary.wf_ofVal_all _, ?_⟩
   · refine ⟨by simp, by simp [ArrOpt.isSome], by simp [ObjOpt.isSome], trivial,
-            ⟨hwf_pAB, trivial, fun k hk => by simp at hk; subst hk; simp [PropList.hasKey]⟩⟩
+            ⟨hwf_pAB, List.pairwise_singleton _ _, fun k hk => by simp at hk; subst hk; simp [PropList.hasKey]⟩⟩
   · refine ⟨by simp, by simp [ArrOpt.isSome], by simp [ObjOpt.isSome], trivial,
-            ⟨hwf_pAB, trivial, fun k hk => by simp at hk; subst hk; simp [PropList.hasKey]⟩⟩
+            ⟨hwf_pAB, List.pairwise_singleton _ _, fun k hk => by simp at hk; subst hk; simp [PropList.hasKey]⟩⟩
   · simp only [Summary.ofVal_obj, Summary.ofFieldList_cons, Summary.ofFieldList_nil,
       Summary.ofVal_int, Summary.singletonObj, Summary.singletonNum, Summary.combine_mk,
       PropList.insertOrMerge_nil, PropList.insertOrMerge_cons, PropList.merge_cons,
@@ -1209,7 +1213,7 @@ private theorem rewriteObjects_record_cons_keep (f : Nat) (cfg : Config)
     | none => rw [hmr] at h2; cases h2
     | some maxR =>
         rw [hmr] at h2
-        cases req <;> simp_all <;> (intro _ _ hle; omega)
+        cases req <;> simp_all
   · rw [hid, h3]; simp
 
 /-- **Early key collapse impossibility (`Ref.rewriteObjects`):**

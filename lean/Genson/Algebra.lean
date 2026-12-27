@@ -1,6 +1,8 @@
-import Genson.Syntax
-import Genson.OrderBand
-import Genson.Reference
+module
+
+public import Genson.Syntax
+public import Genson.OrderBand
+public import Genson.Reference
 
 /-!
 # `Genson.Algebra`: Replacement Sufficient-Statistics Algebra for `genson-core`
@@ -27,6 +29,8 @@ All theorems are proved in pure core Lean 4 (zero `sorry`, zero `admit`, standar
    `Simulates`, `toBaseSchema_fold_eq_shippedSeq`, `finalize_treeReduce_eq_shippedSeq`.
 8. **Conditional early-commitment:** `early_map_commit_homogeneous_exact`.
 -/
+
+@[expose] public section
 
 namespace Genson
 
@@ -1182,7 +1186,10 @@ theorem Summary.toBaseSchema_eq (n b : Bool) (num : Option NumKind) (st : Bool)
   | some ps req =>
       cases ps with
       | nil => rw [Summary.toBaseSchema]
-      | cons _ _ _ => cases req <;> (rw [Summary.toBaseSchema]; simp; try (intro h; cases h))
+      | cons _ _ _ =>
+          cases req with
+          | nil => rw [Summary.toBaseSchema]; simp
+          | cons _ _ => rw [Summary.toBaseSchema]; simp; intro h; cases h
 
 @[simp] theorem PropList.toSchemaProps_nil : PropList.toSchemaProps .nil = .nil := by
   rw [PropList.toSchemaProps]
@@ -1710,11 +1717,15 @@ private theorem sortedLT_propList_ext {p1 p2 : PropList}
   have hkeys : p1.keys = p2.keys := by
     have hs : ∀ q : PropList, q.SortedLT → SortedLT q.keys := by
       apply PropList.ind_len
-      · intro _; trivial
+      · intro _; simp [PropList.keys]
       · intro k v t ih hq
         cases t with
-        | nil => trivial
-        | cons k2 v2 t2 => exact ⟨hq.1, ih hq.2⟩
+        | nil => simp [PropList.keys]
+        | cons k2 v2 t2 =>
+            refine List.Pairwise.cons (fun y hy => ?_) (ih hq.2)
+            rcases List.mem_cons.mp hy with rfl | hy'
+            · exact hq.1
+            · exact lt_trans hq.1 (List.rel_of_pairwise_cons (ih hq.2) hy')
     exact SortedLT.ext (hs p1 h1) (hs p2 h2) (fun x => by
       rw [← PropList.hasKey_iff_mem_keys, ← PropList.hasKey_iff_mem_keys, hhk x])
   exact PropList.ext_keys_lookup (sortedLT_propList_noDupKeys h1)
@@ -3285,7 +3296,7 @@ theorem simulates_step (fuel : Nat) :
                     (mem_set_iff _ idx hidx _ _).mpr (Or.inl rfl),
                     by rw [mem_set_of_ne_kind (s := .str []) hidx hkind_eq (hne_kind (.str []) (by simp [Ref.ShippedStrat.kind]))]; exact hstr,
                     ?_, ?_,
-                    by rw [filterMap_compound_set hidx _ hkind_eq]; exact hcomp⟩
+                    by exact (filterMap_compound_set hidx _ hkind_eq).trans hcomp⟩
                   · cases a with
                     | none => intro it; rw [mem_set_of_ne_kind (s := .arr it []) hidx hkind_eq (hne_kind (.arr it []) (by simp [Ref.ShippedStrat.kind]))]; exact harr it
                     | some it =>
@@ -3348,7 +3359,9 @@ theorem simulates_step (fuel : Nat) :
                     by rw [mem_set_of_ne_kind (s := .str []) hidx hkind_eq (hne_kind (.str []) (by simp [Ref.ShippedStrat.kind]))]; exact hstr,
                     ⟨sn', (mem_set_iff _ idx hidx _ _).mpr (Or.inl rfl), hitems_sim d⟩,
                     ?_,
-                    by rw [filterMap_compound_set hidx _ hkind_eq, hcomp]; simp [mergeKeys, hc_in]⟩
+                    by
+                      refine (filterMap_compound_set hidx _ hkind_eq).trans (hcomp.trans ?_)
+                      simp [mergeKeys, hc_in]⟩
                   · cases num with
                     | none => intro k; rw [mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne_kind (.num k []) (by simp [Ref.ShippedStrat.kind]))]; exact hnum k
                     | some k => exact (mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne_kind (.num k []) (by simp [Ref.ShippedStrat.kind]))).mpr hnum
@@ -3411,7 +3424,9 @@ theorem simulates_step (fuel : Nat) :
                     ?_,
                     ⟨sp', (mem_set_iff _ idx hidx _ _).mpr (Or.inl rfl),
                       propsSim_mono (fun _ _ h => h d) hps_sim⟩,
-                    by rw [filterMap_compound_set hidx _ hkind_eq, hcomp]; simp [mergeKeys, hc_in]⟩
+                    by
+                      refine (filterMap_compound_set hidx _ hkind_eq).trans (hcomp.trans ?_)
+                      simp [mergeKeys, hc_in]⟩
                   · cases num with
                     | none => intro k; rw [mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne_kind (.num k []) (by simp [Ref.ShippedStrat.kind]))]; exact hnum k
                     | some k => exact (mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne_kind (.num k []) (by simp [Ref.ShippedStrat.kind]))).mpr hnum
@@ -3490,7 +3505,7 @@ private theorem bareType_kind_eq_of_eq (s1 s2 : Ref.ShippedStrat) (t : TypeAtom)
         · simp at h2
   rcases h1' with ⟨k1, t1⟩ | ⟨k1, t1⟩ | ⟨k1, t1 | t1⟩ | ⟨k1, t1⟩ | ⟨k1, t1⟩ <;>
     rcases h2' with ⟨k2, t2⟩ | ⟨k2, t2⟩ | ⟨k2, t2 | t2⟩ | ⟨k2, t2⟩ | ⟨k2, t2⟩ <;>
-    rw [t1] at t2 <;> try cases t2 <;> rw [k1, k2]
+    rw [t1] at t2 <;> cases t2 <;> rw [k1, k2]
 
 private theorem splitBare_acc (ss : Ref.ShippedStratList) (nb : List JSchema) (b : List TypeAtom) :
     Ref.splitBare ss nb b =
@@ -3566,51 +3581,6 @@ private theorem splitBare_eq_filterMap (ss : Ref.ShippedStratList) :
 private theorem typeAtom_name_injective : Function.Injective TypeAtom.name := by
   intro a b h; cases a <;> cases b <;> simp [TypeAtom.name] at h ⊢
 
-private theorem sortedLT_map_name_insert (t : TypeAtom) (xs : List TypeAtom)
-    (h : SortedLT (xs.map TypeAtom.name)) :
-    SortedLT ((Ref.insertTypeAtomSorted t xs).map TypeAtom.name) := by
-  induction xs with
-  | nil => simp [Ref.insertTypeAtomSorted, SortedLT]
-  | cons x xs ih =>
-      simp only [Ref.insertTypeAtomSorted]
-      by_cases hlt : strLt t.name x.name
-      · simp only [hlt, ↓reduceIte, List.map_cons]; exact ⟨hlt, h⟩
-      · by_cases heq : t == x
-        · simp only [hlt, heq, ↓reduceIte, List.map_cons]; exact h
-        · have hne : t.name ≠ x.name := fun hn =>
-            heq ((typeAtom_beq_iff t x).mpr (typeAtom_name_injective hn))
-          have hgt : strLt x.name t.name := by
-            rcases strLt_trichotomy t.name x.name with h1 | h1 | h1
-            · exact absurd h1 hlt
-            · exact absurd h1 hne
-            · exact h1
-          simp only [hlt, heq, ↓reduceIte]
-          have hrec := ih h.tail
-          cases hres : Ref.insertTypeAtomSorted t xs with
-          | nil =>
-              cases xs with
-              | nil => simp [Ref.insertTypeAtomSorted] at hres
-              | cons y ys =>
-                  simp only [Ref.insertTypeAtomSorted] at hres
-                  by_cases hlt' : strLt t.name y.name <;> by_cases heq' : t == y <;>
-                    simp [hlt', heq'] at hres
-          | cons hd tl =>
-              rw [hres, List.map_cons] at hrec
-              simp only [Bool.false_eq_true, ↓reduceIte, List.map_cons]
-              refine ⟨?_, hrec⟩
-              cases xs with
-              | nil =>
-                  simp only [Ref.insertTypeAtomSorted] at hres
-                  injection hres with eh; subst eh; exact hgt
-              | cons y ys =>
-                  have hxy : strLt x.name y.name := h.1
-                  simp only [Ref.insertTypeAtomSorted] at hres
-                  by_cases hlt' : strLt t.name y.name
-                  · simp [hlt'] at hres; exact hres.1 ▸ hgt
-                  · by_cases heq' : t == y
-                    · simp [hlt', heq'] at hres; exact hres.1 ▸ hxy
-                    · simp [hlt', heq'] at hres; exact hres.1 ▸ hxy
-
 private theorem mem_insertTypeAtomSorted (t : TypeAtom) (xs : List TypeAtom) (z : TypeAtom) :
     z ∈ Ref.insertTypeAtomSorted t xs ↔ z = t ∨ z ∈ xs := by
   induction xs with
@@ -3630,6 +3600,33 @@ private theorem mem_insertTypeAtomSorted (t : TypeAtom) (xs : List TypeAtom) (z 
             · exact hm
         · have h2f : (t == x) = false := Bool.eq_false_iff.mpr h2
           simp [h1, h2f, ih, or_left_comm]
+
+private theorem sortedLT_map_name_insert (t : TypeAtom) (xs : List TypeAtom)
+    (h : SortedLT (xs.map TypeAtom.name)) :
+    SortedLT ((Ref.insertTypeAtomSorted t xs).map TypeAtom.name) := by
+  induction xs with
+  | nil => simp [Ref.insertTypeAtomSorted, SortedLT]
+  | cons x xs ih =>
+      simp only [Ref.insertTypeAtomSorted]
+      by_cases hlt : strLt t.name x.name
+      · simp only [hlt, ↓reduceIte, List.map_cons]
+        refine List.Pairwise.cons (fun y hy => ?_) h
+        rcases List.mem_cons.mp hy with rfl | hy'
+        · exact hlt
+        · exact lt_trans hlt (List.rel_of_pairwise_cons h hy')
+      · by_cases heq : t == x
+        · simp only [hlt, heq, ↓reduceIte, List.map_cons]; exact h
+        · have hne : t.name ≠ x.name := fun hn =>
+            heq ((typeAtom_beq_iff t x).mpr (typeAtom_name_injective hn))
+          have hgt : strLt x.name t.name :=
+            (strLt_trichotomy t.name x.name).elim (fun h1 => absurd h1 hlt)
+              (fun h1 => h1.elim (fun h2 => absurd h2 hne) id)
+          simp only [hlt, heq, ↓reduceIte]
+          refine List.Pairwise.cons (fun y hy => ?_) (ih h.tail)
+          rcases List.mem_map.mp hy with ⟨z, hz, rfl⟩
+          rcases (mem_insertTypeAtomSorted t xs z).mp hz with rfl | hz'
+          · exact hgt
+          · exact List.rel_of_pairwise_cons h (List.mem_map_of_mem hz')
 
 private theorem sortTypeAtomsByName_eq_of_mem {a b : List TypeAtom}
     (hb : SortedLT (b.map TypeAtom.name))
@@ -3663,32 +3660,13 @@ private theorem sortTypeAtomsByName_eq_of_mem {a b : List TypeAtom}
   exact list_map_inj typeAtom_name_injective hmap
 
 private theorem sortedLT_sublist {xs : List String} :
-    ∀ {ys : List String}, ys.Sublist xs → SortedLT xs → SortedLT ys := by
-  intro ys hsub hs
-  induction hsub with
-  | slnil => exact trivial
-  | cons a _ ih => exact ih hs.tail
-  | cons_cons a h' ih =>
-      rename_i l1 l2
-      cases l1 with
-      | nil => exact trivial
-      | cons b bs =>
-          have hmem : b ∈ l2 := h'.subset (by simp)
-          have hall : ∀ y ∈ l2, strLt a y := by
-            clear ih h' hmem
-            induction l2 generalizing a with
-            | nil => intro y hy; cases hy
-            | cons c cs ihc =>
-                intro y hy
-                rcases List.mem_cons.mp hy with rfl | hy'
-                · exact hs.1
-                · exact strLt_trans hs.1 (ihc c hs.tail y hy')
-          exact ⟨hall b hmem, ih hs.tail⟩
+    ∀ {ys : List String}, ys.Sublist xs → SortedLT xs → SortedLT ys :=
+  fun hsub hs => hs.sublist hsub
 
 private theorem bareTypeList_sorted (n b : Bool) (num : Option NumKind) (st bareObj : Bool) :
     SortedLT ((bareTypeList n b num st bareObj).map TypeAtom.name) := by
   have hall : SortedLT ["boolean", "integer", "null", "number", "object", "string"] := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, trivial⟩ <;> decide
+    decide
   have hb : ((if b then [TypeAtom.boolean] else []).map TypeAtom.name).Sublist ["boolean"] := by
     cases b <;> simp [TypeAtom.name]
   have hi : ((match num with | some .int => [TypeAtom.integer] | _ => []).map TypeAtom.name).Sublist ["integer"] := by
@@ -3853,7 +3831,14 @@ theorem simulates_toBaseSchema : ∀ (d : Nat) (s : Summary) (node : Ref.Shipped
                           cases req <;> simp [Ref.ShippedStrat.bareType, Ref.ShippedStrat.objSchemaKeys,
                             Ref.ShippedStrat.isEmptyProps, Ref.ShippedStrat.writesReq]
                         simp only [Ref.ShippedStrat.kind, hbt_none, Option.bind_none, nonBareSchemaOfTag, objSchOf]
-                        cases req <;> (rw [Ref.shippedStratToSchema]; simp [Ref.ShippedStrat.isEmptyProps, hpeq]; try (intro _ _ h; cases h))
+                        cases req with
+                        | nil =>
+                            rw [Ref.shippedStratToSchema]
+                            simp [Ref.ShippedStrat.isEmptyProps, hpeq]
+                            intro _ _ h; cases h
+                        | cons _ _ =>
+                            rw [Ref.shippedStratToSchema]
+                            simp [Ref.ShippedStrat.isEmptyProps, hpeq]
       have hbare_mem : ∀ t, t ∈ (Ref.splitBare ss [] []).2 ↔ t ∈ bareTypeList n b num st (bareObjOf o) := by
         intro t
         rw [hsb.2, List.mem_filterMap, mem_bareTypeList]

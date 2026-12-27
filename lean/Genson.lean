@@ -1,7 +1,9 @@
-import Genson.Syntax
-import Genson.OrderBand
-import Genson.Reference
-import Genson.Algebra
-import Genson.CostVocab
-import Genson.LowerBounds
-import Genson.Counterexamples
+module
+
+public import Genson.Syntax
+public import Genson.OrderBand
+public import Genson.Reference
+public import Genson.Algebra
+public import Genson.CostVocab
+public import Genson.LowerBounds
+public import Genson.Counterexamples

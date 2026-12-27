@@ -1,15 +1,25 @@
+module
+
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.List.Pairwise
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.String.Basic
+
 /-!
 # `Genson.OrderBand`: Left-Regular Bands, Canonical Sorted Sets, and Tree Reduction
 
-Reusable algebraic primitives (zero `sorry`, core Lean 4 only):
+Reusable algebraic primitives built on Mathlib `v4.37.1` (zero `sorry`, zero custom axioms):
 1. `mergeKeys`: first-seen deduplicated union forming a **left-regular band with identity**
    (`[]`, associative, idempotent, `(a ∪ₗ b) ∪ₗ a = a ∪ₗ b`, non-commutative).
-2. `SortedLT` & `reqInter`: canonical strictly sorted `List String` forming a
-   **bounded semilattice** (commutative, associative, idempotent, absorbing `[]`).
+2. `strLt` & `SortedLT`: thin aliases over Mathlib's `LinearOrder String` (`<`) and
+   `List.Pairwise (· < ·)` forming a **bounded meet-semilattice** under `reqInter`.
 3. `dedupFirst` & `dedupFirstBy`: exact invariance under ANY left-regular band fold.
-4. `BinTree`: arbitrary binary partition/reduction tree equivalence to left fold for any
-   monoid, plus exact merge count identity (`merges = leaves - 1`).
+4. `BinTree`: arbitrary binary partition/reduction tree equivalence to Mathlib `List.prod`
+   for any `Monoid` (plus the raw `(e, op)` corollary) and exact merge count (`leafCount - 1`).
 -/
+
+@[expose] public section
 
 namespace Genson
 
@@ -51,208 +61,70 @@ theorem nodup_mergeKeys {α : Type} [DecidableEq α] {a b : List α}
   intro x hx y hy hxy
   subst hxy
   simp only [List.mem_filter, Bool.not_eq_true'] at hy
-  have : x ∉ a := by simpa using hy.2
-  exact this hx
+  exact (by simpa using hy.2 : x ∉ a) hx
 
 theorem mergeKeys_assoc {α : Type} [DecidableEq α] (a b c : List α) :
     mergeKeys (mergeKeys a b) c = mergeKeys a (mergeKeys b c) := by
   simp only [mergeKeys, List.append_assoc, List.filter_append, List.filter_filter]
-  congr 1
-  congr 1
+  congr 2
   apply List.filter_congr
   intro x _
   by_cases ha : x ∈ a <;> by_cases hb : x ∈ b <;> simp [ha, hb]
 
 theorem mergeKeys_idem {α : Type} [DecidableEq α] (a : List α) :
     mergeKeys a a = a := by
-  unfold mergeKeys
-  have h : a.filter (fun x => !a.contains x) = [] := by
-    rw [List.filter_eq_nil_iff]
-    intro x hx
-    simp [hx]
-  rw [h, List.append_nil]
+  simp [mergeKeys, List.filter_eq_nil_iff]
 
 theorem mergeKeys_left_regular {α : Type} [DecidableEq α] (a b : List α) :
     mergeKeys (mergeKeys a b) a = mergeKeys a b := by
-  unfold mergeKeys
-  have h : a.filter (fun x => !(a ++ b.filter (fun y => !a.contains y)).contains x) = [] := by
-    rw [List.filter_eq_nil_iff]
-    intro x hx
-    simp [hx]
-  rw [h, List.append_nil]
+  simp [mergeKeys, List.filter_eq_nil_iff]
+  intro _ h hn; exact absurd h hn
 
 theorem mergeKeys_not_comm : mergeKeys ["a"] ["b"] ≠ mergeKeys ["b"] ["a"] := by
   decide
 
-/-! ## 2. Canonical strictly sorted `String` lists (`SortedLT`) -/
+/-! ## 2. Canonical strictly sorted `String` lists via Mathlib `LinearOrder String` & `List.Pairwise` -/
 
-/-- Strict lexicographic order on `String` via its character list `Char.val.toNat`. -/
-def strLtList : List Char → List Char → Prop
-  | [], _ :: _ => True
-  | a :: as, b :: bs => a.val.toNat < b.val.toNat ∨ (a = b ∧ strLtList as bs)
-  | _, [] => False
+/-- Strict lexicographic order on `String` via `List Char` (kernel-decidable, and
+    equivalent to Mathlib's `String.<` via `String.lt_iff_toList_lt`). -/
+abbrev strLt (a b : String) : Prop := a.toList < b.toList
 
-instance decStrLtList : (a b : List Char) → Decidable (strLtList a b)
-  | [], _ :: _ => isTrue trivial
-  | [], [] => isFalse (fun h => h)
-  | _ :: _, [] => isFalse (fun h => h)
-  | a :: as, b :: bs =>
-      letI := decStrLtList as bs
-      inferInstanceAs (Decidable (a.val.toNat < b.val.toNat ∨ (a = b ∧ strLtList as bs)))
-
-def strLt (a b : String) : Prop := strLtList a.toList b.toList
-
-instance (a b : String) : Decidable (strLt a b) :=
-  decStrLtList a.toList b.toList
+theorem strLt_iff_lt (a b : String) : strLt a b ↔ a < b :=
+  String.lt_iff_toList_lt.symm
 
 def strLtB (a b : String) : Bool := decide (strLt a b)
 
-theorem strLtList_irrefl : ∀ (a : List Char), ¬ strLtList a a
-  | [] => fun h => h
-  | a :: as => by
-      rintro (hlt | ⟨_, hrec⟩)
-      · exact Nat.lt_irrefl a.val.toNat hlt
-      · exact strLtList_irrefl as hrec
-
-theorem strLtList_trans : ∀ {a b c : List Char},
-    strLtList a b → strLtList b c → strLtList a c
-  | [], _ :: _, _ :: _, _, _ => trivial
-  | _ :: _, [], _, h1, _ => h1.elim
-  | _, _ :: _, [], _, h2 => h2.elim
-  | a :: as, b :: bs, c :: cs, h1, h2 => by
-      rcases h1 with hlt1 | ⟨heq1, hrec1⟩
-      · rcases h2 with hlt2 | ⟨heq2, _⟩
-        · exact Or.inl (Nat.lt_trans hlt1 hlt2)
-        · subst heq2; exact Or.inl hlt1
-      · subst heq1
-        rcases h2 with hlt2 | ⟨heq2, hrec2⟩
-        · exact Or.inl hlt2
-        · subst heq2; exact Or.inr ⟨rfl, strLtList_trans hrec1 hrec2⟩
-
-theorem strLtList_trichotomy : ∀ (a b : List Char),
-    strLtList a b ∨ a = b ∨ strLtList b a
-  | [], [] => Or.inr (Or.inl rfl)
-  | [], _ :: _ => Or.inl trivial
-  | _ :: _, [] => Or.inr (Or.inr trivial)
-  | a :: as, b :: bs => by
-      by_cases h1 : a.val.toNat < b.val.toNat
-      · exact Or.inl (Or.inl h1)
-      · by_cases h2 : b.val.toNat < a.val.toNat
-        · exact Or.inr (Or.inr (Or.inl h2))
-        · have hab : a = b := by
-            have hnat : a.val.toNat = b.val.toNat :=
-              Nat.le_antisymm (Nat.le_of_not_lt h2) (Nat.le_of_not_lt h1)
-            have hv : a.val = b.val := by
-              cases ha : a.val; cases hb : b.val
-              simp only [ha, hb] at hnat
-              congr
-              exact BitVec.eq_of_toNat_eq hnat
-            exact Char.ext hv
-          subst hab
-          rcases strLtList_trichotomy as bs with h | h | h
-          · exact Or.inl (Or.inr ⟨rfl, h⟩)
-          · subst h; exact Or.inr (Or.inl rfl)
-          · exact Or.inr (Or.inr (Or.inr ⟨rfl, h⟩))
-
-theorem strLt_irrefl (a : String) : ¬ strLt a a :=
-  strLtList_irrefl a.toList
+theorem strLt_irrefl (a : String) : ¬ strLt a a := lt_irrefl a.toList
 
 theorem strLt_trans {a b c : String} (h1 : strLt a b) (h2 : strLt b c) : strLt a c :=
-  strLtList_trans h1 h2
+  lt_trans h1 h2
 
 theorem strLt_trichotomy (a b : String) : strLt a b ∨ a = b ∨ strLt b a := by
-  rcases strLtList_trichotomy a.toList b.toList with h | h | h
+  rcases lt_trichotomy a.toList b.toList with h | h | h
   · exact Or.inl h
   · exact Or.inr (Or.inl (String.toList_injective h))
   · exact Or.inr (Or.inr h)
 
-/-- Strictly ascending `String` list under `strLt`. -/
-def SortedLT : List String → Prop
-  | [] => True
-  | [_] => True
-  | a :: b :: rest => strLt a b ∧ SortedLT (b :: rest)
+/-- Strictly ascending `String` list under `strLt`, reusing Mathlib's `List.Pairwise`. -/
+abbrev SortedLT (xs : List String) : Prop := xs.Pairwise strLt
 
-theorem SortedLT.tail {a : String} {xs : List String} (h : SortedLT (a :: xs)) : SortedLT xs := by
-  cases xs with
-  | nil => trivial
-  | cons b rest => exact h.2
+theorem SortedLT.tail {a : String} {xs : List String} (h : SortedLT (a :: xs)) : SortedLT xs :=
+  List.Pairwise.of_cons h
 
 theorem SortedLT.lt_of_mem {a : String} {xs : List String} (h : SortedLT (a :: xs)) :
-    ∀ y ∈ xs, strLt a y := by
-  induction xs generalizing a with
-  | nil => intro y hy; cases hy
-  | cons b rest ih =>
-      intro y hy
-      rcases List.mem_cons.mp hy with rfl | hy'
-      · exact h.1
-      · exact strLt_trans h.1 (ih h.2 y hy')
+    ∀ y ∈ xs, strLt a y :=
+  fun _ hy => List.rel_of_pairwise_cons h hy
 
-theorem SortedLT.nodup {xs : List String} (h : SortedLT xs) : xs.Nodup := by
-  induction xs with
-  | nil => exact List.nodup_nil
-  | cons a rest ih =>
-      refine List.nodup_cons.mpr ⟨?_, ih h.tail⟩
-      intro ha
-      exact strLt_irrefl a (h.lt_of_mem a ha)
+theorem SortedLT.nodup {xs : List String} (h : SortedLT xs) : xs.Nodup :=
+  h.imp (fun {a b} hlt heq => by subst heq; exact lt_irrefl a.toList hlt)
 
 theorem SortedLT.ext {a b : List String} (ha : SortedLT a) (hb : SortedLT b)
-    (hmem : ∀ x, x ∈ a ↔ x ∈ b) : a = b := by
-  induction a generalizing b with
-  | nil =>
-      cases b with
-      | nil => rfl
-      | cons y ys =>
-          have : y ∈ ([] : List String) := (hmem y).mpr (by simp)
-          cases this
-  | cons x xs ih =>
-      cases b with
-      | nil =>
-          have : x ∈ ([] : List String) := (hmem x).mp (by simp)
-          cases this
-      | cons y ys =>
-          have hx : x ∈ y :: ys := (hmem x).mp (by simp)
-          have hy : y ∈ x :: xs := (hmem y).mpr (by simp)
-          have hxy : x = y := by
-            rcases List.mem_cons.mp hx with h1 | h1
-            · exact h1
-            · rcases List.mem_cons.mp hy with h2 | h2
-              · exact h2.symm
-              · exact (strLt_irrefl x (strLt_trans (ha.lt_of_mem y h2) (hb.lt_of_mem x h1))).elim
-          subst hxy
-          congr 1
-          apply ih ha.tail hb.tail
-          intro z
-          constructor
-          · intro hz
-            have hz' : z ∈ x :: ys := (hmem z).mp (List.mem_cons_of_mem x hz)
-            rcases List.mem_cons.mp hz' with rfl | hzy
-            · exact (strLt_irrefl z (ha.lt_of_mem z hz)).elim
-            · exact hzy
-          · intro hz
-            have hz' : z ∈ x :: xs := (hmem z).mpr (List.mem_cons_of_mem x hz)
-            rcases List.mem_cons.mp hz' with rfl | hzx
-            · exact (strLt_irrefl z (hb.lt_of_mem z hz)).elim
-            · exact hzx
+    (hmem : ∀ x, x ∈ a ↔ x ∈ b) : a = b :=
+  List.Perm.eq_of_pairwise' ha hb ((List.perm_ext_iff_of_nodup ha.nodup hb.nodup).mpr hmem)
 
 theorem SortedLT.filter {p : String → Bool} {xs : List String} (h : SortedLT xs) :
-    SortedLT (xs.filter p) := by
-  induction xs with
-  | nil => trivial
-  | cons a rest ih =>
-      simp only [List.filter_cons]
-      split
-      · cases hrest : rest.filter p with
-        | nil => trivial
-        | cons b bs =>
-            refine ⟨?_, ?_⟩
-            · have hb : b ∈ rest := by
-                have : b ∈ rest.filter p := by rw [hrest]; simp
-                exact (List.mem_filter.mp this).1
-              exact h.lt_of_mem b hb
-            · have h' := ih h.tail
-              rw [hrest] at h'
-              exact h'
-      · exact ih h.tail
+    SortedLT (xs.filter p) :=
+  List.Pairwise.filter p h
 
 /-- Insert into a strictly sorted deduplicated list. -/
 def insertSorted (x : String) : List String → List String
@@ -277,31 +149,25 @@ theorem mem_insertSorted (x y : String) (xs : List String) :
 theorem sortedLT_insertSorted (x : String) {xs : List String} (h : SortedLT xs) :
     SortedLT (insertSorted x xs) := by
   induction xs with
-  | nil => trivial
+  | nil => simp [insertSorted]
   | cons a as ih =>
       unfold insertSorted
       split
-      · rename_i hxa; exact ⟨hxa, h⟩
+      · rename_i hxa
+        refine List.Pairwise.cons (fun y hy => ?_) h
+        rcases List.mem_cons.mp hy with rfl | hy'
+        · exact hxa
+        · exact lt_trans hxa (List.rel_of_pairwise_cons h hy')
       · split
         · exact h
         · rename_i hnotlt hne
-          have hax : strLt a x := by
-            rcases strLt_trichotomy x a with h1 | h1 | h1
-            · exact absurd h1 hnotlt
-            · exact absurd h1 hne
-            · exact h1
-          have hrec := ih h.tail
-          cases hins : insertSorted x as with
-          | nil =>
-              have : x ∈ insertSorted x as := (mem_insertSorted x x as).mpr (Or.inl rfl)
-              rw [hins] at this; cases this
-          | cons b bs =>
-              rw [hins] at hrec
-              refine ⟨?_, hrec⟩
-              have hb : b ∈ insertSorted x as := by rw [hins]; simp
-              rcases (mem_insertSorted x b as).mp hb with rfl | hbas
-              · exact hax
-              · exact h.lt_of_mem b hbas
+          have hax : strLt a x :=
+            (strLt_trichotomy x a).elim (fun h1 => absurd h1 hnotlt)
+              (fun h1 => h1.elim (fun h2 => absurd h2 hne) id)
+          refine List.Pairwise.cons (fun y hy => ?_) (ih h.tail)
+          rcases (mem_insertSorted x y as).mp hy with rfl | hy'
+          · exact hax
+          · exact List.rel_of_pairwise_cons h hy'
 
 /-- Canonical sort + dedup for `required` sets. -/
 def sortStrings (xs : List String) : List String :=
@@ -309,7 +175,7 @@ def sortStrings (xs : List String) : List String :=
 
 theorem sortedLT_sortStrings (xs : List String) : SortedLT (sortStrings xs) := by
   induction xs with
-  | nil => trivial
+  | nil => simp [sortStrings]
   | cons a as ih => exact sortedLT_insertSorted a ih
 
 theorem mem_sortStrings (xs : List String) (x : String) :
@@ -387,8 +253,6 @@ theorem band_absorb_of_eq {M : Type} (op : M → M → M)
         _ = op (op b z) b := by rw [hb]
         _ = op b z := by rw [hlr]
 
-/-- Any left-regular band absorbs an element whose summary is already in the accumulator's
-    left fold (`acc = ... ⊕ y ⊕ ...` implies `acc ⊕ y = acc`). -/
 theorem band_absorb_mem {M : Type} (op : M → M → M)
     (hassoc : ∀ a b c, op (op a b) c = op a (op b c))
     (hidem : ∀ a, op a a = a)
@@ -419,11 +283,8 @@ theorem dedupFirstByAux_preserves_band_fold {α β M : Type} [DecidableEq β]
       simp only [dedupFirstByAux, List.map_cons, List.foldl_cons]
       by_cases hmem : seen.contains (key x)
       · simp only [hmem, ↓reduceIte]
-        have hk : key x ∈ seen := by
-          simpa [List.contains_iff_mem] using hmem
-        obtain ⟨a, ha_key, ha_abs⟩ := hseen (key x) hk
-        have hfx : f x = f a := hkey x a ha_key.symm
-        rw [hfx, ha_abs]
+        obtain ⟨a, ha_key, ha_abs⟩ := hseen (key x) (by simpa [List.contains_iff_mem] using hmem)
+        rw [hkey x a ha_key.symm, ha_abs]
         exact ih seen acc hseen
       · simp only [hmem, Bool.false_eq_true, ↓reduceIte, List.map_cons, List.foldl_cons]
         apply ih (key x :: seen) (op acc (f x))
@@ -509,30 +370,32 @@ def noEmpty {α : Type} : BinTree α → Prop
   | .leaf _ => True
   | .node l r => noEmpty l ∧ noEmpty r
 
-/-- For any monoid `(β, e, op)`, any binary partition/reduction tree computes the exact same
-    value as the left fold over its flattened document sequence. -/
+/-- Mathlib `Monoid` form: any binary reduction tree computes `(t.flatten.map f).prod`. -/
+theorem reduce_eq_prod {α M : Type} [Monoid M] (f : α → M) (t : BinTree α) :
+    t.reduce 1 (· * ·) f = (t.flatten.map f).prod := by
+  induction t with
+  | empty => simp [reduce, flatten]
+  | leaf x => simp [reduce, flatten]
+  | node l r ihl ihr => simp [reduce, flatten, List.map_append, List.prod_append, ihl, ihr]
+
+/-- Compatibility corollary for any explicit monoid `(β, e, op)`. -/
 theorem reduce_eq_foldl {α β : Type} (e : β) (op : β → β → β)
     (he_left : ∀ a, op e a = a)
     (he_right : ∀ a, op a e = a)
     (hassoc : ∀ a b c, op (op a b) c = op a (op b c))
     (f : α → β) (t : BinTree α) :
     t.reduce e op f = (t.flatten.map f).foldl op e := by
-  have hshift : ∀ (xs : List β) (acc : β), xs.foldl op acc = op acc (xs.foldl op e) := by
-    intro xs
-    induction xs with
-    | nil => intro acc; simp [he_right]
-    | cons x xs ih =>
-        intro acc
-        simp only [List.foldl_cons]
-        rw [ih (op acc x), ih (op e x), he_left, hassoc]
-  induction t with
-  | empty => rfl
-  | leaf x => simp [reduce, flatten, he_left]
-  | node l r ihl ihr =>
-      simp only [reduce, flatten, List.map_append, List.foldl_append]
-      rw [ihl, ihr, hshift (List.map f r.flatten) (List.foldl op e (List.map f l.flatten))]
+  let _ : Monoid β :=
+    { mul := op
+      one := e
+      mul_assoc := hassoc
+      one_mul := he_left
+      mul_one := he_right }
+  have h1 : t.reduce e op f = (t.flatten.map f).prod := reduce_eq_prod f t
+  rw [h1, List.prod_eq_foldl]
+  rfl
 
-/-- Every non-empty binary reduction tree with no empty subtrees performs exactly
+/-- Every non-empty binary reduction tree with no empty subtrees performs exact
     `leafCount - 1` merge operations regardless of tree shape. -/
 theorem mergeCount_add_one_eq_leafCount {α : Type} (t : BinTree α) (hne : t.noEmpty) :
     t.mergeCount + 1 = t.leafCount := by
@@ -540,18 +403,15 @@ theorem mergeCount_add_one_eq_leafCount {α : Type} (t : BinTree α) (hne : t.no
   | empty => cases hne
   | leaf _ => rfl
   | node l r ihl ihr =>
-      have hl := ihl hne.1
-      have hr := ihr hne.2
-      simp only [mergeCount, leafCount]
-      omega
+      have := ihl hne.1; have := ihr hne.2
+      simp only [mergeCount, leafCount]; omega
 
 theorem leafCount_eq_flatten_length {α : Type} (t : BinTree α) :
     t.leafCount = t.flatten.length := by
   induction t with
   | empty => rfl
   | leaf _ => rfl
-  | node l r ihl ihr =>
-      simp [leafCount, flatten, List.length_append, ihl, ihr]
+  | node l r ihl ihr => simp [leafCount, flatten, List.length_append, ihl, ihr]
 
 end BinTree
 

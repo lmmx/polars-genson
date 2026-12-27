@@ -1,3 +1,5 @@
+module
+
 /-!
 # `Genson.Syntax`: Core Types for `genson-core` Schema Inference
 
@@ -13,6 +15,8 @@ Models:
   `nullable`, `required = none | some [] | some ks`, `anyOf`, `typeUnion`).
 - `Config`: Faithful mirror of `genson-core/src/schema/core.rs:SchemaInferenceConfig`.
 -/
+
+@[expose] public section
 
 namespace Genson
 
@@ -336,15 +340,15 @@ def defaultMapKwOrder : List String := ["type", "additionalProperties"]
 def defaultArrayKwOrder (hasItems : Bool) : List String :=
   ["type"] ++ (if hasItems then ["items"] else [])
 
-private def renderTypeField (types : List TypeAtom) : String :=
+def renderTypeField (types : List TypeAtom) : String :=
   match types with
   | [t] => jsonQuote t.name
   | ts => "[" ++ String.intercalate "," (ts.map (fun t => jsonQuote t.name)) ++ "]"
 
-private def renderStrArray (xs : List String) : String :=
+def renderStrArray (xs : List String) : String :=
   "[" ++ String.intercalate "," (xs.map jsonQuote) ++ "]"
 
-private def renderObjFields (kwOrder : List String) (kvs : List (String × String)) : String :=
+def renderObjFields (kwOrder : List String) (kvs : List (String × String)) : String :=
   let ordered := kwOrder.filterMap (fun k =>
     (kvs.find? (fun p => p.1 == k)).map (fun p => jsonQuote p.1 ++ ":" ++ p.2))
   let rest := kvs.filter (fun p => !kwOrder.contains p.1) |>.map (fun p =>

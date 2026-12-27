@@ -1,7 +1,9 @@
-import Genson.Syntax
-import Genson.OrderBand
-import Genson.Reference
-import Genson.Algebra
+module
+
+public import Genson.Syntax
+public import Genson.OrderBand
+public import Genson.Reference
+public import Genson.Algebra
 
 /-!
 # `Genson.Counterexamples`: Minimal Machine-Checked Counterexamples for Shipped `genson-core`
@@ -28,18 +30,20 @@ the shipped Rust implementation modeled by `Genson.Reference` (at `master`
 12. `ce_map_classification_non_monotone` & `ce_absence_vs_null` — `map_inference.rs:266-502`
 -/
 
+@[expose] public section
+
 namespace Genson.Counterexamples
 
 /-! ## Shared concrete values & nodes -/
 
-private def docInt1 : JVal := .int 1
-private def docEmptyObj : JVal := .obj .nil
-private def docArr1 : JVal := .arr (.cons (.int 1) .nil)
-private def docA : JVal := .obj (.cons "a" (.int 1) .nil)
-private def docB : JVal := .obj (.cons "b" (.int 1) .nil)
-private def docAB : JVal := .obj (.cons "a" (.int 1) (.cons "b" (.int 2) .nil))
-private def docA1B2_A : JVal := .obj (.cons "a" (.int 1) .nil)
-private def docA1B2_B : JVal := .obj (.cons "b" (.int 2) .nil)
+def docInt1 : JVal := .int 1
+def docEmptyObj : JVal := .obj .nil
+def docArr1 : JVal := .arr (.cons (.int 1) .nil)
+def docA : JVal := .obj (.cons "a" (.int 1) .nil)
+def docB : JVal := .obj (.cons "b" (.int 1) .nil)
+def docAB : JVal := .obj (.cons "a" (.int 1) (.cons "b" (.int 2) .nil))
+def docA1B2_A : JVal := .obj (.cons "a" (.int 1) .nil)
+def docA1B2_B : JVal := .obj (.cons "b" (.int 2) .nil)
 
 private def nodeInt : Ref.ShippedNode :=
   ⟨.cons (.num .int []) .nil⟩
@@ -1259,7 +1263,7 @@ private theorem eval_rewrite_forced_map_pair (f : Nat) (cfg : Config) (outAtom :
   simp only [hnotScalar, Bool.false_eq_true, Bool.false_and, ↓reduceIte,
     Option.bind, hforce, hmapVal, Ref.schemaTypes, List.contains]
   rcases hout with rfl | rfl <;>
-    (simp [Ref.rewriteObjectsAux.eq_def, Ref.rewriteProps.eq_def]; try decide)
+    (simp [Ref.rewriteObjectsAux.eq_def, Ref.rewriteProps.eq_def]; rfl)
 
 theorem ce_early_forced_map_diverges :
     let cfgNoUnify : Config := { forceFieldTypes := [("m", .map)], noUnify := ["b"] }

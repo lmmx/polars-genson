@@ -1,5 +1,7 @@
-import Genson.Syntax
-import Genson.OrderBand
+module
+
+public import Genson.Syntax
+public import Genson.OrderBand
 
 /-!
 # `Genson.Reference`: Executable Reference of Shipped `genson-core` Semantics
@@ -33,6 +35,8 @@ Note: Fuel-bounded recursion is used for Layer-2 rewrite/unification/normalizati
 that perform non-structural rewrites (e.g. `rewriteObjects` after `unifyAnyOf` or
 `tryScalarPromotion`), keeping every definition total and executable in core Lean 4.
 -/
+
+@[expose] public section
 
 namespace Genson.Ref
 
