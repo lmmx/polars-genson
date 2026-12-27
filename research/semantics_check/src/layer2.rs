@@ -1,6 +1,6 @@
 use crate::model::{
-    default_array_kw_order, default_map_kw_order, default_record_kw_order, reorder_unions,
-    unified_values, Config, ForceKind, JSchema, TypeAtom,
+    default_array_kw_order, default_map_kw_order, default_record_kw_order, reorder_unions, Config,
+    ForceKind, JSchema, TypeAtom,
 };
 
 /// Exact mirror of `is_object_type` (`map_inference.rs:225-233`).
@@ -114,11 +114,7 @@ fn has_typed_null(s: &JSchema) -> bool {
 }
 
 fn normalise_nullable_local(s: &JSchema) -> JSchema {
-    match s {
-        JSchema::AnyOf(bs) if bs.len() == 2 && is_null_schema_local(&bs[0]) => bs[1].clone(),
-        JSchema::AnyOf(bs) if bs.len() == 2 && is_null_schema_local(&bs[1]) => bs[0].clone(),
-        other => other.clone(),
-    }
+    s.clone()
 }
 
 fn non_null_view_local(s: &JSchema) -> JSchema {
@@ -576,6 +572,154 @@ fn get_count(counts: &[(String, usize)], name: &str) -> usize {
         .map_or(0, |(_, c)| *c)
 }
 
+pub fn promotion_field_name(path: &[String]) -> String {
+    path.iter()
+        .rev()
+        .find(|s| !s.is_empty() && s.as_str() != "items" && s.as_str() != "additionalProperties")
+        .cloned()
+        .unwrap_or_else(|| "value".to_string())
+}
+
+pub fn is_map_schema_full(s: &JSchema) -> bool {
+    matches!(s, JSchema::Map { .. })
+}
+
+fn has_strict_array_type(s: &JSchema) -> bool {
+    matches!(s, JSchema::Array { nullable: false, .. })
+        || matches!(s, JSchema::TypeOnly(ts) if ts == &[TypeAtom::Array])
+}
+
+fn strict_array_items(s: &JSchema) -> Option<JSchema> {
+    match s {
+        JSchema::Array {
+            nullable: false,
+            items: Some(it),
+            ..
+        } => Some((**it).clone()),
+        _ => None,
+    }
+}
+
+fn is_null_values_local(s: &JSchema) -> bool {
+    matches!(s, JSchema::TypeOnly(ts) if ts == &[TypeAtom::Null])
+}
+
+pub fn needs_scalar_promo(cfg: &Config, schemas: &[JSchema]) -> bool {
+    cfg.wrap_scalars
+        && ((schemas.iter().any(is_scalar_schema_local)
+            && schemas.iter().any(is_object_schema_full))
+            || (schemas.iter().any(is_array_like) && schemas.iter().any(|s| !is_array_like(s))))
+}
+
+fn unify_map_schemas_full(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    field_name: &str,
+    schemas: &[JSchema],
+) -> Option<JSchema> {
+    if schemas.is_empty() || fuel == 0 {
+        return None;
+    }
+    let aps: Option<Vec<JSchema>> = schemas
+        .iter()
+        .map(|s| match normalise_nullable_local(s) {
+            JSchema::Map { values, .. } => Some(*values),
+            _ => None,
+        })
+        .collect();
+    let aps = aps?;
+    let (nulls, typed): (Vec<JSchema>, Vec<JSchema>) =
+        aps.into_iter().partition(is_null_values_local);
+    let val = if typed.is_empty() {
+        JSchema::TypeOnly(vec![TypeAtom::Null])
+    } else {
+        let u = check_unifiable_d3(fuel, cfg, clean_null, field_name, &typed)?;
+        if nulls.is_empty() {
+            u
+        } else {
+            make_nullable_with(clean_null, &u)
+        }
+    };
+    Some(JSchema::Map {
+        nullable: false,
+        values: Box::new(val),
+        kw_order: default_map_kw_order(),
+    })
+}
+
+fn unify_maps_beside_null_values_full(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    field_name: &str,
+    a: &JSchema,
+    b: &JSchema,
+) -> Option<JSchema> {
+    match (normalise_nullable_local(a), normalise_nullable_local(b)) {
+        (
+            JSchema::Map {
+                nullable: nba,
+                values: va,
+                ..
+            },
+            JSchema::Map {
+                nullable: nbb,
+                values: vb,
+                ..
+            },
+        ) => {
+            if !(is_null_values_local(&va)
+                || is_null_values_local(&vb)
+                || non_null_view_local(&va) == non_null_view_local(&vb))
+            {
+                return None;
+            }
+            let m =
+                unify_map_schemas_full(fuel, cfg, clean_null, field_name, &[a.clone(), b.clone()])?;
+            Some(if nba || nbb {
+                make_nullable_with(clean_null, &m)
+            } else {
+                m
+            })
+        }
+        _ => None,
+    }
+}
+
+fn unify_field_halves_full(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    field_name: &str,
+    schemas: &[JSchema],
+) -> Option<JSchema> {
+    if fuel == 0 {
+        return None;
+    }
+    if schemas.len() < 10 {
+        return unify_field_seq_d3(fuel, cfg, clean_null, field_name, schemas);
+    }
+    let mid = schemas.len() / 2;
+    let l = unify_field_halves_full(fuel, cfg, clean_null, field_name, &schemas[..mid])?;
+    let r = unify_field_halves_full(fuel, cfg, clean_null, field_name, &schemas[mid..])?;
+    check_unifiable_d3(fuel, cfg, clean_null, field_name, &[l, r])
+}
+
+pub fn unify_field_schemas_full(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    field_name: &str,
+    schemas: &[JSchema],
+) -> Option<JSchema> {
+    if needs_scalar_promo(cfg, schemas) || schemas.len() < 50 {
+        unify_field_seq_d3(fuel, cfg, clean_null, field_name, schemas)
+    } else {
+        unify_field_halves_full(fuel, cfg, clean_null, field_name, schemas)
+    }
+}
+
 fn check_unifiable_d3(
     fuel: usize,
     cfg: &Config,
@@ -587,6 +731,7 @@ fn check_unifiable_d3(
         return None;
     }
     let f = fuel - 1;
+    // 1. All arrays
     if schemas
         .iter()
         .all(|s| is_array_like(&normalise_nullable_local(s)))
@@ -615,6 +760,26 @@ fn check_unifiable_d3(
             }),
         };
     }
+    // 2. All maps or empty records (all empty records -> map(string))
+    if schemas.iter().all(|s| {
+        let sn = normalise_nullable_local(s);
+        is_map_schema_full(&sn) || is_empty_record_schema_full(&sn)
+    }) {
+        let maps: Vec<JSchema> = schemas
+            .iter()
+            .filter(|s| is_map_schema_full(&normalise_nullable_local(s)))
+            .cloned()
+            .collect();
+        if maps.is_empty() {
+            return Some(JSchema::Map {
+                nullable: false,
+                values: Box::new(JSchema::TypeOnly(vec![TypeAtom::String])),
+                kw_order: default_map_kw_order(),
+            });
+        }
+        return unify_map_schemas_full(f, cfg, clean_null, field_name, &maps);
+    }
+    // 3. All records or empty records
     if schemas.iter().all(|s| {
         let sn = normalise_nullable_local(s);
         is_object_schema_full(&sn) || is_empty_record_schema_full(&sn)
@@ -658,7 +823,7 @@ fn check_unifiable_d3(
         }
         let mut entries: Vec<(String, usize, usize, JSchema)> = Vec::new();
         for (k, vs) in fields {
-            let u = unify_field_seq_d3(f, cfg, clean_null, &k, &vs)?;
+            let u = unify_field_schemas_full(f, cfg, clean_null, &k, &vs)?;
             entries.push((k.clone(), get_count(&counts, &k), get_count(&req_in, &k), u));
         }
         let (in_all, in_some): (Vec<_>, Vec<_>) =
@@ -691,6 +856,7 @@ fn check_unifiable_d3(
             kw_order: default_record_kw_order(true, has_r),
         });
     }
+    // 4. All scalars
     if schemas
         .iter()
         .all(|s| is_scalar_schema_local(&normalise_nullable_local(s)))
@@ -745,6 +911,12 @@ fn unify_field_seq_d3(
         }
         if let Some(u) = schemas_compatible_full(clean_null, &acc, s) {
             acc = u;
+            continue;
+        }
+        if let Some(m) =
+            unify_maps_beside_null_values_full(f, cfg, clean_null, field_name, &acc, s)
+        {
+            acc = m;
             continue;
         }
         let rec_like = |x: &JSchema| is_object_schema_full(x) || is_empty_record_schema_full(x);
@@ -1048,6 +1220,49 @@ fn identical_record_values_local(props: &[(String, JSchema)]) -> Option<JSchema>
 
 /// D3-stage `rewrite_objects_full` matching `Genson.Layer2.rewriteObjectsFullAux`.
 /// (Extended in D4; frozen `model::finalize_shipped` remains untouched.)
+/// Exact `unified_values` (`map_inference.rs:569-629`).
+pub fn unified_values_full(
+    cfg: &Config,
+    clean_null: bool,
+    field_name: Option<&str>,
+    props: &[(String, JSchema)],
+) -> Option<JSchema> {
+    let (_, first) = props.first()?;
+    let fv = non_null_view_local(first);
+    let fname = field_name.unwrap_or("");
+    let raw = if props[1..].iter().all(|(_, v)| non_null_view_local(v) == fv) {
+        Some(fv)
+    } else if !cfg.unify_maps {
+        None
+    } else if props.iter().any(|(k, _)| cfg.is_no_unify(k)) {
+        None
+    } else {
+        let children: Vec<JSchema> = props.iter().map(|(_, v)| v.clone()).collect();
+        if children.iter().all(has_strict_array_type) {
+            let items: Option<Vec<JSchema>> = children.iter().map(strict_array_items).collect();
+            let items = items?;
+            let path = vec![fname.to_string()];
+            check_unifiable_item_d3(16, cfg, clean_null, &promotion_field_name(&path), &items).map(
+                |u| JSchema::Array {
+                    nullable: false,
+                    items: Some(Box::new(u)),
+                    kw_order: default_array_kw_order(true),
+                },
+            )
+        } else {
+            let path = vec![fname.to_string()];
+            check_unifiable_d3(16, cfg, clean_null, &promotion_field_name(&path), &children)
+        }
+    };
+    raw.map(|v| {
+        if contains_anyof(&v) {
+            process_anyof_unions_aux(8, cfg, clean_null, fname, &v)
+        } else {
+            v
+        }
+    })
+}
+
 pub fn rewrite_objects_full_aux(
     fuel: usize,
     cfg: &Config,
@@ -1214,16 +1429,11 @@ pub fn rewrite_objects_full_aux(
             let req_count = required.as_ref().map_or(0, Vec::len);
             let few_req = cfg.map_max_required_keys.is_none_or(|m| req_count <= m);
             if may_be_map && few_req {
-                if let Some(v) = unified_values(cfg, field_name, ps) {
-                    let v_proc = if contains_anyof(&v) {
-                        process_anyof_unions_aux(8, cfg, clean_null, field_name.unwrap_or(""), &v)
-                    } else {
-                        v
-                    };
+                if let Some(v) = unified_values_full(cfg, clean_null, field_name, ps) {
                     return JSchema::Map {
                         nullable: false,
                         values: Box::new(rewrite_objects_full_aux(
-                            fuel - 1, cfg, &ap_path, None, false, clean_null, &v_proc,
+                            fuel - 1, cfg, &ap_path, None, false, clean_null, &v,
                         )),
                         kw_order: default_map_kw_order(),
                     };
@@ -1478,5 +1688,126 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn first_diff_msg(a: &str, b: &str) -> String {
+        let ab = a.as_bytes();
+        let bb = b.as_bytes();
+        let lim = ab.len().min(bb.len());
+        let mut pos = 0;
+        while pos < lim && ab[pos] == bb[pos] {
+            pos += 1;
+        }
+        let start = pos.saturating_sub(24);
+        let aend = (pos + 40).min(a.len());
+        let bend = (pos + 40).min(b.len());
+        let sa = &a[a.floor_char_boundary(start)..a.ceil_char_boundary(aend)];
+        let sb = &b[b.floor_char_boundary(start)..b.ceil_char_boundary(bend)];
+        format!("first diff @byte {}: full=`{}` vs live=`{}`", pos, sa, sb)
+    }
+
+    #[test]
+    fn heldout_layer2_full_differential_report() {
+        let specs: Vec<(&str, &str, &str, bool, bool)> = vec![
+            ("claims_parquet", "../../bench/data/claims.parquet", "parquet:claims", true, false),
+            ("labels_parquet", "../../bench/data/labels.parquet", "parquet:labels", false, true),
+            ("claims_fixture_json", "../../genson-cli/tests/data/claims_fixture.json", "json", true, false),
+            ("claims_fixture_x4_jsonl", "../../genson-cli/tests/data/claims_fixture_x4.jsonl", "jsonl", true, false),
+            ("prune_sensors_jsonl", "../../genson-cli/tests/data/prune_sensors.jsonl", "jsonl", false, false),
+            ("chunk_ddminv2_reduced_jsonl", "../../genson-cli/tests/data/claims/chunk_0-00024-of-00546_ddminv2_REDUCED.jsonl", "jsonl", true, false),
+            ("chunk_x750_t30_rewritten_jsonl", "../../genson-cli/tests/data/claims/chunk_0-00024-of-00546_x750_t30_REDUCED_REWRITTEN.jsonl", "jsonl", true, false),
+            ("x1818_L12_jsonl", "../../genson-cli/tests/data/claims/x1818_L12.jsonl", "jsonl", true, false),
+        ];
+        let claims_cfg = Config {
+            map_threshold: 0,
+            unify_maps: true,
+            force_field_types: vec![("mainsnak".to_string(), ForceKind::Record)],
+            force_scalar_promotion: vec![
+                "mainsnak".to_string(),
+                "datavalue".to_string(),
+                "precision".to_string(),
+                "latitude".to_string(),
+                "longitude".to_string(),
+            ],
+            no_unify: vec!["qualifiers".to_string()],
+            ..Default::default()
+        };
+        let claims_raw = SchemaInferenceConfig {
+            schema_uri: None,
+            map_threshold: 0,
+            unify_maps: true,
+            force_field_types: [("mainsnak".to_string(), "record".to_string())].into_iter().collect(),
+            force_scalar_promotion: ["mainsnak", "datavalue", "precision", "latitude", "longitude"]
+                .into_iter().map(str::to_string).collect(),
+            no_unify: ["qualifiers"].into_iter().map(str::to_string).collect(),
+            ..Default::default()
+        };
+        let mut exact_count = 0usize;
+        let mut total_count = 0usize;
+        for (id, path, kind, is_claims, is_labels) in specs {
+            let docs: Vec<String> = if let Some(col) = kind.strip_prefix("parquet:") {
+                genson_core::parquet::read_string_column(path, col).expect("read parquet")
+            } else if kind == "json" {
+                vec![std::fs::read_to_string(path).expect("read json")]
+            } else {
+                std::fs::read_to_string(path)
+                    .expect("read jsonl")
+                    .lines()
+                    .map(str::trim)
+                    .filter(|l| !l.is_empty())
+                    .map(str::to_string)
+                    .collect()
+            };
+            let jvals: Vec<JVal> = docs.iter().map(|s| parse_jval(s).expect("parse_jval")).collect();
+            let base = Summary::fold(&jvals).to_base_schema();
+            let doc_refs: Vec<&str> = docs.iter().map(String::as_str).collect();
+
+            let mut configs: Vec<(&str, Config, SchemaInferenceConfig, Option<JSchema>)> = vec![
+                ("default", Config::default(), Config::default().to_genson_core(), None),
+            ];
+            if is_claims {
+                configs.push(("wikidata_claims", claims_cfg.clone(), claims_raw.clone(), None));
+            }
+            if is_labels {
+                let wrapped: Vec<JVal> = jvals
+                    .iter()
+                    .map(|d| JVal::Obj(vec![("labels".to_string(), d.clone())]))
+                    .collect();
+                let wbase = Summary::fold(&wrapped).to_base_schema();
+                configs.push((
+                    "wikidata_labels",
+                    Config::default(),
+                    SchemaInferenceConfig {
+                        schema_uri: None,
+                        wrap_root: Some("labels".to_string()),
+                        ..Default::default()
+                    },
+                    Some(wbase),
+                ));
+            }
+            for (cname, mcfg, rcfg, override_base) in configs {
+                total_count += 1;
+                let b = override_base.as_ref().unwrap_or(&base);
+                let full_s = finalize_full(&mcfg, b, false).to_json_string();
+                let live_seq = infer_with_raw_config(&doc_refs, rcfg.clone(), "0").expect("live seq");
+                let live_par = infer_with_raw_config(&doc_refs, rcfg, "1").expect("live par");
+                let full_n = normalize_schema_kw_order(&full_s);
+                let seq_n = normalize_schema_kw_order(&live_seq);
+                let par_n = normalize_schema_kw_order(&live_par);
+                let exact_seq = full_s == live_seq;
+                let kw_seq = full_n == seq_n;
+                if kw_seq {
+                    exact_count += 1;
+                }
+                println!(
+                    "[HELDOUT_FULL] {:32} {:15} exact_seq={} kw_seq={} par_eq_seq(exact/kw)={}/{} bytes(full/seq/par)={}/{}/{}{}",
+                    id, cname, exact_seq, kw_seq,
+                    live_par == live_seq, par_n == seq_n,
+                    full_s.len(), live_seq.len(), live_par.len(),
+                    if kw_seq { String::new() } else { format!(" — {}", first_diff_msg(&full_n, &seq_n)) }
+                );
+            }
+        }
+        println!("[HELDOUT_FULL_SUMMARY] kw_norm_exact={}/{}", exact_count, total_count);
     }
 }

@@ -34,3 +34,21 @@ Prints the transitive axioms of every theorem added in `Genson.Layer2`
 #print axioms Genson.Layer2.ce_processAnyOfUnions_leaks_field_name
 #print axioms Genson.Layer2.ce_unifyAnyOf_non_monotone_in_null
 #print axioms Genson.Layer2.ce_coerceStrings_residual_string_promotion
+
+-- D4: All-array map-value unification
+#print axioms Genson.Layer2.promotionFieldName_ignores_items
+#print axioms Genson.Layer2.promotionFieldName_ignores_addProps
+#print axioms Genson.Layer2.promotionFieldName_empty
+#print axioms Genson.Layer2.unifiedValuesFull_noUnify_blocks_heterogeneous
+#print axioms Genson.Layer2.unifiedValuesFull_unifyMaps_false_blocks_heterogeneous
+#print axioms Genson.Layer2.unifiedValuesFull_allArray_missing_items_fails
+#print axioms Genson.Layer2.unifyArraySchemasFull_empty_array_identity
+#print axioms Genson.Layer2.checkUnifiableItemSchemasFull_extends_checkUnifiable
+#print axioms Genson.Layer2.checkUnifiableItemSchemasFull_wrapScalars_false_eq
+#print axioms Genson.Layer2.unifyFieldSchemasFull_eq_seq_below_50
+#print axioms Genson.Layer2.unifyArraySchemasFull_sound_of_item_sound
+#print axioms Genson.Layer2.ce_unifyArraySchemas_drops_outer_null
+#print axioms Genson.Layer2.ce_unifiedValues_missing_items_vs_nullable_asymmetry
+#print axioms Genson.Layer2.ce_unifyFieldSchemas_seq_vs_halves_mixed_scalars
+#print axioms Genson.Layer2.ce_unifyFieldSchemas_seq_vs_halves_maps
+#print axioms Genson.Layer2.ce_checkUnifiableSchemas_all_empty_records_map_string

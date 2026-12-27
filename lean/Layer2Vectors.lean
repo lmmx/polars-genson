@@ -229,6 +229,109 @@ private def d3Cases : List L2VectorCase := [
     liveExpected := false }
 ]
 
+private def d4Cases : List L2VectorCase := [
+  -- 1. All-array map of heterogeneous records (P31-like)
+  { id := "d4_v1_all_array_map_records"
+    stage := "D4"
+    docs := [mkObj [("claims", mkObj [
+      ("P31", mkArr [mkObj [("id", .str "Q1")]]),
+      ("P500", mkArr [mkObj [("rank", .str "normal")]])
+    ])]]
+    cfg := { mapThreshold := 2, unifyMaps := true, noRootMap := true } },
+  -- 2. All-array map with record + scalar promotion under enclosing field name (P813/P248-like)
+  { id := "d4_v2_all_array_map_record_and_scalar"
+    stage := "D4"
+    docs := [mkObj [("refs", mkObj [
+      ("P813", mkArr [mkObj [("a", .int 1)]]),
+      ("P248", mkArr [.str "Q5"])
+    ])]]
+    cfg := { mapThreshold := 2, unifyMaps := true, noRootMap := true } },
+  -- 3. Strict all-array missing items fails unified_values
+  { id := "d4_v3_all_array_empty_missing_items_fails"
+    stage := "D4"
+    docs := [mkObj [("m", mkObj [
+      ("a", mkArr []),
+      ("b", mkArr [.int 1])
+    ])]]
+    cfg := { mapThreshold := 2, unifyMaps := true, noRootMap := true } },
+  -- 4a. Nullable ["null","array"] drops out of strict branch into check_unifiable_schemas (asymmetry!)
+  { id := "d4_v4_all_array_nullable_asymmetry"
+    stage := "D4"
+    docs := []
+    schemaOverride := some (.record false (.some (.cons "m"
+      (.record false (.some (.cons "a" (.array false .none (defaultArrayKwOrder false))
+                      (.cons "b" (.array true (.some (.typeOnly [.integer])) (defaultArrayKwOrder true)) .nil)))
+        none (defaultRecordKwOrder true false)) .nil))
+      none (defaultRecordKwOrder true false))
+    cfg := { mapThreshold := 2, unifyMaps := true, noRootMap := true }
+    liveExpected := false },
+  -- 4b. Live genson-core emits {"anyOf":[array,null]}, which normalise_nullable does NOT unwrap
+  { id := "d4_v4b_live_anyof_array_not_unwrapped"
+    stage := "D4"
+    docs := [
+      mkObj [("m", mkObj [("a", mkArr []), ("b", mkArr [.int 1])])],
+      mkObj [("m", mkObj [("b", .null)])]
+    ]
+    cfg := { mapThreshold := 2, unifyMaps := true, noRootMap := true } },
+  -- 5. unify_array_schemas drops outer nullability
+  { id := "d4_v5_all_array_drops_outer_null"
+    stage := "D4"
+    docs := [
+      mkObj [("m", mkObj [("a", mkArr [.int 1]), ("b", mkArr [.str "x"])])],
+      mkObj [("m", mkObj [("a", .null)])]
+    ]
+    cfg := { mapThreshold := 2, unifyMaps := true, noRootMap := true } },
+  -- 6. no_unify blocks heterogeneous map-of-array unification
+  { id := "d4_v6_no_unify_blocks_all_array"
+    stage := "D4"
+    docs := [mkObj [("m", mkObj [
+      ("qualifiers", mkArr [.int 1]),
+      ("other", mkArr [.str "x"])
+    ])]]
+    cfg := { mapThreshold := 2, unifyMaps := true, noUnify := ["qualifiers"], noRootMap := true } },
+  -- 7. unify_maps=false blocks heterogeneous map-of-array unification
+  { id := "d4_v7_unify_maps_false_blocks"
+    stage := "D4"
+    docs := [mkObj [("m", mkObj [
+      ("a", mkArr [.int 1]),
+      ("b", mkArr [.str "x"])
+    ])]]
+    cfg := { mapThreshold := 2, unifyMaps := false, noRootMap := true } },
+  -- 8. Map beside null values at map_threshold=0
+  { id := "d4_v8_map_beside_null_values"
+    stage := "D4"
+    docs := [
+      mkObj [("m", mkObj [("k1", mkObj []), ("k2", mkObj [("x", .int 1)])])]
+    ]
+    cfg := { mapThreshold := 0, unifyMaps := true, noRootMap := true } },
+  -- 9. All empty records unify to map(string) (unification.rs:1160-1170)
+  { id := "d4_v9_all_empty_records_map_string"
+    stage := "D4"
+    docs := []
+    schemaOverride := some (.record false (.some (.cons "m"
+      (.record false (.some (.cons "a" (.record false .none none (defaultRecordKwOrder false false))
+                      (.cons "b" (.typeOnly [.object]) .nil))) none (defaultRecordKwOrder true false)) .nil))
+      none (defaultRecordKwOrder true false))
+    cfg := { mapThreshold := 2, unifyMaps := true, noRootMap := true }
+    liveExpected := false },
+  -- 10. All-array wrap_scalars=false disables scalar promotion in items
+  { id := "d4_v10_all_array_wrap_scalars_false"
+    stage := "D4"
+    docs := [mkObj [("refs", mkObj [
+      ("P813", mkArr [mkObj [("a", .int 1)]]),
+      ("P248", mkArr [.str "Q5"])
+    ])]]
+    cfg := { mapThreshold := 2, unifyMaps := true, wrapScalars := false, noRootMap := true } },
+  -- 11. Homogeneous array-of-objects with nullable branch strips outer null (CE11 + D4)
+  { id := "d4_v11_all_array_homogeneous_nullable"
+    stage := "D4"
+    docs := [
+      mkObj [("m", mkObj [("a", mkArr [.int 1]), ("b", mkArr [.int 2])])],
+      mkObj [("m", mkObj [("a", .null)])]
+    ]
+    cfg := { mapThreshold := 2, unifyMaps := true, noRootMap := true } }
+]
+
 def renderCase (c : L2VectorCase) : String :=
   let base := match c.schemaOverride with
     | some s => s
@@ -248,7 +351,7 @@ def renderCase (c : L2VectorCase) : String :=
   ]
 
 def exportJson : String :=
-  let all := d2Cases ++ d3Cases
+  let all := d2Cases ++ d3Cases ++ d4Cases
   jsonObj [
     ("schema_version", "1"),
     ("vectors", jsonArr (all.map renderCase))

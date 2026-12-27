@@ -91,11 +91,10 @@ def makeNullableClean : JSchema → JSchema
 def makeNullableWith (cleanNull : Bool) (s : JSchema) : JSchema :=
   if cleanNull then makeNullableClean s else makeNullableShipped s
 
-/-- Unwraps legacy `{"anyOf": [{"type": "null"}, T]}` or `[T, {"type": "null"}]` wrappers. -/
-def normaliseNullable : JSchema → JSchema
-  | .anyOf (.cons (.typeOnly [.null]) (.cons t .nil)) => t
-  | .anyOf (.cons t (.cons (.typeOnly [.null]) .nil)) => t
-  | s => s
+/-- Mirrors `normalise_nullable` (`unification.rs:16-25`): only unwraps legacy JSON array
+    wrappers `["null", <schema>]` (already normalized in `JSchema` via `nullable : Bool`),
+    and does NOT unwrap `{"anyOf": [{"type": "null"}, T]}` objects! -/
+def normaliseNullable (s : JSchema) : JSchema := s
 
 /-- Exact `is_null_values` (`unification.rs:306-310`). -/
 def isNullValues : JSchema → Bool
@@ -335,6 +334,91 @@ def schemasCompatibleFull (cleanNull : Bool) (a b : JSchema) : Option JSchema :=
     some (makeNullableWith cleanNull (nonNullView a))
   else none
 
+/-- Exact `promotion_field_name` (`unification.rs:247-251`): rightmost path segment
+    not in `["", "items", "additionalProperties"]`, defaulting to `"value"`. -/
+def promotionFieldName (path : List String) : String :=
+  (path.reverse.find? (fun s => !s.isEmpty && s != "items" && s != "additionalProperties")).getD "value"
+
+/-- Whether `s` is a map schema (object with `additionalProperties`, `unification.rs:56-58`). -/
+def isMapSchemaFull : JSchema → Bool
+  | .map _ _ _ => true
+  | _ => false
+
+/-- Strict `"type" == "array"` check used by `unified_values` (`map_inference.rs:595`),
+    rejecting nullable `["null", "array"]`. -/
+def hasStrictArrayType : JSchema → Bool
+  | .array false _ _ => true
+  | .typeOnly [.array] => true
+  | _ => false
+
+/-- Extracts `items` for `unified_values` (`map_inference.rs:598`): returns `none` if omitted
+    (NOTE: keeps `.empty` unlike `unify_array_schemas`). -/
+def strictArrayItems? : JSchema → Option JSchema
+  | .array false (.some it) _ => some it
+  | _ => none
+
+/-- Exact `needs_scalar_promo` predicate (`unification.rs:617-621`). -/
+def needsScalarPromo (cfg : Config) (schemas : List JSchema) : Bool :=
+  cfg.wrapScalars &&
+    ((schemas.any isScalarSchema && schemas.any isObjectSchemaFull) ||
+     (schemas.any isArrayLike && schemas.any (fun s => !isArrayLike s)))
+
+/-- Exact `unify_map_schemas` (`unification.rs:453-509`). -/
+def unifyMapSchemasWith (cleanNull : Bool)
+    (checkFn : List JSchema → Option JSchema)
+    (schemas : List JSchema) : Option JSchema :=
+  if schemas.isEmpty then none
+  else do
+    let aps ← schemas.mapM (fun s =>
+      match normaliseNullable s with
+      | .map _ v _ => some v
+      | _ => none)
+    let (nulls, typed) := aps.partition isNullValues
+    let valOpt := match typed with
+      | [] => some (JSchema.typeOnly [.null])
+      | _ => (checkFn typed).map (fun v =>
+          if nulls.isEmpty then v else makeNullableWith cleanNull v)
+    valOpt.map (fun v => .map false v defaultMapKwOrder)
+
+/-- Exact `unify_maps_beside_null_values` (`unification.rs:316-338`). -/
+def unifyMapsBesideNullValuesWith (cleanNull : Bool)
+    (checkFn : List JSchema → Option JSchema)
+    (a b : JSchema) : Option JSchema :=
+  match normaliseNullable a, normaliseNullable b with
+  | .map nba va _, .map nbb vb _ =>
+      if !(isNullValues va || isNullValues vb || nonNullView va == nonNullView vb) then none
+      else
+        (unifyMapSchemasWith cleanNull checkFn [a, b]).map (fun m =>
+          if nba || nbb then makeNullableWith cleanNull m else m)
+  | _, _ => none
+
+/-- Exact `unify_forced_maps` (`unification.rs:432-450`). -/
+def unifyForcedMapsWith (cfg : Config) (cleanNull : Bool) (fieldName : String)
+    (a b : JSchema) : Option JSchema :=
+  if cfg.lookupForce fieldName != some .map then none
+  else
+    match normaliseNullable a, normaliseNullable b with
+    | .map nba va _, .map nbb vb _ =>
+        let vals := mapValueSchema cfg (some fieldName) [va, vb] false
+        let m := JSchema.map false vals defaultMapKwOrder
+        some (if nba || nbb then makeNullableWith cleanNull m else m)
+    | _, _ => none
+
+/-- Unify one field's schemas by binary halves (`len < 10` base, `unification.rs:592-607`),
+    structurally bounded by `fuel`. Does NOT promote scalars across halves. -/
+def unifyFieldHalvesWith (seqFn : String → List JSchema → Option JSchema)
+    (pairCheck : String → List JSchema → Option JSchema) :
+    Nat → String → List JSchema → Option JSchema
+  | 0, _, _ => none
+  | f + 1, fieldName, schemas =>
+      if schemas.length < 10 then seqFn fieldName schemas
+      else
+        let mid := schemas.length / 2
+        match unifyFieldHalvesWith seqFn pairCheck f fieldName (schemas.take mid),
+              unifyFieldHalvesWith seqFn pairCheck f fieldName (schemas.drop mid) with
+        | some l, some r => pairCheck fieldName [l, r]
+        | _, _ => none
+
 structure UnifyOps where
   checkUnifiable : String → List JSchema → Option JSchema
   checkUnifiableItem : String → List JSchema → Option JSchema
@@ -342,7 +426,7 @@ structure UnifyOps where
   unifyIntoArray : List JSchema → Option JSchema
   unifyAnyOf : String → List JSchema → Option JSchema
 
-/-- Structurally recursive D3 unification bundle (zero `WellFounded.fix`). -/
+/-- Structurally recursive D3+D4 unification bundle (zero `WellFounded.fix`). -/
 def unifyOps (cfg : Config) (cleanNull : Bool) : Nat → UnifyOps
   | 0 =>
       { checkUnifiable := fun _ _ => none
@@ -354,6 +438,7 @@ def unifyOps (cfg : Config) (cleanNull : Bool) : Nat → UnifyOps
       let prev := unifyOps cfg cleanNull f
       let checkUnifiable (fieldName : String) (schemas : List JSchema) : Option JSchema :=
         if schemas.isEmpty then none
+        -- 1. All arrays (`unification.rs:1139-1145`, drops outer nullability, filters `{}`/missing items)
         else if schemas.all (fun s => isArrayLike (normaliseNullable s)) then
           let nonEmpty := schemas.filterMap (fun s => nonEmptyArrayItems (normaliseNullable s))
           match nonEmpty with
@@ -362,9 +447,24 @@ def unifyOps (cfg : Config) (cleanNull : Bool) : Nat → UnifyOps
           | its =>
               (prev.checkUnifiableItem fieldName its).map (fun u =>
                 .array false (.some u) (defaultArrayKwOrder true))
+        -- 2. All maps or empty records (`unification.rs:1148-1180`: all empty records → `map(string)`!)
+        else if schemas.all (fun s =>
+            isMapSchemaFull (normaliseNullable s) || isEmptyRecordSchemaFull (normaliseNullable s)) then
+          let maps := schemas.filter (fun s => isMapSchemaFull (normaliseNullable s))
+          if maps.isEmpty then
+            some (.map false (.typeOnly [.string]) defaultMapKwOrder)
+          else
+            unifyMapSchemasWith cleanNull (prev.checkUnifiable fieldName) maps
+        -- 3. All records or empty records (`unification.rs:1183-1192`)
         else if schemas.all (fun s =>
             isObjectSchemaFull (normaliseNullable s) || isEmptyRecordSchemaFull (normaliseNullable s)) then
-          unifyRecordWith cleanNull prev.unifyAnyOf prev.unifyFieldSeq schemas
+          let fieldFn (fn : String) (ss : List JSchema) : Option JSchema :=
+            if needsScalarPromo cfg ss || ss.length < 50 then
+              prev.unifyFieldSeq fn ss
+            else
+              unifyFieldHalvesWith prev.unifyFieldSeq prev.checkUnifiable 16 fn ss
+          unifyRecordWith cleanNull prev.unifyAnyOf fieldFn schemas
+        -- 4. All scalars (`unification.rs:1195-1201`)
         else if schemas.all (fun s => isScalarSchema (normaliseNullable s)) then
           unifyScalarSchemasFull cleanNull (schemas.map normaliseNullable)
         else none
@@ -386,33 +486,39 @@ def unifyOps (cfg : Config) (cleanNull : Bool) : Nat → UnifyOps
               else match schemasCompatibleFull cleanNull acc s with
                 | some u => some u
                 | none =>
-                    let recLike (x : JSchema) := isObjectSchemaFull x || isEmptyRecordSchemaFull x
-                    if (isArrayLike acc && isArrayLike s) || (recLike acc && recLike s) then
-                      prev.checkUnifiable fieldName [acc, s]
-                    else if !cfg.wrapScalars then none
-                    else if isObjectSchemaFull acc && isScalarSchema s then
-                      match baseTypeAtom s with
-                      | some tb =>
-                          let wk := Config.promotedScalarKey fieldName tb.name
-                          let prom := .record false (.some (.cons wk s .nil)) none (defaultRecordKwOrder true false)
-                          match prev.checkUnifiable fieldName [acc, prom] with
-                          | some (.record nb ps _ _) =>
-                              some (.record nb ps none (defaultRecordKwOrder (propsOptIsSome ps) false))
-                          | other => other
-                      | none => none
-                    else if isObjectSchemaFull s && isScalarSchema acc then
-                      match baseTypeAtom acc with
-                      | some ta =>
-                          let wk := Config.promotedScalarKey fieldName ta.name
-                          let prom := .record false (.some (.cons wk acc .nil)) none (defaultRecordKwOrder true false)
-                          match prev.checkUnifiable fieldName [s, prom] with
-                          | some (.record nb ps _ _) =>
-                              some (.record nb ps none (defaultRecordKwOrder (propsOptIsSome ps) false))
-                          | other => other
-                      | none => none
-                    else if isScalarSchema acc && isScalarSchema s then
-                      tryMixedScalarPromoFull acc s fieldName
-                    else prev.unifyAnyOf fieldName [acc, s]) first
+                    match unifyMapsBesideNullValuesWith cleanNull (prev.checkUnifiable fieldName) acc s with
+                    | some m => some m
+                    | none =>
+                        match unifyForcedMapsWith cfg cleanNull fieldName acc s with
+                        | some m => some m
+                        | none =>
+                            let recLike (x : JSchema) := isObjectSchemaFull x || isEmptyRecordSchemaFull x
+                            if (isArrayLike acc && isArrayLike s) || (recLike acc && recLike s) then
+                              prev.checkUnifiable fieldName [acc, s]
+                            else if !cfg.wrapScalars then none
+                            else if isObjectSchemaFull acc && isScalarSchema s then
+                              match baseTypeAtom s with
+                              | some tb =>
+                                  let wk := Config.promotedScalarKey fieldName tb.name
+                                  let prom := .record false (.some (.cons wk s .nil)) none (defaultRecordKwOrder true false)
+                                  match prev.checkUnifiable fieldName [acc, prom] with
+                                  | some (.record nb ps _ _) =>
+                                      some (.record nb ps none (defaultRecordKwOrder (propsOptIsSome ps) false))
+                                  | other => other
+                              | none => none
+                            else if isObjectSchemaFull s && isScalarSchema acc then
+                              match baseTypeAtom acc with
+                              | some ta =>
+                                  let wk := Config.promotedScalarKey fieldName ta.name
+                                  let prom := .record false (.some (.cons wk acc .nil)) none (defaultRecordKwOrder true false)
+                                  match prev.checkUnifiable fieldName [s, prom] with
+                                  | some (.record nb ps _ _) =>
+                                      some (.record nb ps none (defaultRecordKwOrder (propsOptIsSome ps) false))
+                                  | other => other
+                              | none => none
+                            else if isScalarSchema acc && isScalarSchema s then
+                              tryMixedScalarPromoFull acc s fieldName
+                            else prev.unifyAnyOf fieldName [acc, s]) first
       let unifyIntoArray (schemas : List JSchema) : Option JSchema :=
         let splitRes := schemas.foldlM (fun (arrs, oth, nb) s =>
           let (sw, hasN) := withoutNull s
@@ -501,13 +607,33 @@ def checkUnifiableD3 (fuel : Nat) (cfg : Config) (cleanNull : Bool) (fieldName :
     (schemas : List JSchema) : Option JSchema :=
   (unifyOps cfg cleanNull fuel).checkUnifiable fieldName schemas
 
+def checkUnifiableFull (fuel : Nat) (cfg : Config) (cleanNull : Bool) (path : List String)
+    (schemas : List JSchema) : Option JSchema :=
+  checkUnifiableD3 fuel cfg cleanNull (promotionFieldName path) schemas
+
 def checkUnifiableItemD3 (fuel : Nat) (cfg : Config) (cleanNull : Bool) (fieldName : String)
     (schemas : List JSchema) : Option JSchema :=
   (unifyOps cfg cleanNull fuel).checkUnifiableItem fieldName schemas
 
+def checkUnifiableItemFull (fuel : Nat) (cfg : Config) (cleanNull : Bool) (path : List String)
+    (schemas : List JSchema) : Option JSchema :=
+  checkUnifiableItemD3 fuel cfg cleanNull (promotionFieldName path) schemas
+
 def unifyFieldSeqD3 (fuel : Nat) (cfg : Config) (cleanNull : Bool) (fieldName : String)
     (schemas : List JSchema) : Option JSchema :=
   (unifyOps cfg cleanNull fuel).unifyFieldSeq fieldName schemas
+
+/-- Exact `unify_field_schemas` (`unification.rs:611-627`): switches to binary halves split
+    when `schemas.length ≥ 50 && !needsScalarPromo cfg schemas`. -/
+def unifyFieldSchemasFull (fuel : Nat) (cfg : Config) (cleanNull : Bool) (fieldName : String)
+    (schemas : List JSchema) : Option JSchema :=
+  if needsScalarPromo cfg schemas || schemas.length < 50 then
+    unifyFieldSeqD3 fuel cfg cleanNull fieldName schemas
+  else
+    unifyFieldHalvesWith
+      (unifyFieldSeqD3 fuel cfg cleanNull)
+      (checkUnifiableD3 fuel cfg cleanNull)
+      16 fieldName schemas
 
 def unifyIntoArrayAux (fuel : Nat) (cfg : Config) (cleanNull : Bool)
     (schemas : List JSchema) : Option JSchema :=
@@ -551,6 +677,36 @@ def processAnyOfUnionsAux (fuel : Nat) (cfg : Config) (cleanNull : Bool)
           -- Shipped bug (`map_inference.rs:202-208`): retains `fieldName`!
           .map nb (processAnyOfUnionsAux f cfg cleanNull fieldName v) kw
       | other => other
+
+/-- Exact `unified_values` (`map_inference.rs:569-629`):
+    - Homogeneous check via `nonNullView` (retains `CE11` null-stripping).
+    - Strict all-array check (`hasStrictArrayType`: `"type" == "array"` only, requires `items`).
+    - General fallback `checkUnifiableFull`.
+    - Post-unification `processAnyOfUnionsAux` (retains `map_inference.rs:626` field-name leak). -/
+def unifiedValuesFull (cfg : Config) (cleanNull : Bool) (fieldName : Option String)
+    (props : List (String × JSchema)) : Option JSchema :=
+  match props with
+  | [] => none
+  | (_, first) :: rest =>
+      let fv := nonNullView first
+      let fname := fieldName.getD ""
+      let raw : Option JSchema :=
+        if rest.all (fun (_, v) => nonNullView v == fv) then
+          some fv
+        else if !cfg.unifyMaps then none
+        else if props.any (fun (k, _) => cfg.isNoUnify k) then none
+        else
+          let children := props.map Prod.snd
+          if children.all hasStrictArrayType then
+            match children.mapM strictArrayItems? with
+            | none => none
+            | some items =>
+                (checkUnifiableItemFull 16 cfg cleanNull [fname] items).map (fun u =>
+                  .array false (.some u) (defaultArrayKwOrder true))
+          else
+            checkUnifiableFull 16 cfg cleanNull [fname] children
+      raw.map (fun v =>
+        if containsAnyOf v then processAnyOfUnionsAux 8 cfg cleanNull fname v else v)
 
 /-- Parameterized property rewriter for `rewriteObjectsFullAux`. -/
 def rewritePropsFullWith (rwFn : List String → Option String → Bool → JSchema → JSchema)
@@ -648,14 +804,10 @@ def rewriteObjectsFullAux (fuel : Nat) (cfg : Config) (path : List String)
                                     | none => true
                                     | some maxR => reqCount ≤ maxR
                                   if mayBeMap && fewReq then
-                                    match unifiedValues cfg fieldName pl with
+                                    match unifiedValuesFull cfg cleanNull fieldName pl with
                                     | some v =>
-                                        let v' :=
-                                          if containsAnyOf v then
-                                            processAnyOfUnionsAux 8 cfg cleanNull (fieldName.getD "") v
-                                          else v
                                         .map false
-                                          (rewriteObjectsFullAux f cfg (path ++ ["additionalProperties"]) none false cleanNull v')
+                                          (rewriteObjectsFullAux f cfg (path ++ ["additionalProperties"]) none false cleanNull v)
                                           defaultMapKwOrder
                                     | none => .record nb (.some (rwProps ps)) req kw
                                   else .record nb (.some (rwProps ps)) req kw
@@ -1148,5 +1300,157 @@ theorem ce_coerceStrings_residual_string_promotion :
     kindsClash cfg [.boolean, .integer, .string] = true ∧
     typeUnionClashes cfg (.typeOnly [.boolean, .integer, .string]) = true := by
   refine ⟨rfl, rfl, rfl⟩
+
+/-! ## D4. All-Array Map-Value Unification Contracts & Counterexamples -/
+
+theorem promotionFieldName_ignores_items :
+    promotionFieldName ["claims", "P31", "items"] = "P31" := rfl
+
+theorem promotionFieldName_ignores_addProps :
+    promotionFieldName ["m", "additionalProperties"] = "m" := rfl
+
+theorem promotionFieldName_empty :
+    promotionFieldName [] = "value" ∧
+    promotionFieldName ["", "items", "additionalProperties"] = "value" := ⟨rfl, rfl⟩
+
+theorem unifiedValuesFull_noUnify_blocks_heterogeneous
+    (cfg : Config) (cleanNull : Bool) (fn : Option String) :
+    let props : List (String × JSchema) :=
+      [("qualifiers", .typeOnly [.integer]), ("other", .typeOnly [.string])]
+    cfg.isNoUnify "qualifiers" = true →
+    unifiedValuesFull cfg cleanNull fn props = none := by
+  intro props hNoU
+  simp [unifiedValuesFull, props, nonNullView, hNoU]
+
+theorem unifiedValuesFull_unifyMaps_false_blocks_heterogeneous
+    (cfg : Config) (cleanNull : Bool) (fn : Option String)
+    (hNoMapUnify : cfg.unifyMaps = false) :
+    let props : List (String × JSchema) :=
+      [("a", .typeOnly [.integer]), ("b", .typeOnly [.string])]
+    unifiedValuesFull cfg cleanNull fn props = none := by
+  intro props
+  simp [unifiedValuesFull, props, nonNullView, hNoMapUnify]
+
+theorem unifiedValuesFull_allArray_missing_items_fails :
+    let cfg : Config := { unifyMaps := true }
+    let props : List (String × JSchema) :=
+      [("a", .array false .none (defaultArrayKwOrder false)),
+       ("b", .array false (.some (.typeOnly [.integer])) (defaultArrayKwOrder true))]
+    unifiedValuesFull cfg false (some "m") props = none := by
+  rfl
+
+theorem unifyArraySchemasFull_empty_array_identity :
+    checkUnifiableFull 6 {} false ["m"]
+      [.array false .none (defaultArrayKwOrder false),
+       .array false (.some (.typeOnly [.integer])) (defaultArrayKwOrder true)] =
+    some (.array false (.some (.typeOnly [.integer])) (defaultArrayKwOrder true)) := by
+  rfl
+
+theorem checkUnifiableItemSchemasFull_extends_checkUnifiable
+    (f : Nat) (cfg : Config) (cleanNull : Bool) (path : List String)
+    (schemas : List JSchema) (u : JSchema)
+    (h : checkUnifiableFull f cfg cleanNull path schemas = some u) :
+    checkUnifiableItemFull (f + 1) cfg cleanNull path schemas = some u := by
+  simp only [checkUnifiableItemFull, checkUnifiableItemD3, unifyOps]
+  change (match checkUnifiableFull f cfg cleanNull path schemas with | some x => some x | none => _) = some u
+  rw [h]
+
+theorem checkUnifiableItemSchemasFull_wrapScalars_false_eq
+    (f : Nat) (cfg : Config) (cleanNull : Bool) (path : List String) (schemas : List JSchema)
+    (hWrap : cfg.wrapScalars = false) :
+    checkUnifiableItemFull (f + 1) cfg cleanNull path schemas =
+    checkUnifiableFull f cfg cleanNull path schemas := by
+  simp only [checkUnifiableItemFull, checkUnifiableItemD3, unifyOps, hWrap]
+  change (match checkUnifiableFull f cfg cleanNull path schemas with | some x => some x | none => none) =
+    checkUnifiableFull f cfg cleanNull path schemas
+  cases checkUnifiableFull f cfg cleanNull path schemas <;> rfl
+
+theorem unifyFieldSchemasFull_eq_seq_below_50
+    (f : Nat) (cfg : Config) (cleanNull : Bool) (fn : String) (schemas : List JSchema)
+    (hLt : schemas.length < 50) :
+    unifyFieldSchemasFull f cfg cleanNull fn schemas =
+    unifyFieldSeqD3 f cfg cleanNull fn schemas := by
+  simp [unifyFieldSchemasFull, hLt]
+
+theorem unifyArraySchemasFull_sound_of_item_sound
+    (it : JSchema) (xs : JValList)
+    (hItems : acceptsAllList it xs = true) :
+    acceptsBase (.array false (.some it) (defaultArrayKwOrder true)) (.arr xs) = true := by
+  rw [acceptsBase.eq_def]
+  exact hItems
+
+/-! ### D4 Shipped-Bug Counterexamples -/
+
+/-- Bug (`unification.rs:341-397`): `unify_array_schemas` drops outer array nullability
+    when unifying `["null","array"]` with `"array"`. -/
+theorem ce_unifyArraySchemas_drops_outer_null :
+    let a1 := JSchema.array true (.some (.typeOnly [.integer])) (defaultArrayKwOrder true)
+    let a2 := JSchema.array false (.some (.typeOnly [.string])) (defaultArrayKwOrder true)
+    checkUnifiableFull 8 {} false ["m"] [a1, a2] =
+      some (.array false (.some (.record false
+        (.some (.cons "m__integer" (.typeOnly [.null, .integer])
+                (.cons "m__string" (.typeOnly [.null, .string]) .nil)))
+        none (defaultRecordKwOrder true false))) (defaultArrayKwOrder true)) ∧
+    acceptsBase a1 .null = true ∧
+    (match checkUnifiableFull 8 {} false ["m"] [a1, a2] with
+     | some u => acceptsBase u .null = false
+     | none => False) := by
+  have hU : checkUnifiableFull 8 {} false ["m"]
+      [.array true (.some (.typeOnly [.integer])) (defaultArrayKwOrder true),
+       .array false (.some (.typeOnly [.string])) (defaultArrayKwOrder true)] =
+      some (.array false (.some (.record false
+        (.some (.cons "m__integer" (.typeOnly [.null, .integer])
+                (.cons "m__string" (.typeOnly [.null, .string]) .nil)))
+        none (defaultRecordKwOrder true false))) (defaultArrayKwOrder true)) := rfl
+  refine ⟨hU, ?_, ?_⟩
+  · rw [acceptsBase.eq_def]
+  · rw [hU]; dsimp only []; rw [acceptsBase.eq_def]
+
+/-- Asymmetry (`map_inference.rs:595-604` vs `unification.rs:361-375`):
+    missing `items` fails `unified_values` strict all-array branch, whereas making one array
+    nullable drops out of the strict branch into `check_unifiable_schemas`, which treats
+    missing `items` as an identity! -/
+theorem ce_unifiedValues_missing_items_vs_nullable_asymmetry :
+    let cfg : Config := { unifyMaps := true }
+    let aEmpty := JSchema.array false .none (defaultArrayKwOrder false)
+    let aInt := JSchema.array false (.some (.typeOnly [.integer])) (defaultArrayKwOrder true)
+    let aIntNull := JSchema.array true (.some (.typeOnly [.integer])) (defaultArrayKwOrder true)
+    unifiedValuesFull cfg false (some "m") [("a", aEmpty), ("b", aInt)] = none ∧
+    unifiedValuesFull cfg false (some "m") [("a", aEmpty), ("b", aIntNull)] =
+      some (.array false (.some (.typeOnly [.integer])) (defaultArrayKwOrder true)) := by
+  constructor <;> rfl
+
+/-- Divergence (`unification.rs:592-627`): on 25 `integer` + 25 `string`, sequential
+    promotes mixed scalars, whereas the `len ≥ 50` binary halves split returns `none`! -/
+theorem ce_unifyFieldSchemas_seq_vs_halves_mixed_scalars :
+    let ss := List.replicate 25 (.typeOnly [.integer]) ++ List.replicate 25 (.typeOnly [.string])
+    needsScalarPromo {} ss = false ∧
+    ss.length = 50 ∧
+    (unifyFieldSeqD3 8 {} false "f" ss).isSome = true ∧
+    unifyFieldSchemasFull 8 {} false "f" ss = none := by
+  refine ⟨rfl, rfl, rfl, rfl⟩
+
+/-- Divergence (`unification.rs:592-627`): on 25 `map(recA)` + 25 `map(recB)`,
+    sequential returns `none`, whereas the `len ≥ 50` halves split unifies them to `map(recAB)`! -/
+theorem ce_unifyFieldSchemas_seq_vs_halves_maps :
+    let mA := JSchema.map false
+      (.record false (.some (.cons "a" (.typeOnly [.integer]) .nil)) (some ["a"])
+        (defaultRecordKwOrder true true)) defaultMapKwOrder
+    let mB := JSchema.map false
+      (.record false (.some (.cons "b" (.typeOnly [.string]) .nil)) (some ["b"])
+        (defaultRecordKwOrder true true)) defaultMapKwOrder
+    let ss := List.replicate 25 mA ++ List.replicate 25 mB
+    unifyFieldSeqD3 8 {} false "f" ss = none ∧
+    (unifyFieldSchemasFull 8 {} false "f" ss).isSome = true := by
+  constructor <;> rfl
+
+/-- Quirk (`unification.rs:1160-1170`): unifying all empty records yields
+    `{"type":"object","additionalProperties":{"type":"string"}}` (NOT `map(null)`!). -/
+theorem ce_checkUnifiableSchemas_all_empty_records_map_string :
+    checkUnifiableFull 6 {} false ["m"]
+      [.record false .none none (defaultRecordKwOrder false false),
+       .typeOnly [.object]] =
+    some (.map false (.typeOnly [.string]) defaultMapKwOrder) := by
+  rfl
 
 end Genson.Layer2
