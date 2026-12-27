@@ -1,9 +1,26 @@
 #[cfg(not(panic = "unwind"))]
 compile_error!("genson-core requires panic=unwind to catch genson-rs panics. Set [profile.*].panic = \"unwind\" in Cargo.toml.");
 
+#[cfg(all(
+    feature = "compile-semantic-corrections",
+    any(
+        feature = "compile-typed-dag",
+        feature = "compile-direct-avro",
+        feature = "compile-direct-arrow"
+    )
+))]
+compile_error!(
+    "compile-semantic-corrections is strictly segregated and cannot be combined with semantics-preserving direct compilers."
+);
+
 #[cfg(feature = "parquet")]
 pub mod conform;
+#[cfg(not(feature = "compile-typed-dag"))]
 mod dag;
+#[cfg(feature = "compile-typed-dag")]
+mod dag_typed;
+#[cfg(feature = "compile-typed-dag")]
+use dag_typed as dag;
 pub mod extract;
 #[cfg(feature = "finalise-bench")]
 pub mod finalise_probe;

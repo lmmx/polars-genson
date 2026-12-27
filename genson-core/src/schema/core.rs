@@ -284,9 +284,22 @@ fn is_empty_object(obj: &serde_json::Map<String, Value>) -> bool {
             .any(|k| obj.contains_key(*k))
 }
 
-#[cfg(feature = "avro")]
+#[cfg(all(feature = "avro", not(feature = "compile-semantic-corrections")))]
 fn is_untyped_array(obj: &serde_json::Map<String, Value>) -> bool {
     obj.get("type").and_then(|t| t.as_str()) == Some("array")
+        && obj
+            .get("items")
+            .is_some_and(|i| i.as_object().is_some_and(|o| o.is_empty()))
+}
+
+#[cfg(feature = "compile-semantic-corrections")]
+fn is_untyped_array(obj: &serde_json::Map<String, Value>) -> bool {
+    let is_arr = match obj.get("type") {
+        Some(Value::String(t)) => t == "array",
+        Some(Value::Array(ts)) => ts.iter().any(|t| t == "array"),
+        _ => false,
+    };
+    is_arr
         && obj
             .get("items")
             .is_some_and(|i| i.as_object().is_some_and(|o| o.is_empty()))

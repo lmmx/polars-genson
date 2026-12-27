@@ -604,6 +604,10 @@ impl SchemaNode {
             }
             return schema;
         }
+        #[cfg(feature = "compile-typed-dag")]
+        if self.active_strategies.is_empty() {
+            return dag.empty_object();
+        }
         // Scalar schemas (only a type) apart, so they collapse into one type or a type list
         let start = dag.items.len();
         let mut scalar_schemas: Vec<Id> = vec![];
@@ -621,23 +625,51 @@ impl SchemaNode {
         if scalar_schemas.len() == 1 {
             dag.items.push(scalar_schemas[0]);
         } else if !scalar_schemas.is_empty() {
-            let mut types: Vec<&str> = scalar_schemas
-                .iter()
-                .map(|&schema| {
-                    let js_type = dag.get(schema, kw::TYPE).and_then(|t| dag.as_sym(t));
-                    dag.name(js_type.unwrap())
-                })
-                .collect();
-            types.sort();
-            types.dedup();
-            if types.len() == 1 {
-                dag.items.push(scalar_schemas[0]);
-            } else {
-                let types: Vec<String> = types.into_iter().map(str::to_string).collect();
-                let types: Vec<Id> = types.iter().map(|t| dag.str(t)).collect();
-                let types = dag.array(&types);
-                let schema = dag.object(&[(kw::TYPE, types)]);
-                dag.items.push(schema);
+            #[cfg(feature = "compile-typed-dag")]
+            {
+                let mut syms: Vec<crate::dag::Sym> = scalar_schemas
+                    .iter()
+                    .map(|&schema| {
+                        dag.get(schema, kw::TYPE)
+                            .and_then(|t| dag.as_sym(t))
+                            .unwrap()
+                    })
+                    .collect();
+                syms.sort_unstable_by(|&a, &b| dag.name(a).cmp(dag.name(b)));
+                syms.dedup();
+                if syms.len() == 1 {
+                    dag.items.push(scalar_schemas[0]);
+                } else {
+                    let t_start = dag.items.len();
+                    for sym in syms {
+                        let id = dag.string(sym);
+                        dag.items.push(id);
+                    }
+                    let types = dag.array_from(t_start);
+                    let schema = dag.object(&[(kw::TYPE, types)]);
+                    dag.items.push(schema);
+                }
+            }
+            #[cfg(not(feature = "compile-typed-dag"))]
+            {
+                let mut types: Vec<&str> = scalar_schemas
+                    .iter()
+                    .map(|&schema| {
+                        let js_type = dag.get(schema, kw::TYPE).and_then(|t| dag.as_sym(t));
+                        dag.name(js_type.unwrap())
+                    })
+                    .collect();
+                types.sort();
+                types.dedup();
+                if types.len() == 1 {
+                    dag.items.push(scalar_schemas[0]);
+                } else {
+                    let types: Vec<String> = types.into_iter().map(str::to_string).collect();
+                    let types: Vec<Id> = types.iter().map(|t| dag.str(t)).collect();
+                    let types = dag.array(&types);
+                    let schema = dag.object(&[(kw::TYPE, types)]);
+                    dag.items.push(schema);
+                }
             }
         }
         match dag.items.len() - start {

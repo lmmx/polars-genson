@@ -33,6 +33,12 @@ avro = ["avrotize"]
 default = []
 # Opt-in research probe hooks for finalization/conversion cost ladder (not enabled by default)
 finalise-bench = ["avro", "parquet"]
+# Opt-in research candidates for Perf Swarm 5 direct finalization/conversion compilation
+compile-typed-dag = []
+compile-direct-avro = ["avro", "compile-typed-dag"]
+compile-direct-arrow = ["avro", "parquet", "compile-direct-avro"]
+# Strictly segregated semantic-correction track (mutually exclusive with semantics-preserving compilers)
+compile-semantic-corrections = ["avro"]
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 

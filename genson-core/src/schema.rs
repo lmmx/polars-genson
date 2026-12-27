@@ -16,6 +16,10 @@ pub(crate) mod core;
 pub use core::*;
 mod map_inference;
 use map_inference::*;
+#[cfg(feature = "compile-direct-avro")]
+pub(crate) mod direct_avro;
+#[cfg(feature = "compile-direct-arrow")]
+pub(crate) mod direct_arrow;
 #[cfg(feature = "finalise-bench")]
 pub(crate) use map_inference::{rewrite_objects as map_rewrite_objects, OnDag as MapOnDag};
 
@@ -822,7 +826,11 @@ fn rewrite_merged(builder: SchemaBuilder, config: &SchemaInferenceConfig, way: R
                 profile!(config, "Rewriting objects ({})", current_time_hms());
                 on.rewrite_objects(schema, None, true)
             });
-            crate::phase::materialise(|| on.dag.to_value(schema))
+            #[cfg(feature = "compile-typed-dag")]
+            let out = crate::phase::materialise(|| on.dag.to_value_reordered(schema));
+            #[cfg(not(feature = "compile-typed-dag"))]
+            let out = crate::phase::materialise(|| on.dag.to_value(schema));
+            out
         }
     }
 }
@@ -883,8 +891,55 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
             };
 
             // Get final schema
+            #[cfg(feature = "compile-direct-avro")]
+            if way == Rewrite::Dag && config.avro {
+                let forced_maps = config.force_field_types.values().any(|t| t == "map");
+                let mut on = OnDag::new(crate::dag::Dag::new(), &config);
+                let schema = crate::phase::write_schema(|| builder.to_dag(&mut on.dag));
+                rayon::spawn(move || drop(builder));
+                let schema = crate::phase::rewrite(|| {
+                    profile!(
+                        config,
+                        "Applying force field types ({})",
+                        current_time_hms()
+                    );
+                    let schema = match forced_maps {
+                        true => on.preprocess_force_field_types(schema),
+                        false => schema,
+                    };
+                    profile!(config, "Rewriting objects ({})", current_time_hms());
+                    on.rewrite_objects(schema, None, true)
+                });
+                if let Some(avro_schema) = crate::phase::avro(|| {
+                    direct_avro::try_compile_dag_to_avro(&on.dag, schema, "genson", "", false)
+                }) {
+                    return Ok(SchemaInferenceResult {
+                        schema: avro_schema,
+                        processed_count,
+                    });
+                }
+                let final_schema = crate::phase::materialise(|| on.dag.to_value_reordered(schema));
+                drop(on);
+                let avro_schema = crate::phase::avro(|| {
+                    SchemaInferenceResult {
+                        schema: final_schema,
+                        processed_count,
+                    }
+                    .to_avro_schema("genson", Some(""), Some(""), false)
+                });
+                return Ok(SchemaInferenceResult {
+                    schema: avro_schema,
+                    processed_count,
+                });
+            }
+
             let mut final_schema = rewrite_merged(builder, &config, way);
             profile!(config, "Reordering unions ({})", current_time_hms());
+            #[cfg(feature = "compile-typed-dag")]
+            if way != Rewrite::Dag {
+                crate::phase::reorder(|| reorder_unions(&mut final_schema));
+            }
+            #[cfg(not(feature = "compile-typed-dag"))]
             crate::phase::reorder(|| reorder_unions(&mut final_schema));
 
             #[cfg(feature = "avro")]

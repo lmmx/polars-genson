@@ -22,7 +22,8 @@ mod bench_impl {
     use std::path::Path;
 
     use genson_core::finalise_probe::{
-        build_merged, collect_census, run_ladder_once, stage_cold_pipe_decode, stage_v_values_path,
+        build_merged, collect_census, run_candidate_ladder_once, run_fallback_schema_probe,
+        run_ladder_once, stage_cold_pipe_decode, stage_v_values_path,
     };
     use genson_core::normalise::{MapEncoding, NormaliseConfig};
     use genson_core::parquet::read_string_column_arrays;
@@ -908,6 +909,58 @@ mod bench_impl {
             return;
         }
 
+        if mode == "fallback" {
+            let kind = flag("--kind").unwrap_or("early_root");
+            let mut props = serde_json::Map::new();
+            for i in 0..2000usize {
+                let v = if kind == "last_prop" && i == 1999 {
+                    serde_json::json!({"type": "string", "format": "uuid"})
+                } else {
+                    serde_json::json!({"type": "object", "properties": {"id": {"type": "integer"}, "label": {"type": "string"}}})
+                };
+                props.insert(format!("f_{i:04}"), v);
+            }
+            let schema = match kind {
+                "early_root" => serde_json::json!({
+                    "type": "object",
+                    "description": "exotic root trigger",
+                    "properties": props,
+                }),
+                "last_prop" => serde_json::json!({
+                    "type": "object",
+                    "properties": props,
+                }),
+                "depth_36" => {
+                    let mut deep = serde_json::json!({"type": "integer"});
+                    for _ in 0..36 {
+                        deep = serde_json::json!({"type": "array", "items": deep});
+                    }
+                    serde_json::json!({"type": "object", "properties": {"d": deep}})
+                }
+                "admitted_wide" => serde_json::json!({
+                    "type": "object",
+                    "properties": props,
+                }),
+                other => panic!("unknown fallback kind {other}"),
+            };
+            #[cfg(feature = "alloc-stats")]
+            genson_core::phase::take_stats();
+            let (admitted, h) = measured(|| run_fallback_schema_probe(&schema));
+            let allocs: serde_json::Value = serde_json::from_str(&stages_json(1)).unwrap();
+            println!(
+                "{}",
+                serde_json::to_string(&serde_json::json!({
+                    "mode": "fallback",
+                    "kind": kind,
+                    "admitted": admitted,
+                    "avro_hash": format!("{h:016x}"),
+                    "allocs": allocs,
+                }))
+                .unwrap()
+            );
+            return;
+        }
+
         let corpus_name = flag("--corpus").expect("--corpus NAME required");
         let spec = load_corpus(corpus_name).unwrap_or_else(|| panic!("unknown corpus {corpus_name}"));
         let bytes: usize = spec.rows.iter().map(String::len).sum();
@@ -1065,6 +1118,129 @@ mod bench_impl {
                     "{}",
                     serde_json::to_string(&serde_json::json!({
                         "mode": "cold_pipe",
+                        "corpus": corpus_name,
+                        "rows": spec.rows.len(),
+                        "bytes": bytes,
+                        "decoded_rows": last_decoded_rows,
+                        "schema_hash": format!("{last_schema_hash:016x}"),
+                        "decode_hash": format!("{last_decode_hash:016x}"),
+                        "threads": rayon::current_num_threads(),
+                        "peak_rss_kb": rss_kb,
+                        "runs": run_timings,
+                        "allocs": allocs,
+                    }))
+                    .unwrap()
+                );
+            }
+            "cand_ladder" => {
+                let (builder, processed) = build_merged(&spec.rows, &spec.config).unwrap();
+                #[cfg(feature = "alloc-stats")]
+                genson_core::phase::take_stats();
+
+                let mut last = None;
+                let mut run_timings = Vec::new();
+                for _ in 0..runs {
+                    let b = builder.clone();
+                    let cfg = spec.config.clone();
+                    let prune = spec.prune.clone();
+                    let nc = norm_cfg.clone();
+                    let (u0, s0, _) = rusage();
+                    let t = std::time::Instant::now();
+                    let receipt =
+                        measured(|| run_candidate_ladder_once(&b, &cfg, &prune, spec.native_map, &nc));
+                    let wall = t.elapsed().as_secs_f64();
+                    let (u1, s1, _) = rusage();
+                    run_timings.push(serde_json::json!({
+                        "wall": wall,
+                        "user": u1 - u0,
+                        "sys": s1 - s0,
+                        "stage_times_us": receipt.stage_times_us,
+                    }));
+                    last = Some(receipt);
+                }
+                let receipt = last.unwrap();
+                let (_, _, rss_kb) = rusage();
+                let allocs: serde_json::Value = serde_json::from_str(&stages_json(runs)).unwrap();
+                println!(
+                    "{}",
+                    serde_json::to_string(&serde_json::json!({
+                        "mode": "cand_ladder",
+                        "corpus": corpus_name,
+                        "rows": spec.rows.len(),
+                        "bytes": bytes,
+                        "processed": processed,
+                        "threads": rayon::current_num_threads(),
+                        "peak_rss_kb": rss_kb,
+                        "receipt": receipt,
+                        "runs": run_timings,
+                        "allocs": allocs,
+                    }))
+                    .unwrap()
+                );
+            }
+            "cand_cold_pipe" => {
+                let mut cfg = spec.config.clone();
+                cfg.avro = true;
+                #[cfg(feature = "alloc-stats")]
+                genson_core::phase::take_stats();
+
+                let mut run_timings = Vec::new();
+                let mut last_schema_hash = 0u64;
+                let mut last_decode_hash = 0u64;
+                let mut last_decoded_rows = 0usize;
+                for _ in 0..runs {
+                    let rows = &spec.rows;
+                    let c = cfg.clone();
+                    let prune = &spec.prune;
+                    let nc = &norm_cfg;
+                    let (u0, s0, _) = rusage();
+                    let t = std::time::Instant::now();
+                    #[cfg(feature = "compile-direct-arrow")]
+                    let (n, sh, dh) = measured(|| {
+                        genson_core::finalise_probe::stage_cold_pipe_direct_arrow(
+                            rows, &c, prune, spec.native_map, nc,
+                        )
+                        .unwrap()
+                    });
+                    #[cfg(not(feature = "compile-direct-arrow"))]
+                    let (n, sh, dh) = {
+                        let opt_rows: Vec<Option<&str>> =
+                            rows.iter().map(|s| Some(s.as_str())).collect();
+                        measured(|| {
+                            let res = infer_json_schema_from_strings(rows, c).unwrap();
+                            let dec = stage_cold_pipe_decode(
+                                &opt_rows,
+                                &res.schema,
+                                prune,
+                                spec.native_map,
+                                nc,
+                            )
+                            .unwrap();
+                            let txt = serde_json::to_string(&res.schema).unwrap();
+                            (
+                                dec.0,
+                                xxhash_rust::xxh64::xxh64(txt.as_bytes(), 0),
+                                dec.1,
+                            )
+                        })
+                    };
+                    let wall = t.elapsed().as_secs_f64();
+                    let (u1, s1, _) = rusage();
+                    last_decoded_rows = n;
+                    last_schema_hash = sh;
+                    last_decode_hash = dh;
+                    run_timings.push(serde_json::json!({
+                        "wall": wall,
+                        "user": u1 - u0,
+                        "sys": s1 - s0,
+                    }));
+                }
+                let (_, _, rss_kb) = rusage();
+                let allocs: serde_json::Value = serde_json::from_str(&stages_json(runs)).unwrap();
+                println!(
+                    "{}",
+                    serde_json::to_string(&serde_json::json!({
+                        "mode": "cand_cold_pipe",
                         "corpus": corpus_name,
                         "rows": spec.rows.len(),
                         "bytes": bytes,

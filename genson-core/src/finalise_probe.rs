@@ -386,6 +386,409 @@ pub fn run_ladder_once(
     }
 }
 
+/// Candidate ladder runner measuring the active opt-in compiler feature set:
+/// - `compile-typed-dag` only (C1): `f1_to_dag`, `f2a_preprocess`, `f2b_rewrite`,
+///   `f3_f4_materialise_reordered` (skips `f4_reorder`), `drop_dag`, `f5..f7b`.
+/// - `compile-direct-avro` (C1+C2): deletes `f3`, `f4`, `f5a`, `f5bc`, `f6`, `drop_json_val`,
+///   `drop_avro_clone` via `c2_dag_to_avro_ir` + `c2_ir_to_value` (+ `c2_ir_to_json`).
+/// - `compile-direct-arrow` (C1+C2+C3): deletes `f3..f7b` JSON/Avro `Value` intermediates via
+///   `c2_dag_to_avro_ir` + `c3_ir_to_arrow_fields` + `c3_ir_to_arrow_plan`.
+pub fn run_candidate_ladder_once(
+    builder: &SchemaBuilder,
+    config: &SchemaInferenceConfig,
+    prune: &HashSet<String>,
+    native_map: bool,
+    norm_cfg: &NormaliseConfig,
+) -> LadderReceipt {
+    #[cfg(not(feature = "compile-typed-dag"))]
+    {
+        return run_ladder_once(builder, config, prune, native_map, norm_cfg);
+    }
+
+    #[cfg(feature = "compile-typed-dag")]
+    {
+        let mut stage_times_us = Vec::with_capacity(16);
+        macro_rules! timed {
+            ($label:expr, $expr:expr) => {{
+                let t = std::time::Instant::now();
+                let v = $expr;
+                stage_times_us.push(($label, t.elapsed().as_secs_f64() * 1e6));
+                v
+            }};
+        }
+
+        let f0_checksum = timed!("f0_traverse", stage_f0_traverse(builder));
+        let forced_maps = config.force_field_types.values().any(|t| t == "map");
+        let mut on = MapOnDag::new(Dag::new(), config);
+        let dag_raw = timed!("f1_to_dag", stage_f1_to_dag(builder, &mut on));
+        let dag_pre = timed!(
+            "f2a_preprocess",
+            stage_f2a_preprocess(&mut on, dag_raw, forced_maps)
+        );
+        let dag_rew = timed!("f2b_rewrite", stage_f2b_rewrite(&mut on, dag_pre));
+
+        #[cfg(not(feature = "compile-direct-avro"))]
+        {
+            #[inline(never)]
+            fn stage_f3_f4_reordered(on: &MapOnDag<'_>, schema: Id) -> Value {
+                record("f3_f4_reordered", || black_box(on.dag.to_value_reordered(schema)))
+            }
+            let json_val = timed!(
+                "f3_f4_reordered",
+                stage_f3_f4_reordered(&on, dag_rew)
+            );
+            timed!("drop_dag", stage_drop_dag(on));
+
+            let json_text = timed!("f7c_json_ser", stage_f7c_json_ser(&json_val));
+            let json_schema_hash = hash_bytes(json_text.as_bytes());
+            let json_schema_bytes = json_text.len();
+
+            let mut avro_prep = timed!("f5a_avro_clone", stage_f5a_avro_clone(&json_val));
+            timed!("drop_json_val", stage_drop_json_val(json_val));
+            timed!("f5b_empty_arr", stage_f5b_empty_arr(&mut avro_prep));
+            timed!("f5c_empty_obj", stage_f5c_empty_obj(&mut avro_prep));
+            let avro_val = timed!("f6_avrotize", stage_f6_avrotize(&avro_prep));
+            timed!("drop_avro_clone", stage_drop_avro_clone(avro_prep));
+
+            let avro_text = serde_json::to_string(&avro_val).unwrap();
+            let avro_schema_hash = hash_bytes(avro_text.as_bytes());
+            let avro_schema_bytes = avro_text.len();
+
+            let arrow_res = timed!(
+                "f7a_arrow_fields",
+                stage_f7a_arrow_fields(&avro_val, prune, native_map)
+            );
+            let (arrow_ok, arrow_hash, arrow_error, arrow_plan_ok) = match arrow_res {
+                Ok((_out_schema, fields)) => {
+                    let fmt = format!("{:?}", fields);
+                    let h = hash_bytes(fmt.as_bytes());
+                    let plan_ok = timed!(
+                        "f7b_arrow_plan",
+                        stage_f7b_arrow_plan(&avro_val, &fields, norm_cfg, prune)
+                    );
+                    (true, h, None, plan_ok)
+                }
+                Err(e) => (false, 0, Some(e), false),
+            };
+            LadderReceipt {
+                f0_checksum,
+                json_schema_hash,
+                json_schema_bytes,
+                avro_schema_hash,
+                avro_schema_bytes,
+                arrow_ok,
+                arrow_hash,
+                arrow_error,
+                arrow_plan_ok,
+                stage_times_us,
+            }
+        }
+
+        #[cfg(all(feature = "compile-direct-avro", not(feature = "compile-direct-arrow")))]
+        {
+            #[inline(never)]
+            fn stage_c2_dag_to_avro_ir(
+                dag: &Dag,
+                root: Id,
+            ) -> Option<crate::schema::direct_avro::AvroIr> {
+                record("c2_dag_to_avro_ir", || {
+                    black_box(crate::schema::direct_avro::try_compile_dag_to_ir(
+                        dag, root, "genson", "", false,
+                    ))
+                })
+            }
+            #[inline(never)]
+            fn stage_c2_ir_to_value(ir: &crate::schema::direct_avro::AvroIr) -> Value {
+                record("c2_ir_to_value", || black_box(ir.emit_value()))
+            }
+            #[inline(never)]
+            fn stage_c2_ir_to_json(ir: &crate::schema::direct_avro::AvroIr) -> String {
+                record("c2_ir_to_json", || black_box(ir.emit_json_string()))
+            }
+
+            let ir_opt = timed!("c2_dag_to_avro_ir", stage_c2_dag_to_avro_ir(&on.dag, dag_rew));
+            let (avro_val, avro_text) = match ir_opt {
+                Some(ir) => {
+                    let av = timed!("c2_ir_to_value", stage_c2_ir_to_value(&ir));
+                    let aj = timed!("c2_ir_to_json", stage_c2_ir_to_json(&ir));
+                    timed!("drop_dag", stage_drop_dag(on));
+                    (av, aj)
+                }
+                None => {
+                    let mut json_val = on.dag.to_value_reordered(dag_rew);
+                    drop(on);
+                    type_empty_array_items_as_null(&mut json_val);
+                    keep_empty_objects_as_records(&mut json_val);
+                    let av = stage_f6_avrotize(&json_val);
+                    let aj = serde_json::to_string(&av).unwrap();
+                    (av, aj)
+                }
+            };
+            let avro_schema_hash = hash_bytes(avro_text.as_bytes());
+            let avro_schema_bytes = avro_text.len();
+
+            let arrow_res = timed!(
+                "f7a_arrow_fields",
+                stage_f7a_arrow_fields(&avro_val, prune, native_map)
+            );
+            let (arrow_ok, arrow_hash, arrow_error, arrow_plan_ok) = match arrow_res {
+                Ok((_out_schema, fields)) => {
+                    let fmt = format!("{:?}", fields);
+                    let h = hash_bytes(fmt.as_bytes());
+                    let plan_ok = timed!(
+                        "f7b_arrow_plan",
+                        stage_f7b_arrow_plan(&avro_val, &fields, norm_cfg, prune)
+                    );
+                    (true, h, None, plan_ok)
+                }
+                Err(e) => (false, 0, Some(e), false),
+            };
+            LadderReceipt {
+                f0_checksum,
+                json_schema_hash: 0,
+                json_schema_bytes: 0,
+                avro_schema_hash,
+                avro_schema_bytes,
+                arrow_ok,
+                arrow_hash,
+                arrow_error,
+                arrow_plan_ok,
+                stage_times_us,
+            }
+        }
+
+        #[cfg(feature = "compile-direct-arrow")]
+        {
+            use crate::schema::direct_arrow::DirectAvroArtifact;
+
+            #[inline(never)]
+            fn stage_c2_dag_to_artifact(dag: &Dag, root: Id) -> Option<DirectAvroArtifact> {
+                record("c2_dag_to_avro_ir", || {
+                    black_box(DirectAvroArtifact::compile_from_dag(
+                        dag, root, "genson", "", false,
+                    ))
+                })
+            }
+            #[inline(never)]
+            fn stage_c3_ir_to_arrow_fields(
+                art: &DirectAvroArtifact,
+                prune: &HashSet<String>,
+                native_map: bool,
+            ) -> Result<ArrowFields, String> {
+                record("c3_ir_to_arrow_fields", || {
+                    black_box(art.compile_arrow_fields(prune, native_map))
+                })
+            }
+            #[inline(never)]
+            fn stage_c3_ir_to_arrow_plan(
+                art: &DirectAvroArtifact,
+                fields: &ArrowFields,
+                norm_cfg: &NormaliseConfig,
+                prune: &HashSet<String>,
+            ) -> bool {
+                record("c3_ir_to_arrow_plan", || {
+                    let plan = art.compile_normalise_plan(norm_cfg, prune);
+                    black_box(plan.to_arrow(fields)).is_some()
+                })
+            }
+
+            let art_opt = timed!("c2_dag_to_avro_ir", stage_c2_dag_to_artifact(&on.dag, dag_rew));
+            match art_opt {
+                Some(art) => {
+                    timed!("drop_dag", stage_drop_dag(on));
+                    let arrow_res = timed!(
+                        "c3_ir_to_arrow_fields",
+                        stage_c3_ir_to_arrow_fields(&art, prune, native_map)
+                    );
+                    let (arrow_ok, arrow_hash, arrow_error, arrow_plan_ok) = match arrow_res {
+                        Ok(fields) => {
+                            let fmt = format!("{:?}", fields);
+                            let h = hash_bytes(fmt.as_bytes());
+                            let plan_ok = timed!(
+                                "c3_ir_to_arrow_plan",
+                                stage_c3_ir_to_arrow_plan(&art, &fields, norm_cfg, prune)
+                            );
+                            (true, h, None, plan_ok)
+                        }
+                        Err(e) => (false, 0, Some(e), false),
+                    };
+                    // Emit avro hash for verification outside C3 measured stages.
+                    let avro_text = art.ir.emit_json_string();
+                    LadderReceipt {
+                        f0_checksum,
+                        json_schema_hash: 0,
+                        json_schema_bytes: 0,
+                        avro_schema_hash: hash_bytes(avro_text.as_bytes()),
+                        avro_schema_bytes: avro_text.len(),
+                        arrow_ok,
+                        arrow_hash,
+                        arrow_error,
+                        arrow_plan_ok,
+                        stage_times_us,
+                    }
+                }
+                None => {
+                    let mut json_val = on.dag.to_value_reordered(dag_rew);
+                    drop(on);
+                    type_empty_array_items_as_null(&mut json_val);
+                    keep_empty_objects_as_records(&mut json_val);
+                    let avro_val = stage_f6_avrotize(&json_val);
+                    let avro_text = serde_json::to_string(&avro_val).unwrap();
+                    let arrow_res = stage_f7a_arrow_fields(&avro_val, prune, native_map);
+                    let (arrow_ok, arrow_hash, arrow_error, arrow_plan_ok) = match arrow_res {
+                        Ok((_, fields)) => {
+                            let h = hash_bytes(format!("{:?}", fields).as_bytes());
+                            let plan_ok = stage_f7b_arrow_plan(&avro_val, &fields, norm_cfg, prune);
+                            (true, h, None, plan_ok)
+                        }
+                        Err(e) => (false, 0, Some(e), false),
+                    };
+                    LadderReceipt {
+                        f0_checksum,
+                        json_schema_hash: 0,
+                        json_schema_bytes: 0,
+                        avro_schema_hash: hash_bytes(avro_text.as_bytes()),
+                        avro_schema_bytes: avro_text.len(),
+                        arrow_ok,
+                        arrow_hash,
+                        arrow_error,
+                        arrow_plan_ok,
+                        stage_times_us,
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Direct `cold_pipe` path under `compile-direct-arrow`: skips JSON Schema & Avro `Value`
+/// completely between `F2` and Arrow decoding!
+#[cfg(feature = "compile-direct-arrow")]
+#[inline(never)]
+pub fn stage_cold_pipe_direct_arrow(
+    rows: &[String],
+    config: &SchemaInferenceConfig,
+    prune: &HashSet<String>,
+    native_map: bool,
+    norm_cfg: &NormaliseConfig,
+) -> Result<(usize, u64, u64), String> {
+    use crate::schema::direct_arrow::DirectAvroArtifact;
+    use rayon::prelude::*;
+
+    let (builder, _processed) = build_merged_builder(rows, config)?;
+    let forced_maps = config.force_field_types.values().any(|t| t == "map");
+    let mut on = MapOnDag::new(Dag::new(), config);
+    let dag_raw = stage_f1_to_dag(&builder, &mut on);
+    drop(builder);
+    let dag_pre = stage_f2a_preprocess(&mut on, dag_raw, forced_maps);
+    let dag_rew = stage_f2b_rewrite(&mut on, dag_pre);
+
+    let art_opt = record("c2_dag_to_avro_ir", || {
+        DirectAvroArtifact::compile_from_dag(&on.dag, dag_rew, "genson", "", false)
+    });
+    let Some(art) = art_opt else {
+        let mut json_val = on.dag.to_value_reordered(dag_rew);
+        drop(on);
+        type_empty_array_items_as_null(&mut json_val);
+        keep_empty_objects_as_records(&mut json_val);
+        let avro = stage_f6_avrotize(&json_val);
+        let avro_hash = hash_bytes(serde_json::to_string(&avro).unwrap().as_bytes());
+        let opt_rows: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let (n, h) = stage_cold_pipe_decode(&opt_rows, &avro, prune, native_map, norm_cfg)?;
+        return Ok((n, avro_hash, h));
+    };
+    drop(on);
+
+    let opt_rows: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+    let (total_rows, dec_hash) = record("cold_pipe_direct_decode", || -> Result<(usize, u64), String> {
+        let fields = art.compile_arrow_fields(prune, native_map)?;
+        let plan = art.compile_normalise_plan(norm_cfg, prune);
+        let arrow_plan = plan.to_arrow(&fields);
+        let batch_rows = opt_rows
+            .len()
+            .div_ceil(rayon::current_num_threads() * 4)
+            .max(1);
+        let batches: Vec<arrow::array::StructArray> = opt_rows
+            .par_chunks(batch_rows)
+            .enumerate()
+            .map(|(b, chunk)| -> Result<arrow::array::StructArray, String> {
+                if let Some((array, _pruned)) = arrow_plan
+                    .as_ref()
+                    .and_then(|p| p.normalise(chunk, b * batch_rows))
+                {
+                    return Ok(array);
+                }
+                let norm_rows: Vec<Value> = chunk
+                    .iter()
+                    .map(|s| match s {
+                        Some(text) => {
+                            let v = serde_json::from_str(text).unwrap_or(Value::Null);
+                            plan.normalise(v).0
+                        }
+                        None => Value::Null,
+                    })
+                    .collect();
+                crate::parquet::values_to_struct_array(&norm_rows, &fields)
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let mut total_rows = 0usize;
+        let mut h = 0x1234_5678_9abc_def0u64;
+        for batch in &batches {
+            total_rows += batch.len();
+            h = h
+                .wrapping_mul(0x9e3779b97f4a7c15)
+                .wrapping_add(batch.num_columns() as u64)
+                .wrapping_add(batch.len() as u64);
+        }
+        Ok((total_rows, h))
+    })?;
+    let avro_hash = hash_bytes(art.ir.emit_json_string().as_bytes());
+    Ok((total_rows, avro_hash, dec_hash))
+}
+
+/// Measure matched fallback cost for a synthetic JSON Schema `Value`:
+/// compares shipped `F3..F6` path vs candidate admission + fallback path.
+#[inline(never)]
+pub fn run_fallback_schema_probe(schema: &Value) -> (bool, u64) {
+    let mut dag = Dag::new();
+    let root = dag.intern_value(schema);
+
+    #[cfg(feature = "compile-direct-avro")]
+    {
+        let admitted = record("fallback_admit_and_try", || {
+            black_box(crate::schema::direct_avro::try_compile_dag_to_avro(
+                &dag, root, "genson", "", false,
+            ))
+        });
+        if let Some(av) = admitted {
+            let txt = serde_json::to_string(&av).unwrap();
+            return (true, hash_bytes(txt.as_bytes()));
+        }
+        let av = record("fallback_shipped_after_bail", || {
+            let mut jv = dag.to_value_reordered(root);
+            type_empty_array_items_as_null(&mut jv);
+            keep_empty_objects_as_records(&mut jv);
+            black_box(avrotize::converter::jsons_to_avro(&jv, "genson", "", "", false))
+        });
+        let txt = serde_json::to_string(&av).unwrap();
+        (false, hash_bytes(txt.as_bytes()))
+    }
+    #[cfg(not(feature = "compile-direct-avro"))]
+    {
+        let av = record("fallback_baseline_f3f6", || {
+            let mut jv = dag.to_value(root);
+            reorder_unions(&mut jv);
+            let mut prep = jv.clone();
+            drop(jv);
+            type_empty_array_items_as_null(&mut prep);
+            keep_empty_objects_as_records(&mut prep);
+            black_box(avrotize::converter::jsons_to_avro(&prep, "genson", "", "", false))
+        });
+        let txt = serde_json::to_string(&av).unwrap();
+        (false, hash_bytes(txt.as_bytes()))
+    }
+}
+
 fn census_builder(node: &SchemaNode, out: &mut FinaliseCensus) {
     out.builder_nodes_visited += 1;
     out.builder_nodes_unique_reachable += 1;

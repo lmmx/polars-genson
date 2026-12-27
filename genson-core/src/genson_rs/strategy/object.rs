@@ -863,6 +863,15 @@ impl ObjectStrategy {
         let start = dag.entries.len();
         let object = dag.string(kw::OBJECT);
         dag.entries.push((kw::TYPE, object));
+        #[cfg(feature = "compile-typed-dag")]
+        let props_id = if !self.properties.is_empty() {
+            let properties = Self::properties_to_dag(&self.properties, &self.same_as, dag);
+            dag.entries.push((kw::PROPERTIES, properties));
+            Some(properties)
+        } else {
+            None
+        };
+        #[cfg(not(feature = "compile-typed-dag"))]
         if !self.properties.is_empty() {
             let properties = Self::properties_to_dag(&self.properties, &self.same_as, dag);
             dag.entries.push((kw::PROPERTIES, properties));
@@ -875,7 +884,11 @@ impl ObjectStrategy {
             let values = values.to_dag(dag);
             dag.entries.push((kw::ADDITIONAL_PROPERTIES, values));
         }
-        if let Some(required) = self.required_to_dag(dag) {
+        #[cfg(feature = "compile-typed-dag")]
+        let req_id = self.required_to_dag_fast(props_id, dag);
+        #[cfg(not(feature = "compile-typed-dag"))]
+        let req_id = self.required_to_dag(dag);
+        if let Some(required) = req_id {
             dag.entries.push((kw::REQUIRED, required));
         }
         dag.object_from(start)
@@ -903,6 +916,60 @@ impl ObjectStrategy {
             None => schema.shift_remove(kw::REQUIRED),
         }
         schema.build(dag)
+    }
+
+    /// Fast `required_to_dag` for `compile-typed-dag`: reuses already-interned `Sym`s from
+    /// `properties` and sorts `&str` directly without double-indirection through `terms[id][1]`.
+    #[cfg(feature = "compile-typed-dag")]
+    fn required_to_dag_fast(&self, props_id: Option<Id>, dag: &mut Dag) -> Option<Id> {
+        let required = self.required_properties.as_ref();
+        if required.is_none_or(|r| r.is_empty()) && !self.include_empty_required {
+            return None;
+        }
+        let Some(req) = required else {
+            return Some(dag.array(&[]));
+        };
+        if req.is_empty() {
+            return Some(dag.array(&[]));
+        }
+        if req.len() == 1 {
+            let only = req.iter().next().unwrap();
+            let id = dag.str(only);
+            return Some(dag.array(&[id]));
+        }
+        // Fast path: when all required keys come from `self.properties`, reuse the already-
+        // interned `Sym`s from `props_id` (zero redundant `dag.sym` lookups!) and sort by `&str`.
+        if let Some(pid) = props_id {
+            if let Some(props_obj) = dag.as_object(pid) {
+                if props_obj.len() == self.properties.len() && req.len() * 4 >= self.properties.len() {
+                    let mut pairs: Vec<(&str, crate::dag::Sym)> = Vec::with_capacity(req.len());
+                    for ((name, _), (sym, _)) in self.properties.iter().zip(props_obj.iter()) {
+                        if req.contains(name.as_str()) {
+                            pairs.push((name.as_str(), sym));
+                        }
+                    }
+                    if pairs.len() == req.len() {
+                        pairs.sort_unstable_by(|a, b| a.0.cmp(b.0));
+                        let start = dag.items.len();
+                        dag.items.reserve(pairs.len());
+                        for (_, sym) in pairs {
+                            let sid = dag.string(sym);
+                            dag.items.push(sid);
+                        }
+                        return Some(dag.array_from(start));
+                    }
+                }
+            }
+        }
+        let mut names: Vec<&str> = req.iter().map(String::as_str).collect();
+        names.sort_unstable();
+        let start = dag.items.len();
+        dag.items.reserve(names.len());
+        for name in names {
+            let sid = dag.str(name);
+            dag.items.push(sid);
+        }
+        Some(dag.array_from(start))
     }
 
     /// The `required` that `to_schema` writes (its names sorted), if it writes one.

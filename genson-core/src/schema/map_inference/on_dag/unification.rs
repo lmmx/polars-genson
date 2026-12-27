@@ -18,6 +18,7 @@ impl OnDag<'_> {
     }
 
     /// `normalise_nullable`
+    #[cfg(not(feature = "compile-typed-dag"))]
     pub(super) fn normalise_nullable(&self, mut schema: Id) -> Id {
         while let Some(&[a, b]) = self.dag.as_array(schema) {
             if self.is_null(a) {
@@ -31,7 +32,20 @@ impl OnDag<'_> {
         schema
     }
 
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    pub(super) fn normalise_nullable(&self, mut schema: Id) -> Id {
+        loop {
+            let m = self.dag.meta(schema);
+            if !m.is_nullable_wrapper() {
+                return schema;
+            }
+            schema = m.nullable_inner;
+        }
+    }
+
     /// `nullable_type`
+    #[cfg(not(feature = "compile-typed-dag"))]
     fn nullable_type(&self, schema: Id) -> Option<Id> {
         let types = self.dag.as_array(self.dag.get(schema, kw::TYPE)?)?;
         if types.len() == 2 && types.iter().any(|&t| self.is_null(t)) {
@@ -41,7 +55,15 @@ impl OnDag<'_> {
         }
     }
 
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    fn nullable_type(&self, schema: Id) -> Option<Id> {
+        let m = self.dag.meta(schema);
+        (m.tag == 6 && m.nullable_inner != crate::dag::UNSET).then_some(m.nullable_inner)
+    }
+
     /// `base_type`
+    #[cfg(not(feature = "compile-typed-dag"))]
     fn base_type(&self, schema: Id) -> Option<Sym> {
         let t = self.dag.get(schema, kw::TYPE)?;
         match self.dag.as_sym(t) {
@@ -50,34 +72,75 @@ impl OnDag<'_> {
         }
     }
 
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    fn base_type(&self, schema: Id) -> Option<Sym> {
+        let b = self.dag.meta(schema).base_type_sym;
+        (b != crate::dag::UNSET).then_some(b)
+    }
+
     /// `get_scalar_type_name`
+    #[inline(always)]
     fn scalar_type_name(&self, schema: Id) -> Option<Sym> {
         self.base_type(schema).filter(|t| SCALAR_TYPES.contains(t))
     }
 
     /// `is_scalar_schema`
+    #[cfg(not(feature = "compile-typed-dag"))]
     pub(super) fn is_scalar(&self, schema: Id) -> bool {
         self.scalar_type_name(self.normalise_nullable(schema))
             .is_some()
     }
 
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    pub(super) fn is_scalar(&self, schema: Id) -> bool {
+        self.dag
+            .meta(self.normalise_nullable(schema))
+            .is_scalar_direct()
+    }
+
     /// `is_array_schema`
+    #[cfg(not(feature = "compile-typed-dag"))]
     fn is_array(&self, schema: Id) -> bool {
         self.base_type(self.normalise_nullable(schema)) == Some(kw::ARRAY)
     }
 
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    fn is_array(&self, schema: Id) -> bool {
+        self.dag
+            .meta(self.normalise_nullable(schema))
+            .is_array_direct()
+    }
+
     /// `is_object_schema`
+    #[cfg(not(feature = "compile-typed-dag"))]
     pub(super) fn is_record(&self, schema: Id) -> bool {
         self.base_type(schema) == Some(kw::OBJECT) && self.dag.get(schema, kw::PROPERTIES).is_some()
     }
 
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    pub(super) fn is_record(&self, schema: Id) -> bool {
+        self.dag.meta(schema).is_record()
+    }
+
     /// `is_map_schema`
+    #[cfg(not(feature = "compile-typed-dag"))]
     fn is_map(&self, schema: Id) -> bool {
         self.base_type(schema) == Some(kw::OBJECT)
             && self.dag.get(schema, kw::ADDITIONAL_PROPERTIES).is_some()
     }
 
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    fn is_map(&self, schema: Id) -> bool {
+        self.dag.meta(schema).is_map()
+    }
+
     /// `is_empty_record_schema`
+    #[cfg(not(feature = "compile-typed-dag"))]
     fn is_empty_record(&self, schema: Id) -> bool {
         if self.base_type(schema) != Some(kw::OBJECT) {
             return false;
@@ -95,7 +158,14 @@ impl OnDag<'_> {
         }
     }
 
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    fn is_empty_record(&self, schema: Id) -> bool {
+        self.dag.meta(schema).is_empty_record()
+    }
+
     /// A schema with its `type` replaced (in place) by `t`.
+    #[cfg(not(feature = "compile-typed-dag"))]
     fn with_type(&mut self, schema: Id, t: Id) -> Id {
         let Some(obj) = self.dag.as_object(schema) else {
             return schema;
@@ -103,6 +173,12 @@ impl OnDag<'_> {
         let mut obj = ObjBuf::of(obj);
         obj.insert(kw::TYPE, t);
         obj.build(&mut self.dag)
+    }
+
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    fn with_type(&mut self, schema: Id, t: Id) -> Id {
+        self.dag.with_key_direct(schema, kw::TYPE, t)
     }
 
     /// `null_and`: `["null", t]`, or a list of types `t` with `null` put first in it.
@@ -120,6 +196,7 @@ impl OnDag<'_> {
 
     /// `NonNullView::to_value` of `non_null_view`: two schemas' views are equal when these
     /// are the same, as `Value`s.
+    #[cfg(not(feature = "compile-typed-dag"))]
     pub(super) fn non_null(&mut self, schema: Id) -> Id {
         if let Some(&known) = self.non_null.get(&schema) {
             return known;
@@ -138,6 +215,32 @@ impl OnDag<'_> {
             },
         };
         self.non_null.insert(schema, view);
+        view
+    }
+
+    #[cfg(feature = "compile-typed-dag")]
+    pub(super) fn non_null(&mut self, schema: Id) -> Id {
+        let idx = schema as usize;
+        if let Some(&known) = self.non_null_vec.get(idx) {
+            if known != crate::dag::UNSET {
+                return known;
+            }
+        }
+        let m = self.dag.meta(schema);
+        let view = if m.tag == 5
+            && m.is_nullable_wrapper()
+            && m.nullable_inner != self.dag.str_null()
+        {
+            m.nullable_inner
+        } else if let Some(t) = self.nullable_type(schema) {
+            self.with_type(schema, t)
+        } else {
+            schema
+        };
+        if self.non_null_vec.len() <= idx {
+            self.non_null_vec.resize(idx + 1, crate::dag::UNSET);
+        }
+        self.non_null_vec[idx] = view;
         view
     }
 
@@ -330,13 +433,20 @@ impl OnDag<'_> {
         path: Sym,
     ) -> Option<Id> {
         let (&first, rest) = schemas.split_first()?;
+        #[cfg(not(feature = "compile-typed-dag"))]
         let field_path = self.join(path, field);
+        #[cfg(feature = "compile-typed-dag")]
+        let mut field_path: Option<Sym> = None;
         let mut unified = first;
         for &new in rest {
             if self.dag.same(unified, new) {
                 continue;
             }
-            unified = self.unify_field_pair(unified, new, field, field_path, path)?;
+            #[cfg(feature = "compile-typed-dag")]
+            let fp = *field_path.get_or_insert_with(|| self.join(path, field));
+            #[cfg(not(feature = "compile-typed-dag"))]
+            let fp = field_path;
+            unified = self.unify_field_pair(unified, new, field, fp, path)?;
         }
         Some(unified)
     }
@@ -461,8 +571,188 @@ impl OnDag<'_> {
         }
     }
 
+    /// Exact specialized 2-record unification reusing `pair_scratch` and `dag` stack frames.
+    /// Falls back to general `unify_record_schemas` if any field contains `anyOf` (preserving
+    /// `unified_anyofs` deferral order) or if a record has > 32 properties (avoiding quadratic scan).
+    #[cfg(feature = "compile-typed-dag")]
+    fn unify_two_records(&mut self, a: Id, b: Id, path: Sym) -> Option<Id> {
+        let props_a_id = match self.extract(a, kw::PROPERTIES) {
+            Some(p) if self.dag.as_object(p).is_some() => Some(p),
+            _ if self.is_empty_record(a) => None,
+            _ => return None,
+        };
+        let props_b_id = match self.extract(b, kw::PROPERTIES) {
+            Some(p) if self.dag.as_object(p).is_some() => Some(p),
+            _ if self.is_empty_record(b) => None,
+            _ => return None,
+        };
+        let len_a = props_a_id.and_then(|p| self.dag.as_object(p)).map_or(0, |o| o.len());
+        let len_b = props_b_id.and_then(|p| self.dag.as_object(p)).map_or(0, |o| o.len());
+        if len_a > 32 && len_b > 32 {
+            return self.unify_record_schemas_general(&[a, b], path);
+        }
+
+        let frame_a = self.pair_scratch.len();
+        let mut has_anyof = false;
+        if let Some(pa) = props_a_id {
+            if let Some(obj) = self.dag.as_object(pa) {
+                for (k, v) in obj.iter() {
+                    let nv = self.normalise_nullable(v);
+                    if self.dag.meta(nv).any_of_id != crate::dag::UNSET {
+                        has_anyof = true;
+                        break;
+                    }
+                    self.pair_scratch.push((k, nv));
+                }
+            }
+        }
+        if has_anyof {
+            self.pair_scratch.truncate(frame_a);
+            return self.unify_record_schemas_general(&[a, b], path);
+        }
+        let end_a = self.pair_scratch.len();
+        if let Some(pb) = props_b_id {
+            if let Some(obj) = self.dag.as_object(pb) {
+                for (k, v) in obj.iter() {
+                    let nv = self.normalise_nullable(v);
+                    if self.dag.meta(nv).any_of_id != crate::dag::UNSET {
+                        has_anyof = true;
+                        break;
+                    }
+                    self.pair_scratch.push((k, nv));
+                }
+            }
+        }
+        if has_anyof {
+            self.pair_scratch.truncate(frame_a);
+            return self.unify_record_schemas_general(&[a, b], path);
+        }
+        let end_b = self.pair_scratch.len();
+
+        // Reserve space for `in_all` (starting at end_b) and `in_some`? We can emit in two
+        // clean passes into `self.pair_scratch` starting at `end_b` (in_all first, then in_some).
+        let out_start = end_b;
+        let mut in_all_count = 0usize;
+        for i in frame_a..end_a {
+            let (name, fa) = self.pair_scratch[i];
+            let mut found_b: Option<Id> = None;
+            for j in end_a..end_b {
+                if self.pair_scratch[j].0 == name {
+                    found_b = Some(self.pair_scratch[j].1);
+                    break;
+                }
+            }
+            if let Some(fb) = found_b {
+                let unified = if self.dag.same(fa, fb) {
+                    fa
+                } else {
+                    let fp = self.join(path, name);
+                    match self.unify_field_pair(fa, fb, name, fp, path) {
+                        Some(u) => u,
+                        None => {
+                            self.pair_scratch.truncate(frame_a);
+                            return None;
+                        }
+                    }
+                };
+                self.pair_scratch.push((name, unified));
+                in_all_count += 1;
+            }
+        }
+        let in_all_end = out_start + in_all_count;
+        // `in_some` from A (preserving first-seen order)
+        for i in frame_a..end_a {
+            let (name, fa) = self.pair_scratch[i];
+            let mut in_b = false;
+            for j in end_a..end_b {
+                if self.pair_scratch[j].0 == name {
+                    in_b = true;
+                    break;
+                }
+            }
+            if !in_b {
+                self.pair_scratch.push((name, fa));
+            }
+        }
+        // `in_some` from B (preserving first-seen order)
+        for j in end_a..end_b {
+            let (name, fb) = self.pair_scratch[j];
+            let mut in_a = false;
+            for i in frame_a..end_a {
+                if self.pair_scratch[i].0 == name {
+                    in_a = true;
+                    break;
+                }
+            }
+            if !in_a {
+                self.pair_scratch.push((name, fb));
+            }
+        }
+        let out_end = self.pair_scratch.len();
+
+        // Check `required_by_all(name)` matching `required_in.get(&name) == Some(&2)`.
+        let req_a = self.extract(a, kw::REQUIRED);
+        let req_b = self.extract(b, kw::REQUIRED);
+        let req_count_in = |req_id: Option<Id>, name: Sym, dag: &crate::dag::Dag| -> usize {
+            let Some(rid) = req_id else { return 0 };
+            let Some(arr) = dag.as_array(rid) else { return 0 };
+            let mut c = 0usize;
+            for &item in arr {
+                if dag.as_sym(item) == Some(name) {
+                    c += 1;
+                }
+            }
+            c
+        };
+
+        let props_start = self.dag.entries.len();
+        let req_items_start = self.dag.items.len();
+        for idx in out_start..in_all_end {
+            let (name, fs) = self.pair_scratch[idx];
+            let rc = req_count_in(req_a, name, &self.dag) + req_count_in(req_b, name, &self.dag);
+            if rc == 2 {
+                let name_str_id = self.dag.string(name);
+                self.dag.items.push(name_str_id);
+                self.dag.entries.push((name, fs));
+            } else {
+                let nulled = self.make_nullable(fs);
+                self.dag.entries.push((name, nulled));
+            }
+        }
+        for idx in in_all_end..out_end {
+            let (name, fs) = self.pair_scratch[idx];
+            let nulled = self.make_nullable(fs);
+            self.dag.entries.push((name, nulled));
+        }
+        self.pair_scratch.truncate(frame_a);
+
+        let has_req = self.dag.items.len() > req_items_start;
+        let req_arr_id = if has_req {
+            Some(self.dag.array_from(req_items_start))
+        } else {
+            None
+        };
+        let properties = self.dag.object_from(props_start);
+        let object = self.dag.string(kw::OBJECT);
+        let obj_start = self.dag.entries.len();
+        self.dag.entries.push((kw::TYPE, object));
+        self.dag.entries.push((kw::PROPERTIES, properties));
+        if let Some(ra) = req_arr_id {
+            self.dag.entries.push((kw::REQUIRED, ra));
+        }
+        Some(self.dag.object_from(obj_start))
+    }
+
     /// `unify_record_schemas`
     fn unify_record_schemas(&mut self, schemas: &[Id], path: Sym) -> Option<Id> {
+        #[cfg(feature = "compile-typed-dag")]
+        if let &[a, b] = schemas {
+            return self.unify_two_records(a, b, path);
+        }
+        self.unify_record_schemas_general(schemas, path)
+    }
+
+    fn unify_record_schemas_general(&mut self, schemas: &[Id], path: Sym) -> Option<Id> {
         // Each field's schemas in order of first appearance, and where each field is
         let mut fields: Vec<(Sym, Vec<Id>)> = Vec::new();
         let mut at: FxHashMap<Sym, usize> = FxHashMap::default();
@@ -510,13 +800,14 @@ impl OnDag<'_> {
             push(&mut fields, &mut at, name, unified);
         }
 
-        let merge_start = std::time::Instant::now();
+        let merge_start = (self.config.profile && schemas.len() > 50)
+            .then(std::time::Instant::now);
         let mut unified = Vec::with_capacity(fields.len());
         for (name, field_schemas) in &fields {
             unified.push(self.unify_field_schemas(*name, field_schemas, path)?);
         }
-        if self.config.profile && schemas.len() > 50 {
-            anstream::eprintln!("  Merge loop took {:?}", merge_start.elapsed());
+        if let Some(ms) = merge_start {
+            anstream::eprintln!("  Merge loop took {:?}", ms.elapsed());
         }
 
         // Fields in every record first, then the rest; a field every record requires is kept
@@ -555,6 +846,10 @@ impl OnDag<'_> {
     }
 
     /// `make_nullable`
+    #[cfg(all(
+        not(feature = "compile-typed-dag"),
+        not(feature = "compile-semantic-corrections")
+    ))]
     pub(super) fn make_nullable(&mut self, schema: Id) -> Id {
         match self.dag.get(schema, kw::TYPE) {
             Some(t) if self.dag.as_sym(t).is_some_and(|t| t != kw::NULL) => {
@@ -568,6 +863,57 @@ impl OnDag<'_> {
                 self.dag.object(&[(kw::ANY_OF, any_of)])
             }
         }
+    }
+
+    #[cfg(feature = "compile-semantic-corrections")]
+    pub(super) fn make_nullable(&mut self, schema: Id) -> Id {
+        match self.dag.get(schema, kw::TYPE) {
+            Some(t) if self.dag.as_sym(t).is_some_and(|t| t != kw::NULL) => {
+                let types = self.null_and(t);
+                self.with_type(schema, types)
+            }
+            Some(t) if self.dag.as_sym(t).is_some() => schema,
+            Some(t) if self.dag.as_array(t).is_some() => {
+                let types = self.null_and(t);
+                if types == t {
+                    schema
+                } else {
+                    self.with_type(schema, types)
+                }
+            }
+            _ => {
+                let null = self.typed(kw::NULL);
+                let any_of = self.dag.array(&[null, schema]);
+                self.dag.object(&[(kw::ANY_OF, any_of)])
+            }
+        }
+    }
+
+    #[cfg(feature = "compile-typed-dag")]
+    pub(super) fn make_nullable(&mut self, schema: Id) -> Id {
+        let idx = schema as usize;
+        if let Some(&known) = self.make_nullable_vec.get(idx) {
+            if known != crate::dag::UNSET {
+                return known;
+            }
+        }
+        let out = match self.dag.get(schema, kw::TYPE) {
+            Some(t) if self.dag.as_sym(t).is_some_and(|t| t != kw::NULL) => {
+                let types = self.null_and(t);
+                self.with_type(schema, types)
+            }
+            Some(t) if self.dag.as_sym(t).is_some() || self.dag.as_array(t).is_some() => schema,
+            _ => {
+                let null = self.typed(kw::NULL);
+                let any_of = self.dag.array(&[null, schema]);
+                self.dag.object(&[(kw::ANY_OF, any_of)])
+            }
+        };
+        if self.make_nullable_vec.len() <= idx {
+            self.make_nullable_vec.resize(idx + 1, crate::dag::UNSET);
+        }
+        self.make_nullable_vec[idx] = out;
+        out
     }
 
     /// `try_mixed_scalar_promotion`
@@ -684,6 +1030,7 @@ impl OnDag<'_> {
     }
 
     /// `type_union_clashes`
+    #[cfg(not(feature = "compile-typed-dag"))]
     pub(super) fn type_union_clashes(&self, schema: Id) -> bool {
         let Some(types) = self
             .dag
@@ -696,7 +1043,20 @@ impl OnDag<'_> {
         self.kinds_clash(kinds)
     }
 
+    #[cfg(feature = "compile-typed-dag")]
+    pub(super) fn type_union_clashes(&self, schema: Id) -> bool {
+        let m = self.dag.meta(schema);
+        if m.type_id == crate::dag::UNSET {
+            return false;
+        }
+        let Some(types) = self.dag.as_array(m.type_id) else {
+            return false;
+        };
+        self.kinds_clash(types.iter().filter_map(|&t| self.dag.as_sym(t)))
+    }
+
     /// `kinds_clash`
+    #[cfg(not(feature = "compile-typed-dag"))]
     fn kinds_clash(&self, kinds: impl IntoIterator<Item = Sym>) -> bool {
         let kinds: std::collections::BTreeSet<Sym> = kinds.into_iter().collect();
         let coerced = self.config.coerce_strings
@@ -708,6 +1068,40 @@ impl OnDag<'_> {
             .filter(|&t| t != kw::NULL && !(coerced && t == kw::STRING))
             .collect();
         kinds.len() >= 2 && !kinds.iter().all(|&t| t == kw::INTEGER || t == kw::NUMBER)
+    }
+
+    #[cfg(feature = "compile-typed-dag")]
+    fn kinds_clash(&self, kinds: impl IntoIterator<Item = Sym>) -> bool {
+        // Bit assignments: NULL skipped, STRING=0, INTEGER=1, NUMBER=2, BOOLEAN=3, ARRAY=4, OBJECT=5.
+        let mut mask: u8 = 0;
+        let mut extra_count: u8 = 0;
+        let mut extra = [0 as Sym; 4];
+        for t in kinds {
+            match t {
+                kw::NULL => {}
+                kw::STRING => mask |= 1 << 0,
+                kw::INTEGER => mask |= 1 << 1,
+                kw::NUMBER => mask |= 1 << 2,
+                kw::BOOLEAN => mask |= 1 << 3,
+                kw::ARRAY => mask |= 1 << 4,
+                kw::OBJECT => mask |= 1 << 5,
+                other => {
+                    let seen = extra[..extra_count as usize].contains(&other);
+                    if !seen {
+                        if (extra_count as usize) < extra.len() {
+                            extra[extra_count as usize] = other;
+                        }
+                        extra_count = extra_count.saturating_add(1);
+                    }
+                }
+            }
+        }
+        let coerced = self.config.coerce_strings && (mask & ((1 << 1) | (1 << 2) | (1 << 3))) != 0;
+        if coerced {
+            mask &= !(1 << 0);
+        }
+        let total = mask.count_ones() + extra_count as u32;
+        total >= 2 && !(extra_count == 0 && (mask & !((1 << 1) | (1 << 2))) == 0)
     }
 
     /// `type_union_branches`
@@ -743,10 +1137,17 @@ impl OnDag<'_> {
     }
 
     /// `is_null_schema`
+    #[cfg(not(feature = "compile-typed-dag"))]
     pub(super) fn is_null_schema(&self, schema: Id) -> bool {
         self.dag
             .get(schema, kw::TYPE)
             .is_some_and(|t| self.is_null(t))
+    }
+
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    pub(super) fn is_null_schema(&self, schema: Id) -> bool {
+        self.dag.meta(schema).is_null_schema()
     }
 
     /// `scalar_kinds_clash`
