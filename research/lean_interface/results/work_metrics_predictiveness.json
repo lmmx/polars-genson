@@ -1,0 +1,166 @@
+{
+  "lean_work_metrics_count": 14,
+  "layer_b_outside_count": 6,
+  "metrics": [
+    {
+      "metric": "docs",
+      "layer": "WorkMetrics",
+      "classification": "scale_denominator",
+      "lean_status": "exact_row_count",
+      "empirical_predictive_power": "moderate_alone",
+      "evidence": "Row count scales linear work only at matched B/row; blind r50_desc_* (0.48x B/row) blew up +285%/+395% and r90_sitelinks (3.10x B/row) skewed -31%/-40%."
+    },
+    {
+      "metric": "non_empty_docs",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive",
+      "lean_status": "exact_filter_count",
+      "empirical_predictive_power": "low_to_moderate",
+      "evidence": "Separates empty/whitespace rows from active Summary.ofVal work; NDJSON row framing cost still scales with docs."
+    },
+    {
+      "metric": "unique_row_summaries",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive_target",
+      "lean_status": "proved_upper_bound (dedup_dominates_leaves_and_merges)",
+      "empirical_predictive_power": "high_when_high_dup",
+      "evidence": "Bounds minimum distinct summary constructions & merges (u <= n); requires pricing dedupRowLookup/hashConsState separately via IntermediateOverhead."
+    },
+    {
+      "metric": "leaf_constructions",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive",
+      "lean_status": "proved_bound (dedup_leafConstructions_le)",
+      "empirical_predictive_power": "high_for_infer_rows",
+      "evidence": "Tracks rows-stage singleton build work (cal_c0_claims_infer rows=588.4 ms, 3.03M allocs); blind per-leaf cost varies strongly with row width/depth."
+    },
+    {
+      "metric": "tree_merges",
+      "layer": "WorkMetrics",
+      "classification": "shape_invariant_non_predictive_alone",
+      "lean_status": "proved_shape_invariant (tracedTreeReduce_merges_eq: k-1)",
+      "empirical_predictive_power": "non_predictive_alone",
+      "evidence": "Exact k-1 independent of tree shape, yet propInserts_not_shape_invariant proves left=1 vs balanced=2 inserts on identical 4-doc input; sitelinks merge costs 759 ms via 29.7M allocs."
+    },
+    {
+      "metric": "prop_lookups",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive",
+      "lean_status": "exact_structural_counter",
+      "empirical_predictive_power": "high_for_merge_stage",
+      "evidence": "Tracks object-property hash/lookup frequency during merge; dominant driver on wide/map-heavy corpora (c0_sitelinks_infer, pp_claims_infer)."
+    },
+    {
+      "metric": "prop_inserts",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive_key",
+      "lean_status": "proved_shape_sensitive (propInserts_not_shape_invariant)",
+      "empirical_predictive_power": "high_for_merge_alloc",
+      "evidence": "Strictly distinguishes tree shapes (1 vs 2 inserts on 4-doc witness) and tracks property-table growth/allocations driving merge churn."
+    },
+    {
+      "metric": "req_intersections",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive",
+      "lean_status": "exact_structural_counter (reqInter semilattice)",
+      "empirical_predictive_power": "moderate_for_merge_stage",
+      "evidence": "Counts required-set intersections (one per object-object merge); actual cost depends on |req| cardinality and sorting/allocation overhead."
+    },
+    {
+      "metric": "num_widens",
+      "layer": "WorkMetrics",
+      "classification": "rare_diagnostic",
+      "lean_status": "exact_structural_counter (optNumJoin)",
+      "empirical_predictive_power": "low_wall_share",
+      "evidence": "Counts int->float widenings; negligible wall-time share on measured corpora compared to key/property allocations and branch/cache effects."
+    },
+    {
+      "metric": "list_merges",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive",
+      "lean_status": "exact_structural_counter (ArrOpt.combine)",
+      "empirical_predictive_power": "moderate_for_nested_arrays",
+      "evidence": "Captures recursive array-item merges in nested claims workloads; per-merge cost scales with inner summary size."
+    },
+    {
+      "metric": "map_candidates",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive",
+      "lean_status": "layer2_finalization_counter",
+      "empirical_predictive_power": "high_for_pp_finalization",
+      "evidence": "Predicts Layer-2 map/record classification work; val_pp_claims_infer spends 360.5 ms (58.4% of 4T) serially in write_schema+rewrite."
+    },
+    {
+      "metric": "unifications",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive",
+      "lean_status": "layer2_non_assoc_boundary",
+      "empirical_predictive_power": "high_for_pp_rewrite",
+      "evidence": "Tracks record/field unifications in rewrite; val_pp_claims_infer rewrite=261.5 ms, 878k allocs, 138.0 MB churn (serial bottleneck)."
+    },
+    {
+      "metric": "scalar_promotions",
+      "layer": "WorkMetrics",
+      "classification": "rare_diagnostic",
+      "lean_status": "layer2_non_idempotent_boundary",
+      "empirical_predictive_power": "low_wall_share",
+      "evidence": "Relevant to semantic correctness (ce_mixed_scalar_promo_not_idempotent) and normalization routing; small share of total runtime."
+    },
+    {
+      "metric": "output_nodes",
+      "layer": "WorkMetrics",
+      "classification": "constrained_predictive",
+      "lean_status": "exact_final_size",
+      "empirical_predictive_power": "moderate_for_emit_and_decode",
+      "evidence": "Drives write_schema/materialise size (to_schema loop0 has 18 rsp loads/3 stores) and typed Decoder slot fan-out in pipe workloads."
+    },
+    {
+      "metric": "bytes_per_row_and_slice_skew",
+      "layer": "LayerB_CFAR_Only",
+      "classification": "empirical_only_outside_WorkMetrics",
+      "lean_status": "not_in_WorkMetrics",
+      "empirical_predictive_power": "critical",
+      "evidence": "cg B/row vs full B/row ratio was 0.47x on val_r50_desc_* (+285%/+395% err) and 3.10x on val_r90_sitelinks_infer (-31%/-40% scale err)."
+    },
+    {
+      "metric": "branch_mispredict_predictor_gap",
+      "layer": "LayerB_CFAR_Only",
+      "classification": "empirical_only_outside_WorkMetrics",
+      "lean_status": "not_in_WorkMetrics",
+      "empirical_predictive_power": "critical",
+      "evidence": "Callgrind toy BTB charges 50-55% of core on s30_claims_* & b1_compact_pipe; core-only err is +12.7%/+0.8%/-12.1% vs +68.7%/+56.5%/+33.8% with br."
+    },
+    {
+      "metric": "allocator_churn_and_purge_delay",
+      "layer": "LayerB_CFAR_Only",
+      "classification": "empirical_only_outside_WorkMetrics",
+      "lean_status": "not_in_WorkMetrics",
+      "empirical_predictive_power": "critical",
+      "evidence": "Default mimalloc purge adds +267.649 ms (+48.2%) on val_s30_claims_pipe, +320.84 ms (+27.71%) on cal_c0_claims_pipe; sitelinks merge churns 3.86 GB (141x raw)."
+    },
+    {
+      "metric": "working_set_gt_L3_bandwidth",
+      "layer": "LayerB_CFAR_Only",
+      "classification": "empirical_only_outside_WorkMetrics",
+      "lean_status": "not_in_WorkMetrics",
+      "empirical_predictive_power": "high_on_large_infer",
+      "evidence": "val_pp_claims_infer peaks at 324.8 MB live (~7.2x 45 MiB L3) with -29.3% 1T (-44.1% core-only) underestimation by unloaded latency model."
+    },
+    {
+      "metric": "rayon_serial_fraction_and_imbalance",
+      "layer": "LayerB_CFAR_Only",
+      "classification": "empirical_only_outside_WorkMetrics",
+      "lean_status": "bounded_by_amdahl_makespan_lower_bound",
+      "empirical_predictive_power": "high_for_4t_scaling",
+      "evidence": "Pure ALU scales 3.91x at 4T (smt_eff_4t=0.9781); actual speedup is bounded by f_ser (0.566 on pp_claims_infer -> 1.73x) and imb_4t (1.424 on r50_desc_pipe), plus sub-15 ms startup floor."
+    },
+    {
+      "metric": "register_spill_stack_traffic",
+      "layer": "LayerB_CFAR_Only",
+      "classification": "empirical_only_outside_WorkMetrics",
+      "lean_status": "not_in_WorkMetrics",
+      "empirical_predictive_power": "high_for_compiled_core",
+      "evidence": "Decoder::slots_of loop0 has 30 rsp loads / 5 rsp stores (mca=46.77, alias=121.14); to_schema loop0 has 18 rsp loads / 3 rsp stores."
+    }
+  ]
+}

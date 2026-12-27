@@ -1,0 +1,458 @@
+{
+  "lean_foundation_commit": "69993b0e5fd0709099bc516da7bea94d6b5db0e0",
+  "genson_core_base_commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+  "cfar_freeze_version": "2.1.0-cfar",
+  "stage_count": 6,
+  "op_count": 39,
+  "verified_lean_theorems": 17,
+  "stage_summary": {
+    "validation": {
+      "genson_core_stages": [
+        "extract",
+        "rows",
+        "parquet_read"
+      ],
+      "cfar_observables": "Ir/D1m/DLm in prepare_json_bytes & Parquet decode; prepare_json_bytes loop0=18.0 insns/iter, mca=4.52 cyc (dispatch-bound)",
+      "layer_a_proven_refs": "Genson.CostInterface.evalCost_stage_partition; pre-algebraic framing boundary before Summary.ofVal",
+      "layer_b_empirical_limits": "SIMD/UTF-8 branch mispredicts vs Callgrind toy BTB; Parquet Arrow buffer allocation & page faults"
+    },
+    "keyDiscovery": {
+      "genson_core_stages": [
+        "rows"
+      ],
+      "cfar_observables": "Lexer::value/string Ir + Bcm/Bim; Dag::term Ir; Lexer<Tape>::string loop0=18.0 insns/iter, branch=5.76 cyc; rows allocs (3.03M on cal_c0_claims_infer)",
+      "layer_a_proven_refs": "mergeKeys_assoc/left_regular, PropList.merge_assoc, Summary.WF (forbids dropping dup keys)",
+      "layer_b_empirical_limits": "Hash-table cache misses when live key set > L3; Callgrind toy predictor over-penalizes string-escape loops"
+    },
+    "summaryConstruction": {
+      "genson_core_stages": [
+        "rows"
+      ],
+      "cfar_observables": "rows parallel span_4t_ms & imbalance; allocs & peak_MB; c0_claims_infer rows=588.4 ms (72.4% of 4T span), s30_claims_infer rows=268.6 ms (96.8%)",
+      "layer_a_proven_refs": "Genson.CostInterface.dedup_leafConstructions_le, tracedDedup_exact_refinement, Summary.wf_ofVal_all",
+      "layer_b_empirical_limits": "MiMalloc small-alloc overhead (17.55 ns 1T / 19.24 ns 4T); dedup hash/table cost is NOT in leafConstructions"
+    },
+    "merge": {
+      "genson_core_stages": [
+        "merge"
+      ],
+      "cfar_observables": "merge span_4t_ms, mode, imbalance, allocs, alloc_ratio; cal_c0_sitelinks_infer merge=759.2 ms (93.6% of 4T, 29,671,472 allocs, 3861.6 MB = 141.0x raw)",
+      "layer_a_proven_refs": "tracedTreeReduce_merges_eq (k-1), propInserts_not_shape_invariant (1<2), dedup_dominates_leaves_and_merges, reqInter semilattice",
+      "layer_b_empirical_limits": "Massive allocator churn (141x raw on sitelinks) & working-set >45 MiB L3 on pp_claims_infer (324.8 MB peak)"
+    },
+    "finalization": {
+      "genson_core_stages": [
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder",
+        "avro"
+      ],
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_a_proven_refs": "exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    "normalization": {
+      "genson_core_stages": [
+        "decode",
+        "conform",
+        "drop"
+      ],
+      "cfar_observables": "Decoder::put loop0=20.8 insns/iter, mca=5.58 cyc, br=5.76 cyc, 90,806 Bim (90.4% of audited pipe_cg_stats Bim); Decoder::slots_of loop0=77.1 insns/iter, mca=46.77 (alias=121.14), 30 rsp loads; purge tax +27.71% (c0_pipe) / +48.2% (s30_pipe)",
+      "layer_a_proven_refs": "evalCost_stage_partition, ce_normalise_missing_record_vs_null (absence != null), intermediate_kills_saving",
+      "layer_b_empirical_limits": "MiMalloc purge delay (+268 to +321 ms on claims_pipe); indirect branch predictor mismatch vs real Haswell ITTAGE"
+    }
+  },
+  "operations": [
+    {
+      "op": "utf8Check",
+      "lean_stage": "validation",
+      "genson_core_stages": "extract,rows,parquet_read",
+      "input_type": "&[u8]",
+      "output_type": "Result<&str, Utf8Error>",
+      "layer_a_proven_refs": "Pre-algebraic framing boundary; preserved verbatim before Summary.ofVal. | Genson.CostInterface.evalCost_stage_partition; pre-algebraic framing boundary before Summary.ofVal",
+      "cfar_observables": "Ir/D1m/DLm in prepare_json_bytes & Parquet decode; prepare_json_bytes loop0=18.0 insns/iter, mca=4.52 cyc (dispatch-bound)",
+      "layer_b_empirical_limits": "SIMD/UTF-8 branch mispredicts vs Callgrind toy BTB; Parquet Arrow buffer allocation & page faults"
+    },
+    {
+      "op": "jsonValidate",
+      "lean_stage": "validation",
+      "genson_core_stages": "extract,rows,parquet_read",
+      "input_type": "&str",
+      "output_type": "Result<(), JsonError>",
+      "layer_a_proven_refs": "Pre-algebraic framing boundary; preserved verbatim before Summary.ofVal. | Genson.CostInterface.evalCost_stage_partition; pre-algebraic framing boundary before Summary.ofVal",
+      "cfar_observables": "Ir/D1m/DLm in prepare_json_bytes & Parquet decode; prepare_json_bytes loop0=18.0 insns/iter, mca=4.52 cyc (dispatch-bound)",
+      "layer_b_empirical_limits": "SIMD/UTF-8 branch mispredicts vs Callgrind toy BTB; Parquet Arrow buffer allocation & page faults"
+    },
+    {
+      "op": "ndjsonSplit",
+      "lean_stage": "validation",
+      "genson_core_stages": "extract,rows,parquet_read",
+      "input_type": "&str",
+      "output_type": "Iterator<&str>",
+      "layer_a_proven_refs": "Pre-algebraic framing boundary; preserved verbatim before Summary.ofVal. | Genson.CostInterface.evalCost_stage_partition; pre-algebraic framing boundary before Summary.ofVal",
+      "cfar_observables": "Ir/D1m/DLm in prepare_json_bytes & Parquet decode; prepare_json_bytes loop0=18.0 insns/iter, mca=4.52 cyc (dispatch-bound)",
+      "layer_b_empirical_limits": "SIMD/UTF-8 branch mispredicts vs Callgrind toy BTB; Parquet Arrow buffer allocation & page faults"
+    },
+    {
+      "op": "wrapRoot",
+      "lean_stage": "validation",
+      "genson_core_stages": "extract,rows,parquet_read",
+      "input_type": "(&str, &str)",
+      "output_type": "Vec<u8>",
+      "layer_a_proven_refs": "Pre-algebraic framing boundary; preserved verbatim before Summary.ofVal. | Genson.CostInterface.evalCost_stage_partition; pre-algebraic framing boundary before Summary.ofVal",
+      "cfar_observables": "Ir/D1m/DLm in prepare_json_bytes & Parquet decode; prepare_json_bytes loop0=18.0 insns/iter, mca=4.52 cyc (dispatch-bound)",
+      "layer_b_empirical_limits": "SIMD/UTF-8 branch mispredicts vs Callgrind toy BTB; Parquet Arrow buffer allocation & page faults"
+    },
+    {
+      "op": "scanKey",
+      "lean_stage": "keyDiscovery",
+      "genson_core_stages": "rows",
+      "input_type": "&[u8]",
+      "output_type": "RawKeySlice",
+      "layer_a_proven_refs": "Key identity must preserve exact decoded UTF-8 string equality (Summary.WF). | mergeKeys_assoc/left_regular, PropList.merge_assoc, Summary.WF (forbids dropping dup keys)",
+      "cfar_observables": "Lexer::value/string Ir + Bcm/Bim; Dag::term Ir; Lexer<Tape>::string loop0=18.0 insns/iter, branch=5.76 cyc; rows allocs (3.03M on cal_c0_claims_infer)",
+      "layer_b_empirical_limits": "Hash-table cache misses when live key set > L3; Callgrind toy predictor over-penalizes string-escape loops"
+    },
+    {
+      "op": "unescapeKey",
+      "lean_stage": "keyDiscovery",
+      "genson_core_stages": "rows",
+      "input_type": "RawKeySlice",
+      "output_type": "String",
+      "layer_a_proven_refs": "Key identity must preserve exact decoded UTF-8 string equality (Summary.WF). | mergeKeys_assoc/left_regular, PropList.merge_assoc, Summary.WF (forbids dropping dup keys)",
+      "cfar_observables": "Lexer::value/string Ir + Bcm/Bim; Dag::term Ir; Lexer<Tape>::string loop0=18.0 insns/iter, branch=5.76 cyc; rows allocs (3.03M on cal_c0_claims_infer)",
+      "layer_b_empirical_limits": "Hash-table cache misses when live key set > L3; Callgrind toy predictor over-penalizes string-escape loops"
+    },
+    {
+      "op": "internKey",
+      "lean_stage": "keyDiscovery",
+      "genson_core_stages": "rows",
+      "input_type": "&str",
+      "output_type": "KeyId",
+      "layer_a_proven_refs": "Key identity must preserve exact decoded UTF-8 string equality (Summary.WF). | mergeKeys_assoc/left_regular, PropList.merge_assoc, Summary.WF (forbids dropping dup keys)",
+      "cfar_observables": "Lexer::value/string Ir + Bcm/Bim; Dag::term Ir; Lexer<Tape>::string loop0=18.0 insns/iter, branch=5.76 cyc; rows allocs (3.03M on cal_c0_claims_infer)",
+      "layer_b_empirical_limits": "Hash-table cache misses when live key set > L3; Callgrind toy predictor over-penalizes string-escape loops"
+    },
+    {
+      "op": "keyLookup",
+      "lean_stage": "keyDiscovery",
+      "genson_core_stages": "rows",
+      "input_type": "(&PropList, KeyId)",
+      "output_type": "Option<usize>",
+      "layer_a_proven_refs": "mergeKeys_assoc, mergeKeys_left_regular, PropList.merge_assoc; forbids dropping duplicate keys (ce_dup_keys). | mergeKeys_assoc/left_regular, PropList.merge_assoc, Summary.WF (forbids dropping dup keys)",
+      "cfar_observables": "Lexer::value/string Ir + Bcm/Bim; Dag::term Ir; Lexer<Tape>::string loop0=18.0 insns/iter, branch=5.76 cyc; rows allocs (3.03M on cal_c0_claims_infer)",
+      "layer_b_empirical_limits": "Hash-table cache misses when live key set > L3; Callgrind toy predictor over-penalizes string-escape loops"
+    },
+    {
+      "op": "keyInsert",
+      "lean_stage": "keyDiscovery",
+      "genson_core_stages": "rows",
+      "input_type": "(&mut PropList, KeyId, Summary)",
+      "output_type": "()",
+      "layer_a_proven_refs": "mergeKeys_assoc, mergeKeys_left_regular, PropList.merge_assoc; forbids dropping duplicate keys (ce_dup_keys). | mergeKeys_assoc/left_regular, PropList.merge_assoc, Summary.WF (forbids dropping dup keys)",
+      "cfar_observables": "Lexer::value/string Ir + Bcm/Bim; Dag::term Ir; Lexer<Tape>::string loop0=18.0 insns/iter, branch=5.76 cyc; rows allocs (3.03M on cal_c0_claims_infer)",
+      "layer_b_empirical_limits": "Hash-table cache misses when live key set > L3; Callgrind toy predictor over-penalizes string-escape loops"
+    },
+    {
+      "op": "dupKeyMerge",
+      "lean_stage": "keyDiscovery",
+      "genson_core_stages": "rows",
+      "input_type": "(&mut Summary, Summary)",
+      "output_type": "()",
+      "layer_a_proven_refs": "mergeKeys_assoc, mergeKeys_left_regular, PropList.merge_assoc; forbids dropping duplicate keys (ce_dup_keys). | mergeKeys_assoc/left_regular, PropList.merge_assoc, Summary.WF (forbids dropping dup keys)",
+      "cfar_observables": "Lexer::value/string Ir + Bcm/Bim; Dag::term Ir; Lexer<Tape>::string loop0=18.0 insns/iter, branch=5.76 cyc; rows allocs (3.03M on cal_c0_claims_infer)",
+      "layer_b_empirical_limits": "Hash-table cache misses when live key set > L3; Callgrind toy predictor over-penalizes string-escape loops"
+    },
+    {
+      "op": "classifyScalar",
+      "lean_stage": "summaryConstruction",
+      "genson_core_stages": "rows",
+      "input_type": "&JVal",
+      "output_type": "ScalarTag",
+      "layer_a_proven_refs": "NumKind.join_assoc/comm/idem; lb_must_keep_num_kind forbids collapsing int and float. | Genson.CostInterface.dedup_leafConstructions_le, tracedDedup_exact_refinement, Summary.wf_ofVal_all",
+      "cfar_observables": "rows parallel span_4t_ms & imbalance; allocs & peak_MB; c0_claims_infer rows=588.4 ms (72.4% of 4T span), s30_claims_infer rows=268.6 ms (96.8%)",
+      "layer_b_empirical_limits": "MiMalloc small-alloc overhead (17.55 ns 1T / 19.24 ns 4T); dedup hash/table cost is NOT in leafConstructions"
+    },
+    {
+      "op": "classifyInt64VsFloat",
+      "lean_stage": "summaryConstruction",
+      "genson_core_stages": "rows",
+      "input_type": "RawNumSlice",
+      "output_type": "NumKind",
+      "layer_a_proven_refs": "NumKind.join_assoc/comm/idem; lb_must_keep_num_kind forbids collapsing int and float. | Genson.CostInterface.dedup_leafConstructions_le, tracedDedup_exact_refinement, Summary.wf_ofVal_all",
+      "cfar_observables": "rows parallel span_4t_ms & imbalance; allocs & peak_MB; c0_claims_infer rows=588.4 ms (72.4% of 4T span), s30_claims_infer rows=268.6 ms (96.8%)",
+      "layer_b_empirical_limits": "MiMalloc small-alloc overhead (17.55 ns 1T / 19.24 ns 4T); dedup hash/table cost is NOT in leafConstructions"
+    },
+    {
+      "op": "initEmpty",
+      "lean_stage": "summaryConstruction",
+      "genson_core_stages": "rows",
+      "input_type": "()",
+      "output_type": "Summary",
+      "layer_a_proven_refs": "Summary.combine_empty_left, Summary.combine_empty_right. | Genson.CostInterface.dedup_leafConstructions_le, tracedDedup_exact_refinement, Summary.wf_ofVal_all",
+      "cfar_observables": "rows parallel span_4t_ms & imbalance; allocs & peak_MB; c0_claims_infer rows=588.4 ms (72.4% of 4T span), s30_claims_infer rows=268.6 ms (96.8%)",
+      "layer_b_empirical_limits": "MiMalloc small-alloc overhead (17.55 ns 1T / 19.24 ns 4T); dedup hash/table cost is NOT in leafConstructions"
+    },
+    {
+      "op": "singletonObj",
+      "lean_stage": "summaryConstruction",
+      "genson_core_stages": "rows",
+      "input_type": "(PropList, SortedKeys)",
+      "output_type": "Summary",
+      "layer_a_proven_refs": "Summary.wf_ofVal_all; lb_must_keep_compound_order, lb_must_keep_req. | Genson.CostInterface.dedup_leafConstructions_le, tracedDedup_exact_refinement, Summary.wf_ofVal_all",
+      "cfar_observables": "rows parallel span_4t_ms & imbalance; allocs & peak_MB; c0_claims_infer rows=588.4 ms (72.4% of 4T span), s30_claims_infer rows=268.6 ms (96.8%)",
+      "layer_b_empirical_limits": "MiMalloc small-alloc overhead (17.55 ns 1T / 19.24 ns 4T); dedup hash/table cost is NOT in leafConstructions"
+    },
+    {
+      "op": "singletonArr",
+      "lean_stage": "summaryConstruction",
+      "genson_core_stages": "rows",
+      "input_type": "Summary",
+      "output_type": "Summary",
+      "layer_a_proven_refs": "Summary.wf_ofVal_all; lb_must_keep_compound_order, lb_must_keep_req. | Genson.CostInterface.dedup_leafConstructions_le, tracedDedup_exact_refinement, Summary.wf_ofVal_all",
+      "cfar_observables": "rows parallel span_4t_ms & imbalance; allocs & peak_MB; c0_claims_infer rows=588.4 ms (72.4% of 4T span), s30_claims_infer rows=268.6 ms (96.8%)",
+      "layer_b_empirical_limits": "MiMalloc small-alloc overhead (17.55 ns 1T / 19.24 ns 4T); dedup hash/table cost is NOT in leafConstructions"
+    },
+    {
+      "op": "hashConsState",
+      "lean_stage": "summaryConstruction",
+      "genson_core_stages": "rows",
+      "input_type": "&Summary",
+      "output_type": "u64",
+      "layer_a_proven_refs": "Summary.fold_dedupBySummary_eq, tracedDedupReduce_merges_le; ce_drop_first_not_equal forbids drop-first. | Genson.CostInterface.dedup_leafConstructions_le, tracedDedup_exact_refinement, Summary.wf_ofVal_all",
+      "cfar_observables": "rows parallel span_4t_ms & imbalance; allocs & peak_MB; c0_claims_infer rows=588.4 ms (72.4% of 4T span), s30_claims_infer rows=268.6 ms (96.8%)",
+      "layer_b_empirical_limits": "MiMalloc small-alloc overhead (17.55 ns 1T / 19.24 ns 4T); dedup hash/table cost is NOT in leafConstructions"
+    },
+    {
+      "op": "dedupRowLookup",
+      "lean_stage": "summaryConstruction",
+      "genson_core_stages": "rows",
+      "input_type": "(&mut HashSet<Summary>, &Summary)",
+      "output_type": "bool",
+      "layer_a_proven_refs": "Summary.fold_dedupBySummary_eq, tracedDedupReduce_merges_le; ce_drop_first_not_equal forbids drop-first. | Genson.CostInterface.dedup_leafConstructions_le, tracedDedup_exact_refinement, Summary.wf_ofVal_all",
+      "cfar_observables": "rows parallel span_4t_ms & imbalance; allocs & peak_MB; c0_claims_infer rows=588.4 ms (72.4% of 4T span), s30_claims_infer rows=268.6 ms (96.8%)",
+      "layer_b_empirical_limits": "MiMalloc small-alloc overhead (17.55 ns 1T / 19.24 ns 4T); dedup hash/table cost is NOT in leafConstructions"
+    },
+    {
+      "op": "mergeScalars",
+      "lean_stage": "merge",
+      "genson_core_stages": "merge",
+      "input_type": "(&Summary, &Summary)",
+      "output_type": "ScalarFlags",
+      "layer_a_proven_refs": "optNumJoin_assoc/comm/idem, Bool.or associativity. | tracedTreeReduce_merges_eq (k-1), propInserts_not_shape_invariant (1<2), dedup_dominates_leaves_and_merges, reqInter semilattice",
+      "cfar_observables": "merge span_4t_ms, mode, imbalance, allocs, alloc_ratio; cal_c0_sitelinks_infer merge=759.2 ms (93.6% of 4T, 29,671,472 allocs, 3861.6 MB = 141.0x raw)",
+      "layer_b_empirical_limits": "Massive allocator churn (141x raw on sitelinks) & working-set >45 MiB L3 on pp_claims_infer (324.8 MB peak)"
+    },
+    {
+      "op": "mergeCompoundOrder",
+      "lean_stage": "merge",
+      "genson_core_stages": "merge",
+      "input_type": "(&[CompoundTag], &[CompoundTag])",
+      "output_type": "Vec<CompoundTag>",
+      "layer_a_proven_refs": "mergeKeys_assoc, mergeKeys_idem, mergeKeys_left_regular, mergeKeys_not_comm (ce_absorb_not_assoc_schema_order). | tracedTreeReduce_merges_eq (k-1), propInserts_not_shape_invariant (1<2), dedup_dominates_leaves_and_merges, reqInter semilattice",
+      "cfar_observables": "merge span_4t_ms, mode, imbalance, allocs, alloc_ratio; cal_c0_sitelinks_infer merge=759.2 ms (93.6% of 4T, 29,671,472 allocs, 3861.6 MB = 141.0x raw)",
+      "layer_b_empirical_limits": "Massive allocator churn (141x raw on sitelinks) & working-set >45 MiB L3 on pp_claims_infer (324.8 MB peak)"
+    },
+    {
+      "op": "mergeReqIntersect",
+      "lean_stage": "merge",
+      "genson_core_stages": "merge",
+      "input_type": "(&[String], &[String])",
+      "output_type": "Vec<String>",
+      "layer_a_proven_refs": "SortedLT reqInter semilattice; ce_addBuilder_auto_non_assoc_and_unsound, ce_legacy_required_unsound_5d32c9ab. | tracedTreeReduce_merges_eq (k-1), propInserts_not_shape_invariant (1<2), dedup_dominates_leaves_and_merges, reqInter semilattice",
+      "cfar_observables": "merge span_4t_ms, mode, imbalance, allocs, alloc_ratio; cal_c0_sitelinks_infer merge=759.2 ms (93.6% of 4T, 29,671,472 allocs, 3861.6 MB = 141.0x raw)",
+      "layer_b_empirical_limits": "Massive allocator churn (141x raw on sitelinks) & working-set >45 MiB L3 on pp_claims_infer (324.8 MB peak)"
+    },
+    {
+      "op": "mergeObjProps",
+      "lean_stage": "merge",
+      "genson_core_stages": "merge",
+      "input_type": "(&PropList, &PropList)",
+      "output_type": "PropList",
+      "layer_a_proven_refs": "PropList.merge preserves first-seen key order and merges overlapping keys recursively. | tracedTreeReduce_merges_eq (k-1), propInserts_not_shape_invariant (1<2), dedup_dominates_leaves_and_merges, reqInter semilattice",
+      "cfar_observables": "merge span_4t_ms, mode, imbalance, allocs, alloc_ratio; cal_c0_sitelinks_infer merge=759.2 ms (93.6% of 4T, 29,671,472 allocs, 3861.6 MB = 141.0x raw)",
+      "layer_b_empirical_limits": "Massive allocator churn (141x raw on sitelinks) & working-set >45 MiB L3 on pp_claims_infer (324.8 MB peak)"
+    },
+    {
+      "op": "mergeListItems",
+      "lean_stage": "merge",
+      "genson_core_stages": "merge",
+      "input_type": "(&Summary, &Summary)",
+      "output_type": "Summary",
+      "layer_a_proven_refs": "ArrOpt.combine is homomorphic over Summary.combine. | tracedTreeReduce_merges_eq (k-1), propInserts_not_shape_invariant (1<2), dedup_dominates_leaves_and_merges, reqInter semilattice",
+      "cfar_observables": "merge span_4t_ms, mode, imbalance, allocs, alloc_ratio; cal_c0_sitelinks_infer merge=759.2 ms (93.6% of 4T, 29,671,472 allocs, 3861.6 MB = 141.0x raw)",
+      "layer_b_empirical_limits": "Massive allocator churn (141x raw on sitelinks) & working-set >45 MiB L3 on pp_claims_infer (324.8 MB peak)"
+    },
+    {
+      "op": "skipAbsorbed",
+      "lean_stage": "merge",
+      "genson_core_stages": "merge",
+      "input_type": "(&Summary, &Summary)",
+      "output_type": "bool",
+      "layer_a_proven_refs": "Sound only when RHS is dominated by LHS (Summary.combine_idem, Summary.combine_left_regular). | tracedTreeReduce_merges_eq (k-1), propInserts_not_shape_invariant (1<2), dedup_dominates_leaves_and_merges, reqInter semilattice",
+      "cfar_observables": "merge span_4t_ms, mode, imbalance, allocs, alloc_ratio; cal_c0_sitelinks_infer merge=759.2 ms (93.6% of 4T, 29,671,472 allocs, 3861.6 MB = 141.0x raw)",
+      "layer_b_empirical_limits": "Massive allocator churn (141x raw on sitelinks) & working-set >45 MiB L3 on pp_claims_infer (324.8 MB peak)"
+    },
+    {
+      "op": "treeMergeStep",
+      "lean_stage": "merge",
+      "genson_core_stages": "merge",
+      "input_type": "(Summary, Summary)",
+      "output_type": "Summary",
+      "layer_a_proven_refs": "Summary.treeReduce_eq_fold, tracedTreeReduce_merges_eq (exact k - 1 merges). | tracedTreeReduce_merges_eq (k-1), propInserts_not_shape_invariant (1<2), dedup_dominates_leaves_and_merges, reqInter semilattice",
+      "cfar_observables": "merge span_4t_ms, mode, imbalance, allocs, alloc_ratio; cal_c0_sitelinks_infer merge=759.2 ms (93.6% of 4T, 29,671,472 allocs, 3861.6 MB = 141.0x raw)",
+      "layer_b_empirical_limits": "Massive allocator churn (141x raw on sitelinks) & working-set >45 MiB L3 on pp_claims_infer (324.8 MB peak)"
+    },
+    {
+      "op": "emitBaseSchema",
+      "lean_stage": "finalization",
+      "genson_core_stages": "write_schema,rewrite,materialise,reorder,avro",
+      "input_type": "&Summary",
+      "output_type": "JSchema",
+      "layer_a_proven_refs": "toBaseSchema_fold_eq_shippedSeq (exact structural simulation of shippedSeqBuild). | exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    {
+      "op": "preprocessForcedMaps",
+      "lean_stage": "finalization",
+      "genson_core_stages": "write_schema,rewrite,materialise,reorder,avro",
+      "input_type": "(&Config, &Summary)",
+      "output_type": "JSchema",
+      "layer_a_proven_refs": "early_map_commit_homogeneous_exact; ce_early_forced_map_diverges forbids premature commitment with noUnify/heterogeneous values. | exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    {
+      "op": "classifyMapVsRecord",
+      "lean_stage": "finalization",
+      "genson_core_stages": "write_schema,rewrite,materialise,reorder,avro",
+      "input_type": "(&Config, &JSchema)",
+      "output_type": "ObjKind",
+      "layer_a_proven_refs": "Layer-2 only; lb_must_keep_obj_keys forbids committing during Layer-1 evidence collection. | exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    {
+      "op": "checkHomogeneity",
+      "lean_stage": "finalization",
+      "genson_core_stages": "write_schema,rewrite,materialise,reorder,avro",
+      "input_type": "&[(String, JSchema)]",
+      "output_type": "Option<JSchema>",
+      "layer_a_proven_refs": "ce_unified_values_drops_null, ce_heuristic_map_drops_outer_null. | exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    {
+      "op": "unifyRecords",
+      "lean_stage": "finalization",
+      "genson_core_stages": "write_schema,rewrite,materialise,reorder,avro",
+      "input_type": "(&Config, &[JSchema])",
+      "output_type": "Option<JSchema>",
+      "layer_a_proven_refs": "ce_unify_record_pair_not_assoc_order, ce_legacy_required_unsound_5d32c9ab. | exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    {
+      "op": "unifyFields",
+      "lean_stage": "finalization",
+      "genson_core_stages": "write_schema,rewrite,materialise,reorder,avro",
+      "input_type": "(&Config, &str, &[JSchema])",
+      "output_type": "Option<JSchema>",
+      "layer_a_proven_refs": "ce_mixed_scalar_promo_not_idempotent; non-idempotent rewrite boundary. | exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    {
+      "op": "promoteScalar",
+      "lean_stage": "finalization",
+      "genson_core_stages": "write_schema,rewrite,materialise,reorder,avro",
+      "input_type": "(&str, &JSchema)",
+      "output_type": "Option<JSchema>",
+      "layer_a_proven_refs": "ce_mixed_scalar_promo_not_idempotent; non-idempotent rewrite boundary. | exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    {
+      "op": "reorderUnions",
+      "lean_stage": "finalization",
+      "genson_core_stages": "write_schema,rewrite,materialise,reorder,avro",
+      "input_type": "&mut JSchema",
+      "output_type": "()",
+      "layer_a_proven_refs": "Layer-2 rank-sorting preserving 2-element ['null', T]. | exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    {
+      "op": "avroEmptyFixup",
+      "lean_stage": "finalization",
+      "genson_core_stages": "write_schema,rewrite,materialise,reorder,avro",
+      "input_type": "&mut JSchema",
+      "output_type": "()",
+      "layer_a_proven_refs": "Post-finalization Avro target adaptation (out of JSON Schema Layer-1). | exactRefinement_preserves_finalize, early_map_commit_homogeneous_exact, ce_early_forced_map_diverges, ce_unify_record_pair_not_assoc_order",
+      "cfar_observables": "SchemaNode::to_schema loop0=29.8 insns/iter, mca=21.37 cyc, 18 rsp loads / 3 rsp stores; val_pp_claims_infer write_schema+rewrite=360.5 ms (58.4% of 4T)",
+      "layer_b_empirical_limits": "Serial Amdahl tail (f_ser=0.566 on val_pp_claims_infer); register-spill stack traffic in to_schema"
+    },
+    {
+      "op": "normParseRow",
+      "lean_stage": "normalization",
+      "genson_core_stages": "decode,conform,drop",
+      "input_type": "&str",
+      "output_type": "JVal",
+      "layer_a_proven_refs": "ce_normalise_missing_record_vs_null; absence != null. | evalCost_stage_partition, ce_normalise_missing_record_vs_null (absence != null), intermediate_kills_saving",
+      "cfar_observables": "Decoder::put loop0=20.8 insns/iter, mca=5.58 cyc, br=5.76 cyc, 90,806 Bim (90.4% of audited pipe_cg_stats Bim); Decoder::slots_of loop0=77.1 insns/iter, mca=46.77 (alias=121.14), 30 rsp loads; purge tax +27.71% (c0_pipe) / +48.2% (s30_pipe)",
+      "layer_b_empirical_limits": "MiMalloc purge delay (+268 to +321 ms on claims_pipe); indirect branch predictor mismatch vs real Haswell ITTAGE"
+    },
+    {
+      "op": "normRoutePromoted",
+      "lean_stage": "normalization",
+      "genson_core_stages": "decode,conform,drop",
+      "input_type": "(&JSchema, &JVal)",
+      "output_type": "JVal",
+      "layer_a_proven_refs": "ce_normalise_missing_record_vs_null; absence != null. | evalCost_stage_partition, ce_normalise_missing_record_vs_null (absence != null), intermediate_kills_saving",
+      "cfar_observables": "Decoder::put loop0=20.8 insns/iter, mca=5.58 cyc, br=5.76 cyc, 90,806 Bim (90.4% of audited pipe_cg_stats Bim); Decoder::slots_of loop0=77.1 insns/iter, mca=46.77 (alias=121.14), 30 rsp loads; purge tax +27.71% (c0_pipe) / +48.2% (s30_pipe)",
+      "layer_b_empirical_limits": "MiMalloc purge delay (+268 to +321 ms on claims_pipe); indirect branch predictor mismatch vs real Haswell ITTAGE"
+    },
+    {
+      "op": "normFillAbsentVsNull",
+      "lean_stage": "normalization",
+      "genson_core_stages": "decode,conform,drop",
+      "input_type": "(&JSchema, Option<&JVal>)",
+      "output_type": "JVal",
+      "layer_a_proven_refs": "ce_normalise_missing_record_vs_null; absence != null. | evalCost_stage_partition, ce_normalise_missing_record_vs_null (absence != null), intermediate_kills_saving",
+      "cfar_observables": "Decoder::put loop0=20.8 insns/iter, mca=5.58 cyc, br=5.76 cyc, 90,806 Bim (90.4% of audited pipe_cg_stats Bim); Decoder::slots_of loop0=77.1 insns/iter, mca=46.77 (alias=121.14), 30 rsp loads; purge tax +27.71% (c0_pipe) / +48.2% (s30_pipe)",
+      "layer_b_empirical_limits": "MiMalloc purge delay (+268 to +321 ms on claims_pipe); indirect branch predictor mismatch vs real Haswell ITTAGE"
+    },
+    {
+      "op": "normCoerceScalar",
+      "lean_stage": "normalization",
+      "genson_core_stages": "decode,conform,drop",
+      "input_type": "(&NormCfg, &JSchema, &JVal)",
+      "output_type": "JVal",
+      "layer_a_proven_refs": "ce_normalise_missing_record_vs_null; absence != null. | evalCost_stage_partition, ce_normalise_missing_record_vs_null (absence != null), intermediate_kills_saving",
+      "cfar_observables": "Decoder::put loop0=20.8 insns/iter, mca=5.58 cyc, br=5.76 cyc, 90,806 Bim (90.4% of audited pipe_cg_stats Bim); Decoder::slots_of loop0=77.1 insns/iter, mca=46.77 (alias=121.14), 30 rsp loads; purge tax +27.71% (c0_pipe) / +48.2% (s30_pipe)",
+      "layer_b_empirical_limits": "MiMalloc purge delay (+268 to +321 ms on claims_pipe); indirect branch predictor mismatch vs real Haswell ITTAGE"
+    },
+    {
+      "op": "normEncodeMap",
+      "lean_stage": "normalization",
+      "genson_core_stages": "decode,conform,drop",
+      "input_type": "(MapEncoding, &JVal)",
+      "output_type": "JVal",
+      "layer_a_proven_refs": "ce_normalise_missing_record_vs_null; absence != null. | evalCost_stage_partition, ce_normalise_missing_record_vs_null (absence != null), intermediate_kills_saving",
+      "cfar_observables": "Decoder::put loop0=20.8 insns/iter, mca=5.58 cyc, br=5.76 cyc, 90,806 Bim (90.4% of audited pipe_cg_stats Bim); Decoder::slots_of loop0=77.1 insns/iter, mca=46.77 (alias=121.14), 30 rsp loads; purge tax +27.71% (c0_pipe) / +48.2% (s30_pipe)",
+      "layer_b_empirical_limits": "MiMalloc purge delay (+268 to +321 ms on claims_pipe); indirect branch predictor mismatch vs real Haswell ITTAGE"
+    },
+    {
+      "op": "normPruneField",
+      "lean_stage": "normalization",
+      "genson_core_stages": "decode,conform,drop",
+      "input_type": "(&Path, &JVal)",
+      "output_type": "Outcome",
+      "layer_a_proven_refs": "ce_normalise_missing_record_vs_null; absence != null. | evalCost_stage_partition, ce_normalise_missing_record_vs_null (absence != null), intermediate_kills_saving",
+      "cfar_observables": "Decoder::put loop0=20.8 insns/iter, mca=5.58 cyc, br=5.76 cyc, 90,806 Bim (90.4% of audited pipe_cg_stats Bim); Decoder::slots_of loop0=77.1 insns/iter, mca=46.77 (alias=121.14), 30 rsp loads; purge tax +27.71% (c0_pipe) / +48.2% (s30_pipe)",
+      "layer_b_empirical_limits": "MiMalloc purge delay (+268 to +321 ms on claims_pipe); indirect branch predictor mismatch vs real Haswell ITTAGE"
+    }
+  ]
+}

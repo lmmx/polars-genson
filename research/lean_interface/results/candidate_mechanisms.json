@@ -1,0 +1,107 @@
+{
+  "lean_foundation_commit": "69993b0e5fd0709099bc516da7bea94d6b5db0e0",
+  "cfar_freeze_version": "2.1.0-cfar",
+  "validation_audit_freeze_checks_5_of_5": true,
+  "mechanisms": [
+    {
+      "rank": 1,
+      "mechanism_id": "M1_in_place_merge_no_clone_churn",
+      "target_stages": "merge",
+      "gate1_lean_admissibility": "ADMISSIBLE (Summary.combine / PropList.merge left-regular band; exactRefinement_preserves_finalize)",
+      "gate2_cfar_share": "cal_c0_sitelinks_infer merge=759.2 ms (93.6% 4T, 29,671,472 allocs, 3861.6 MB = 141.0x raw); val_pp_claims_infer merge=109.9 ms (17.8% 4T)",
+      "intermediate_overhead_charge": "Low: reuse owned HashMap/Vec buffers in place; zero new IR; watch propInserts (shape-sensitive).",
+      "purge_or_hw_note": "Directly slashes 29.7M small allocs (~570 ms pure MiMalloc floor at 19.24 ns/alloc) on sitelinks.",
+      "verdict": "TOP_ADMISSIBLE_TARGET"
+    },
+    {
+      "rank": 2,
+      "mechanism_id": "M2_decoder_put_indirect_branch_and_slots_spill",
+      "target_stages": "normalization (decode)",
+      "gate1_lean_admissibility": "ADMISSIBLE (preserves exact absence != null semantics; ce_normalise_missing_record_vs_null)",
+      "gate2_cfar_share": "decode is 63.4% 4T on cal_c0_claims_pipe (927.0 ms) and 79.1% on val_s30_claims_pipe (418.2 ms); Decoder::put=90.4% of audited pipe_cg_stats Bim (90,806); slots_of=30 rsp loads",
+      "intermediate_overhead_charge": "Low-Moderate: precomputed flat transition/slot table; must charge build + admit + drop per schema via IntermediateOverhead.",
+      "purge_or_hw_note": "Core-loop IPC/spill win; independent of Callgrind BTB artifact \u2014 validate with real VM wall-time A/B.",
+      "verdict": "TOP_ADMISSIBLE_TARGET"
+    },
+    {
+      "rank": 3,
+      "mechanism_id": "M3_mimalloc_purge_policy_tuning",
+      "target_stages": "normalization (decode/conform/drop) & large infer",
+      "gate1_lean_admissibility": "ADMISSIBLE (pure runtime/allocator config; bit-exact output unchanged)",
+      "gate2_cfar_share": "val_s30_claims_pipe +267.649 ms (+48.2%); cal_c0_claims_pipe +320.84 ms (+27.71%); cal_c0_claims_nonstrict +264.619 ms (+25.68%); val_pp_claims_infer +40.26 ms (+8.17%)",
+      "intermediate_overhead_charge": "Zero CPU build overhead; trade-off is higher RSS retention until process/phase teardown (must measure peak RSS).",
+      "purge_or_hw_note": "Largest single zero-code wall-time lever on pipe workloads; negligible on c0/s30 infer (-3.4% to +1.2%).",
+      "verdict": "TOP_ADMISSIBLE_TARGET"
+    },
+    {
+      "rank": 4,
+      "mechanism_id": "M4_finalization_rewrite_parallel_and_spill",
+      "target_stages": "finalization (write_schema/rewrite)",
+      "gate1_lean_admissibility": "CONDITIONAL (Layer-2 rewrite is non-assoc/non-idempotent in general: ce_unify_record_pair_not_assoc_order; must preserve sequential order or prove commutativity for disjoint subtrees)",
+      "gate2_cfar_share": "val_pp_claims_infer write_schema=99.0 ms + rewrite=261.5 ms (58.4% 4T, f_ser=0.566); to_schema loop0=18 rsp loads / 3 stores",
+      "intermediate_overhead_charge": "Low for spill elimination / arena allocation; Moderate if cloning sub-schemas for parallel subtree rewrite.",
+      "purge_or_hw_note": "Amdahl serial floor caps val_pp_claims_infer at 1.73x actual speedup despite 4T execution.",
+      "verdict": "ADMISSIBLE_CONDITIONAL"
+    },
+    {
+      "rank": 5,
+      "mechanism_id": "M5_compact_dedup_first_summary",
+      "target_stages": "summaryConstruction & merge",
+      "gate1_lean_admissibility": "ADMISSIBLE (tracedDedup_exact_refinement, dedup_dominates_leaves_and_merges)",
+      "gate2_cfar_share": "cal_c0_claims_infer rows=588.4 ms (72.4% 4T); val_s30_claims_infer rows=268.6 ms (96.8% 4T)",
+      "intermediate_overhead_charge": "HIGH RISK: hashConsState + dedupRowLookup must be priced via net_rewrite_saving_iff; intermediate_kills_saving if unique ratio u/n is near 1.",
+      "purge_or_hw_note": "Strong only on high-duplicate row shapes (low u/n); measure u/n on claims/sitelinks before building.",
+      "verdict": "CONDITIONAL_ON_DEDUP_RATIO"
+    },
+    {
+      "rank": 6,
+      "mechanism_id": "M6_ordinal_key_interning_and_merge_order",
+      "target_stages": "keyDiscovery & merge",
+      "gate1_lean_admissibility": "ADMISSIBLE (if bijective on decoded UTF-8 key identity & preserving first-seen order; Summary.WF)",
+      "gate2_cfar_share": "cal_c0_claims_infer rows+merge=685.1 ms; cal_c0_sitelinks_infer merge=759.2 ms",
+      "intermediate_overhead_charge": "Moderate: string->u32 table build + final u32->String emission (drop/fallback for unescaped rare keys).",
+      "purge_or_hw_note": "Promising where repeated string hashing/cloning dominates; pair with M1.",
+      "verdict": "ADMISSIBLE_PROMISING"
+    },
+    {
+      "rank": 7,
+      "mechanism_id": "M7_early_forced_map_commit_general",
+      "target_stages": "keyDiscovery & finalization",
+      "gate1_lean_admissibility": "REFUTED_IN_GENERAL (ce_early_forced_map_diverges; lb_cannot_merge_keys_before_commit_general; safe ONLY when homogeneous per early_map_commit_homogeneous_exact)",
+      "gate2_cfar_share": "Would target sitelinks/pp merge, but general soundness fails on heterogeneous values or noUnify.",
+      "intermediate_overhead_charge": "Requires runtime homogeneity guard + full fallback rebuild on mismatch (intermediate_kills_saving on mixed corpora).",
+      "purge_or_hw_note": "Only explore under explicit homogeneity contract, never as a general rewrite.",
+      "verdict": "REFUTED_GENERAL_SHORTCUT"
+    },
+    {
+      "rank": 8,
+      "mechanism_id": "M8_drop_first_seen_key_order_or_dup_keys",
+      "target_stages": "keyDiscovery & merge",
+      "gate1_lean_admissibility": "REFUTED (ce_key_order_not_comm, ce_drop_first_not_equal, lb_cannot_drop_key_order_for_exact_output)",
+      "gate2_cfar_share": "N/A \u2014 violates exact output semantics.",
+      "intermediate_overhead_charge": "N/A",
+      "purge_or_hw_note": "Even semantic-equivalence mode (SemEq) changes emitted key order.",
+      "verdict": "REFUTED_BY_LEAN"
+    },
+    {
+      "rank": 9,
+      "mechanism_id": "M9_compress_keys_or_required_to_cardinality",
+      "target_stages": "summaryConstruction & merge",
+      "gate1_lean_admissibility": "REFUTED (lb_cannot_compress_keys_to_cardinality, lb_cannot_compress_required_to_count)",
+      "gate2_cfar_share": "N/A \u2014 information-theoretically impossible by Myhill-Nerode minimality (summary_minimal).",
+      "intermediate_overhead_charge": "N/A",
+      "purge_or_hw_note": "Zero valid approximation without changing output semantics.",
+      "verdict": "REFUTED_BY_LEAN"
+    },
+    {
+      "rank": 10,
+      "mechanism_id": "M10_conflate_absent_and_null_or_tree_rebalance_only",
+      "target_stages": "merge & normalization",
+      "gate1_lean_admissibility": "REFUTED (lb_cannot_conflate_absent_and_null, ce_normalise_missing_record_vs_null; tree rebalance preserves exact treeMerges=k-1 and can INCREASE propInserts per propInserts_not_shape_invariant)",
+      "gate2_cfar_share": "Rebalancing alone does not remove merge allocations; conflating absent/null breaks parity.",
+      "intermediate_overhead_charge": "Rebalance adds scheduling/synchronization cost for no guaranteed reduction in propInserts.",
+      "purge_or_hw_note": "Use tree reduction for parallelism (Amdahl), NOT expecting fewer treeMerges.",
+      "verdict": "REFUTED_AS_WORK_REDUCTION"
+    }
+  ]
+}

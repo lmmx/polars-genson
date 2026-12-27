@@ -1,0 +1,17 @@
+'Genson.CostInterface.evalCost_nil' does not depend on any axioms
+'Genson.CostInterface.evalCost_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.stageCost_nil' does not depend on any axioms
+'Genson.CostInterface.stageCost_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.evalCost_stage_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.net_rewrite_saving_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.intermediate_kills_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.propInserts_not_shape_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.dedup_leafConstructions_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.dedup_dominates_leaves_and_merges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.amdahl_makespan_lower_bound' does not depend on any axioms
+'Genson.CostInterface.serial_floor_lower_bound' does not depend on any axioms
+'Genson.CostInterface.tracedTree_exact_refinement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.tracedDedup_exact_refinement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.exactRefinement_preserves_baseSchema' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.CostInterface.exactRefinement_preserves_finalize' depends on axioms: [propext, Classical.choice, Quot.sound]
