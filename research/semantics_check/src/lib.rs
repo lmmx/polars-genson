@@ -2,6 +2,7 @@ pub mod cost_vocab;
 pub mod counterexamples;
 pub mod exhaustive;
 pub mod heldout;
+pub mod layer2;
 pub mod model;
 
 use std::sync::Mutex;

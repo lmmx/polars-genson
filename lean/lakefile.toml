@@ -18,3 +18,7 @@ name = "Genson"
 [[lean_exe]]
 name = "genson_vectors"
 root = "Vectors"
+
+[[lean_exe]]
+name = "genson_layer2_vectors"
+root = "Layer2Vectors"
