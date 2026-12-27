@@ -1,0 +1,25 @@
+# Axiom Footprint Summary — All Elaborated Public Theorems
+
+Source: `research/distillation/after_axioms.txt` on `research/genson-lean-distillation` @ `e3408ed76dc1acfce3d480c7c73cf8b8c063863c` (audited code @ `97d793f546db157de6041ced271f9f05ccb0b522`).
+Allowed standard axioms: `{propext, Classical.choice, Quot.sound}`.
+Total elaborated public theorems audited: 1644
+Non-standard axiom theorems: 0
+
+## Overall breakdown
+
+- `[]`: 822
+- `[Classical.choice, Quot.sound, propext]`: 499
+- `[Classical.choice, propext]`: 264
+- `[propext]`: 53
+- `[Quot.sound, propext]`: 4
+- `[Quot.sound]`: 2
+
+## Per-module breakdown
+
+- `Genson.Algebra` (805): `[Classical.choice, Quot.sound, propext]`=364, `[]`=305, `[Classical.choice, propext]`=132, `[propext]`=4
+- `Genson.CostVocab` (107): `[]`=76, `[Classical.choice, propext]`=14, `[Classical.choice, Quot.sound, propext]`=13, `[propext]`=3, `[Quot.sound]`=1
+- `Genson.Counterexamples` (106): `[Classical.choice, propext]`=66, `[Classical.choice, Quot.sound, propext]`=24, `[]`=16
+- `Genson.LowerBounds` (24): `[Classical.choice, Quot.sound, propext]`=14, `[]`=10
+- `Genson.OrderBand` (93): `[]`=47, `[Classical.choice, Quot.sound, propext]`=28, `[propext]`=13, `[Quot.sound, propext]`=4, `[Quot.sound]`=1
+- `Genson.Reference` (229): `[]`=122, `[Classical.choice, Quot.sound, propext]`=56, `[Classical.choice, propext]`=37, `[propext]`=14
+- `Genson.Syntax` (280): `[]`=246, `[propext]`=19, `[Classical.choice, propext]`=15
