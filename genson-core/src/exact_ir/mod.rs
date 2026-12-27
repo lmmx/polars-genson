@@ -5,6 +5,7 @@
 //! or shipped code paths.
 
 pub mod census;
+pub mod constructors;
 
 /// Numeric classification matching `interned::number_kind` (`false` = i64 integer,
 /// `true` = f64 number, `Err(())` = out-of-range / simd-json unsupported fallback).
