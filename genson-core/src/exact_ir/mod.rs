@@ -8,6 +8,7 @@ pub mod c6_ctor;
 pub mod census;
 pub mod constructors;
 pub mod consumer;
+pub mod pr336_summary;
 
 /// Numeric classification matching `interned::number_kind` (`false` = i64 integer,
 /// `true` = f64 number, `Err(())` = out-of-range / simd-json unsupported fallback).

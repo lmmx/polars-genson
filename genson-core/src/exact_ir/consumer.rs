@@ -73,7 +73,7 @@ fn emit_scalars_to_dag(scalars: u8, include_bare_obj: bool, dag: &mut Dag) -> Id
 
 fn wrap_root_schema_uri(dag: &mut Dag, root_id: Id, schema_uri: Option<&str>) -> Id {
     let emitted = match schema_uri {
-        None => None,
+        None | Some("NULL") => None,
         Some("AUTO") => Some(DEFAULT_SCHEMA_URI),
         Some(u) => Some(u),
     };
@@ -784,18 +784,40 @@ impl S1Arena {
 // Unified End-to-End Inference Entry Point for Parity & Matched Costing
 // ============================================================================
 
+/// Per-stage wall-clock timing & arena geometry snapshot for qualification diagnostics.
+#[derive(Clone, Debug, Default, serde::Serialize)]
+pub struct PhaseTimings {
+    pub rows_ms: f64,
+    pub merge_ms: f64,
+    pub write_schema_ms: f64,
+    pub rewrite_ms: f64,
+    pub materialise_ms: f64,
+    pub reorder_ms: f64,
+    pub avro_ms: f64,
+    pub total_ms: f64,
+    pub fell_back: bool,
+    pub blocks: usize,
+    pub arena_nodes: usize,
+    pub arena_objs: usize,
+    pub arena_props: usize,
+    pub arena_keys_or_slab: usize,
+}
+
 fn finalize_dag_pipeline(
     config: &SchemaInferenceConfig,
     use_l2_quotient: bool,
-    build_dag: impl FnOnce(&mut Dag, Option<&str>) -> Option<(Id, usize)>,
+    timings: &mut PhaseTimings,
+    build_dag: impl FnOnce(&mut Dag, Option<&str>, &mut PhaseTimings) -> Option<(Id, usize)>,
 ) -> Option<SchemaInferenceResult> {
     let mut on = if use_l2_quotient {
         OnDag::new_with_quotient(Dag::new(), config)
     } else {
         OnDag::new(Dag::new(), config)
     };
-    let (schema_id, processed_count) = build_dag(&mut on.dag, config.schema_uri.as_deref())?;
+    let (schema_id, processed_count) =
+        build_dag(&mut on.dag, config.schema_uri.as_deref(), timings)?;
     let forced_maps = config.force_field_types.values().any(|t| t == "map");
+    let t_rew = std::time::Instant::now();
     let rewritten = crate::phase::rewrite(|| {
         let s = if forced_maps {
             on.preprocess_force_field_types(schema_id)
@@ -804,11 +826,19 @@ fn finalize_dag_pipeline(
         };
         on.rewrite_objects(s, None, true)
     });
+    timings.rewrite_ms = t_rew.elapsed().as_secs_f64() * 1000.0;
+
+    let t_mat = std::time::Instant::now();
     let mut final_schema: Value = crate::phase::materialise(|| on.dag.to_value(rewritten));
+    timings.materialise_ms = t_mat.elapsed().as_secs_f64() * 1000.0;
+
+    let t_reo = std::time::Instant::now();
     crate::phase::reorder(|| reorder_unions(&mut final_schema));
+    timings.reorder_ms = t_reo.elapsed().as_secs_f64() * 1000.0;
 
     #[cfg(feature = "avro")]
     if config.avro {
+        let t_avro = std::time::Instant::now();
         let avro_schema = crate::phase::avro(|| {
             SchemaInferenceResult {
                 schema: final_schema,
@@ -816,6 +846,7 @@ fn finalize_dag_pipeline(
             }
             .to_avro_schema("genson", Some(""), Some(""), false)
         });
+        timings.avro_ms = t_avro.elapsed().as_secs_f64() * 1000.0;
         return Some(SchemaInferenceResult {
             schema: avro_schema,
             processed_count,
@@ -828,46 +859,107 @@ fn finalize_dag_pipeline(
     })
 }
 
-/// Run end-to-end exact inference under one of four matched arms:
+/// Whether `infer_json_schema_from_strings` takes the parallel/interned path (`>= 10` rows
+/// or `GENSON_PARALLEL=1/true`), matching PR #336's `reads_in_parallel`.
+#[inline]
+pub(crate) fn reads_in_parallel(len: usize) -> bool {
+    std::env::var("GENSON_PARALLEL")
+        .map(|v| v == "1" || v.to_lowercase() == "true")
+        .unwrap_or_else(|_| len >= 10)
+}
+
+/// Run end-to-end exact inference under one of the matched qualification arms, returning
+/// both the schema result and detailed per-phase timings:
 /// - `"baseline_master"`: unmodified shipped `infer_json_schema_from_strings`
+/// - `"pr336_summary"`: verbatim PR #336 (`9a0a8cbad05e988830b93863c5721ac46cc26af3`) `Summary`
 /// - `"S1_in_place_ref"`: reference `S1Arena` (`9feb4328`) + unmodified `OnDag`
-/// - `"DirectSlot_L1_only"`: frozen `DirectSlotIR` (`C6c`) + unmodified `OnDag`
-/// - `"DirectSlot_L1_L2Q"`: frozen `DirectSlotIR` (`C6c`) + proved Layer-2 field-independent quotient
-///
-/// `threads == 0` uses the caller's Rayon thread pool; `threads >= 1` runs inside a
-/// dedicated `threads`-thread pool (`threads == 1` executes 1 single sequential block!).
-pub fn infer_exact_ir<S: AsRef<str> + Sync>(
+/// - `"DirectSlot_L1_only"`: frozen `DirectSlotIR` (`C6c`) + unmodified `OnDag` (no L2Q)
+/// - `"DirectSlot_L1_L2Q"`: frozen `DirectSlotIR` (`C6c`) + proved Layer-2 quotient (kept separate)
+pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
     rows: &[S],
     config: SchemaInferenceConfig,
     arm: &str,
     threads: usize,
-) -> Result<SchemaInferenceResult, String> {
+) -> Result<(SchemaInferenceResult, PhaseTimings), String> {
     if rows.is_empty() {
         return Err("No JSON strings provided".to_string());
     }
-    let exec = || -> Result<SchemaInferenceResult, String> {
+    let exec = || -> Result<(SchemaInferenceResult, PhaseTimings), String> {
+        let t_total = std::time::Instant::now();
+        let mut timings = PhaseTimings::default();
         if arm == "baseline_master" || config.debug {
-            return infer_json_schema_from_strings(rows, config);
+            timings.fell_back = arm != "baseline_master";
+            let res = infer_json_schema_from_strings(rows, config)?;
+            timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+            return Ok((res, timings));
         }
         let ndjson = match config.delimiter {
             Some(b'\n') => true,
             None => false,
-            Some(_) => return infer_json_schema_from_strings(rows, config),
+            Some(_) => {
+                timings.fell_back = true;
+                let res = infer_json_schema_from_strings(rows, config)?;
+                timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                return Ok((res, timings));
+            }
         };
         let wrap = config.wrap_root.as_deref();
         // Forced maps stay strictly on the shipped/M1-distinct path for 100% parity without duplicating M1.
         if config.force_field_types.values().any(|t| t == "map") {
-            return infer_json_schema_from_strings(rows, config);
+            timings.fell_back = true;
+            let res = infer_json_schema_from_strings(rows, config)?;
+            timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+            return Ok((res, timings));
         }
         if !ndjson && wrap.is_some_and(|f| f.contains(['{', '}'])) {
-            return infer_json_schema_from_strings(rows, config);
+            timings.fell_back = true;
+            let res = infer_json_schema_from_strings(rows, config)?;
+            timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+            return Ok((res, timings));
         }
 
-        // Exact shipped CE1 keyword-order contract: parallel/interned path emits `properties, required, type`
-        // whenever `GENSON_PARALLEL` is enabled or `rows.len() >= 10`.
-        let ce1_props_first = std::env::var("GENSON_PARALLEL")
-            .map(|v| v == "1" || v.to_lowercase() == "true")
-            .unwrap_or_else(|_| rows.len() >= 10);
+        let ce1_props_first = reads_in_parallel(rows.len());
+
+        // PR #336 (`9a0a8cb`) exact contract: only runs in-place when `reads_in_parallel(rows.len())` holds.
+        if arm == "pr336_summary" {
+            if !ce1_props_first {
+                timings.fell_back = true;
+                let res = infer_json_schema_from_strings(rows, config)?;
+                timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                return Ok((res, timings));
+            }
+            let res = finalize_dag_pipeline(&config, false, &mut timings, |dag, uri, tm| {
+                let (summary, st) =
+                    crate::exact_ir::pr336_summary::Summary::of_rows_timed(rows, ndjson, wrap)?;
+                tm.blocks = st.blocks;
+                tm.rows_ms = st.rows_ms;
+                tm.merge_ms = st.merge_ms;
+                tm.arena_nodes = st.nodes;
+                tm.arena_objs = st.objects;
+                tm.arena_props = st.props;
+                tm.arena_keys_or_slab = st.keys;
+                let t_ws = std::time::Instant::now();
+                let id = crate::phase::write_schema(|| {
+                    let root = summary.to_dag(dag);
+                    wrap_root_schema_uri(dag, root, uri)
+                });
+                tm.write_schema_ms = t_ws.elapsed().as_secs_f64() * 1000.0;
+                rayon::spawn(move || drop(summary));
+                Some((id, 0))
+            });
+            return match res {
+                Some(r) => {
+                    timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                    Ok((r, timings))
+                }
+                None => {
+                    timings.fell_back = true;
+                    let r = infer_json_schema_from_strings(rows, config)?;
+                    timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                    Ok((r, timings))
+                }
+            };
+        }
 
         let par_blocks = threads != 1 && rows.len() >= 10 && rayon::current_num_threads() > 1;
         let block_len = if par_blocks {
@@ -879,7 +971,8 @@ pub fn infer_exact_ir<S: AsRef<str> + Sync>(
         };
 
         let res = match arm {
-            "S1_in_place_ref" => finalize_dag_pipeline(&config, false, |dag, uri| {
+            "S1_in_place_ref" => finalize_dag_pipeline(&config, false, &mut timings, |dag, uri, tm| {
+                let t_rows = std::time::Instant::now();
                 let mut blocks: Vec<(S1Arena, usize)> = crate::phase::rows(|| {
                     if par_blocks {
                         rows.par_chunks(block_len)
@@ -889,6 +982,9 @@ pub fn infer_exact_ir<S: AsRef<str> + Sync>(
                         S1Arena::ingest_block(rows, ndjson, wrap, ce1_props_first).map(|b| vec![b])
                     }
                 })?;
+                tm.rows_ms = t_rows.elapsed().as_secs_f64() * 1000.0;
+                tm.blocks = blocks.len();
+                let t_merge = std::time::Instant::now();
                 let mut iter = blocks.drain(..).filter(|(_, n)| *n > 0);
                 let (mut acc, mut total) = iter.next()?;
                 crate::phase::merge(|| {
@@ -897,7 +993,15 @@ pub fn infer_exact_ir<S: AsRef<str> + Sync>(
                         total += n;
                     }
                 });
+                drop(blocks);
+                tm.merge_ms = t_merge.elapsed().as_secs_f64() * 1000.0;
+                tm.arena_nodes = acc.nodes.len();
+                tm.arena_objs = acc.objs.len();
+                tm.arena_props = acc.objs.iter().map(|o| o.props.len()).sum();
+                tm.arena_keys_or_slab = acc.keys.len();
+                let t_ws = std::time::Instant::now();
                 let id = crate::phase::write_schema(|| acc.to_dag(dag, uri, ce1_props_first));
+                tm.write_schema_ms = t_ws.elapsed().as_secs_f64() * 1000.0;
                 if par_blocks {
                     rayon::spawn(move || drop(acc));
                 }
@@ -905,7 +1009,8 @@ pub fn infer_exact_ir<S: AsRef<str> + Sync>(
             }),
             "DirectSlot_L1_only" | "DirectSlot_L1_L2Q" => {
                 let use_l2q = arm == "DirectSlot_L1_L2Q";
-                finalize_dag_pipeline(&config, use_l2q, |dag, uri| {
+                finalize_dag_pipeline(&config, use_l2q, &mut timings, |dag, uri, tm| {
+                    let t_rows = std::time::Instant::now();
                     let mut blocks: Vec<DirectSlotArena> = crate::phase::rows(|| {
                         if par_blocks {
                             rows.par_chunks(block_len)
@@ -918,6 +1023,9 @@ pub fn infer_exact_ir<S: AsRef<str> + Sync>(
                                 .map(|b| vec![b])
                         }
                     })?;
+                    tm.rows_ms = t_rows.elapsed().as_secs_f64() * 1000.0;
+                    tm.blocks = blocks.len();
+                    let t_merge = std::time::Instant::now();
                     let mut iter = blocks.drain(..).filter(|a| a.rows_seen > 0);
                     let mut acc = iter.next()?;
                     crate::phase::merge(|| {
@@ -925,8 +1033,16 @@ pub fn infer_exact_ir<S: AsRef<str> + Sync>(
                             acc.merge_from(&other);
                         }
                     });
+                    drop(blocks);
+                    tm.merge_ms = t_merge.elapsed().as_secs_f64() * 1000.0;
+                    tm.arena_nodes = acc.nodes.len();
+                    tm.arena_objs = acc.objs.len();
+                    tm.arena_props = acc.objs.iter().map(|o| o.props.len()).sum();
+                    tm.arena_keys_or_slab = acc.slab.bytes.len();
                     let total = acc.rows_seen;
+                    let t_ws = std::time::Instant::now();
                     let id = crate::phase::write_schema(|| acc.to_dag(dag, uri, ce1_props_first));
+                    tm.write_schema_ms = t_ws.elapsed().as_secs_f64() * 1000.0;
                     if par_blocks {
                         rayon::spawn(move || drop(acc));
                     }
@@ -937,8 +1053,16 @@ pub fn infer_exact_ir<S: AsRef<str> + Sync>(
         };
 
         match res {
-            Some(r) => Ok(r),
-            None => infer_json_schema_from_strings(rows, config),
+            Some(r) => {
+                timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                Ok((r, timings))
+            }
+            None => {
+                timings.fell_back = true;
+                let r = infer_json_schema_from_strings(rows, config)?;
+                timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                Ok((r, timings))
+            }
         }
     };
 
@@ -951,4 +1075,31 @@ pub fn infer_exact_ir<S: AsRef<str> + Sync>(
             .expect("build rayon pool");
         pool.install(exec)
     }
+}
+
+/// Schema-only contract matching PR #336's `infer_json_schema_only`:
+/// - Never alters `infer_json_schema_from_strings`'s documented `processed_count` (distinct schemas).
+/// - Runs `arm` (`"pr336_summary"` or `"DirectSlot_L1_only"`) ONLY when `reads_in_parallel(rows.len())`
+///   holds, `debug == false`, no forced `"map"` fields, and delimiter is `None` or `Some(b'\n')`.
+/// - Falls back cleanly to `infer_json_schema_from_strings` on any refusal, panic, or error.
+pub fn infer_exact_ir_only<S: AsRef<str> + Sync>(
+    rows: &[S],
+    config: SchemaInferenceConfig,
+    arm: &str,
+    threads: usize,
+) -> Result<Value, String> {
+    if arm != "baseline_master" && !reads_in_parallel(rows.len()) {
+        return infer_json_schema_from_strings(rows, config).map(|r| r.schema);
+    }
+    infer_exact_ir_timed(rows, config, arm, threads).map(|(r, _)| r.schema)
+}
+
+/// Existing parity & benchmark entry point (delegates to `infer_exact_ir_timed`).
+pub fn infer_exact_ir<S: AsRef<str> + Sync>(
+    rows: &[S],
+    config: SchemaInferenceConfig,
+    arm: &str,
+    threads: usize,
+) -> Result<SchemaInferenceResult, String> {
+    infer_exact_ir_timed(rows, config, arm, threads).map(|(r, _)| r)
 }

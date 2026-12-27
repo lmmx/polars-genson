@@ -7,7 +7,7 @@
 //! Usage:
 //!   ir_e2e_bench <arm> <path> <col> <mode> [--limit N] [--threads T] [--runs R] [--no-avro]
 
-use genson_core::exact_ir::consumer::infer_exact_ir;
+use genson_core::exact_ir::consumer::{infer_exact_ir_timed, PhaseTimings};
 use genson_core::parquet::{avro_record_fields, read_string_column_arrays};
 use genson_core::{SchemaInferenceConfig, SchemaInferenceResult};
 use serde_json::json;
@@ -40,10 +40,10 @@ fn read_user_ms_and_rss_kb() -> (f64, u64) {
     (user_ms, hwm_kb)
 }
 
-fn load_rows(path: &str, col: &str, limit: Option<usize>) -> Vec<String> {
+fn load_rows(path: &str, col: &str, skip: usize, limit: Option<usize>) -> Vec<String> {
     if path.ends_with(".parquet") {
         let sc = read_string_column_arrays(path, col).expect("read parquet string col");
-        let iter = sc.rows().into_iter().flatten().map(str::to_string);
+        let iter = sc.rows().into_iter().flatten().skip(skip).map(str::to_string);
         match limit {
             Some(lim) => iter.take(lim).collect(),
             None => iter.collect(),
@@ -52,13 +52,17 @@ fn load_rows(path: &str, col: &str, limit: Option<usize>) -> Vec<String> {
         let f = std::fs::File::open(path).expect("open ndjson");
         let rdr = std::io::BufReader::new(f);
         let mut out = Vec::new();
+        let mut seen = 0usize;
         for line in rdr.lines() {
             if limit.is_some_and(|lim| out.len() >= lim) {
                 break;
             }
             let l = line.expect("read line");
             if !l.trim().is_empty() {
-                out.push(l);
+                if seen >= skip {
+                    out.push(l);
+                }
+                seen += 1;
             }
         }
         out
@@ -109,16 +113,20 @@ fn config_for(mode: &str, avro: bool) -> SchemaInferenceConfig {
     cfg
 }
 
-fn median(mut xs: Vec<f64>) -> f64 {
-    xs.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    let n = xs.len();
-    if n == 0 {
-        0.0
-    } else if n % 2 == 1 {
-        xs[n / 2]
-    } else {
-        0.5 * (xs[n / 2 - 1] + xs[n / 2])
+fn percentile(mut xs: Vec<f64>, p: f64) -> f64 {
+    if xs.is_empty() {
+        return 0.0;
     }
+    xs.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let pos = p * (xs.len() - 1) as f64;
+    let lo = pos.floor() as usize;
+    let hi = pos.ceil() as usize;
+    let frac = pos - lo as f64;
+    xs[lo] * (1.0 - frac) + xs[hi] * frac
+}
+
+fn r3(x: f64) -> f64 {
+    (x * 1000.0).round() / 1000.0
 }
 
 #[inline(never)]
@@ -127,15 +135,15 @@ fn infer_window(
     rows: &[String],
     cfg: SchemaInferenceConfig,
     threads: usize,
-) -> SchemaInferenceResult {
-    infer_exact_ir(rows, cfg, arm, threads).expect("inference succeeded")
+) -> (SchemaInferenceResult, PhaseTimings) {
+    infer_exact_ir_timed(rows, cfg, arm, threads).expect("inference succeeded")
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 5 {
         eprintln!(
-            "usage: {} <arm> <path> <col> <mode> [--limit N] [--threads T] [--runs R] [--no-avro]",
+            "usage: {} <arm> <path> <col> <mode> [--skip N] [--limit N] [--threads T] [--runs R] [--no-avro]",
             args[0]
         );
         std::process::exit(2);
@@ -144,6 +152,7 @@ fn main() {
     let path = &args[2];
     let col = &args[3];
     let mode = &args[4];
+    let mut skip = 0usize;
     let mut limit = None;
     let mut threads = 1usize;
     let mut runs = 1usize;
@@ -151,6 +160,10 @@ fn main() {
     let mut i = 5;
     while i < args.len() {
         match args[i].as_str() {
+            "--skip" => {
+                i += 1;
+                skip = args[i].parse().expect("skip");
+            }
             "--limit" => {
                 i += 1;
                 limit = Some(args[i].parse().expect("limit"));
@@ -171,7 +184,7 @@ fn main() {
         i += 1;
     }
 
-    let rows = load_rows(path, col, limit);
+    let rows = load_rows(path, col, skip, limit);
     let total_bytes: usize = rows.iter().map(|r| r.len()).sum();
     let cfg = config_for(mode, avro);
 
@@ -183,6 +196,7 @@ fn main() {
     let (
         wall_ms,
         user_ms,
+        phases,
         schema_hash,
         arrow_hash,
         schema_bytes,
@@ -197,6 +211,7 @@ fn main() {
 
         let mut wall_ms = Vec::with_capacity(runs);
         let mut user_ms = Vec::with_capacity(runs);
+        let mut phases = Vec::with_capacity(runs);
         let mut schema_hash = String::new();
         let mut arrow_hash = String::new();
         let mut schema_bytes = 0usize;
@@ -218,7 +233,7 @@ fn main() {
 
             let (u0, _) = read_user_ms_and_rss_kb();
             let t0 = Instant::now();
-            let res = infer_window(arm, &rows, cfg.clone(), 0);
+            let (res, tm) = infer_window(arm, &rows, cfg.clone(), 0);
             let dt_ms = t0.elapsed().as_secs_f64() * 1000.0;
             let (u1, _) = read_user_ms_and_rss_kb();
 
@@ -240,6 +255,7 @@ fn main() {
 
             wall_ms.push(dt_ms);
             user_ms.push((u1 - u0).max(0.0));
+            phases.push(tm);
             if r + 1 == runs {
                 let s = serde_json::to_string(&res.schema).unwrap();
                 schema_bytes = s.len();
@@ -260,6 +276,7 @@ fn main() {
         (
             wall_ms,
             user_ms,
+            phases,
             schema_hash,
             arrow_hash,
             schema_bytes,
@@ -268,6 +285,23 @@ fn main() {
             total_alloc_bytes,
             peak_live_bytes,
         )
+    });
+
+    let last = phases.last().cloned().unwrap_or_default();
+    let phase_med = json!({
+        "rows_ms": r3(percentile(phases.iter().map(|p| p.rows_ms).collect(), 0.5)),
+        "merge_ms": r3(percentile(phases.iter().map(|p| p.merge_ms).collect(), 0.5)),
+        "write_schema_ms": r3(percentile(phases.iter().map(|p| p.write_schema_ms).collect(), 0.5)),
+        "rewrite_ms": r3(percentile(phases.iter().map(|p| p.rewrite_ms).collect(), 0.5)),
+        "materialise_ms": r3(percentile(phases.iter().map(|p| p.materialise_ms).collect(), 0.5)),
+        "reorder_ms": r3(percentile(phases.iter().map(|p| p.reorder_ms).collect(), 0.5)),
+        "avro_ms": r3(percentile(phases.iter().map(|p| p.avro_ms).collect(), 0.5)),
+        "fell_back": last.fell_back,
+        "blocks": last.blocks,
+        "arena_nodes": last.arena_nodes,
+        "arena_objs": last.arena_objs,
+        "arena_props": last.arena_props,
+        "arena_keys_or_slab": last.arena_keys_or_slab,
     });
 
     let (_, hwm_kb) = read_user_ms_and_rss_kb();
@@ -279,14 +313,19 @@ fn main() {
         "bytes": total_bytes,
         "threads": threads,
         "runs": runs,
-        "median_wall_ms": (median(wall_ms.clone()) * 1000.0).round() / 1000.0,
-        "min_wall_ms": (wall_ms.iter().copied().fold(f64::INFINITY, f64::min) * 1000.0).round() / 1000.0,
-        "median_user_ms": (median(user_ms) * 1000.0).round() / 1000.0,
+        "median_wall_ms": r3(percentile(wall_ms.clone(), 0.5)),
+        "min_wall_ms": r3(percentile(wall_ms.clone(), 0.0)),
+        "p25_wall_ms": r3(percentile(wall_ms.clone(), 0.25)),
+        "p75_wall_ms": r3(percentile(wall_ms.clone(), 0.75)),
+        "max_wall_ms": r3(percentile(wall_ms.clone(), 1.0)),
+        "all_wall_ms": wall_ms.iter().map(|&x| r3(x)).collect::<Vec<_>>(),
+        "median_user_ms": r3(percentile(user_ms, 0.5)),
         "peak_rss_mb": ((hwm_kb as f64) / 1024.0 * 100.0).round() / 100.0,
         "total_allocs": total_allocs,
-        "total_alloc_mb": ((total_alloc_bytes as f64) / 1_048_576.0 * 1000.0).round() / 1000.0,
-        "peak_live_mb": ((peak_live_bytes as f64) / 1_048_576.0 * 1000.0).round() / 1000.0,
+        "total_alloc_mb": r3((total_alloc_bytes as f64) / 1_048_576.0),
+        "peak_live_mb": r3((peak_live_bytes as f64) / 1_048_576.0),
         "stages": stage_map,
+        "phase_medians": phase_med,
         "schema_bytes": schema_bytes,
         "schema_hash": schema_hash,
         "arrow_hash": arrow_hash,
