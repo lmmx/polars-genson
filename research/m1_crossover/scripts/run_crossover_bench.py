@@ -398,6 +398,13 @@ def main() -> int:
         help="Comma-separated substrings to select targets (matches 'mode:workload')",
     )
     ap.add_argument(
+        "--threads",
+        type=int,
+        default=0,
+        choices=[0, 1, 4],
+        help="Thread count for timings phase (0 = both 1T and 4T)",
+    )
+    ap.add_argument(
         "--cg-filter",
         default="",
         help="Comma-separated substrings to select Callgrind targets (e.g. 'synth_,infer:c0_labels')",
@@ -510,17 +517,18 @@ def main() -> int:
                 )
         else:
             timings = {"reps": args.reps, "workloads": {}}
+        req_threads = (1, 4) if args.threads == 0 else (args.threads,)
         for workload, mode in all_targets:
             if not target_selected(workload, mode):
                 continue
             key = f"{mode}:{workload}"
-            existing = timings["workloads"].get(key)
-            if existing and "1T" in existing and "4T" in existing:
-                b1 = existing["1T"]["baseline"]["wall_ms"]["median"]
+            existing = timings["workloads"].setdefault(key, {})
+            todo = [t for t in req_threads if f"{t}T" not in existing]
+            if not todo:
+                b1 = existing.get("1T", {}).get("baseline", {}).get("wall_ms", {}).get("median", 0.0)
                 print(f"  [SKIP] {key:36s} 1T base={b1:7.2f}ms", flush=True)
                 continue
-            timings["workloads"][key] = {}
-            for threads in (1, 4):
+            for threads in todo:
                 buckets: dict[str, dict[str, list[float]]] = {
                     lbl: {"wall_ms": [], "user_ms": [], "sys_ms": [], "rss_kb": []}
                     for lbl, _, _ in TIMING_ARMS
@@ -532,7 +540,7 @@ def main() -> int:
                         r0 = res["runs"][0]
                         for f in ("wall_ms", "user_ms", "sys_ms", "rss_kb"):
                             buckets[lbl][f].append(float(r0[f]))
-                timings["workloads"][key][f"{threads}T"] = {
+                existing[f"{threads}T"] = {
                     lbl: {
                         "wall_ms": summarise(buckets[lbl]["wall_ms"]),
                         "user_ms": summarise(buckets[lbl]["user_ms"]),
@@ -541,11 +549,14 @@ def main() -> int:
                     }
                     for lbl, _, _ in TIMING_ARMS
                 }
-            timings_path.write_text(json.dumps(timings, indent=2) + "\n")
-            b1 = timings["workloads"][key]["1T"]["baseline"]["wall_ms"]["median"]
-            e1 = timings["workloads"][key]["1T"]["m1_early_allow_empty"]["wall_ms"]["median"]
-            d1 = timings["workloads"][key]["1T"]["m1_forced_dag"]["wall_ms"]["median"]
-            print(f"  {key:36s} 1T base={b1:7.2f}ms  early={e1:7.2f}ms  dag={d1:7.2f}ms", flush=True)
+                timings_path.write_text(json.dumps(timings, indent=2) + "\n")
+                bt = existing[f"{threads}T"]["baseline"]["wall_ms"]["median"]
+                et = existing[f"{threads}T"]["m1_early_allow_empty"]["wall_ms"]["median"]
+                dt = existing[f"{threads}T"]["m1_forced_dag"]["wall_ms"]["median"]
+                print(
+                    f"  {key:36s} {threads}T base={bt:7.2f}ms  early={et:7.2f}ms  dag={dt:7.2f}ms",
+                    flush=True,
+                )
         timings_path.write_text(json.dumps(timings, indent=2) + "\n")
 
     # 3. Deterministic op counters & alloc stats (1T) — resumable & incrementally saved

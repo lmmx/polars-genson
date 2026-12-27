@@ -1,0 +1,1274 @@
+{
+  "mismatches": [],
+  "sem_corr_deltas": [
+    {
+      "key": "infer:synth_wide_forced_str",
+      "got": [
+        "040c58c5c95f8fe8",
+        "0000000000000000",
+        "0000000000000000",
+        7
+      ],
+      "baseline": [
+        "84c918a3e6d4e045",
+        "0000000000000000",
+        "0000000000000000",
+        1
+      ]
+    },
+    {
+      "key": "infer:synth_outer_rec_forced_str",
+      "got": [
+        "07880b1d6efe12c3",
+        "0000000000000000",
+        "0000000000000000",
+        5
+      ],
+      "baseline": [
+        "15c154c89ef5074d",
+        "0000000000000000",
+        "0000000000000000",
+        1
+      ]
+    },
+    {
+      "key": "infer:c0_labels_forced",
+      "got": [
+        "040c58c5c95f8fe8",
+        "0000000000000000",
+        "0000000000000000",
+        9910
+      ],
+      "baseline": [
+        "84c918a3e6d4e045",
+        "0000000000000000",
+        "0000000000000000",
+        1
+      ]
+    },
+    {
+      "key": "infer:c0_descriptions_forced",
+      "got": [
+        "95b1277947f8028b",
+        "0000000000000000",
+        "0000000000000000",
+        9308
+      ],
+      "baseline": [
+        "113968bd35269be5",
+        "0000000000000000",
+        "0000000000000000",
+        2
+      ]
+    },
+    {
+      "key": "infer:r50_labels_forced",
+      "got": [
+        "040c58c5c95f8fe8",
+        "0000000000000000",
+        "0000000000000000",
+        403
+      ],
+      "baseline": [
+        "84c918a3e6d4e045",
+        "0000000000000000",
+        "0000000000000000",
+        2
+      ]
+    },
+    {
+      "key": "infer:r50_descriptions_forced",
+      "got": [
+        "95b1277947f8028b",
+        "0000000000000000",
+        "0000000000000000",
+        396
+      ],
+      "baseline": [
+        "113968bd35269be5",
+        "0000000000000000",
+        "0000000000000000",
+        2
+      ]
+    },
+    {
+      "key": "infer:c0_sitelinks_forced",
+      "got": [
+        "f8e5b36e91afd8a0",
+        "0000000000000000",
+        "0000000000000000",
+        9718
+      ],
+      "baseline": [
+        "44676d3d1f8febad",
+        "0000000000000000",
+        "0000000000000000",
+        5
+      ]
+    },
+    {
+      "key": "infer:late_incompat_last_row",
+      "got": [
+        "755b32bdffe392a2",
+        "0000000000000000",
+        "0000000000000000",
+        8
+      ],
+      "baseline": [
+        "c8479c8baa6372d4",
+        "0000000000000000",
+        "0000000000000000",
+        2
+      ]
+    },
+    {
+      "key": "infer:early_incompat_row0",
+      "got": [
+        "887e6d0d5c7c4677",
+        "0000000000000000",
+        "0000000000000000",
+        8
+      ],
+      "baseline": [
+        "c8479c8baa6372d4",
+        "0000000000000000",
+        "0000000000000000",
+        2
+      ]
+    },
+    {
+      "key": "infer:dup_key_homog",
+      "got": [
+        "0a89bd7c31e70234",
+        "0000000000000000",
+        "0000000000000000",
+        1
+      ],
+      "baseline": [
+        "a86084a6e7d7b514",
+        "0000000000000000",
+        "0000000000000000",
+        1
+      ]
+    },
+    {
+      "key": "infer:dup_key_mixed_ce13",
+      "got": [
+        "db9f0ca33a2c9484",
+        "0000000000000000",
+        "0000000000000000",
+        1
+      ],
+      "baseline": [
+        "958c88d0007c7100",
+        "0000000000000000",
+        "0000000000000000",
+        1
+      ]
+    },
+    {
+      "key": "infer:outer_null_absent",
+      "got": [
+        "a602e41cce23b7f3",
+        "0000000000000000",
+        "0000000000000000",
+        802
+      ],
+      "baseline": [
+        "a602e41cce23b7f3",
+        "0000000000000000",
+        "0000000000000000",
+        3
+      ]
+    },
+    {
+      "key": "infer:nested_forced_map",
+      "got": [
+        "aab772b249f56496",
+        "0000000000000000",
+        "0000000000000000",
+        1000
+      ],
+      "baseline": [
+        "3372dba86544773a",
+        "0000000000000000",
+        "0000000000000000",
+        1
+      ]
+    },
+    {
+      "key": "infer:ce8_no_unify_forced",
+      "got": [
+        "97b6fcb7cc5d4838",
+        "0000000000000000",
+        "0000000000000000",
+        2
+      ],
+      "baseline": [
+        "04b99a3b0e73ad4d",
+        "0000000000000000",
+        "0000000000000000",
+        2
+      ]
+    },
+    {
+      "key": "cold_pipe:c0_labels_forced",
+      "got": [
+        "b70f902b216c073e",
+        "b70f902b216c073e",
+        "c12193829920cdd7",
+        9910
+      ],
+      "baseline": [
+        "b70f902b216c073e",
+        "b70f902b216c073e",
+        "c12193829920cdd7",
+        1
+      ]
+    },
+    {
+      "key": "cold_pipe:c0_descriptions_forced",
+      "got": [
+        "af91f4bd248a8592",
+        "af91f4bd248a8592",
+        "ab4c55845f396c6c",
+        9308
+      ],
+      "baseline": [
+        "af91f4bd248a8592",
+        "af91f4bd248a8592",
+        "ab4c55845f396c6c",
+        2
+      ]
+    },
+    {
+      "key": "cold_pipe:c0_sitelinks_forced",
+      "got": [
+        "5bd902b59046a264",
+        "5bd902b59046a264",
+        "555c5bb4fddf0c0c",
+        9718
+      ],
+      "baseline": [
+        "5bd902b59046a264",
+        "5bd902b59046a264",
+        "555c5bb4fddf0c0c",
+        5
+      ]
+    }
+  ],
+  "results": {
+    "infer:synth_wide_forced_str": {
+      "baseline": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "040c58c5c95f8fe8",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 7,
+        "matches_baseline": false
+      }
+    },
+    "infer:synth_outer_rec_forced_str": {
+      "baseline": {
+        "schema_hash": "15c154c89ef5074d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "15c154c89ef5074d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "15c154c89ef5074d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "15c154c89ef5074d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "15c154c89ef5074d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "07880b1d6efe12c3",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 5,
+        "matches_baseline": false
+      }
+    },
+    "infer:c0_labels_forced": {
+      "baseline": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "040c58c5c95f8fe8",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9910,
+        "matches_baseline": false
+      }
+    },
+    "infer:c0_descriptions_forced": {
+      "baseline": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "95b1277947f8028b",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9308,
+        "matches_baseline": false
+      }
+    },
+    "infer:r50_labels_forced": {
+      "baseline": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "84c918a3e6d4e045",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "040c58c5c95f8fe8",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 403,
+        "matches_baseline": false
+      }
+    },
+    "infer:r50_descriptions_forced": {
+      "baseline": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "113968bd35269be5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "95b1277947f8028b",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 396,
+        "matches_baseline": false
+      }
+    },
+    "infer:c0_sitelinks_forced": {
+      "baseline": {
+        "schema_hash": "44676d3d1f8febad",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "44676d3d1f8febad",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "44676d3d1f8febad",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "44676d3d1f8febad",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "44676d3d1f8febad",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "f8e5b36e91afd8a0",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9718,
+        "matches_baseline": false
+      }
+    },
+    "infer:c0_labels_prod": {
+      "baseline": {
+        "schema_hash": "040c58c5c95f8fe8",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9910,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "040c58c5c95f8fe8",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9910,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "040c58c5c95f8fe8",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9910,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "040c58c5c95f8fe8",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9910,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "040c58c5c95f8fe8",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9910,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "040c58c5c95f8fe8",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9910,
+        "matches_baseline": true
+      }
+    },
+    "infer:c0_aliases_prod": {
+      "baseline": {
+        "schema_hash": "fe15ffdaf8c17cf5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 6665,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "fe15ffdaf8c17cf5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 6665,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "fe15ffdaf8c17cf5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 6665,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "fe15ffdaf8c17cf5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 6665,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "fe15ffdaf8c17cf5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 6665,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "fe15ffdaf8c17cf5",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 6665,
+        "matches_baseline": true
+      }
+    },
+    "infer:c0_claims_prod": {
+      "baseline": {
+        "schema_hash": "a4e36167e7f41560",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "a4e36167e7f41560",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "a4e36167e7f41560",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "a4e36167e7f41560",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "a4e36167e7f41560",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "a4e36167e7f41560",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 9660,
+        "matches_baseline": true
+      }
+    },
+    "infer:s30_claims_prod": {
+      "baseline": {
+        "schema_hash": "d54807e57cd7cd8f",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 4133,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "d54807e57cd7cd8f",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 4133,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "d54807e57cd7cd8f",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 4133,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "d54807e57cd7cd8f",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 4133,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "d54807e57cd7cd8f",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 4133,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "d54807e57cd7cd8f",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 4133,
+        "matches_baseline": true
+      }
+    },
+    "infer:pp_claims_30": {
+      "baseline": {
+        "schema_hash": "e1a1d46ddc7a6342",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 30,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "e1a1d46ddc7a6342",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 30,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "e1a1d46ddc7a6342",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 30,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "e1a1d46ddc7a6342",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 30,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "e1a1d46ddc7a6342",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 30,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "e1a1d46ddc7a6342",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 30,
+        "matches_baseline": true
+      }
+    },
+    "infer:late_incompat_last_row": {
+      "baseline": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "755b32bdffe392a2",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 8,
+        "matches_baseline": false
+      }
+    },
+    "infer:early_incompat_row0": {
+      "baseline": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "c8479c8baa6372d4",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "887e6d0d5c7c4677",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 8,
+        "matches_baseline": false
+      }
+    },
+    "infer:dup_key_homog": {
+      "baseline": {
+        "schema_hash": "a86084a6e7d7b514",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "a86084a6e7d7b514",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "a86084a6e7d7b514",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "a86084a6e7d7b514",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "a86084a6e7d7b514",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "0a89bd7c31e70234",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": false
+      }
+    },
+    "infer:dup_key_mixed_ce13": {
+      "baseline": {
+        "schema_hash": "958c88d0007c7100",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "958c88d0007c7100",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "958c88d0007c7100",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "958c88d0007c7100",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "958c88d0007c7100",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "db9f0ca33a2c9484",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": false
+      }
+    },
+    "infer:outer_null_absent": {
+      "baseline": {
+        "schema_hash": "a602e41cce23b7f3",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 3,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "a602e41cce23b7f3",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 3,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "a602e41cce23b7f3",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 3,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "a602e41cce23b7f3",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 3,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "a602e41cce23b7f3",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 3,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "a602e41cce23b7f3",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 802,
+        "matches_baseline": false
+      }
+    },
+    "infer:nested_forced_map": {
+      "baseline": {
+        "schema_hash": "3372dba86544773a",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "3372dba86544773a",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "3372dba86544773a",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "3372dba86544773a",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "3372dba86544773a",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "aab772b249f56496",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 1000,
+        "matches_baseline": false
+      }
+    },
+    "infer:ce8_no_unify_forced": {
+      "baseline": {
+        "schema_hash": "04b99a3b0e73ad4d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "04b99a3b0e73ad4d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "04b99a3b0e73ad4d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "04b99a3b0e73ad4d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "04b99a3b0e73ad4d",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "97b6fcb7cc5d4838",
+        "avro_hash": "0000000000000000",
+        "arrow_hash": "0000000000000000",
+        "processed_count": 2,
+        "matches_baseline": false
+      }
+    },
+    "cold_pipe:c0_labels_forced": {
+      "baseline": {
+        "schema_hash": "b70f902b216c073e",
+        "avro_hash": "b70f902b216c073e",
+        "arrow_hash": "c12193829920cdd7",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "b70f902b216c073e",
+        "avro_hash": "b70f902b216c073e",
+        "arrow_hash": "c12193829920cdd7",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "b70f902b216c073e",
+        "avro_hash": "b70f902b216c073e",
+        "arrow_hash": "c12193829920cdd7",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "b70f902b216c073e",
+        "avro_hash": "b70f902b216c073e",
+        "arrow_hash": "c12193829920cdd7",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "b70f902b216c073e",
+        "avro_hash": "b70f902b216c073e",
+        "arrow_hash": "c12193829920cdd7",
+        "processed_count": 1,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "b70f902b216c073e",
+        "avro_hash": "b70f902b216c073e",
+        "arrow_hash": "c12193829920cdd7",
+        "processed_count": 9910,
+        "matches_baseline": false
+      }
+    },
+    "cold_pipe:c0_descriptions_forced": {
+      "baseline": {
+        "schema_hash": "af91f4bd248a8592",
+        "avro_hash": "af91f4bd248a8592",
+        "arrow_hash": "ab4c55845f396c6c",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "af91f4bd248a8592",
+        "avro_hash": "af91f4bd248a8592",
+        "arrow_hash": "ab4c55845f396c6c",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "af91f4bd248a8592",
+        "avro_hash": "af91f4bd248a8592",
+        "arrow_hash": "ab4c55845f396c6c",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "af91f4bd248a8592",
+        "avro_hash": "af91f4bd248a8592",
+        "arrow_hash": "ab4c55845f396c6c",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "af91f4bd248a8592",
+        "avro_hash": "af91f4bd248a8592",
+        "arrow_hash": "ab4c55845f396c6c",
+        "processed_count": 2,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "af91f4bd248a8592",
+        "avro_hash": "af91f4bd248a8592",
+        "arrow_hash": "ab4c55845f396c6c",
+        "processed_count": 9308,
+        "matches_baseline": false
+      }
+    },
+    "cold_pipe:c0_sitelinks_forced": {
+      "baseline": {
+        "schema_hash": "5bd902b59046a264",
+        "avro_hash": "5bd902b59046a264",
+        "arrow_hash": "555c5bb4fddf0c0c",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "5bd902b59046a264",
+        "avro_hash": "5bd902b59046a264",
+        "arrow_hash": "555c5bb4fddf0c0c",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "5bd902b59046a264",
+        "avro_hash": "5bd902b59046a264",
+        "arrow_hash": "555c5bb4fddf0c0c",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "5bd902b59046a264",
+        "avro_hash": "5bd902b59046a264",
+        "arrow_hash": "555c5bb4fddf0c0c",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "5bd902b59046a264",
+        "avro_hash": "5bd902b59046a264",
+        "arrow_hash": "555c5bb4fddf0c0c",
+        "processed_count": 5,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "5bd902b59046a264",
+        "avro_hash": "5bd902b59046a264",
+        "arrow_hash": "555c5bb4fddf0c0c",
+        "processed_count": 9718,
+        "matches_baseline": false
+      }
+    },
+    "cold_pipe:c0_claims_prod": {
+      "baseline": {
+        "schema_hash": "b5a67609505f009e",
+        "avro_hash": "b5a67609505f009e",
+        "arrow_hash": "83e1374adf186fa3",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_early_allow_empty": {
+        "schema_hash": "b5a67609505f009e",
+        "avro_hash": "b5a67609505f009e",
+        "arrow_hash": "83e1374adf186fa3",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_early_strict": {
+        "schema_hash": "b5a67609505f009e",
+        "avro_hash": "b5a67609505f009e",
+        "arrow_hash": "83e1374adf186fa3",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_forced_dag": {
+        "schema_hash": "b5a67609505f009e",
+        "avro_hash": "b5a67609505f009e",
+        "arrow_hash": "83e1374adf186fa3",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_both_allow_empty": {
+        "schema_hash": "b5a67609505f009e",
+        "avro_hash": "b5a67609505f009e",
+        "arrow_hash": "83e1374adf186fa3",
+        "processed_count": 9660,
+        "matches_baseline": true
+      },
+      "m1_sem_corr": {
+        "schema_hash": "b5a67609505f009e",
+        "avro_hash": "b5a67609505f009e",
+        "arrow_hash": "83e1374adf186fa3",
+        "processed_count": 9660,
+        "matches_baseline": true
+      }
+    }
+  }
+}
