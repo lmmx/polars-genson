@@ -533,7 +533,7 @@ fn hash_words(words: &[u64]) -> u64 {
 /// wrapping object's braces when `wrapped`) as one document. It splits the text after each
 /// `}` that brings its count of braces, those inside strings too, back to zero, and reads
 /// each piece apart: no `}` before the end may do so.
-fn read_whole(text: &str, wrapped: bool) -> bool {
+pub(crate) fn read_whole(text: &str, wrapped: bool) -> bool {
     #[cfg(feature = "cost-counters")]
     crate::cost_counters::add(&crate::cost_counters::ids::read_whole_byte, text.len() as u64);
     let text = text.trim_end().as_bytes();
@@ -552,7 +552,7 @@ fn read_whole(text: &str, wrapped: bool) -> bool {
     true
 }
 
-fn number_kind(text: &str) -> Result<StateId, Unsupported> {
+pub(crate) fn number_kind(text: &str) -> Result<StateId, Unsupported> {
     let integer = !text.contains(['.', 'e', 'E']);
     if integer {
         if text.starts_with('-') {

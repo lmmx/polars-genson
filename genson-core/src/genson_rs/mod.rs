@@ -3,6 +3,11 @@ mod builder;
 pub(crate) mod interned;
 mod node;
 mod strategy;
+#[cfg(feature = "in-place-summary")]
+pub(crate) mod summary;
+#[cfg(feature = "merge-research")]
+#[doc(hidden)]
+pub mod merge_research;
 
 use crate::value::object;
 #[cfg(not(feature = "alloc-stats"))]

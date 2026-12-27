@@ -33,6 +33,10 @@ avro = ["avrotize"]
 # Deterministic abstract operation counters for cost modeling (never enable for timing)
 cost-counters = []
 default = []
+# In-place block-local SummaryArena merge & direct Dag emission (non-forced inference)
+in-place-summary = []
+# Research harness enabling L0-L4 constructor ladder & competing merge arms in merge_bench
+merge-research = ["in-place-summary"]
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 
