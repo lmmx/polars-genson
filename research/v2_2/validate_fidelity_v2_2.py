@@ -66,10 +66,36 @@ def parse_proj_cache_totals(txt: str) -> dict[str, int]:
     return totals
 
 
+def parse_dstl_header(dstl_p: Path) -> dict | None:
+    try:
+        with dstl_p.open("rb") as f:
+            hdr = f.read(1 << 16).decode("utf-8", errors="ignore")
+        # Stop at binary section if present (dstl 1 header lines start with ascii keys)
+        info: dict = {}
+        for ln in hdr.splitlines():
+            if ln.startswith("meta live_marks "):
+                info["live_marks"] = ln.split("meta live_marks ", 1)[1].strip() == "true"
+            elif ln.startswith("meta total_instructions "):
+                info["total_insns"] = int(ln.split("meta total_instructions ", 1)[1].strip())
+            elif ln.startswith("meta branch_sim "):
+                info["branch_sim"] = json.loads(ln.split("meta branch_sim ", 1)[1].strip())
+        if "total_insns" in info and "branch_sim" in info and "hsw_cond_miss" in info["branch_sim"]:
+            return info
+    except Exception:
+        return None
+    return None
+
+
 def main() -> None:
+    import sys
     PROBES_DIR.mkdir(parents=True, exist_ok=True)
     OUT_LOGS.mkdir(parents=True, exist_ok=True)
     env1 = {**os.environ, "RAYON_NUM_THREADS": "1", "MIMALLOC_PURGE_DELAY": "-1"}
+    resume = "--resume" in sys.argv
+    trust_cache = "--trust-cache" in sys.argv
+    only_ids = None
+    if "--only" in sys.argv:
+        only_ids = set(sys.argv[sys.argv.index("--only") + 1].split(","))
 
     # Materialize small head slices for exact anchor comparison
     c0_p = Path("/tmp/perf-swarm-5-data/bench-data/c0.parquet")
@@ -89,9 +115,12 @@ def main() -> None:
     ]
 
     marks = subprocess.check_output([str(BIN_DRV), "--print-marks"], text=True).strip()
+    dist_mtime = BIN_DIST.stat().st_mtime
     rows = []
     for a in anchors:
         aid = a["id"]
+        if only_ids is not None and aid not in only_ids:
+            continue
         lim = a["limit"]
         args = [a["cmd"], a["cg_path"], a["col"], a["mode"]]
         if a["cmd"] == "pipe":
@@ -114,41 +143,45 @@ def main() -> None:
         # Callgrind on unmodified cost_bench (or distill_driver for cold_pipe)
         cg_bin = BIN_BASE if a["has_base"] else BIN_DRV
         cg_file = OUT_LOGS / f"cg.{aid}.out"
-        subprocess.check_call(
-            [
-                "valgrind", "--tool=callgrind", "--cache-sim=yes", "--branch-sim=yes",
-                "--D1=32768,8,64", "--LL=262144,4,64",
-                "--collect-atstart=no", "--toggle-collect=*on_the_pool*",
-                f"--callgrind-out-file={cg_file}",
-                str(cg_bin), *args,
-            ],
-            env=env1, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
+        if not (resume and cg_file.exists() and cg_file.stat().st_size > 1000):
+            subprocess.check_call(
+                [
+                    "valgrind", "--tool=callgrind", "--cache-sim=yes", "--branch-sim=yes",
+                    "--D1=32768,8,64", "--LL=262144,4,64",
+                    "--collect-atstart=no", "--toggle-collect=*on_the_pool*",
+                    f"--callgrind-out-file={cg_file}",
+                    str(cg_bin), *args,
+                ],
+                env=env1, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
         cg = parse_cg_totals(cg_file)
 
-        # Streaming Lackey -> dstl 1 on distill_driver
+        # Streaming Lackey -> dstl 1 on distill_driver (--vex-guest-chase=no avoids VEX superblock double-emission)
         dstl_p = OUT_LOGS / f"lackey.{aid}.dstl"
-        p_val = subprocess.Popen(
-            [
-                "valgrind", "--tool=lackey", "--trace-mem=yes", "--basic-counts=yes",
-                str(BIN_DRV), *args, "--emit-marks",
-            ],
-            env=env1, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
-        )
-        p_conv = subprocess.Popen(
-            [
-                str(BIN_DIST), "lackey-stdin",
-                "--marks", marks, "--out", str(dstl_p),
-                "--binary", str(BIN_DRV),
-                "--meta", f"v22_fidelity anchor={aid} limit={lim}",
-            ],
-            stdin=p_val.stderr, stdout=subprocess.PIPE, text=True,
-        )
-        assert p_val.stderr is not None
-        p_val.stderr.close()
-        conv_out = p_conv.communicate()[0]
-        p_val.wait()
-        conv = json.loads(conv_out.strip().splitlines()[-1])
+        can_reuse = resume and dstl_p.exists() and (trust_cache or dstl_p.stat().st_mtime >= dist_mtime)
+        conv = parse_dstl_header(dstl_p) if can_reuse else None
+        if conv is None:
+            p_val = subprocess.Popen(
+                [
+                    "valgrind", "--vex-guest-chase=no", "--tool=lackey", "--trace-mem=yes", "--basic-counts=yes",
+                    str(BIN_DRV), *args, "--emit-marks",
+                ],
+                env=env1, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+            )
+            p_conv = subprocess.Popen(
+                [
+                    str(BIN_DIST), "lackey-stdin",
+                    "--marks", marks, "--out", str(dstl_p),
+                    "--binary", str(BIN_DRV),
+                    "--meta", f"v22_fidelity anchor={aid} limit={lim}",
+                ],
+                stdin=p_val.stderr, stdout=subprocess.PIPE, text=True,
+            )
+            assert p_val.stderr is not None
+            p_val.stderr.close()
+            conv_out = p_conv.communicate()[0]
+            p_val.wait()
+            conv = json.loads(conv_out.strip().splitlines()[-1])
 
         # Project cache --machine cg --virtual
         cache_txt = subprocess.check_output(
@@ -169,6 +202,8 @@ def main() -> None:
         cg_bcm = cg.get("Bcm", 0)
         cg_bi = cg.get("Bi", 0)
         cg_bim = cg.get("Bim", 0)
+        fused = bsim.get("fused_pairs", 0)
+        insns_tot = bsim.get("insns_in_text", 0) + bsim.get("insns_ext", 0)
 
         row = {
             "id": aid,
@@ -188,6 +223,7 @@ def main() -> None:
             "sim_cond_exec": bsim.get("cond_exec", 0),
             "cg_Bcm": cg_bcm,
             "sim_tage_cm": bsim.get("tage_cond_miss", 0),
+            "sim_hsw_cm": bsim.get("hsw_cond_miss", 0),
             "sim_toy_cm": bsim.get("toy_cond_miss", 0),
             "cg_Bi": cg_bi,
             "sim_ind_exec": bsim.get("ind_exec", 0),
@@ -195,8 +231,14 @@ def main() -> None:
             "sim_ittage_im": bsim.get("ittage_ind_miss", 0),
             "sim_toy_im": bsim.get("toy_ind_miss", 0),
             "sim_total_taken": bsim.get("total_taken", 0),
+            "sim_ext_taken": bsim.get("ext_taken", 0),
+            "sim_call_exec": bsim.get("call_exec", 0),
+            "sim_ret_exec": bsim.get("ret_exec", 0),
+            "sim_rsb_rm": bsim.get("rsb_ret_miss", 0),
+            "sim_fused_pairs": fused,
+            "fused_frac": round(fused / max(lk_i, 1), 4),
             "insns_in_text_frac": round(
-                bsim.get("insns_in_text", 0) / max(bsim.get("insns_in_text", 0) + bsim.get("insns_ext", 0), 1),
+                bsim.get("insns_in_text", 0) / max(insns_tot, 1),
                 4,
             ),
         }
@@ -205,8 +247,10 @@ def main() -> None:
             f"[fidelity] {aid:20s}: hash={exact_hash} marks={row['live_marks']} "
             f"I_err={i_err:+.3f}% D1m_err={d1_err:+.2f}% DLm_err={dl_err:+.2f}% "
             f"Bc_cov={row['sim_cond_exec']/max(cg_bc,1):.3f} "
-            f"TAGE/CG_Bcm={row['sim_tage_cm']/max(cg_bcm,1):.3f} "
-            f"ITTAGE/CG_Bim={row['sim_ittage_im']/max(cg_bim,1):.3f}",
+            f"HSW/CG={row['sim_hsw_cm']/max(cg_bcm,1):.3f} "
+            f"TAGE/CG={row['sim_tage_cm']/max(cg_bcm,1):.3f} "
+            f"ITT/CG={row['sim_ittage_im']/max(cg_bim,1):.3f} "
+            f"fused={row['fused_frac']*100:.1f}%",
             flush=True,
         )
 

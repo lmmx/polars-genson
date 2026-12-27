@@ -32,6 +32,7 @@ pub struct BranchStats {
     pub cond_exec: u64,
     pub cond_taken: u64,
     pub tage_cond_miss: u64,
+    pub hsw_cond_miss: u64,
     pub toy_cond_miss: u64,
     pub ind_exec: u64,
     pub ittage_ind_miss: u64,
@@ -50,6 +51,7 @@ impl BranchStats {
         self.cond_exec += other.cond_exec;
         self.cond_taken += other.cond_taken;
         self.tage_cond_miss += other.tage_cond_miss;
+        self.hsw_cond_miss += other.hsw_cond_miss;
         self.toy_cond_miss += other.toy_cond_miss;
         self.ind_exec += other.ind_exec;
         self.ittage_ind_miss += other.ittage_ind_miss;
@@ -157,11 +159,226 @@ fn mix64(mut x: u64) -> u64 {
     x ^ (x >> 31)
 }
 
+/// Published Intel Haswell-class Conditional Branch Predictor (Half&Half, IEEE S&P 2023):
+/// - 186-bit Path History Register (PHR): 93 taken branches x 2 bits, updated ONLY on taken
+///   branches via `PHR = (PHR << 2) ^ footprint16(B_last, Target)`.
+/// - 3 tagged 4-way set-associative PHTs (512 sets x 4 ways = 2048 entries each, 9-bit index
+///   including PC[4], 9-bit tag, 3-bit signed prediction counter, 2-bit usefulness).
+/// - Assumption (explicitly flagged): history lengths `[22, 58, 186]` bits are published for
+///   Skylake and assumed here for Haswell; base bimodal table is modeled as 4096 2-bit entries
+///   indexed by `PC[15:4]`.
+#[derive(Clone, Copy, Default)]
+struct HswEntry {
+    valid: bool,
+    tag: u16,
+    ctr: i8, // -4..=3; >= 0 predicts taken
+    u: u8,   // 0..=3
+}
+
+const HSW_HIST_LENS: [usize; 3] = [22, 58, 186];
+const HSW_SETS: usize = 512;
+const HSW_WAYS: usize = 4;
+const HSW_BIMODAL_ENTRIES: usize = 4096;
+const HSW_PHR_TOP_MASK: u64 = (1u64 << 58) - 1; // 186 = 64 + 64 + 58
+
+struct HaswellCbp {
+    phr: [u64; 3],
+    bimodal: Vec<u8>,
+    tables: [Vec<HswEntry>; 3],
+    cond_count: u64,
+    rng: u64,
+}
+
+impl HaswellCbp {
+    fn new() -> Self {
+        Self {
+            phr: [0; 3],
+            bimodal: vec![2; HSW_BIMODAL_ENTRIES],
+            tables: std::array::from_fn(|_| vec![HswEntry::default(); HSW_SETS * HSW_WAYS]),
+            cond_count: 0,
+            rng: 0xd1b5_4a32_d192_ed03,
+        }
+    }
+
+    #[inline]
+    fn footprint16(b_last: u64, target: u64) -> u16 {
+        let b = |bit: u32| (b_last >> bit) & 1;
+        let t = |bit: u32| (target >> bit) & 1;
+        let f = (b(6) ^ t(0))
+            | ((b(7) ^ t(1)) << 1)
+            | ((b(10) ^ t(2)) << 2)
+            | ((b(11) ^ t(3)) << 3)
+            | ((b(14) ^ t(4)) << 4)
+            | ((b(15) ^ t(5)) << 5)
+            | (b(4) << 6)
+            | (b(5) << 7)
+            | (b(8) << 8)
+            | (b(9) << 9)
+            | (b(12) << 10)
+            | (b(13) << 11)
+            | (b(16) << 12)
+            | (b(17) << 13)
+            | (b(18) << 14)
+            | (b(19) << 15);
+        f as u16
+    }
+
+    #[inline]
+    fn push_taken(&mut self, b_last: u64, target: u64) {
+        let fp = u64::from(Self::footprint16(b_last, target));
+        let c0 = self.phr[0] >> 62;
+        let c1 = self.phr[1] >> 62;
+        self.phr[0] = (self.phr[0] << 2) ^ fp;
+        self.phr[1] = (self.phr[1] << 2) | c0;
+        self.phr[2] = ((self.phr[2] << 2) | c1) & HSW_PHR_TOP_MASK;
+    }
+
+    #[inline]
+    fn fold_phr(&self, bits: usize) -> u64 {
+        let mut acc = 0u64;
+        let mut rem = bits.min(186);
+        let mut idx = 0usize;
+        while rem > 0 && idx < 3 {
+            let take = rem.min(64);
+            let mask = if take == 64 { u64::MAX } else { (1u64 << take) - 1 };
+            acc ^= mix64((self.phr[idx] & mask).wrapping_add((idx as u64 + 1).wrapping_mul(0x9e37_79b9)));
+            rem -= take;
+            idx += 1;
+        }
+        mix64(acc)
+    }
+
+    #[inline]
+    fn set_tag(&self, table: usize, pc: u64) -> (usize, u16) {
+        let hlen = HSW_HIST_LENS[table];
+        let fh = self.fold_phr(hlen);
+        let salt = (table as u64 + 1).wrapping_mul(0x632b_e59b_d9b4_e019);
+        // 9-bit set index incorporating PC[4] explicitly (Half&Half)
+        let pc4 = ((pc >> 4) & 1) as usize;
+        let h_idx = mix64(pc ^ fh ^ salt);
+        let set = (((h_idx as usize) & (HSW_SETS - 1)) & !1) | pc4;
+        let h_tag = mix64((pc >> 1) ^ fh.rotate_left(17) ^ (salt << 3));
+        (set, (h_tag & 0x1ff) as u16)
+    }
+
+    #[inline]
+    fn next_rng(&mut self) -> u64 {
+        self.rng ^= self.rng << 13;
+        self.rng ^= self.rng >> 7;
+        self.rng ^= self.rng << 17;
+        self.rng
+    }
+
+    fn predict_and_update(&mut self, pc: u64, taken: bool) -> bool {
+        self.cond_count += 1;
+        let b_idx = ((pc >> 4) as usize) & (HSW_BIMODAL_ENTRIES - 1);
+        let base_pred = self.bimodal[b_idx] >= 2;
+
+        let mut provider: Option<(usize, usize)> = None;
+        let mut alt_pred = base_pred;
+        let mut sets = [0usize; 3];
+        let mut tags = [0u16; 3];
+        for t in 0..3 {
+            let (set, tg) = self.set_tag(t, pc);
+            sets[t] = set;
+            tags[t] = tg;
+            let base = set * HSW_WAYS;
+            for w in 0..HSW_WAYS {
+                let e = &self.tables[t][base + w];
+                if e.valid && e.tag == tg {
+                    if let Some((pt, pslot)) = provider {
+                        alt_pred = self.tables[pt][pslot].ctr >= 0;
+                    }
+                    provider = Some((t, base + w));
+                    break;
+                }
+            }
+        }
+        let pred = match provider {
+            Some((pt, pslot)) => self.tables[pt][pslot].ctr >= 0,
+            None => base_pred,
+        };
+        let miss = pred != taken;
+
+        if let Some((pt, pslot)) = provider {
+            let e = &mut self.tables[pt][pslot];
+            if taken {
+                if e.ctr < 3 { e.ctr += 1; }
+            } else if e.ctr > -4 {
+                e.ctr -= 1;
+            }
+            if pred != alt_pred {
+                if pred == taken {
+                    if e.u < 3 { e.u += 1; }
+                } else if e.u > 0 {
+                    e.u -= 1;
+                }
+            }
+        } else {
+            self.bimodal[b_idx] = if taken {
+                (self.bimodal[b_idx] + 1).min(3)
+            } else {
+                self.bimodal[b_idx].saturating_sub(1)
+            };
+        }
+
+        if miss {
+            let start_t = provider.map_or(0, |(pt, _)| pt + 1);
+            if start_t < 3 {
+                let mut allocated = false;
+                let r = (self.next_rng() as usize) & 1;
+                for t in start_t..3 {
+                    let base = sets[t] * HSW_WAYS;
+                    let mut chosen: Option<usize> = None;
+                    for w in 0..HSW_WAYS {
+                        let e = &self.tables[t][base + w];
+                        if !e.valid || e.u == 0 {
+                            chosen = Some(base + w);
+                            break;
+                        }
+                    }
+                    if let Some(slot) = chosen {
+                        self.tables[t][slot] = HswEntry {
+                            valid: true,
+                            tag: tags[t],
+                            ctr: if taken { 0 } else { -1 },
+                            u: 0,
+                        };
+                        allocated = true;
+                        if r == 0 || t + 1 >= 3 {
+                            break;
+                        }
+                    }
+                }
+                if !allocated {
+                    for t in start_t..3 {
+                        let base = sets[t] * HSW_WAYS;
+                        for w in 0..HSW_WAYS {
+                            self.tables[t][base + w].u = self.tables[t][base + w].u.saturating_sub(1);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (self.cond_count & 0x3_ffff) == 0 {
+            for t in 0..3 {
+                for e in &mut self.tables[t] {
+                    e.u >>= 1;
+                }
+            }
+        }
+        miss
+    }
+}
+
 pub struct BranchPredictor {
     // TAGE
     bimodal: Vec<u8>, // 2-bit: 0..=3, >=2 taken
     tage: [Vec<TageEntry>; 6],
     loops: Vec<LoopEntry>, // LOOP_SETS * LOOP_WAYS
+    // Published Haswell 186-bit PHR + 3x4-way PHT
+    hsw: HaswellCbp,
     // ITTAGE
     base_btb: Vec<u64>, // 512 entries
     ittage: [Vec<IttageEntry>; 4],
@@ -170,7 +387,7 @@ pub struct BranchPredictor {
     rsb_top: usize,
     // Global history
     ghr: GlobalHist,
-    // Toy Callgrind-equivalent reference (16K 2-bit w/ 14-bit GHR + 512-entry 1-target BTB)
+    // Toy Callgrind-equivalent reference (6-bit GHR XOR PC into 16K 2-bit + 512-entry 1-target BTB)
     toy_cond: Vec<u8>,
     toy_ghr: u16,
     toy_btb: Vec<u64>,
@@ -193,6 +410,7 @@ impl BranchPredictor {
             bimodal: vec![2; BIMODAL_ENTRIES],
             tage: std::array::from_fn(|_| vec![TageEntry::default(); TAGE_ENTRIES]),
             loops: vec![LoopEntry::default(); LOOP_SETS * LOOP_WAYS],
+            hsw: HaswellCbp::new(),
             base_btb: vec![0; 512],
             ittage: std::array::from_fn(|_| vec![IttageEntry::default(); ITTAGE_ENTRIES]),
             rsb: [0; RSB_SIZE],
@@ -206,6 +424,12 @@ impl BranchPredictor {
             total: BranchStats::default(),
             by_stage: HashMap::new(),
         }
+    }
+
+    /// Update the Haswell PHR with a taken branch's last instruction byte address and target.
+    #[inline]
+    pub fn observe_taken_phr(&mut self, b_last: u64, target: u64) {
+        self.hsw.push_taken(b_last, target);
     }
 
     #[inline]
@@ -396,6 +620,9 @@ impl BranchPredictor {
             }
         }
 
+        // 4. Published Haswell 186-bit PHR + 3x4-way PHT (PHR updated by caller on taken branch)
+        let hsw_miss = self.hsw.predict_and_update(pc, taken);
+
         // Update GHR
         self.ghr.push_bit(taken, pc);
 
@@ -404,6 +631,7 @@ impl BranchPredictor {
             st.cond_exec += 1;
             if taken { st.cond_taken += 1; }
             if tage_miss { st.tage_cond_miss += 1; }
+            if hsw_miss { st.hsw_cond_miss += 1; }
             if toy_miss { st.toy_cond_miss += 1; }
         };
         rec(&mut self.total);
@@ -516,6 +744,15 @@ impl BranchPredictor {
         rec(self.by_stage.entry(stage).or_default());
     }
 
+    /// Pop the RSB when an external (non-.text) `ret` returns directly to the predicted `.text`
+    /// return PC so calls into libc/PLT do not permanently desynchronize the `.text`-only RSB.
+    #[inline]
+    pub fn sync_rsb_on_ext_return(&mut self, target: u64) {
+        if self.rsb[self.rsb_top] == target {
+            self.rsb_top = self.rsb_top.wrapping_sub(1) & (RSB_SIZE - 1);
+        }
+    }
+
     pub fn observe_direct_jmp(&mut self, stage: u8, pc: u64, target: u64) {
         self.ghr.push_target(pc, target);
         self.total.direct_jmp_exec += 1;
@@ -589,5 +826,48 @@ mod tests {
         let toy5 = bp5.total.toy_cond_miss as f64 / 10_000.0;
         assert!(r5 < 0.05, "TAGE+Loop should nail periodic short loops, got {r5:.4}");
         assert!(toy5 > 0.90, "Toy should mispredict periodic short loops, got {toy5:.4}");
+    }
+
+    #[test]
+    fn haswell_cbp_matches_probe_archetypes() {
+        let n = 50_000usize;
+        // Simulate exact probe_cond_loop x86 addresses (je at 0x5a1ff len 2 -> 0x5a20a,
+        // jmp at 0x5a208 len 2 -> 0x5a211, jne at 0x5a21a len 2 -> 0x5a1f7)
+        let run_pat = |pat: &[u8]| -> f64 {
+            let mut bp = BranchPredictor::new();
+            for &tk in pat {
+                let taken = tk != 0;
+                bp.observe_cond(0, 0x5a1ff, taken, false);
+                if taken {
+                    bp.observe_taken_phr(0x5a200, 0x5a20a);
+                } else {
+                    bp.observe_direct_jmp(0, 0x5a208, 0x5a211);
+                    bp.observe_taken_phr(0x5a209, 0x5a211);
+                }
+                bp.observe_cond(0, 0x5a21a, true, true);
+                bp.observe_taken_phr(0x5a21b, 0x5a1f7);
+            }
+            bp.total.hsw_cond_miss as f64 / pat.len() as f64
+        };
+
+        let pat16_base = [1u8, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0];
+        let pat16: Vec<u8> = (0..n).map(|i| pat16_base[i % 16]).collect();
+        let r16 = run_pat(&pat16);
+        assert!(r16 < 0.05, "HaswellCbp should learn periodic16 via PHR, got {r16:.4}");
+
+        let mut s: u64 = 0x517c_c1b7_2722_0a95;
+        let mut next = || { s ^= s << 13; s ^= s >> 7; s ^= s << 17; s };
+        let prng50: Vec<u8> = (0..n).map(|_| (next() & 1) as u8).collect();
+        let r50 = run_pat(&prng50);
+        assert!((r50 - 0.5).abs() < 0.05, "HaswellCbp PRNG50 should be ~0.50, got {r50:.4}");
+
+        let mut s2: u64 = 0x517c_c1b7_2722_0a95;
+        let mut next2 = || { s2 ^= s2 << 13; s2 ^= s2 >> 7; s2 ^= s2 << 17; s2 };
+        let mut corr12 = vec![0u8; n];
+        for i in 0..n {
+            corr12[i] = if (i % 24) < 12 { (next2() & 1) as u8 } else { corr12[i - 12] };
+        }
+        let rc = run_pat(&corr12);
+        assert!(rc < 0.48, "HaswellCbp should run cleanly on correlated12, got {rc:.4}");
     }
 }

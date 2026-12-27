@@ -456,7 +456,7 @@ pub fn run_core_branch_probe(out_json: Option<&Path>, only: Option<&str>, iters_
     let fast_trace = only.is_some() && iters_override.is_some();
     let ghz = if fast_trace { 2.5012 } else { probe_ghz() };
     if fast_trace {
-        let msg = format!("\nDSTL_PIE_REF probe_cond_loop:{:#x}\n", probe_cond_loop as usize);
+        let msg = format!("\nDSTL_PIE_REF probe_cond_loop:{:#x}\n", probe_cond_loop as *const () as usize);
         let _ = std::io::Write::write_all(&mut std::io::stderr(), msg.as_bytes());
     }
     let buf_len: usize = 16384; // 16 KiB -> fits completely in 32 KiB L1d
@@ -1077,4 +1077,144 @@ pub fn run_purge_sweep_probe(out_json: &Path) {
     );
     std::fs::write(out_json, j).unwrap();
     eprintln!("[purge-sweep] wrote {}", out_json.display());
+}
+
+// ============================================================================
+// Peer 1: Independent Front-End Taken-Branch Bubble Probe (LSD vs DSB)
+// ============================================================================
+
+#[inline(never)]
+fn probe_fe_blocks<const NOPS: usize, const BLOCKS: usize>(iters: u64) -> u64 {
+    let mut n = iters;
+    #[cfg(target_arch = "x86_64")]
+    unsafe {
+        std::arch::asm!(
+            ".p2align 4",
+            "2:",
+            ".rept {blocks}",
+            ".rept {nops}",
+            "nop",
+            ".endr",
+            "jmp 7f",
+            "7:",
+            ".endr",
+            "dec {n}",
+            "jnz 2b",
+            blocks = const BLOCKS,
+            nops = const NOPS,
+            n = inout(reg) n,
+            options(nomem, nostack),
+        );
+    }
+    n
+}
+
+fn measure_fe_block<const NOPS: usize, const BLOCKS: usize>(ghz: f64, target_ns: f64) -> (f64, f64, f64, u64) {
+    let taken_per_iter = (BLOCKS + 1) as f64;
+    let uops_per_iter = (BLOCKS * (NOPS + 1) + 1) as f64; // dec+jnz macro-fuses to 1 uop
+    // Rough estimate ~1.2 cyc/taken + uops/4 to pick ~15ms reps
+    let est_cyc = taken_per_iter * 1.0 + uops_per_iter / 4.0;
+    let est_ns = est_cyc / ghz;
+    let iters = ((target_ns / est_ns) as u64).max(20_000);
+    // Warmup
+    black_box(probe_fe_blocks::<NOPS, BLOCKS>(iters / 4));
+    let mut samples = Vec::new();
+    for _ in 0..7 {
+        let t0 = Instant::now();
+        black_box(probe_fe_blocks::<NOPS, BLOCKS>(iters));
+        samples.push(t0.elapsed().as_nanos() as f64);
+    }
+    let med_ns = median(samples);
+    let cyc_per_iter = (med_ns / iters as f64) * ghz;
+    let cyc_per_taken = cyc_per_iter / taken_per_iter;
+    let uops_per_taken = uops_per_iter / taken_per_iter;
+    (uops_per_taken, cyc_per_taken, cyc_per_iter, iters)
+}
+
+pub fn run_fe_block_probe(out_json: &Path) {
+    let ghz = probe_ghz();
+    let target_ns = 15e6; // ~15 ms per rep
+    let mut json_rows = Vec::new();
+    let mut tsv_lines = vec!["regime\tnops\tblocks\tuops_per_iter\ttaken_per_iter\tuops_per_taken\tcyc_per_taken\tcyc_per_iter\titers".to_string()];
+    let mut regime_fits = Vec::new();
+
+    macro_rules! sweep_regime {
+        ($name:expr, $blocks:expr) => {{
+            let mut pts: Vec<(usize, f64, f64)> = Vec::new(); // (nops, uops_per_taken, cyc_per_taken)
+            for (nops, (upt, cpt, cpi, iters)) in [
+                (0usize, measure_fe_block::<0, $blocks>(ghz, target_ns)),
+                (1usize, measure_fe_block::<1, $blocks>(ghz, target_ns)),
+                (2usize, measure_fe_block::<2, $blocks>(ghz, target_ns)),
+                (3usize, measure_fe_block::<3, $blocks>(ghz, target_ns)),
+                (4usize, measure_fe_block::<4, $blocks>(ghz, target_ns)),
+                (6usize, measure_fe_block::<6, $blocks>(ghz, target_ns)),
+                (8usize, measure_fe_block::<8, $blocks>(ghz, target_ns)),
+                (12usize, measure_fe_block::<12, $blocks>(ghz, target_ns)),
+                (16usize, measure_fe_block::<16, $blocks>(ghz, target_ns)),
+            ] {
+                let upi = $blocks * (nops + 1) + 1;
+                let tpi = $blocks + 1;
+                eprintln!(
+                    "[fe-block {:3}] nops={nops:2} blocks={:2} uops/t={upt:5.2} cyc/t={cpt:6.3} ({iters} iters)",
+                    $name, $blocks
+                );
+                json_rows.push(format!(
+                    "{{\"regime\":\"{}\",\"nops\":{nops},\"blocks\":{},\"uops_per_iter\":{upi},\"taken_per_iter\":{tpi},\"uops_per_taken\":{upt:.4},\"cyc_per_taken\":{cpt:.4},\"cyc_per_iter\":{cpi:.4},\"iters\":{iters}}}",
+                    $name, $blocks
+                ));
+                tsv_lines.push(format!(
+                    "{}\t{nops}\t{}\t{upi}\t{tpi}\t{upt:.4}\t{cpt:.4}\t{cpi:.4}\t{iters}",
+                    $name, $blocks
+                ));
+                pts.push((nops, upt, cpt));
+            }
+            // Derive uop_width from high-N slope (N=16 minus N=8)
+            let p8 = pts.iter().find(|x| x.0 == 8).unwrap();
+            let p16 = pts.iter().find(|x| x.0 == 16).unwrap();
+            let raw_slope = (p16.2 - p8.2) / (p16.1 - p8.1).max(1e-9);
+            let raw_width = 1.0 / raw_slope.max(1e-9);
+            let uop_width = raw_width.clamp(2.0, 4.5);
+            // Derive taken-branch bubble from short/medium blocks N in {1, 2, 3, 4, 6}
+            let bubbles: Vec<f64> = pts
+                .iter()
+                .filter(|x| matches!(x.0, 1 | 2 | 3 | 4 | 6))
+                .map(|x| x.2 - x.1 / uop_width)
+                .collect();
+            let b_taken = median(bubbles).max(0.0);
+            // Fit residuals across all N
+            let errs: Vec<f64> = pts
+                .iter()
+                .map(|x| {
+                    let pred = x.1 / uop_width + b_taken;
+                    ((pred - x.2) / x.2 * 100.0).abs()
+                })
+                .collect();
+            let med_err = median(errs.clone());
+            let max_err = errs.iter().copied().fold(0.0f64, f64::max);
+            eprintln!(
+                "[fe-block {:3}] DERIVED: raw_width={raw_width:.3} uop_width={uop_width:.4} b_taken={b_taken:.4} cyc/taken (fit med={med_err:.2}% max={max_err:.2}%)",
+                $name
+            );
+            regime_fits.push(format!(
+                "\"{}\":{{\"blocks\":{},\"raw_uop_width\":{raw_width:.4},\"uop_width\":{uop_width:.4},\"b_taken_cyc\":{b_taken:.4},\"fit_median_abs_err_pct\":{med_err:.2},\"fit_max_abs_err_pct\":{max_err:.2}}}",
+                $name, $blocks
+            ));
+        }};
+    }
+
+    sweep_regime!("lsd", 4);
+    sweep_regime!("dsb", 64);
+
+    if let Some(p) = out_json.parent() {
+        std::fs::create_dir_all(p).unwrap();
+    }
+    let j = format!(
+        "{{\n  \"eff_ghz\": {ghz:.4},\n  \"regimes\": {{{}}},\n  \"points\": [\n    {}\n  ]\n}}\n",
+        regime_fits.join(", "),
+        json_rows.join(",\n    "),
+    );
+    std::fs::write(out_json, j).unwrap();
+    let tsv_path = out_json.with_extension("tsv");
+    std::fs::write(&tsv_path, tsv_lines.join("\n") + "\n").unwrap();
+    eprintln!("[fe-block] wrote {} and {}", out_json.display(), tsv_path.display());
 }

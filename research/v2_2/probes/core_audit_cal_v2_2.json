@@ -1,0 +1,753 @@
+{
+  "ladder_c0_claims_infer": {
+    "binary": "/tmp/genson-cfar-target-wt/release/examples/distill_driver",
+    "binary_sha": "0608b902bffd3d96",
+    "cg_file": "/tmp/genson-cfar-v2-2-logs/ladders/cg.ladder_c0_claims_infer.200.out",
+    "total_ir": 383761882,
+    "bin_ir_frac": 0.9437,
+    "audited_ir": 305082340,
+    "f_audit_total": 0.795,
+    "f_audit_binary": 0.8424,
+    "ext_simd_frac": 0.0512,
+    "eff_width_cap": 3.378,
+    "ipc_audited": 2.2105,
+    "ipc_composite": 2.2506,
+    "n_funcs_audited": 35,
+    "top_funcs": [
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value",
+        "ir": 73740098,
+        "ir_pct": 19.22,
+        "raw_mca_ipc": 3.9792,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::string",
+        "ir": 58055487,
+        "ir_pct": 15.13,
+        "raw_mca_ipc": 3.7775,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<hashbrown::map::HashMap<alloc::boxed::Box<str>, u32, rustc_hash::FxBuildHasher>>::get::<str>",
+        "ir": 29539272,
+        "ir_pct": 7.7,
+        "raw_mca_ipc": 1.5933,
+        "eff_mca_ipc": 1.5933,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::dag::Dag>::term",
+        "ir": 16134476,
+        "ir_pct": 4.2,
+        "raw_mca_ipc": 1.5258,
+        "eff_mca_ipc": 1.5258,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::row_object",
+        "ir": 14535199,
+        "ir_pct": 3.79,
+        "raw_mca_ipc": 1.9951,
+        "eff_mca_ipc": 1.9951,
+        "n_blocks": 7,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::dag::Dag>::get",
+        "ir": 8734101,
+        "ir_pct": 2.28,
+        "raw_mca_ipc": 2.9883,
+        "eff_mca_ipc": 2.9883,
+        "n_blocks": 3,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::row",
+        "ir": 8372071,
+        "ir_pct": 2.18,
+        "raw_mca_ipc": 3.1806,
+        "eff_mca_ipc": 3.1806,
+        "n_blocks": 10,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::key_id",
+        "ir": 7905289,
+        "ir_pct": 2.06,
+        "raw_mca_ipc": 1.0593,
+        "eff_mca_ipc": 1.0593,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "mi_heap_malloc_zero_aligned_at",
+        "ir": 7851775,
+        "ir_pct": 2.05,
+        "raw_mca_ipc": 1.8173,
+        "eff_mca_ipc": 1.8173,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::schema::map_inference::on_dag::OnDag>::check_unifiable_schemas",
+        "ir": 7062250,
+        "ir_pct": 1.84,
+        "raw_mca_ipc": 1.6889,
+        "eff_mca_ipc": 1.6889,
+        "n_blocks": 29,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "mi_free",
+        "ir": 6638048,
+        "ir_pct": 1.73,
+        "raw_mca_ipc": 1.6302,
+        "eff_mca_ipc": 1.6302,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::dag::Dag>::intern_scratch",
+        "ir": 6014638,
+        "ir_pct": 1.57,
+        "raw_mca_ipc": 1.8863,
+        "eff_mca_ipc": 1.8863,
+        "n_blocks": 6,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<alloc::raw_vec::RawVecInner>::finish_grow",
+        "ir": 3838969,
+        "ir_pct": 1.0,
+        "raw_mca_ipc": 1.2851,
+        "eff_mca_ipc": 1.2851,
+        "n_blocks": 32,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::schema::map_inference::on_dag::OnDag>::nullable_type",
+        "ir": 3772892,
+        "ir_pct": 0.98,
+        "raw_mca_ipc": 1.3277,
+        "eff_mca_ipc": 1.3277,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "_mi_page_malloc",
+        "ir": 3617801,
+        "ir_pct": 0.94,
+        "raw_mca_ipc": 1.4382,
+        "eff_mca_ipc": 1.4382,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (registers)"
+      },
+      {
+        "func": "<hashbrown::map::HashMap<u64, (), rustc_hash::FxBuildHasher>>::insert",
+        "ir": 3318843,
+        "ir_pct": 0.86,
+        "raw_mca_ipc": 3.6723,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 1,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::hash",
+        "ir": 3222322,
+        "ir_pct": 0.84,
+        "raw_mca_ipc": 1.3953,
+        "eff_mca_ipc": 1.3953,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "xxhash_rust::xxh64::xxh64",
+        "ir": 2986018,
+        "ir_pct": 0.78,
+        "raw_mca_ipc": 1.8206,
+        "eff_mca_ipc": 1.8206,
+        "n_blocks": 4,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::schema::map_inference::on_dag::OnDag>::unify_record_schemas::{closure#0}",
+        "ir": 2948707,
+        "ir_pct": 0.77,
+        "raw_mca_ipc": 3.3223,
+        "eff_mca_ipc": 3.3223,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<indexmap::map::IndexMap<alloc::string::String, genson_core::genson_rs::node::SchemaNode, rustc_hash::FxBuildHasher>>::get_index_of::<str>",
+        "ir": 2882378,
+        "ir_pct": 0.75,
+        "raw_mca_ipc": 1.7728,
+        "eff_mca_ipc": 1.7728,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      }
+    ]
+  },
+  "ladder_c0_claims_pipe": {
+    "binary": "/tmp/genson-cfar-target-wt/release/examples/distill_driver",
+    "binary_sha": "0608b902bffd3d96",
+    "cg_file": "/tmp/genson-cfar-v2-2-logs/ladders/cg.ladder_c0_claims_pipe.60.out",
+    "total_ir": 132627764,
+    "bin_ir_frac": 0.8901,
+    "audited_ir": 101277065,
+    "f_audit_total": 0.7636,
+    "f_audit_binary": 0.8579,
+    "ext_simd_frac": 0.1049,
+    "eff_width_cap": 3.378,
+    "ipc_audited": 2.3732,
+    "ipc_composite": 2.4501,
+    "n_funcs_audited": 9,
+    "top_funcs": [
+      {
+        "func": "<genson_core::normalise::typed::Decoder>::put",
+        "ir": 33647955,
+        "ir_pct": 25.37,
+        "raw_mca_ipc": 2.4933,
+        "eff_mca_ipc": 2.4933,
+        "n_blocks": 2,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::string",
+        "ir": 17625222,
+        "ir_pct": 13.29,
+        "raw_mca_ipc": 3.7775,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::value",
+        "ir": 15864490,
+        "ir_pct": 11.96,
+        "raw_mca_ipc": 3.9815,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 5,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::normalise::typed::Decoder>::field_input",
+        "ir": 8529154,
+        "ir_pct": 6.43,
+        "raw_mca_ipc": 1.3259,
+        "eff_mca_ipc": 1.3259,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::normalise::typed::Decoder>::slots_of",
+        "ir": 8401885,
+        "ir_pct": 6.33,
+        "raw_mca_ipc": 1.5128,
+        "eff_mca_ipc": 1.5128,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "ZSTD_decompressSequences_bmi2.constprop.0",
+        "ir": 5685560,
+        "ir_pct": 4.29,
+        "raw_mca_ipc": 2.8463,
+        "eff_mca_ipc": 2.8463,
+        "n_blocks": 4,
+        "bottleneck": "ports: HWPort4 (2.0 cycles/iter)"
+      },
+      {
+        "func": "<genson_core::normalise::typed::Decoder>::number",
+        "ir": 4892528,
+        "ir_pct": 3.69,
+        "raw_mca_ipc": 3.3634,
+        "eff_mca_ipc": 3.3634,
+        "n_blocks": 9,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<arrow_array::builder::generic_bytes_builder::GenericByteBuilder<arrow_array::types::GenericStringType<i32>>>::append_value::<&str>",
+        "ir": 3640902,
+        "ir_pct": 2.75,
+        "raw_mca_ipc": 1.2375,
+        "eff_mca_ipc": 1.2375,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<memchr::arch::x86_64::avx2::packedpair::Finder>::find_impl",
+        "ir": 2989369,
+        "ir_pct": 2.25,
+        "raw_mca_ipc": 3.4043,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 4,
+        "bottleneck": "front end / dispatch width"
+      }
+    ]
+  },
+  "ladder_c0_labels_infer": {
+    "binary": "/tmp/genson-cfar-target-wt/release/examples/distill_driver",
+    "binary_sha": "0608b902bffd3d96",
+    "cg_file": "/tmp/genson-cfar-v2-2-logs/ladders/cg.ladder_c0_labels_infer.500.out",
+    "total_ir": 45893480,
+    "bin_ir_frac": 0.8674,
+    "audited_ir": 34175286,
+    "f_audit_total": 0.7447,
+    "f_audit_binary": 0.8585,
+    "ext_simd_frac": 0.1277,
+    "eff_width_cap": 3.378,
+    "ipc_audited": 2.008,
+    "ipc_composite": 2.1182,
+    "n_funcs_audited": 20,
+    "top_funcs": [
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value",
+        "ir": 5933580,
+        "ir_pct": 12.93,
+        "raw_mca_ipc": 3.9792,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::string",
+        "ir": 5563410,
+        "ir_pct": 12.12,
+        "raw_mca_ipc": 3.7775,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "xxhash_rust::xxh64::xxh64",
+        "ir": 2804299,
+        "ir_pct": 6.11,
+        "raw_mca_ipc": 1.8206,
+        "eff_mca_ipc": 1.8206,
+        "n_blocks": 4,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<indexmap::map::IndexMap<alloc::string::String, genson_core::genson_rs::node::SchemaNode, rustc_hash::FxBuildHasher>>::get_index_of::<str>",
+        "ir": 2796336,
+        "ir_pct": 6.09,
+        "raw_mca_ipc": 1.7728,
+        "eff_mca_ipc": 1.7728,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<hashbrown::map::HashMap<alloc::boxed::Box<str>, u32, rustc_hash::FxBuildHasher>>::get::<str>",
+        "ir": 2387035,
+        "ir_pct": 5.2,
+        "raw_mca_ipc": 1.5933,
+        "eff_mca_ipc": 1.5933,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::hash",
+        "ir": 2359435,
+        "ir_pct": 5.14,
+        "raw_mca_ipc": 1.3953,
+        "eff_mca_ipc": 1.3953,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::genson_rs::node::SchemaNode>::absorb_interned_strategy_deferred",
+        "ir": 1344117,
+        "ir_pct": 2.93,
+        "raw_mca_ipc": 2.0775,
+        "eff_mca_ipc": 2.0775,
+        "n_blocks": 7,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "core::slice::sort::shared::smallsort::bidirectional_merge::<&str, <&str as core::cmp::PartialOrd>::lt>",
+        "ir": 1302215,
+        "ir_pct": 2.84,
+        "raw_mca_ipc": 1.5593,
+        "eff_mca_ipc": 1.5593,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<rustc_hash::FxBuildHasher as core::hash::BuildHasher>::hash_one::<&genson_core::genson_rs::interned::Obj>",
+        "ir": 1217691,
+        "ir_pct": 2.65,
+        "raw_mca_ipc": 0.9993,
+        "eff_mca_ipc": 0.9993,
+        "n_blocks": 3,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<hashbrown::map::HashMap<u64, (), rustc_hash::FxBuildHasher>>::insert",
+        "ir": 1135325,
+        "ir_pct": 2.47,
+        "raw_mca_ipc": 3.6723,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 1,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "core::slice::sort::shared::smallsort::small_sort_general_with_scratch::<&str, <&str as core::cmp::PartialOrd>::lt>",
+        "ir": 1051398,
+        "ir_pct": 2.29,
+        "raw_mca_ipc": 1.429,
+        "eff_mca_ipc": 1.429,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value",
+        "ir": 1050153,
+        "ir_pct": 2.29,
+        "raw_mca_ipc": 3.9792,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::row",
+        "ir": 833288,
+        "ir_pct": 1.82,
+        "raw_mca_ipc": 3.1806,
+        "eff_mca_ipc": 3.1806,
+        "n_blocks": 10,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "core::slice::sort::unstable::quicksort::quicksort::<&str, <&str as core::cmp::PartialOrd>::lt>",
+        "ir": 783913,
+        "ir_pct": 1.71,
+        "raw_mca_ipc": 1.4241,
+        "eff_mca_ipc": 1.4241,
+        "n_blocks": 4,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::key_id",
+        "ir": 722033,
+        "ir_pct": 1.57,
+        "raw_mca_ipc": 1.0593,
+        "eff_mca_ipc": 1.0593,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "mi_free",
+        "ir": 697516,
+        "ir_pct": 1.52,
+        "raw_mca_ipc": 1.6302,
+        "eff_mca_ipc": 1.6302,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::row_object",
+        "ir": 625693,
+        "ir_pct": 1.36,
+        "raw_mca_ipc": 1.9951,
+        "eff_mca_ipc": 1.9951,
+        "n_blocks": 7,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::genson_rs::node::SchemaNode>::absorb_deferred",
+        "ir": 620286,
+        "ir_pct": 1.35,
+        "raw_mca_ipc": 1.769,
+        "eff_mca_ipc": 1.769,
+        "n_blocks": 19,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "core::slice::sort::shared::smallsort::sort4_stable::<&str, <&str as core::cmp::PartialOrd>::lt>",
+        "ir": 487424,
+        "ir_pct": 1.06,
+        "raw_mca_ipc": 1.2608,
+        "eff_mca_ipc": 1.2608,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "mi_heap_malloc_zero_aligned_at",
+        "ir": 460139,
+        "ir_pct": 1.0,
+        "raw_mca_ipc": 1.8173,
+        "eff_mca_ipc": 1.8173,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      }
+    ]
+  },
+  "ladder_c0_sitelinks_infer": {
+    "binary": "/tmp/genson-cfar-target-wt/release/examples/distill_driver",
+    "binary_sha": "0608b902bffd3d96",
+    "cg_file": "/tmp/genson-cfar-v2-2-logs/ladders/cg.ladder_c0_sitelinks_infer.500.out",
+    "total_ir": 751704098,
+    "bin_ir_frac": 0.9249,
+    "audited_ir": 559788621,
+    "f_audit_total": 0.7447,
+    "f_audit_binary": 0.8051,
+    "ext_simd_frac": 0.0689,
+    "eff_width_cap": 3.378,
+    "ipc_audited": 1.941,
+    "ipc_composite": 2.0,
+    "n_funcs_audited": 35,
+    "top_funcs": [
+      {
+        "func": "<core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write",
+        "ir": 66270773,
+        "ir_pct": 8.82,
+        "raw_mca_ipc": 3.9841,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 10,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&alloc::string::String>",
+        "ir": 48908341,
+        "ir_pct": 6.51,
+        "raw_mca_ipc": 1.8208,
+        "eff_mca_ipc": 1.8208,
+        "n_blocks": 7,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<indexmap::map::IndexMap<alloc::string::String, serde_json::value::Value>>::get_index_of::<str>",
+        "ir": 45116442,
+        "ir_pct": 6.0,
+        "raw_mca_ipc": 2.1175,
+        "eff_mca_ipc": 2.1175,
+        "n_blocks": 3,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "mi_free",
+        "ir": 39562706,
+        "ir_pct": 5.26,
+        "raw_mca_ipc": 1.6302,
+        "eff_mca_ipc": 1.6302,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "mi_heap_malloc_zero_aligned_at",
+        "ir": 34137081,
+        "ir_pct": 4.54,
+        "raw_mca_ipc": 1.8173,
+        "eff_mca_ipc": 1.8173,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&str>",
+        "ir": 18818842,
+        "ir_pct": 2.5,
+        "raw_mca_ipc": 1.7353,
+        "eff_mca_ipc": 1.7353,
+        "n_blocks": 3,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<indexmap::map::IndexMap<alloc::string::String, serde_json::value::Value>>::insert_full",
+        "ir": 18556351,
+        "ir_pct": 2.47,
+        "raw_mca_ipc": 2.2553,
+        "eff_mca_ipc": 2.2553,
+        "n_blocks": 3,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<serde_json::map::Entry>::or_insert",
+        "ir": 18273226,
+        "ir_pct": 2.43,
+        "raw_mca_ipc": 3.9604,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (registers)"
+      },
+      {
+        "func": "_mi_page_malloc",
+        "ir": 16052575,
+        "ir_pct": 2.14,
+        "raw_mca_ipc": 1.4382,
+        "eff_mca_ipc": 1.4382,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (registers)"
+      },
+      {
+        "func": "<alloc::raw_vec::RawVecInner>::finish_grow",
+        "ir": 15988451,
+        "ir_pct": 2.13,
+        "raw_mca_ipc": 1.2851,
+        "eff_mca_ipc": 1.2851,
+        "n_blocks": 32,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "core::ptr::drop_glue::<serde_json::value::Value>",
+        "ir": 15499772,
+        "ir_pct": 2.06,
+        "raw_mca_ipc": 1.2035,
+        "eff_mca_ipc": 1.2035,
+        "n_blocks": 7,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value",
+        "ir": 13941230,
+        "ir_pct": 1.85,
+        "raw_mca_ipc": 3.9792,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::genson_rs::strategy::object::ObjectStrategy>::properties_to_schema",
+        "ir": 13371264,
+        "ir_pct": 1.78,
+        "raw_mca_ipc": 1.6905,
+        "eff_mca_ipc": 1.6905,
+        "n_blocks": 6,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<str as serde_json::value::index::Index>::index_or_insert",
+        "ir": 12240716,
+        "ir_pct": 1.63,
+        "raw_mca_ipc": 2.2783,
+        "eff_mca_ipc": 2.2783,
+        "n_blocks": 1,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::genson_rs::node::SchemaNode>::to_schema",
+        "ir": 12097800,
+        "ir_pct": 1.61,
+        "raw_mca_ipc": 1.4818,
+        "eff_mca_ipc": 1.4818,
+        "n_blocks": 6,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::string",
+        "ir": 11949906,
+        "ir_pct": 1.59,
+        "raw_mca_ipc": 3.7775,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<indexmap::map::IndexMap<alloc::string::String, serde_json::value::Value>>::get_index_of::<alloc::string::String>",
+        "ir": 11460211,
+        "ir_pct": 1.52,
+        "raw_mca_ipc": 2.1531,
+        "eff_mca_ipc": 2.1531,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "core::ptr::drop_glue::<serde_json::value::Value>",
+        "ir": 11371402,
+        "ir_pct": 1.51,
+        "raw_mca_ipc": 1.2035,
+        "eff_mca_ipc": 1.2035,
+        "n_blocks": 7,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<serde_json::value::Value as core::cmp::PartialEq>::eq",
+        "ir": 10997022,
+        "ir_pct": 1.46,
+        "raw_mca_ipc": 1.3536,
+        "eff_mca_ipc": 1.3536,
+        "n_blocks": 2,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "func": "<indexmap::map::IndexMap<alloc::string::String, serde_json::value::Value> as core::clone::Clone>::clone",
+        "ir": 10533095,
+        "ir_pct": 1.4,
+        "raw_mca_ipc": 1.8619,
+        "eff_mca_ipc": 1.8619,
+        "n_blocks": 3,
+        "bottleneck": "dependency chain (registers)"
+      }
+    ]
+  },
+  "ladder_syn_narrow_infer": {
+    "binary": "/tmp/genson-cfar-target-wt/release/examples/distill_driver",
+    "binary_sha": "0608b902bffd3d96",
+    "cg_file": "/tmp/genson-cfar-v2-2-logs/ladders/cg.ladder_syn_narrow_infer.5000.out",
+    "total_ir": 22742044,
+    "bin_ir_frac": 0.9473,
+    "audited_ir": 18524678,
+    "f_audit_total": 0.8146,
+    "f_audit_binary": 0.8599,
+    "ext_simd_frac": 0.0412,
+    "eff_width_cap": 3.378,
+    "ipc_audited": 3.164,
+    "ipc_composite": 3.1724,
+    "n_funcs_audited": 5,
+    "top_funcs": [
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::string",
+        "ir": 5287144,
+        "ir_pct": 23.25,
+        "raw_mca_ipc": 3.7775,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value",
+        "ir": 5259992,
+        "ir_pct": 23.13,
+        "raw_mca_ipc": 3.9792,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value",
+        "ir": 4964343,
+        "ir_pct": 21.83,
+        "raw_mca_ipc": 3.9792,
+        "eff_mca_ipc": 3.378,
+        "n_blocks": 3,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::row_object",
+        "ir": 1689271,
+        "ir_pct": 7.43,
+        "raw_mca_ipc": 1.9951,
+        "eff_mca_ipc": 1.9951,
+        "n_blocks": 7,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "func": "<genson_core::genson_rs::interned::RowStates>::row",
+        "ir": 1323928,
+        "ir_pct": 5.82,
+        "raw_mca_ipc": 3.1806,
+        "eff_mca_ipc": 3.1806,
+        "n_blocks": 10,
+        "bottleneck": "front end / dispatch width"
+      }
+    ]
+  }
+}

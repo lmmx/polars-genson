@@ -206,7 +206,7 @@ def main() -> None:
             base_a = [lad["cmd"], str(sl_p), lad["col"], lad["mode"]]
             if lad["cmd"] == "pipe":
                 base_a.append(lad["avsc"])
-            base_a += ["--limit", str(rn), "--runs", "5"]
+            base_a += ["--limit", str(rn), "--runs", "9"]
             r1 = run_json([str(BIN_DRV), *base_a], env1)
             r2 = run_json([str(BIN_DRV), *base_a], env2)
             r4 = run_json([str(BIN_DRV), *base_a], env4)

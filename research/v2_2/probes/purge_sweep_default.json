@@ -1,17 +1,17 @@
 {
   "purge_mode": "default",
   "cases": [
-    {"purge_mode":"default","size_class":"256B","alloc_bytes":256,"churn_mb":64.0,"threads":1,"wall_ms":19.211,"sys_ms":0.548,"minflt":0.0,"wall_us_per_mb":300.17},
-    {"purge_mode":"default","size_class":"256B","alloc_bytes":256,"churn_mb":64.0,"threads":2,"wall_ms":8.419,"sys_ms":0.000,"minflt":0.0,"wall_us_per_mb":131.54},
-    {"purge_mode":"default","size_class":"256B","alloc_bytes":256,"churn_mb":64.0,"threads":4,"wall_ms":6.466,"sys_ms":1.537,"minflt":1.0,"wall_us_per_mb":101.03},
-    {"purge_mode":"default","size_class":"16KB","alloc_bytes":16384,"churn_mb":128.0,"threads":1,"wall_ms":2.782,"sys_ms":0.621,"minflt":0.0,"wall_us_per_mb":21.73},
-    {"purge_mode":"default","size_class":"16KB","alloc_bytes":16384,"churn_mb":128.0,"threads":2,"wall_ms":1.442,"sys_ms":0.000,"minflt":0.0,"wall_us_per_mb":11.26},
-    {"purge_mode":"default","size_class":"16KB","alloc_bytes":16384,"churn_mb":128.0,"threads":4,"wall_ms":0.979,"sys_ms":0.000,"minflt":0.0,"wall_us_per_mb":7.65},
-    {"purge_mode":"default","size_class":"256KB","alloc_bytes":262144,"churn_mb":256.0,"threads":1,"wall_ms":1.858,"sys_ms":0.000,"minflt":0.0,"wall_us_per_mb":7.26},
-    {"purge_mode":"default","size_class":"256KB","alloc_bytes":262144,"churn_mb":256.0,"threads":2,"wall_ms":1.187,"sys_ms":1.079,"minflt":0.0,"wall_us_per_mb":4.64},
-    {"purge_mode":"default","size_class":"256KB","alloc_bytes":262144,"churn_mb":256.0,"threads":4,"wall_ms":0.787,"sys_ms":1.029,"minflt":0.0,"wall_us_per_mb":3.08},
-    {"purge_mode":"default","size_class":"2MB","alloc_bytes":2097152,"churn_mb":256.0,"threads":1,"wall_ms":1.566,"sys_ms":0.000,"minflt":0.0,"wall_us_per_mb":6.12},
-    {"purge_mode":"default","size_class":"2MB","alloc_bytes":2097152,"churn_mb":256.0,"threads":2,"wall_ms":1.078,"sys_ms":1.021,"minflt":0.0,"wall_us_per_mb":4.21},
-    {"purge_mode":"default","size_class":"2MB","alloc_bytes":2097152,"churn_mb":256.0,"threads":4,"wall_ms":0.873,"sys_ms":0.000,"minflt":0.0,"wall_us_per_mb":3.41}
+    {"purge_mode":"default","size_class":"256B_local","alloc_bytes":256,"cross_thread":false,"churn_mb":64.0,"threads":1,"wall_ms":18.605,"sys_ms":0.464,"minflt":882.0,"wall_us_per_mb":290.70},
+    {"purge_mode":"default","size_class":"256B_local","alloc_bytes":256,"cross_thread":false,"churn_mb":64.0,"threads":2,"wall_ms":22.993,"sys_ms":14.761,"minflt":2684.0,"wall_us_per_mb":359.26},
+    {"purge_mode":"default","size_class":"256B_local","alloc_bytes":256,"cross_thread":false,"churn_mb":64.0,"threads":4,"wall_ms":9.741,"sys_ms":7.493,"minflt":1701.0,"wall_us_per_mb":152.21},
+    {"purge_mode":"default","size_class":"16KB_local","alloc_bytes":16384,"cross_thread":false,"churn_mb":128.0,"threads":1,"wall_ms":2.257,"sys_ms":0.000,"minflt":0.0,"wall_us_per_mb":17.63},
+    {"purge_mode":"default","size_class":"16KB_local","alloc_bytes":16384,"cross_thread":false,"churn_mb":128.0,"threads":2,"wall_ms":1.626,"sys_ms":0.696,"minflt":0.0,"wall_us_per_mb":12.70},
+    {"purge_mode":"default","size_class":"16KB_local","alloc_bytes":16384,"cross_thread":false,"churn_mb":128.0,"threads":4,"wall_ms":1.506,"sys_ms":0.000,"minflt":29.0,"wall_us_per_mb":11.77},
+    {"purge_mode":"default","size_class":"64KB_xthread","alloc_bytes":65536,"cross_thread":true,"churn_mb":256.0,"threads":1,"wall_ms":63.064,"sys_ms":51.953,"minflt":1533.0,"wall_us_per_mb":246.34},
+    {"purge_mode":"default","size_class":"64KB_xthread","alloc_bytes":65536,"cross_thread":true,"churn_mb":256.0,"threads":2,"wall_ms":42.445,"sys_ms":58.115,"minflt":1340.0,"wall_us_per_mb":165.80},
+    {"purge_mode":"default","size_class":"64KB_xthread","alloc_bytes":65536,"cross_thread":true,"churn_mb":256.0,"threads":4,"wall_ms":31.032,"sys_ms":84.919,"minflt":742.0,"wall_us_per_mb":121.22},
+    {"purge_mode":"default","size_class":"1MB_xthread","alloc_bytes":1048576,"cross_thread":true,"churn_mb":256.0,"threads":1,"wall_ms":74.734,"sys_ms":66.872,"minflt":4175.0,"wall_us_per_mb":291.93},
+    {"purge_mode":"default","size_class":"1MB_xthread","alloc_bytes":1048576,"cross_thread":true,"churn_mb":256.0,"threads":2,"wall_ms":61.170,"sys_ms":103.616,"minflt":3329.0,"wall_us_per_mb":238.95},
+    {"purge_mode":"default","size_class":"1MB_xthread","alloc_bytes":1048576,"cross_thread":true,"churn_mb":256.0,"threads":4,"wall_ms":24.377,"sys_ms":55.019,"minflt":1978.0,"wall_us_per_mb":95.22}
   ]
 }

@@ -49,6 +49,10 @@ fn main() {
             let out_json = args.get(2).map_or("research/v2_2/probes/purge_sweep.json", String::as_str);
             probe_v2_2::run_purge_sweep_probe(Path::new(out_json));
         }
+        Some("fe-block-probe") => {
+            let out_json = args.get(2).map_or("research/v2_2/probes/fe_block_probe.json", String::as_str);
+            probe_v2_2::run_fe_block_probe(Path::new(out_json));
+        }
         Some("purge-probe") => {
             // Standalone mimalloc alloc+touch+drop timing (run with MIMALLOC_PURGE_DELAY=0 vs -1)
             let mb: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(64);

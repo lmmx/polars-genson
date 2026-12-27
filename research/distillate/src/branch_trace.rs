@@ -19,6 +19,12 @@ pub const SITE_DIR_CALL: u8 = 4;
 pub const SITE_IND_CALL: u8 = 5;
 pub const SITE_RET: u8 = 6;
 pub const SITE_DIR_JMP: u8 = 7;
+pub const SITE_FUSE_CMP_TEST: u8 = 8;
+pub const SITE_FUSE_ALU: u8 = 9;
+pub const SITE_FUSE_INC_DEC: u8 = 10;
+// Conditional branches that do NOT fuse with inc/dec (carry/overflow/parity dependent)
+pub const SITE_COND_FWD_NO_INCDEC: u8 = 11;
+pub const SITE_COND_BACK_NO_INCDEC: u8 = 12;
 
 pub struct StaticBranchMap {
     pub text_vma_start: u64,
@@ -26,10 +32,30 @@ pub struct StaticBranchMap {
     pub sites: Vec<u8>,
     pub symbols: HashMap<String, u64>,
     pub func_ranges: HashMap<String, (u64, u64)>,
+    #[allow(dead_code)]
     pub n_cond: usize,
+    #[allow(dead_code)]
     pub n_ind: usize,
+    #[allow(dead_code)]
     pub n_call: usize,
+    #[allow(dead_code)]
     pub n_ret: usize,
+}
+
+fn strip_att_size_suffix(mn: &str) -> &str {
+    // Strip x86 AT&T size suffixes for ALU ops only (cmpq -> cmp, testb -> test, decq -> dec, etc.)
+    for base in ["cmp", "test", "add", "sub", "and", "inc", "dec"] {
+        if mn == base {
+            return base;
+        }
+        if mn.len() == base.len() + 1 && mn.starts_with(base) {
+            let last = mn.as_bytes()[mn.len() - 1];
+            if matches!(last, b'b' | b'w' | b'l' | b'q') {
+                return base;
+            }
+        }
+    }
+    mn
 }
 
 fn classify_insn(vma: u64, insn_str: &str) -> u8 {
@@ -46,15 +72,23 @@ fn classify_insn(vma: u64, insn_str: &str) -> u8 {
     }
     let op = parts.next().unwrap_or("");
     match mn {
-        "jo" | "jno" | "jb" | "jnae" | "jc" | "jnb" | "jae" | "jnc" | "jz" | "je" | "jnz"
-        | "jne" | "jbe" | "jna" | "jnbe" | "ja" | "js" | "jns" | "jp" | "jpe" | "jnp" | "jpo"
-        | "jl" | "jnge" | "jnl" | "jge" | "jle" | "jng" | "jnle" | "jg" | "jcxz" | "jecxz"
-        | "jrcxz" | "loop" | "loope" | "loopz" | "loopne" | "loopnz" => {
+        "jz" | "je" | "jnz" | "jne" | "jl" | "jnge" | "jnl" | "jge" | "jle" | "jng" | "jnle"
+        | "jg" | "js" | "jns" => {
             let target = u64::from_str_radix(op.trim_start_matches("0x"), 16).unwrap_or(vma);
             if target < vma {
                 SITE_COND_BACK
             } else {
                 SITE_COND_FWD
+            }
+        }
+        "jo" | "jno" | "jb" | "jnae" | "jc" | "jnb" | "jae" | "jnc" | "jbe" | "jna" | "jnbe"
+        | "ja" | "jp" | "jpe" | "jnp" | "jpo" | "jcxz" | "jecxz" | "jrcxz" | "loop" | "loope"
+        | "loopz" | "loopne" | "loopnz" => {
+            let target = u64::from_str_radix(op.trim_start_matches("0x"), 16).unwrap_or(vma);
+            if target < vma {
+                SITE_COND_BACK_NO_INCDEC
+            } else {
+                SITE_COND_FWD_NO_INCDEC
             }
         }
         "jmp" | "jmpq" => {
@@ -72,7 +106,12 @@ fn classify_insn(vma: u64, insn_str: &str) -> u8 {
             }
         }
         "ret" | "retq" => SITE_RET,
-        _ => SITE_NONE,
+        other => match strip_att_size_suffix(other) {
+            "cmp" | "test" => SITE_FUSE_CMP_TEST,
+            "add" | "sub" | "and" => SITE_FUSE_ALU,
+            "inc" | "dec" => SITE_FUSE_INC_DEC,
+            _ => SITE_NONE,
+        },
     }
 }
 
@@ -146,7 +185,7 @@ impl StaticBranchMap {
             if site != SITE_NONE {
                 parsed.push((vma, site));
                 match site {
-                    SITE_COND_FWD | SITE_COND_BACK => n_cond += 1,
+                    SITE_COND_FWD | SITE_COND_BACK | SITE_COND_FWD_NO_INCDEC | SITE_COND_BACK_NO_INCDEC => n_cond += 1,
                     SITE_IND_JMP | SITE_IND_CALL => n_ind += 1,
                     SITE_DIR_CALL => n_call += 1,
                     SITE_RET => n_ret += 1,
@@ -193,7 +232,7 @@ impl StaticBranchMap {
     }
 }
 
-/// Streaming branch tracker driven by Lackey `I  <pc>,<len>` lines.
+/// Streaming branch & macro-fusion tracker driven by Lackey `I  <pc>,<len>` lines.
 pub struct StreamingBranchSim<'a> {
     map: &'a StaticBranchMap,
     pub pie_slide: u64,
@@ -201,6 +240,8 @@ pub struct StreamingBranchSim<'a> {
     pub bp: BranchPredictor,
     pub ext_taken: u64,
     pub ext_taken_by_stage: HashMap<u8, u64>,
+    pub fused_pairs: u64,
+    pub fused_by_stage: HashMap<u8, u64>,
     pub insns_in_text: u64,
     pub insns_ext: u64,
     prev_pc: u64,
@@ -219,6 +260,8 @@ impl<'a> StreamingBranchSim<'a> {
             bp: BranchPredictor::new(),
             ext_taken: 0,
             ext_taken_by_stage: HashMap::new(),
+            fused_pairs: 0,
+            fused_by_stage: HashMap::new(),
             insns_in_text: 0,
             insns_ext: 0,
             prev_pc: 0,
@@ -244,46 +287,86 @@ impl<'a> StreamingBranchSim<'a> {
     }
 
     #[inline]
+    fn can_macro_fuse(prev_site: u8, cur_site: u8) -> bool {
+        match prev_site {
+            SITE_FUSE_CMP_TEST | SITE_FUSE_ALU => matches!(
+                cur_site,
+                SITE_COND_FWD | SITE_COND_BACK | SITE_COND_FWD_NO_INCDEC | SITE_COND_BACK_NO_INCDEC
+            ),
+            SITE_FUSE_INC_DEC => matches!(cur_site, SITE_COND_FWD | SITE_COND_BACK),
+            _ => false,
+        }
+    }
+
+    #[inline]
     pub fn observe_insn(&mut self, stage: u8, pc: u64, len: u64) {
         if !self.slide_ready {
             return;
         }
+        let site = self.map.lookup(pc, self.pie_slide);
         if self.has_prev {
             let fallthrough = self.prev_pc.wrapping_add(self.prev_len);
+            let b_last = fallthrough.wrapping_sub(1);
             match self.prev_site {
                 Some(SITE_NONE) => {}
-                Some(SITE_COND_FWD) => {
-                    self.bp.observe_cond(self.prev_stage, self.prev_pc, pc != fallthrough, false);
+                Some(SITE_FUSE_CMP_TEST | SITE_FUSE_ALU | SITE_FUSE_INC_DEC) => {
+                    if pc == fallthrough {
+                        if let (Some(ps), Some(cs)) = (self.prev_site, site) {
+                            if Self::can_macro_fuse(ps, cs) {
+                                self.fused_pairs += 1;
+                                *self.fused_by_stage.entry(stage).or_insert(0) += 1;
+                            }
+                        }
+                    }
                 }
-                Some(SITE_COND_BACK) => {
-                    self.bp.observe_cond(self.prev_stage, self.prev_pc, pc != fallthrough, true);
+                Some(SITE_COND_FWD | SITE_COND_FWD_NO_INCDEC) => {
+                    let taken = pc != fallthrough;
+                    self.bp.observe_cond(self.prev_stage, self.prev_pc, taken, false);
+                    if taken {
+                        self.bp.observe_taken_phr(b_last, pc);
+                    }
+                }
+                Some(SITE_COND_BACK | SITE_COND_BACK_NO_INCDEC) => {
+                    let taken = pc != fallthrough;
+                    self.bp.observe_cond(self.prev_stage, self.prev_pc, taken, true);
+                    if taken {
+                        self.bp.observe_taken_phr(b_last, pc);
+                    }
                 }
                 Some(SITE_IND_JMP) => {
                     self.bp.observe_indirect(self.prev_stage, self.prev_pc, pc);
+                    self.bp.observe_taken_phr(b_last, pc);
                 }
                 Some(SITE_DIR_CALL) => {
                     self.bp.observe_call(self.prev_stage, self.prev_pc, fallthrough, pc);
+                    self.bp.observe_taken_phr(b_last, pc);
                 }
                 Some(SITE_IND_CALL) => {
                     self.bp.observe_call(self.prev_stage, self.prev_pc, fallthrough, pc);
                     self.bp.observe_indirect(self.prev_stage, self.prev_pc, pc);
+                    self.bp.observe_taken_phr(b_last, pc);
                 }
                 Some(SITE_RET) => {
                     self.bp.observe_ret(self.prev_stage, pc);
+                    self.bp.observe_taken_phr(b_last, pc);
                 }
                 Some(SITE_DIR_JMP) => {
                     self.bp.observe_direct_jmp(self.prev_stage, self.prev_pc, pc);
+                    self.bp.observe_taken_phr(b_last, pc);
                 }
                 None => {
-                    if pc != fallthrough {
+                    if pc != fallthrough && pc != self.prev_pc {
                         self.ext_taken += 1;
                         *self.ext_taken_by_stage.entry(self.prev_stage).or_insert(0) += 1;
+                        self.bp.observe_taken_phr(b_last, pc);
+                    }
+                    if site.is_some() {
+                        self.bp.sync_rsb_on_ext_return(pc);
                     }
                 }
                 Some(_) => {}
             }
         }
-        let site = self.map.lookup(pc, self.pie_slide);
         if site.is_some() {
             self.insns_in_text += 1;
         } else {
@@ -304,24 +387,25 @@ impl<'a> StreamingBranchSim<'a> {
             let sid = i as u8;
             let st: BranchStats = self.bp.by_stage.get(&sid).copied().unwrap_or_default();
             let ext_t = self.ext_taken_by_stage.get(&sid).copied().unwrap_or(0);
-            if st.cond_exec == 0 && st.ind_exec == 0 && st.call_exec == 0 && st.ret_exec == 0 && ext_t == 0 {
+            let fused = self.fused_by_stage.get(&sid).copied().unwrap_or(0);
+            if st.cond_exec == 0 && st.ind_exec == 0 && st.call_exec == 0 && st.ret_exec == 0 && ext_t == 0 && fused == 0 {
                 continue;
             }
             stage_parts.push(format!(
-                "\"{name}\":{{\"cond_exec\":{},\"cond_taken\":{},\"tage_cond_miss\":{},\"toy_cond_miss\":{},\"ind_exec\":{},\"ittage_ind_miss\":{},\"toy_ind_miss\":{},\"call_exec\":{},\"ret_exec\":{},\"rsb_ret_miss\":{},\"direct_jmp_exec\":{},\"ext_taken\":{},\"total_taken\":{}}}",
-                st.cond_exec, st.cond_taken, st.tage_cond_miss, st.toy_cond_miss,
+                "\"{name}\":{{\"cond_exec\":{},\"cond_taken\":{},\"tage_cond_miss\":{},\"hsw_cond_miss\":{},\"toy_cond_miss\":{},\"ind_exec\":{},\"ittage_ind_miss\":{},\"toy_ind_miss\":{},\"call_exec\":{},\"ret_exec\":{},\"rsb_ret_miss\":{},\"direct_jmp_exec\":{},\"ext_taken\":{},\"total_taken\":{},\"fused_pairs\":{}}}",
+                st.cond_exec, st.cond_taken, st.tage_cond_miss, st.hsw_cond_miss, st.toy_cond_miss,
                 st.ind_exec, st.ittage_ind_miss, st.toy_ind_miss,
                 st.call_exec, st.ret_exec, st.rsb_ret_miss, st.direct_jmp_exec,
-                ext_t, st.total_taken() + ext_t,
+                ext_t, st.total_taken() + ext_t, fused,
             ));
         }
         format!(
-            "{{\"slide_ready\":{},\"insns_in_text\":{},\"insns_ext\":{},\"cond_exec\":{},\"cond_taken\":{},\"tage_cond_miss\":{},\"toy_cond_miss\":{},\"ind_exec\":{},\"ittage_ind_miss\":{},\"toy_ind_miss\":{},\"call_exec\":{},\"ret_exec\":{},\"rsb_ret_miss\":{},\"direct_jmp_exec\":{},\"ext_taken\":{},\"total_taken\":{},\"by_stage\":{{{}}}}}",
+            "{{\"slide_ready\":{},\"insns_in_text\":{},\"insns_ext\":{},\"cond_exec\":{},\"cond_taken\":{},\"tage_cond_miss\":{},\"hsw_cond_miss\":{},\"toy_cond_miss\":{},\"ind_exec\":{},\"ittage_ind_miss\":{},\"toy_ind_miss\":{},\"call_exec\":{},\"ret_exec\":{},\"rsb_ret_miss\":{},\"direct_jmp_exec\":{},\"ext_taken\":{},\"total_taken\":{},\"fused_pairs\":{},\"by_stage\":{{{}}}}}",
             self.slide_ready, self.insns_in_text, self.insns_ext,
-            t.cond_exec, t.cond_taken, t.tage_cond_miss, t.toy_cond_miss,
+            t.cond_exec, t.cond_taken, t.tage_cond_miss, t.hsw_cond_miss, t.toy_cond_miss,
             t.ind_exec, t.ittage_ind_miss, t.toy_ind_miss,
             t.call_exec, t.ret_exec, t.rsb_ret_miss, t.direct_jmp_exec,
-            self.ext_taken, total_taken, stage_parts.join(","),
+            self.ext_taken, total_taken, self.fused_pairs, stage_parts.join(","),
         )
     }
 }
@@ -375,13 +459,15 @@ pub fn run_branch_sim_stdin(binary: &Path, sym_filter: Option<&str>) {
 
     let t = &sim.bp.total;
     println!(
-        "{{\"sym\":\"{}\",\"slide_ready\":{},\"insns\":{},\"cond_exec\":{},\"cond_taken\":{},\"tage_cond_miss\":{},\"toy_cond_miss\":{},\"ind_exec\":{},\"ittage_ind_miss\":{},\"toy_ind_miss\":{},\"call_exec\":{},\"ret_exec\":{},\"rsb_ret_miss\":{},\"direct_jmp_exec\":{},\"total_taken\":{}}}",
+        "{{\"sym\":\"{}\",\"slide_ready\":{},\"insns\":{},\"fused_pairs\":{},\"cond_exec\":{},\"cond_taken\":{},\"tage_cond_miss\":{},\"hsw_cond_miss\":{},\"toy_cond_miss\":{},\"ind_exec\":{},\"ittage_ind_miss\":{},\"toy_ind_miss\":{},\"call_exec\":{},\"ret_exec\":{},\"rsb_ret_miss\":{},\"direct_jmp_exec\":{},\"total_taken\":{}}}",
         sym_filter.unwrap_or("*"),
         sim.slide_ready,
         insns_matched,
+        sim.fused_pairs,
         t.cond_exec,
         t.cond_taken,
         t.tage_cond_miss,
+        t.hsw_cond_miss,
         t.toy_cond_miss,
         t.ind_exec,
         t.ittage_ind_miss,

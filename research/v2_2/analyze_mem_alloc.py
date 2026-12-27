@@ -63,7 +63,8 @@ def main() -> None:
     purge_def_p = PROBES_DIR / "purge_sweep_default.json"
 
     env_off = {**os.environ, "MIMALLOC_PURGE_DELAY": "-1"}
-    env_def = {k: v for k, v in os.environ.items() if k != "MIMALLOC_PURGE_DELAY"}
+    # Match shipped cost_bench (mimalloc v2.2.4 default purge_delay=10 ms; distillate links v3 default=1000 ms)
+    env_def = {**os.environ, "MIMALLOC_PURGE_DELAY": "10"}
 
     import sys
     purge_only = "--purge-only" in sys.argv
