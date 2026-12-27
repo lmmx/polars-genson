@@ -385,13 +385,13 @@ def absorbStratWith (absorbNode : ShippedNode → ShippedNode → ShippedNode)
       .num (NumKind.join k1 k2) kw1
   | o, _ => o
 
-def shippedAbsorbStrategyWith (absorbNode : ShippedNode → ShippedNode → ShippedNode)
+def shippedAbsorbStrategyStep (stratFn : ShippedStrat → ShippedStrat → ShippedStrat)
     (n : ShippedNode) (s : ShippedStrat) : ShippedNode :=
   let ss := n.strats.toList
   match ss.findIdx? (fun e => e.kind == s.kind) with
   | some idx =>
       let updated := ss.mapIdx (fun i e =>
-        if i == idx then absorbStratWith absorbNode e s else e)
+        if i == idx then stratFn e s else e)
       ⟨ShippedStratList.ofList updated⟩
   | none =>
       match s with
@@ -403,24 +403,32 @@ def shippedAbsorbStrategyWith (absorbNode : ShippedNode → ShippedNode → Ship
           let base := match ss.reverse with
             | .typeless _ :: revRest => revRest.reverse
             | _ => ss
-          let created := absorbStratWith absorbNode s.newOfSameKind s
+          let created := stratFn s.newOfSameKind s
           ⟨ShippedStratList.ofList (base ++ [created])⟩
 
-def shippedAbsorbAux (f : Nat) (a b : ShippedNode) : ShippedNode :=
-  match f with
-  | 0 => a
-  | f' + 1 =>
-      let step := shippedAbsorbStrategyWith (shippedAbsorbAux f')
+/-- Structurally recursive exact model of frozen `shippedAbsorbAux` (`69993b0e`):
+    decrements fuel by 2 per nesting level (`shippedAbsorbAux` → `absorbStratAux`)
+    and leaves strategies untouched when inner strategy fuel hits `0`. -/
+def shippedAbsorbAux : Nat → ShippedNode → ShippedNode → ShippedNode
+  | 0, a, _ => a
+  | 1, a, b =>
+      let step := shippedAbsorbStrategyStep (fun own _ => own)
+      let bs := b.strats.toList
+      match bs with
+      | [] => step a (.typeless [])
+      | [s] => step a s
+      | _ => (schemaOrder bs).foldl step a
+  | f'' + 2, a, b =>
+      let step := shippedAbsorbStrategyStep (absorbStratWith (shippedAbsorbAux f''))
       let bs := b.strats.toList
       match bs with
       | [] => step a (.typeless [])
       | [s] => step a s
       | _ => (schemaOrder bs).foldl step a
 
-def absorbStratAux (fuel : Nat) (own other : ShippedStrat) : ShippedStrat :=
-  match fuel with
-  | 0 => own
-  | f + 1 => absorbStratWith (shippedAbsorbAux f) own other
+def absorbStratAux : Nat → ShippedStrat → ShippedStrat → ShippedStrat
+  | 0, own, _ => own
+  | f + 1, own, other => absorbStratWith (shippedAbsorbAux f) own other
 
 def absorbProps (f : Nat) (p1 p2 : ShippedProps) : ShippedProps :=
   absorbPropsWith (shippedAbsorbAux f) p1 p2
@@ -429,7 +437,7 @@ def insertOrAbsorb (f : Nat) (k : String) (v2 : ShippedNode) (p : ShippedProps) 
   insertOrAbsorbWith (shippedAbsorbAux f) k v2 p
 
 def shippedAbsorbStrategy (f : Nat) (n : ShippedNode) (s : ShippedStrat) : ShippedNode :=
-  shippedAbsorbStrategyWith (shippedAbsorbAux f) n s
+  shippedAbsorbStrategyStep (absorbStratAux f) n s
 
 def shippedAbsorb (a b : ShippedNode) : ShippedNode :=
   shippedAbsorbAux 64 a b

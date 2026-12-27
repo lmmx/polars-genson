@@ -1,23 +1,21 @@
 # `gensonSpec`: Lean 4 Foundation for `genson-core`
 
-Pure core Lean `4.37.1` formalization (zero Mathlib, zero `sorry`, zero `admit`,
-zero `native_decide`, zero custom axioms) of the shipped `genson-core` JSON schema
-inference algorithm at `master` (`7b97888a734f96d6ccd568a9b6c2d59821e59be3`) and
-pre-fix `research/perf-archaeology` (`5d32c9ab970462992be551eefe953068c4bda643`).
+Lean `4.37.1` formalization using pinned Mathlib `v4.37.1` (`58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`, 5 direct imports isolated in `Genson.OrderBand`; zero `sorry`, zero `admit`, zero `native_decide`, zero custom axioms, global `maxHeartbeats = 200000`) of the shipped `genson-core` JSON schema inference algorithm at `master` (`7b97888a734f96d6ccd568a9b6c2d59821e59be3`) and pre-fix `research/perf-archaeology` (`5d32c9ab970462992be551eefe953068c4bda643`).
 
 ## Module Map
 
 | File | Contents |
 |---|---|
 | `Genson/Syntax.lean` | Core AST (`NumKind`, `CompoundTag`, `TypeAtom`, `JVal`, `JSchema`, `Config`) and deterministic JSON serializers preserving key, keyword, and `anyOf` order. |
-| `Genson/OrderBand.lean` | Idempotent left-regular band (`mergeKeys`), sorted required-key intersection (`reqInter`), `dedupFirst`/`dedupFirstBy`, and binary reduction tree (`BinTree`) laws. |
-| `Genson/Reference.lean` | Executable reference model of shipped `genson-core`: `shippedAddObject`, `shippedAbsorb`, `shippedAddBuilderAuto`, `shippedNodeToSchema`, `finalizeShipped`, unification (`master` and `5d32c9ab`), and `normaliseVal`. |
-| `Genson/Algebra.lean` | Valid replacement sufficient-statistics algebra (`Summary`, `WFSummary`): monoid, idempotence, left-regularity, `SemEq` commutativity, partition invariance, `dedupFirst`, soundness (`Summary.fold_sound`), `early_map_commit_homogeneous_exact`, and exact structural simulation of `Ref.shippedSeqBuild`. |
+| `Genson/OrderBand.lean` | Idempotent left-regular band (`mergeKeys`), kernel-decidable `strLt` (`strLt_iff_lt : strLt a b ↔ a < b` against Mathlib `LinearOrder String`), `SortedLT` over `List.Pairwise`, sorted required-key intersection (`reqInter`), `dedupFirst`/`dedupFirstBy`, and `BinTree.reduce_eq_prod` / `reduce_eq_foldl`. |
+| `Genson/Reference.lean` | Executable reference model of shipped `genson-core`: `shippedAddObject`, `shippedAbsorb` (structurally recursive with exact 2-decrements-per-nesting-level fuel semantics), `shippedAddBuilderAuto`, `shippedNodeToSchema`, `finalizeShipped`, unification (`master` and `5d32c9ab`), and `normaliseVal`. |
+| `Genson/AbsorbParity.lean` | Exact all-fuel equivalence proofs (`∀ f : Nat`) reconciling `Ref.shippedAbsorbAux`/`shippedAbsorbStrategy` with frozen `69993b0e` plus boundary counterexamples exposing the `97d793f` single-decrement drift. |
+| `Genson/Algebra.lean` | Valid replacement sufficient-statistics algebra (`Summary`, `WFSummary` with `Monoid`, `SemSummary` quotient `CommMonoid`): idempotence, left-regularity, `SemEq` commutativity, partition invariance via `List.prod`, `fold_perm_semEq` via `List.Perm.prod_eq`, `dedupFirst`, soundness (`Summary.fold_sound`), `early_map_commit_homogeneous_exact'` (and retained frozen corollary), and exact structural simulation of `Ref.shippedSeqBuild`. |
 | `Genson/CostVocab.lean` | 6-stage, 39-op atomic cost vocabulary (`Stage`, `Op`, `WorkMetrics`, `CostModel`), traced evaluators, and proved structural identities (`treeMerges = k - 1`, `u - 1 ≤ n - 1`, `evalCost_additive`). |
 | `Genson/LowerBounds.lean` | Myhill-Nerode minimality (`summary_minimal`, `sem_minimal`), `canonicalize`, and 8 concrete lower-bound impossibility witnesses (`lb_*`). |
 | `Genson/Counterexamples.lean` | 14 machine-checked counterexample theorems (`ce_*`) covering all 12 bug/non-monoid families. |
-| `Genson.lean` | Root library re-exporting all 7 modules. |
-| `AxiomsCheck.lean` | `#print axioms` audit script for every major theorem. |
+| `Genson.lean` | Root library re-exporting all modules. |
+| `AxiomsCheck.lean` | `#print axioms` audit script for the 71 legacy audited theorems. |
 | `Vectors.lean` | Executable `genson_vectors` exporting canonical JSON test vectors to `research/data/lean_vectors.json`. |
 
 ## Commands

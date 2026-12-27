@@ -3,6 +3,7 @@ module
 public import Genson.Syntax
 public import Genson.OrderBand
 public import Genson.Reference
+public import Genson.AbsorbParity
 public import Genson.Algebra
 public import Genson.CostVocab
 public import Genson.LowerBounds
