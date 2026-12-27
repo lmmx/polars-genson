@@ -63,3 +63,21 @@ def test_debug_still_counts_distinct_schemas(tmp_path, monkeypatch, capfd):
     monkeypatch.setenv("GENSON_IN_PLACE", "1")
     polars_genson.infer_from_parquet(path, column="row", ndjson=True, debug=True)
     assert "Processed 2 JSON object(s)" in capfd.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("setting", "in_place"),
+    [(None, False), ("0", False), ("", False), ("1", True), ("true", True)],
+)
+def test_only_the_switch_reads_in_place(
+    tmp_path, monkeypatch, capfd, setting, in_place
+):
+    """Rows are read in place if the switch is on, and not by default."""
+    path = tmp_path / "rows.parquet"
+    pl.DataFrame({"row": ROWS}).write_parquet(path)
+    monkeypatch.delenv("GENSON_IN_PLACE", raising=False)
+    if setting is not None:
+        monkeypatch.setenv("GENSON_IN_PLACE", setting)
+    polars_genson.infer_from_parquet(path, column="row", ndjson=True, profile=True)
+    captured = capfd.readouterr()
+    assert ("Reading rows in place" in captured.out + captured.err) == in_place

@@ -58,13 +58,16 @@ strings are read into one tree per block of rows, each value added where it belo
 is read, with no tree for each string; the blocks' trees are then merged in order. The
 schema is the same, key order included. Most of the inputs measured took 0.2 to 0.8 of the
 time. Some rows it gives up on part-way, and reads again the usual way: rows with a list of
-10 or more items that puts both an object and a list at one place, and rows
-with many keys that each hold the same wide record (a map from ids, say). Most of those took up
-to 1.2 times as long, and one 1.4 times. Small records (up to 7 fields) under keys that no other row has are not
-given up on, and took up to 1.8 times as long, with a little over twice the memory. Wide ones
-are given up on late where each thread has few rows, at up to 2.3 times on inputs that
-take up to 30 ms. It is not used with a
-field forced to be a map, with `debug`, or through `genson-cli` and
+10 or more items that puts both an object and a list at one place, and rows with many keys
+that each hold the same wide record (a map from ids, say).
+
+It is slower for maps whose keys no other row has. Given up on early, they mostly took up to
+1.2 times as long. Where that comes late or never they took more: up to about 2 times for small
+records (up to 7 fields) or few rows for each thread, 3 times for one row of tens of megabytes,
+and 4.6 times for small records nested several deep. The memory inference adds was then 2 to 6
+times as much. Leave it off for such data.
+
+It is not used with a field forced to be a map, with `debug`, or through `genson-cli` and
 `infer_json_schema_from_strings` in Rust, whose `processed_count` needs a tree for each
 string: `infer_json_schema_only` returns the schema without that count.
 
