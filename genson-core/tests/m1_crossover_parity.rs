@@ -352,6 +352,47 @@ fn cat7_ce16_ce8_nested_promo_schema_uri() {
 }
 
 #[test]
+fn cat7_empty_obj_id_forced_map_required_regression() {
+    // Regression caught by `test_interned_forced_maps_match_the_builders` in `m1-forced-dag-bypass`:
+    // when an empty forced-map object `{}` was bypassed without pushing `(name, empty_obj_id)` to
+    // `forced_fields` for the `add_schema` round-trip, `required: ["k0"]` was dropped on
+    // `.properties.f0.anyOf[0]`. Fixed at `genson-core/src/schema.rs:1091`.
+    let cfg = outer_map_cfg("f0");
+    let rows = [
+        r#"{"f0":{}}"#,
+        r#"{"f0":{"k0":"v"}}"#,
+        r#"{"f0":{"k0":"v"},"extra":1}"#,
+        r#"{"f0":1}"#,
+    ];
+    let (seq_schema, seq_count) = infer_seq(&rows, cfg.clone()).expect("empty_obj_id seq");
+    let (par_schema, par_count) = infer_par(&rows, cfg.clone()).expect("empty_obj_id par");
+    assert_eq!(par_count, seq_count, "processed_count parity on empty_obj_id regression");
+    assert_eq!(
+        par_schema, seq_schema,
+        "schema JSON parity (incl. required on anyOf[0]) on empty_obj_id regression"
+    );
+    let f0 = &par_schema["properties"]["f0"];
+    if let Some(any_of) = f0.get("anyOf").and_then(|v| v.as_array()) {
+        let has_req_or_map = any_of
+            .iter()
+            .any(|b| b.get("additionalProperties").is_some() || b.get("required").is_some());
+        assert!(has_req_or_map, "expected forced map or required object in anyOf: {f0}");
+    }
+    // Also exercise the exact shape where an object with a required key mixes with `{}` and a scalar
+    let rows_mix = [
+        r#"{"f0":{"k0":"v"}}"#,
+        r#"{"f0":{}}"#,
+        r#"{"f0":"scalar"}"#,
+    ];
+    let (s_mix, _) = infer_seq(&rows_mix, cfg.clone()).expect("empty_obj_id mix seq");
+    let (p_mix, _) = infer_par(&rows_mix, cfg).expect("empty_obj_id mix par");
+    assert_eq!(
+        p_mix, s_mix,
+        "empty_obj_id mixed empty/non-empty/scalar schema parity"
+    );
+}
+
+#[test]
 fn cat8_invalid_json_errors() {
     let cfg = wrapped_map_cfg("labels");
     for bad in [
