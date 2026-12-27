@@ -1,6 +1,6 @@
 use crate::model::{
-    default_map_kw_order, default_record_kw_order, reorder_unions, unified_values, Config,
-    ForceKind, JSchema, TypeAtom,
+    default_array_kw_order, default_map_kw_order, default_record_kw_order, reorder_unions,
+    unified_values, Config, ForceKind, JSchema, TypeAtom,
 };
 
 /// Exact mirror of `is_object_type` (`map_inference.rs:225-233`).
@@ -37,6 +37,10 @@ pub fn bare_object_nullable(s: &JSchema) -> Option<bool> {
 
 pub fn is_empty_record_schema_full(s: &JSchema) -> bool {
     bare_object_nullable(s).is_some()
+}
+
+pub fn is_object_schema_full(s: &JSchema) -> bool {
+    matches!(s, JSchema::Record { props: Some(_), .. })
 }
 
 pub fn convert_bare_object_to_map(s: &JSchema) -> Option<JSchema> {
@@ -78,6 +82,958 @@ fn base_type_atom_local(s: &JSchema) -> Option<TypeAtom> {
     }
 }
 
+fn is_scalar_schema_local(s: &JSchema) -> bool {
+    base_type_atom_local(s).is_some_and(TypeAtom::is_scalar)
+}
+
+fn is_null_schema_local(s: &JSchema) -> bool {
+    matches!(s, JSchema::TypeOnly(ts) if ts == &[TypeAtom::Null])
+}
+
+fn is_array_like(s: &JSchema) -> bool {
+    matches!(s, JSchema::Array { .. })
+        || matches!(s, JSchema::TypeOnly(ts) if ts == &[TypeAtom::Array])
+}
+
+fn has_single_type(s: &JSchema) -> bool {
+    schema_types_local(s).len() == 1
+}
+
+fn non_empty_array_items(s: &JSchema) -> Option<JSchema> {
+    match s {
+        JSchema::Array {
+            items: Some(it), ..
+        } if !matches!(**it, JSchema::Empty) => Some((**it).clone()),
+        _ => None,
+    }
+}
+
+fn has_typed_null(s: &JSchema) -> bool {
+    let ts = schema_types_local(s);
+    ts.len() >= 2 && ts.contains(&TypeAtom::Null)
+}
+
+fn normalise_nullable_local(s: &JSchema) -> JSchema {
+    match s {
+        JSchema::AnyOf(bs) if bs.len() == 2 && is_null_schema_local(&bs[0]) => bs[1].clone(),
+        JSchema::AnyOf(bs) if bs.len() == 2 && is_null_schema_local(&bs[1]) => bs[0].clone(),
+        other => other.clone(),
+    }
+}
+
+fn non_null_view_local(s: &JSchema) -> JSchema {
+    match s {
+        JSchema::TypeOnly(ts) if ts.len() == 2 && ts[0] == TypeAtom::Null => {
+            JSchema::TypeOnly(vec![ts[1]])
+        }
+        JSchema::TypeOnly(ts) if ts.len() == 2 && ts[1] == TypeAtom::Null => {
+            JSchema::TypeOnly(vec![ts[0]])
+        }
+        JSchema::Array {
+            nullable: true,
+            items,
+            kw_order,
+        } => JSchema::Array {
+            nullable: false,
+            items: items.clone(),
+            kw_order: kw_order.clone(),
+        },
+        JSchema::Record {
+            nullable: true,
+            props,
+            required,
+            kw_order,
+        } => JSchema::Record {
+            nullable: false,
+            props: props.clone(),
+            required: required.clone(),
+            kw_order: kw_order.clone(),
+        },
+        JSchema::Map {
+            nullable: true,
+            values,
+            kw_order,
+        } => JSchema::Map {
+            nullable: false,
+            values: values.clone(),
+            kw_order: kw_order.clone(),
+        },
+        other => other.clone(),
+    }
+}
+
+/// Exact shipped `make_nullable` (`unification.rs:754-767`): leaves multi-type arrays unchanged.
+pub fn make_nullable_shipped(s: &JSchema) -> JSchema {
+    match s {
+        JSchema::TypeOnly(ts) if ts == &[TypeAtom::Null] => s.clone(),
+        JSchema::TypeOnly(ts) if ts.len() == 1 => JSchema::TypeOnly(vec![TypeAtom::Null, ts[0]]),
+        JSchema::TypeOnly(_) => s.clone(),
+        JSchema::Array { items, kw_order, .. } => JSchema::Array {
+            nullable: true,
+            items: items.clone(),
+            kw_order: kw_order.clone(),
+        },
+        JSchema::Record {
+            props,
+            required,
+            kw_order,
+            ..
+        } => JSchema::Record {
+            nullable: true,
+            props: props.clone(),
+            required: required.clone(),
+            kw_order: kw_order.clone(),
+        },
+        JSchema::Map {
+            values, kw_order, ..
+        } => JSchema::Map {
+            nullable: true,
+            values: values.clone(),
+            kw_order: kw_order.clone(),
+        },
+        JSchema::MultiType { .. } => s.clone(),
+        other => JSchema::AnyOf(vec![JSchema::TypeOnly(vec![TypeAtom::Null]), other.clone()]),
+    }
+}
+
+/// Clean intended `make_nullable`: prepends `null` on multi-type arrays when absent.
+pub fn make_nullable_clean(s: &JSchema) -> JSchema {
+    match s {
+        JSchema::TypeOnly(ts) if ts == &[TypeAtom::Null] => s.clone(),
+        JSchema::TypeOnly(ts) if ts.len() == 1 => JSchema::TypeOnly(vec![TypeAtom::Null, ts[0]]),
+        JSchema::TypeOnly(ts) => {
+            if ts.contains(&TypeAtom::Null) {
+                s.clone()
+            } else {
+                let mut out = vec![TypeAtom::Null];
+                out.extend_from_slice(ts);
+                JSchema::TypeOnly(out)
+            }
+        }
+        JSchema::MultiType {
+            types,
+            props,
+            required,
+            items,
+            additional_props,
+            kw_order,
+        } => {
+            if types.contains(&TypeAtom::Null) {
+                s.clone()
+            } else {
+                let mut out = vec![TypeAtom::Null];
+                out.extend_from_slice(types);
+                JSchema::MultiType {
+                    types: out,
+                    props: props.clone(),
+                    required: required.clone(),
+                    items: items.clone(),
+                    additional_props: additional_props.clone(),
+                    kw_order: kw_order.clone(),
+                }
+            }
+        }
+        _ => make_nullable_shipped(s),
+    }
+}
+
+fn make_nullable_with(clean_null: bool, s: &JSchema) -> JSchema {
+    if clean_null {
+        make_nullable_clean(s)
+    } else {
+        make_nullable_shipped(s)
+    }
+}
+
+pub fn kinds_clash(cfg: &Config, kinds: &[TypeAtom]) -> bool {
+    let has_num_or_bool = kinds
+        .iter()
+        .any(|t| matches!(t, TypeAtom::Integer | TypeAtom::Number | TypeAtom::Boolean));
+    let coerced = cfg.coerce_strings && has_num_or_bool;
+    let mut deduped: Vec<TypeAtom> = Vec::new();
+    for &t in kinds {
+        if t == TypeAtom::Null || (coerced && t == TypeAtom::String) {
+            continue;
+        }
+        if !deduped.contains(&t) {
+            deduped.push(t);
+        }
+    }
+    deduped.len() >= 2
+        && !deduped
+            .iter()
+            .all(|t| matches!(t, TypeAtom::Integer | TypeAtom::Number))
+}
+
+fn type_union_clashes(cfg: &Config, s: &JSchema) -> bool {
+    match s {
+        JSchema::TypeOnly(ts) => ts.len() >= 2 && kinds_clash(cfg, ts),
+        JSchema::MultiType { types, .. } => types.len() >= 2 && kinds_clash(cfg, types),
+        _ => false,
+    }
+}
+
+fn type_union_branches(s: &JSchema) -> Option<Vec<JSchema>> {
+    let (types, props, req, items, ap) = match s {
+        JSchema::TypeOnly(ts) => (ts, &None, &None, &None, &None),
+        JSchema::MultiType {
+            types,
+            props,
+            required,
+            items,
+            additional_props,
+            ..
+        } => (types, props, required, items, additional_props),
+        _ => return None,
+    };
+    if types.iter().filter(|&&t| t != TypeAtom::Null).count() < 2 {
+        return None;
+    }
+    let mut sorted = types.clone();
+    sorted.sort_by_key(|t| t.rank());
+    Some(
+        sorted
+            .into_iter()
+            .map(|t| match t {
+                TypeAtom::Object => {
+                    if let Some(v) = ap {
+                        JSchema::Map {
+                            nullable: false,
+                            values: Box::new((**v).clone()),
+                            kw_order: default_map_kw_order(),
+                        }
+                    } else if let Some(ps) = props {
+                        JSchema::Record {
+                            nullable: false,
+                            props: Some(ps.clone()),
+                            required: req.clone(),
+                            kw_order: default_record_kw_order(true, req.is_some()),
+                        }
+                    } else {
+                        JSchema::TypeOnly(vec![TypeAtom::Object])
+                    }
+                }
+                TypeAtom::Array => {
+                    if let Some(it) = items {
+                        JSchema::Array {
+                            nullable: false,
+                            items: Some(it.clone()),
+                            kw_order: default_array_kw_order(true),
+                        }
+                    } else {
+                        JSchema::TypeOnly(vec![TypeAtom::Array])
+                    }
+                }
+                other => JSchema::TypeOnly(vec![other]),
+            })
+            .collect(),
+    )
+}
+
+fn union_branches_aux(fuel: usize, cfg: &Config, s: &JSchema, out: &mut Vec<JSchema>) {
+    if fuel == 0 {
+        out.push(s.clone());
+        return;
+    }
+    match s {
+        JSchema::AnyOf(bs) => {
+            for b in bs {
+                union_branches_aux(fuel - 1, cfg, b, out);
+            }
+        }
+        other if type_union_clashes(cfg, other) => {
+            if let Some(brs) = type_union_branches(other) {
+                out.extend(brs);
+            } else {
+                out.push(other.clone());
+            }
+        }
+        other => out.push(other.clone()),
+    }
+}
+
+fn without_null(s: &JSchema) -> (Option<JSchema>, bool) {
+    let inner = normalise_nullable_local(s);
+    let wrapped = inner != *s;
+    match &inner {
+        JSchema::TypeOnly(ts) if ts == &[TypeAtom::Null] => (None, true),
+        JSchema::TypeOnly(ts) if ts.contains(&TypeAtom::Null) => {
+            let rest: Vec<TypeAtom> = ts.iter().copied().filter(|&t| t != TypeAtom::Null).collect();
+            if rest.is_empty() {
+                (None, true)
+            } else {
+                (Some(JSchema::TypeOnly(rest)), true)
+            }
+        }
+        JSchema::Array {
+            nullable: true,
+            items,
+            kw_order,
+        } => (
+            Some(JSchema::Array {
+                nullable: false,
+                items: items.clone(),
+                kw_order: kw_order.clone(),
+            }),
+            true,
+        ),
+        JSchema::Record {
+            nullable: true,
+            props,
+            required,
+            kw_order,
+        } => (
+            Some(JSchema::Record {
+                nullable: false,
+                props: props.clone(),
+                required: required.clone(),
+                kw_order: kw_order.clone(),
+            }),
+            true,
+        ),
+        JSchema::Map {
+            nullable: true,
+            values,
+            kw_order,
+        } => (
+            Some(JSchema::Map {
+                nullable: false,
+                values: values.clone(),
+                kw_order: kw_order.clone(),
+            }),
+            true,
+        ),
+        JSchema::MultiType {
+            types,
+            props,
+            required,
+            items,
+            additional_props,
+            kw_order,
+        } if types.contains(&TypeAtom::Null) => {
+            let rest: Vec<TypeAtom> = types
+                .iter()
+                .copied()
+                .filter(|&t| t != TypeAtom::Null)
+                .collect();
+            match rest.as_slice() {
+                [] => (None, true),
+                [TypeAtom::Object] => {
+                    if let Some(v) = additional_props {
+                        (
+                            Some(JSchema::Map {
+                                nullable: false,
+                                values: Box::new((**v).clone()),
+                                kw_order: default_map_kw_order(),
+                            }),
+                            true,
+                        )
+                    } else {
+                        (
+                            Some(JSchema::Record {
+                                nullable: false,
+                                props: props.clone(),
+                                required: required.clone(),
+                                kw_order: default_record_kw_order(
+                                    props.is_some(),
+                                    required.is_some(),
+                                ),
+                            }),
+                            true,
+                        )
+                    }
+                }
+                [TypeAtom::Array] => (
+                    Some(JSchema::Array {
+                        nullable: false,
+                        items: items.clone(),
+                        kw_order: default_array_kw_order(items.is_some()),
+                    }),
+                    true,
+                ),
+                [t] => (Some(JSchema::TypeOnly(vec![*t])), true),
+                _ => (
+                    Some(JSchema::MultiType {
+                        types: rest,
+                        props: props.clone(),
+                        required: required.clone(),
+                        items: items.clone(),
+                        additional_props: additional_props.clone(),
+                        kw_order: kw_order.clone(),
+                    }),
+                    true,
+                ),
+            }
+        }
+        _ => (Some(inner), wrapped),
+    }
+}
+
+fn contains_anyof(s: &JSchema) -> bool {
+    match s {
+        JSchema::AnyOf(_) => true,
+        JSchema::Array {
+            items: Some(it), ..
+        } => contains_anyof(it),
+        JSchema::Record {
+            props: Some(ps), ..
+        } => ps.iter().any(|(_, v)| contains_anyof(v)),
+        JSchema::Map { values, .. } => contains_anyof(values),
+        JSchema::MultiType {
+            props,
+            items,
+            additional_props,
+            ..
+        } => {
+            props
+                .as_ref()
+                .is_some_and(|ps| ps.iter().any(|(_, v)| contains_anyof(v)))
+                || items.as_ref().is_some_and(|i| contains_anyof(i))
+                || additional_props
+                    .as_ref()
+                    .is_some_and(|a| contains_anyof(a))
+        }
+        _ => false,
+    }
+}
+
+fn schemas_compatible_full(clean_null: bool, a: &JSchema, b: &JSchema) -> Option<JSchema> {
+    if a == b {
+        Some(a.clone())
+    } else if is_null_schema_local(a) {
+        if is_null_schema_local(b) {
+            Some(b.clone())
+        } else {
+            Some(make_nullable_with(clean_null, b))
+        }
+    } else if is_null_schema_local(b) {
+        if is_null_schema_local(a) {
+            Some(a.clone())
+        } else {
+            Some(make_nullable_with(clean_null, a))
+        }
+    } else if non_null_view_local(a) == non_null_view_local(b) {
+        Some(make_nullable_with(clean_null, &non_null_view_local(a)))
+    } else {
+        None
+    }
+}
+
+fn unify_scalar_schemas_full(clean_null: bool, schemas: &[JSchema]) -> Option<JSchema> {
+    if schemas.is_empty() {
+        return None;
+    }
+    let bts: Option<Vec<TypeAtom>> = schemas.iter().map(base_type_atom_local).collect();
+    let bts = bts?;
+    let first = *bts.first()?;
+    if bts[1..].iter().all(|&t| t == first) {
+        Some(make_nullable_with(
+            clean_null,
+            &JSchema::TypeOnly(vec![first]),
+        ))
+    } else {
+        None
+    }
+}
+
+fn try_mixed_scalar_promo_full(a: &JSchema, b: &JSchema, field_name: &str) -> Option<JSchema> {
+    let ta = base_type_atom_local(a)?;
+    let tb = base_type_atom_local(b)?;
+    if ta.is_scalar() && tb.is_scalar() && ta != tb {
+        let k1 = Config::promoted_scalar_key(field_name, ta.name());
+        let k2 = Config::promoted_scalar_key(field_name, tb.name());
+        Some(JSchema::Record {
+            nullable: false,
+            props: Some(vec![(k1, a.clone()), (k2, b.clone())]),
+            required: None,
+            kw_order: default_record_kw_order(true, false),
+        })
+    } else {
+        None
+    }
+}
+
+fn add_field_schema(fields: &mut Vec<(String, Vec<JSchema>)>, name: &str, sch: JSchema) {
+    if let Some((_, vs)) = fields.iter_mut().find(|(k, _)| k == name) {
+        vs.push(sch);
+    } else {
+        fields.push((name.to_string(), vec![sch]));
+    }
+}
+
+fn inc_count(counts: &mut Vec<(String, usize)>, name: &str) {
+    if let Some((_, c)) = counts.iter_mut().find(|(k, _)| k == name) {
+        *c += 1;
+    } else {
+        counts.push((name.to_string(), 1));
+    }
+}
+
+fn get_count(counts: &[(String, usize)], name: &str) -> usize {
+    counts
+        .iter()
+        .find(|(k, _)| k == name)
+        .map_or(0, |(_, c)| *c)
+}
+
+fn check_unifiable_d3(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    field_name: &str,
+    schemas: &[JSchema],
+) -> Option<JSchema> {
+    if fuel == 0 || schemas.is_empty() {
+        return None;
+    }
+    let f = fuel - 1;
+    if schemas
+        .iter()
+        .all(|s| is_array_like(&normalise_nullable_local(s)))
+    {
+        let non_empty: Vec<JSchema> = schemas
+            .iter()
+            .filter_map(|s| non_empty_array_items(&normalise_nullable_local(s)))
+            .collect();
+        return match non_empty.as_slice() {
+            [] => Some(JSchema::Array {
+                nullable: false,
+                items: None,
+                kw_order: default_array_kw_order(false),
+            }),
+            [only] => Some(JSchema::Array {
+                nullable: false,
+                items: Some(Box::new(only.clone())),
+                kw_order: default_array_kw_order(true),
+            }),
+            its => check_unifiable_item_d3(f, cfg, clean_null, field_name, its).map(|u| {
+                JSchema::Array {
+                    nullable: false,
+                    items: Some(Box::new(u)),
+                    kw_order: default_array_kw_order(true),
+                }
+            }),
+        };
+    }
+    if schemas.iter().all(|s| {
+        let sn = normalise_nullable_local(s);
+        is_object_schema_full(&sn) || is_empty_record_schema_full(&sn)
+    }) {
+        let n = schemas.len();
+        let mut fields: Vec<(String, Vec<JSchema>)> = Vec::new();
+        let mut counts: Vec<(String, usize)> = Vec::new();
+        let mut req_in: Vec<(String, usize)> = Vec::new();
+        let mut deferred: Vec<(String, JSchema)> = Vec::new();
+        for s in schemas {
+            if let JSchema::Record {
+                required: Some(rs), ..
+            } = s
+            {
+                for k in rs {
+                    inc_count(&mut req_in, k);
+                }
+            }
+            let sn = normalise_nullable_local(s);
+            let pl = match &sn {
+                JSchema::Record {
+                    props: Some(ps), ..
+                } => ps.as_slice(),
+                other if is_empty_record_schema_full(other) => &[],
+                _ => return None,
+            };
+            for (k, v) in pl {
+                inc_count(&mut counts, k);
+                let vn = normalise_nullable_local(v);
+                if let JSchema::AnyOf(bs) = &vn {
+                    if let Some(u) = unify_anyof_full_aux(f, cfg, clean_null, k, bs) {
+                        deferred.push((k.clone(), u));
+                        continue;
+                    }
+                }
+                add_field_schema(&mut fields, k, vn);
+            }
+        }
+        for (k, u) in deferred {
+            add_field_schema(&mut fields, &k, u);
+        }
+        let mut entries: Vec<(String, usize, usize, JSchema)> = Vec::new();
+        for (k, vs) in fields {
+            let u = unify_field_seq_d3(f, cfg, clean_null, &k, &vs)?;
+            entries.push((k.clone(), get_count(&counts, &k), get_count(&req_in, &k), u));
+        }
+        let (in_all, in_some): (Vec<_>, Vec<_>) =
+            entries.into_iter().partition(|(_, c, _, _)| *c == n);
+        let req: Vec<String> = in_all
+            .iter()
+            .filter(|(_, _, rc, _)| *rc == n)
+            .map(|(k, _, _, _)| k.clone())
+            .collect();
+        let mut props: Vec<(String, JSchema)> = in_all
+            .into_iter()
+            .map(|(k, _, rc, u)| {
+                if rc == n {
+                    (k, u)
+                } else {
+                    (k, make_nullable_with(clean_null, &u))
+                }
+            })
+            .collect();
+        props.extend(
+            in_some
+                .into_iter()
+                .map(|(k, _, _, u)| (k, make_nullable_with(clean_null, &u))),
+        );
+        let has_r = !req.is_empty();
+        return Some(JSchema::Record {
+            nullable: false,
+            props: Some(props),
+            required: if has_r { Some(req) } else { None },
+            kw_order: default_record_kw_order(true, has_r),
+        });
+    }
+    if schemas
+        .iter()
+        .all(|s| is_scalar_schema_local(&normalise_nullable_local(s)))
+    {
+        let norm: Vec<JSchema> = schemas.iter().map(normalise_nullable_local).collect();
+        return unify_scalar_schemas_full(clean_null, &norm);
+    }
+    None
+}
+
+fn check_unifiable_item_d3(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    field_name: &str,
+    schemas: &[JSchema],
+) -> Option<JSchema> {
+    if fuel == 0 {
+        return None;
+    }
+    let f = fuel - 1;
+    if let Some(u) = check_unifiable_d3(f, cfg, clean_null, field_name, schemas) {
+        return Some(u);
+    }
+    let recs_and_scalars = schemas.iter().all(|s| {
+        is_scalar_schema_local(s) || is_object_schema_full(s) || is_empty_record_schema_full(s)
+    });
+    let arrs_and_others =
+        schemas.iter().any(is_array_like) && schemas.iter().any(|s| !is_array_like(s));
+    if !(cfg.wrap_scalars && (recs_and_scalars || arrs_and_others)) {
+        return None;
+    }
+    unify_anyof_full_aux(f, cfg, clean_null, field_name, schemas)
+}
+
+fn unify_field_seq_d3(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    field_name: &str,
+    schemas: &[JSchema],
+) -> Option<JSchema> {
+    if fuel == 0 {
+        return None;
+    }
+    let f = fuel - 1;
+    let (first, rest) = schemas.split_first()?;
+    let mut acc = first.clone();
+    for s in rest {
+        if acc == *s {
+            continue;
+        }
+        if let Some(u) = schemas_compatible_full(clean_null, &acc, s) {
+            acc = u;
+            continue;
+        }
+        let rec_like = |x: &JSchema| is_object_schema_full(x) || is_empty_record_schema_full(x);
+        if (is_array_like(&acc) && is_array_like(s)) || (rec_like(&acc) && rec_like(s)) {
+            acc = check_unifiable_d3(f, cfg, clean_null, field_name, &[acc, s.clone()])?;
+            continue;
+        }
+        if !cfg.wrap_scalars {
+            return None;
+        }
+        if is_object_schema_full(&acc) && is_scalar_schema_local(s) {
+            let tb = base_type_atom_local(s)?;
+            let wk = Config::promoted_scalar_key(field_name, tb.name());
+            let prom = JSchema::Record {
+                nullable: false,
+                props: Some(vec![(wk, s.clone())]),
+                required: None,
+                kw_order: default_record_kw_order(true, false),
+            };
+            acc = match check_unifiable_d3(f, cfg, clean_null, field_name, &[acc, prom])? {
+                JSchema::Record {
+                    nullable, props, ..
+                } => JSchema::Record {
+                    nullable,
+                    kw_order: default_record_kw_order(props.is_some(), false),
+                    props,
+                    required: None,
+                },
+                other => other,
+            };
+        } else if is_object_schema_full(s) && is_scalar_schema_local(&acc) {
+            let ta = base_type_atom_local(&acc)?;
+            let wk = Config::promoted_scalar_key(field_name, ta.name());
+            let prom = JSchema::Record {
+                nullable: false,
+                props: Some(vec![(wk, acc)]),
+                required: None,
+                kw_order: default_record_kw_order(true, false),
+            };
+            acc = match check_unifiable_d3(f, cfg, clean_null, field_name, &[s.clone(), prom])? {
+                JSchema::Record {
+                    nullable, props, ..
+                } => JSchema::Record {
+                    nullable,
+                    kw_order: default_record_kw_order(props.is_some(), false),
+                    props,
+                    required: None,
+                },
+                other => other,
+            };
+        } else if is_scalar_schema_local(&acc) && is_scalar_schema_local(s) {
+            acc = try_mixed_scalar_promo_full(&acc, s, field_name)?;
+        } else {
+            acc = unify_anyof_full_aux(f, cfg, clean_null, field_name, &[acc, s.clone()])?;
+        }
+    }
+    Some(acc)
+}
+
+fn unify_into_array_aux(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    schemas: &[JSchema],
+) -> Option<JSchema> {
+    if fuel == 0 {
+        return None;
+    }
+    let f = fuel - 1;
+    let mut arrs = Vec::new();
+    let mut oth = Vec::new();
+    let mut nullable = false;
+    for s in schemas {
+        let (sw, has_n) = without_null(s);
+        nullable |= has_n;
+        match sw {
+            None => {}
+            Some(s_inner) if !has_single_type(&s_inner) => return None,
+            Some(s_inner) if is_array_like(&s_inner) => arrs.push(s_inner),
+            Some(s_inner) => oth.push(s_inner),
+        }
+    }
+    if arrs.is_empty() || oth.is_empty() {
+        return None;
+    }
+    let mut null_items = false;
+    let mut items: Vec<JSchema> = Vec::new();
+    for a in &arrs {
+        if let Some(it) = non_empty_array_items(a) {
+            if is_null_schema_local(&it) {
+                null_items = true;
+            } else {
+                items.push(it);
+            }
+        }
+    }
+    items.extend(oth);
+    let unified = match items.as_slice() {
+        [only] => only.clone(),
+        _ => check_unifiable_d3(f, cfg, clean_null, "", &items)
+            .or_else(|| unify_anyof_full_aux(f, cfg, clean_null, "", &items))?,
+    };
+    let it_inner = if null_items {
+        make_nullable_with(clean_null, &unified)
+    } else {
+        unified
+    };
+    let arr = JSchema::Array {
+        nullable: false,
+        items: Some(Box::new(it_inner)),
+        kw_order: default_array_kw_order(true),
+    };
+    Some(if nullable {
+        JSchema::AnyOf(vec![arr, JSchema::TypeOnly(vec![TypeAtom::Null])])
+    } else {
+        arr
+    })
+}
+
+fn unify_anyof_full_aux(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    field_name: &str,
+    schemas: &[JSchema],
+) -> Option<JSchema> {
+    if fuel == 0 || !cfg.wrap_scalars {
+        return None;
+    }
+    let f = fuel - 1;
+    let needs_flat = schemas
+        .iter()
+        .any(|s| matches!(s, JSchema::AnyOf(_)) || type_union_clashes(cfg, s));
+    let flat_owned: Vec<JSchema>;
+    let flat: &[JSchema] = if needs_flat {
+        let mut out = Vec::new();
+        for s in schemas {
+            union_branches_aux(f + 1, cfg, s, &mut out);
+        }
+        flat_owned = out;
+        &flat_owned
+    } else {
+        schemas
+    };
+    if let Some(arr) = unify_into_array_aux(f, cfg, clean_null, flat) {
+        return Some(arr);
+    }
+    let nullable = flat.iter().any(is_null_schema_local);
+    let non_null: Vec<JSchema> = flat
+        .iter()
+        .filter(|s| !is_null_schema_local(s))
+        .cloned()
+        .collect();
+    if nullable && non_null.len() >= 2 {
+        if let Some(u) = check_unifiable_d3(f, cfg, clean_null, field_name, &non_null) {
+            return Some(make_nullable_with(clean_null, &u));
+        }
+    }
+    let all_numeric = non_null.len() >= 2
+        && non_null.iter().all(|s| {
+            matches!(
+                base_type_atom_local(s),
+                Some(TypeAtom::Integer | TypeAtom::Number)
+            )
+        });
+    if all_numeric {
+        let any_null = nullable || non_null.iter().any(has_typed_null);
+        let w = JSchema::TypeOnly(vec![TypeAtom::Number]);
+        return Some(if any_null {
+            make_nullable_with(clean_null, &w)
+        } else {
+            w
+        });
+    }
+    let has_scalars = flat.iter().any(is_scalar_schema_local);
+    let has_objects = flat
+        .iter()
+        .any(|s| is_object_schema_full(s) || is_empty_record_schema_full(s));
+    let scalar_kinds: Vec<TypeAtom> = flat
+        .iter()
+        .filter_map(|s| {
+            base_type_atom_local(&normalise_nullable_local(s)).filter(|t| t.is_scalar())
+        })
+        .collect();
+    if !has_scalars || !(has_objects || kinds_clash(cfg, &scalar_kinds)) {
+        return None;
+    }
+    let promoted: Option<Vec<JSchema>> = non_null
+        .iter()
+        .map(|s| {
+            if !is_scalar_schema_local(s) {
+                Some(s.clone())
+            } else {
+                let t = base_type_atom_local(s)?;
+                let wk = Config::promoted_scalar_key(field_name, t.name());
+                Some(JSchema::Record {
+                    nullable: false,
+                    props: Some(vec![(wk, s.clone())]),
+                    required: None,
+                    kw_order: default_record_kw_order(true, false),
+                })
+            }
+        })
+        .collect();
+    let promoted = promoted?;
+    check_unifiable_d3(f, cfg, clean_null, field_name, &promoted).map(|u| {
+        if nullable {
+            make_nullable_with(clean_null, &u)
+        } else {
+            u
+        }
+    })
+}
+
+fn unify_rewritten_into_array(
+    cfg: &Config,
+    clean_null: bool,
+    branches: &[JSchema],
+) -> Option<JSchema> {
+    if !cfg.wrap_scalars {
+        return None;
+    }
+    unify_into_array_aux(16, cfg, clean_null, branches)
+}
+
+fn process_anyof_unions_aux(
+    fuel: usize,
+    cfg: &Config,
+    clean_null: bool,
+    field_name: &str,
+    s: &JSchema,
+) -> JSchema {
+    if fuel == 0 {
+        return s.clone();
+    }
+    let f = fuel - 1;
+    match s {
+        JSchema::AnyOf(bs) => {
+            if let Some(u) = unify_anyof_full_aux(16, cfg, clean_null, field_name, bs) {
+                process_anyof_unions_aux(f, cfg, clean_null, field_name, &u)
+            } else {
+                JSchema::AnyOf(
+                    bs.iter()
+                        .map(|b| process_anyof_unions_aux(f, cfg, clean_null, field_name, b))
+                        .collect(),
+                )
+            }
+        }
+        JSchema::Record {
+            nullable,
+            props: Some(ps),
+            required,
+            kw_order,
+        } => JSchema::Record {
+            nullable: *nullable,
+            props: Some(
+                ps.iter()
+                    .map(|(k, v)| (k.clone(), process_anyof_unions_aux(f, cfg, clean_null, k, v)))
+                    .collect(),
+            ),
+            required: required.clone(),
+            kw_order: kw_order.clone(),
+        },
+        JSchema::Array {
+            nullable,
+            items: Some(it),
+            kw_order,
+        } => JSchema::Array {
+            nullable: *nullable,
+            items: Some(Box::new(process_anyof_unions_aux(
+                f, cfg, clean_null, field_name, it,
+            ))),
+            kw_order: kw_order.clone(),
+        },
+        JSchema::Map {
+            nullable,
+            values,
+            kw_order,
+        } => JSchema::Map {
+            nullable: *nullable,
+            values: Box::new(process_anyof_unions_aux(
+                f, cfg, clean_null, field_name, values,
+            )),
+            kw_order: kw_order.clone(),
+        },
+        other => other.clone(),
+    }
+}
+
 fn identical_record_values_local(props: &[(String, JSchema)]) -> Option<JSchema> {
     let (_, first) = props.first()?;
     if props.len() > 1
@@ -90,8 +1046,8 @@ fn identical_record_values_local(props: &[(String, JSchema)]) -> Option<JSchema>
     }
 }
 
-/// D2-stage `rewrite_objects_full` matching `Genson.Layer2.rewriteObjectsFullAux`.
-/// (Extended in D3 and D4; frozen `model::finalize_shipped` remains untouched.)
+/// D3-stage `rewrite_objects_full` matching `Genson.Layer2.rewriteObjectsFullAux`.
+/// (Extended in D4; frozen `model::finalize_shipped` remains untouched.)
 pub fn rewrite_objects_full_aux(
     fuel: usize,
     cfg: &Config,
@@ -111,7 +1067,15 @@ pub fn rewrite_objects_full_aux(
                 child_path.push(k.clone());
                 (
                     k.clone(),
-                    rewrite_objects_full_aux(fuel - 1, cfg, &child_path, Some(k), false, clean_null, v),
+                    rewrite_objects_full_aux(
+                        fuel - 1,
+                        cfg,
+                        &child_path,
+                        Some(k),
+                        false,
+                        clean_null,
+                        v,
+                    ),
                 )
             })
             .collect()
@@ -177,17 +1141,36 @@ pub fn rewrite_objects_full_aux(
         }
     }
 
+    // `type_union_clashes` (`map_inference.rs:330-341`)
+    if type_union_clashes(cfg, s) {
+        if let Some(brs) = type_union_branches(s) {
+            if let Some(u) =
+                unify_anyof_full_aux(16, cfg, clean_null, field_name.unwrap_or(""), &brs)
+            {
+                return rewrite_objects_full_aux(
+                    fuel - 1, cfg, path, field_name, is_root, clean_null, &u,
+                );
+            }
+        }
+    }
+
     if let JSchema::AnyOf(bl) = s {
-        // Note: `anyOf` recurses with `is_root = false`, bypassing root `no_root_map`!
-        return JSchema::AnyOf(
-            bl.iter()
-                .map(|b| rewrite_objects_full_aux(fuel - 1, cfg, path, field_name, false, clean_null, b))
-                .collect(),
-        );
+        if let Some(u) = unify_anyof_full_aux(16, cfg, clean_null, field_name.unwrap_or(""), bl) {
+            return rewrite_objects_full_aux(
+                fuel - 1, cfg, path, field_name, is_root, clean_null, &u,
+            );
+        }
+        let rw_branches: Vec<JSchema> = bl
+            .iter()
+            .map(|b| rewrite_objects_full_aux(fuel - 1, cfg, path, field_name, false, clean_null, b))
+            .collect();
+        if let Some(arr) = unify_rewritten_into_array(cfg, clean_null, &rw_branches) {
+            return arr;
+        }
+        return JSchema::AnyOf(rw_branches);
     }
 
     // Bare-object rule (`map_inference.rs:377-398`):
-    // AFTER `force_field_types` & `anyOf`, BEFORE `force_scalar_promotion` object guard (:417).
     if cfg.map_threshold == 0 && !(is_root && cfg.no_root_map) && is_empty_record_schema_full(s) {
         if let Some(m) = convert_bare_object_to_map(s) {
             return m;
@@ -232,10 +1215,15 @@ pub fn rewrite_objects_full_aux(
             let few_req = cfg.map_max_required_keys.is_none_or(|m| req_count <= m);
             if may_be_map && few_req {
                 if let Some(v) = unified_values(cfg, field_name, ps) {
+                    let v_proc = if contains_anyof(&v) {
+                        process_anyof_unions_aux(8, cfg, clean_null, field_name.unwrap_or(""), &v)
+                    } else {
+                        v
+                    };
                     return JSchema::Map {
                         nullable: false,
                         values: Box::new(rewrite_objects_full_aux(
-                            fuel - 1, cfg, &ap_path, None, false, clean_null, &v,
+                            fuel - 1, cfg, &ap_path, None, false, clean_null, &v_proc,
                         )),
                         kw_order: default_map_kw_order(),
                     };
@@ -278,6 +1266,35 @@ pub fn rewrite_objects_full_aux(
                 kw_order: kw_order.clone(),
             }
         }
+        JSchema::MultiType {
+            types,
+            props,
+            required,
+            items,
+            additional_props,
+            kw_order,
+        } => {
+            let mut it_path = path.to_vec();
+            it_path.push("items".to_string());
+            let mut ap_path = path.to_vec();
+            ap_path.push("additionalProperties".to_string());
+            JSchema::MultiType {
+                types: types.clone(),
+                props: props.as_ref().map(|ps| rw_props(ps)),
+                required: required.clone(),
+                items: items.as_ref().map(|it| {
+                    Box::new(rewrite_objects_full_aux(
+                        fuel - 1, cfg, &it_path, None, false, clean_null, it,
+                    ))
+                }),
+                additional_props: additional_props.as_ref().map(|ap| {
+                    Box::new(rewrite_objects_full_aux(
+                        fuel - 1, cfg, &ap_path, None, false, clean_null, ap,
+                    ))
+                }),
+                kw_order: kw_order.clone(),
+            }
+        }
         other => other.clone(),
     }
 }
@@ -313,89 +1330,89 @@ mod tests {
         vectors: Vec<LeanL2Vector>,
     }
 
-#[derive(Debug, Deserialize)]
-struct LeanL2Config {
-    map_threshold: usize,
-    map_max_required_keys: Option<usize>,
-    unify_maps: bool,
-    no_unify: Vec<String>,
-    force_field_types: HashMap<String, String>,
-    force_parent_field_types: HashMap<String, String>,
-    force_scalar_promotion: Vec<String>,
-    wrap_scalars: bool,
-    coerce_strings: bool,
-    wrap_root: Option<String>,
-    no_root_map: bool,
-}
+    #[derive(Debug, Deserialize)]
+    struct LeanL2Config {
+        map_threshold: usize,
+        map_max_required_keys: Option<usize>,
+        unify_maps: bool,
+        no_unify: Vec<String>,
+        force_field_types: HashMap<String, String>,
+        force_parent_field_types: HashMap<String, String>,
+        force_scalar_promotion: Vec<String>,
+        wrap_scalars: bool,
+        coerce_strings: bool,
+        wrap_root: Option<String>,
+        no_root_map: bool,
+    }
 
-impl LeanL2Config {
-    fn to_model(&self) -> Config {
-        let parse_fk = |s: &str| match s {
-            "map" => ForceKind::Map,
-            "record" => ForceKind::Record,
-            other => panic!("unknown ForceKind: {other}"),
-        };
-        Config {
-            map_threshold: self.map_threshold,
-            map_max_required_keys: self.map_max_required_keys,
-            unify_maps: self.unify_maps,
-            no_unify: self.no_unify.clone(),
-            force_field_types: self
-                .force_field_types
-                .iter()
-                .map(|(k, v)| (k.clone(), parse_fk(v)))
-                .collect(),
-            force_parent_field_types: self
-                .force_parent_field_types
-                .iter()
-                .map(|(k, v)| (k.clone(), parse_fk(v)))
-                .collect(),
-            force_scalar_promotion: self.force_scalar_promotion.clone(),
-            wrap_scalars: self.wrap_scalars,
-            coerce_strings: self.coerce_strings,
-            wrap_root: self.wrap_root.clone(),
-            no_root_map: self.no_root_map,
-            schema_uri_auto: false,
+    impl LeanL2Config {
+        fn to_model(&self) -> Config {
+            let parse_fk = |s: &str| match s {
+                "map" => ForceKind::Map,
+                "record" => ForceKind::Record,
+                other => panic!("unknown ForceKind: {other}"),
+            };
+            Config {
+                map_threshold: self.map_threshold,
+                map_max_required_keys: self.map_max_required_keys,
+                unify_maps: self.unify_maps,
+                no_unify: self.no_unify.clone(),
+                force_field_types: self
+                    .force_field_types
+                    .iter()
+                    .map(|(k, v)| (k.clone(), parse_fk(v)))
+                    .collect(),
+                force_parent_field_types: self
+                    .force_parent_field_types
+                    .iter()
+                    .map(|(k, v)| (k.clone(), parse_fk(v)))
+                    .collect(),
+                force_scalar_promotion: self.force_scalar_promotion.clone(),
+                wrap_scalars: self.wrap_scalars,
+                coerce_strings: self.coerce_strings,
+                wrap_root: self.wrap_root.clone(),
+                no_root_map: self.no_root_map,
+                schema_uri_auto: false,
+            }
+        }
+
+        fn to_raw(&self) -> SchemaInferenceConfig {
+            SchemaInferenceConfig {
+                ignore_outer_array: false,
+                delimiter: None,
+                schema_uri: None,
+                map_threshold: self.map_threshold,
+                map_max_required_keys: self.map_max_required_keys,
+                unify_maps: self.unify_maps,
+                no_unify: self.no_unify.iter().cloned().collect::<HashSet<_>>(),
+                force_field_types: self.force_field_types.clone(),
+                force_parent_field_types: self.force_parent_field_types.clone(),
+                force_scalar_promotion: self
+                    .force_scalar_promotion
+                    .iter()
+                    .cloned()
+                    .collect::<HashSet<_>>(),
+                wrap_scalars: self.wrap_scalars,
+                coerce_strings: self.coerce_strings,
+                wrap_root: self.wrap_root.clone(),
+                no_root_map: self.no_root_map,
+                ..Default::default()
+            }
         }
     }
 
-    fn to_raw(&self) -> SchemaInferenceConfig {
-        SchemaInferenceConfig {
-            ignore_outer_array: false,
-            delimiter: None,
-            schema_uri: None,
-            map_threshold: self.map_threshold,
-            map_max_required_keys: self.map_max_required_keys,
-            unify_maps: self.unify_maps,
-            no_unify: self.no_unify.iter().cloned().collect::<HashSet<_>>(),
-            force_field_types: self.force_field_types.clone(),
-            force_parent_field_types: self.force_parent_field_types.clone(),
-            force_scalar_promotion: self
-                .force_scalar_promotion
-                .iter()
-                .cloned()
-                .collect::<HashSet<_>>(),
-            wrap_scalars: self.wrap_scalars,
-            coerce_strings: self.coerce_strings,
-            wrap_root: self.wrap_root.clone(),
-            no_root_map: self.no_root_map,
-            ..Default::default()
-        }
+    #[derive(Debug, Deserialize)]
+    struct LeanL2Vector {
+        id: String,
+        #[allow(dead_code)]
+        stage: String,
+        docs: Vec<Value>,
+        config: LeanL2Config,
+        clean_null: bool,
+        live_expected: bool,
+        base_schema: String,
+        full_schema: String,
     }
-}
-
-#[derive(Debug, Deserialize)]
-struct LeanL2Vector {
-    id: String,
-    #[allow(dead_code)]
-    stage: String,
-    docs: Vec<Value>,
-    config: LeanL2Config,
-    clean_null: bool,
-    live_expected: bool,
-    base_schema: String,
-    full_schema: String,
-}
 
     #[test]
     fn layer2_vectors_match_rust_twin_and_live_genson_core() {
@@ -405,6 +1422,11 @@ struct LeanL2Vector {
         assert!(!file.vectors.is_empty());
 
         for v in &file.vectors {
+            if v.docs.is_empty() {
+                // schemaOverride vectors are proved directly in Lean (`Layer2Vectors.lean`).
+                assert!(!v.live_expected, "{}: empty docs cannot run live", v.id);
+                continue;
+            }
             let doc_strs: Vec<String> = v
                 .docs
                 .iter()

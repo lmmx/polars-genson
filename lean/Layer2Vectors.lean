@@ -111,6 +111,124 @@ private def d2Cases : List L2VectorCase := [
     } }
 ]
 
+private def d3Cases : List L2VectorCase := [
+  -- V1: Real genson-cli/tests/data/prune_sensors.jsonl
+  { id := "d3_v1_prune_sensors"
+    stage := "D3"
+    docs := [
+      mkObj [("sensor", .str "a"), ("readings", mkArr [
+        mkObj [("t", .int 1), ("value", .float "3.2"),
+               ("calibration", mkObj [("offset", .float "0.1")])],
+        mkObj [("t", .int 2), ("error", .str "timeout")]])],
+      mkObj [("sensor", .str "b"), ("readings", mkArr [
+        mkObj [("t", .int 1), ("value", .float "2.8"), ("calibration", .str "pending")],
+        .str "offline"])],
+      mkObj [("sensor", .str "c"), ("readings", mkArr [
+        mkObj [("t", .int 1), ("value", .float "1.5")]])]
+    ]
+    cfg := {} },
+  -- V2: Basic anonymous __string array-item promotion
+  { id := "d3_v2_array_record_and_string"
+    stage := "D3"
+    docs := [mkObj [("r", mkArr [mkObj [("a", .int 1)], .str "x"])]]
+    cfg := {} },
+  -- V3: Multiple scalar kinds in array alongside record
+  { id := "d3_v3_array_record_int_bool"
+    stage := "D3"
+    docs := [mkObj [("r", mkArr [mkObj [("a", .int 1)], .int 2, .bool true])]]
+    cfg := {} },
+  -- V4: coerce_strings=true residual promotion (bool+int+string still clashes)
+  { id := "d3_v4_coerce_strings_residual_promo"
+    stage := "D3"
+    docs := [mkObj [("r", mkArr [.bool true, .int 1, .str "x"])]]
+    cfg := { coerceStrings := true } },
+  -- V4b: coerce_strings=true non-clashing (int+string stays unpromoted)
+  { id := "d3_v4b_coerce_strings_int_str"
+    stage := "D3"
+    docs := [mkObj [("x", .int 1)], mkObj [("x", .str "2")]]
+    cfg := { coerceStrings := true } },
+  -- V5: Nested anyOf flattening inside unify_anyof_schemas
+  { id := "d3_v5_nested_anyof_flattening"
+    stage := "D3"
+    docs := []
+    schemaOverride := some (.record false (.some (.cons "x"
+      (.anyOf (.cons (.anyOf (.cons (.record false (.some (.cons "a" (.typeOnly [.integer]) .nil))
+                                      (some ["a"]) (defaultRecordKwOrder true true))
+                                     (.cons (.typeOnly [.string]) .nil)))
+                     (.cons (.typeOnly [.boolean]) .nil))) .nil))
+      (some ["x"]) (defaultRecordKwOrder true true))
+    cfg := {}
+    liveExpected := false },
+  -- V6: Nullable unify_into_array wraps as anyOf([array, null])
+  { id := "d3_v6_unify_into_array_nullable_order"
+    stage := "D3"
+    docs := [mkObj [("x", mkArr [.int 1])], mkObj [("x", .str "a")], mkObj [("x", .null)]]
+    cfg := {} },
+  -- V7: wrap_scalars=false disables unify_into_array / promotion
+  { id := "d3_v7_wrap_scalars_false"
+    stage := "D3"
+    docs := [mkObj [("r", mkArr [mkObj [("a", .int 1)], .str "x"])]]
+    cfg := { wrapScalars := false } },
+  -- V8: Unify rewritten into array (array of empty-obj + string)
+  { id := "d3_v8_unify_rewritten_into_array"
+    stage := "D3"
+    docs := [mkObj [("x", mkArr [mkObj []])], mkObj [("x", .str "s")]]
+    cfg := { mapThreshold := 0, noRootMap := true } },
+  -- V9: type_union_clashes rank order
+  { id := "d3_v9_type_union_clashes_rank_order"
+    stage := "D3"
+    docs := [mkObj [("x", .str "s")], mkObj [("x", .int 1)]]
+    cfg := {} },
+  -- V10: Shipped make_nullable bug on multi-type scalar inside array+string
+  { id := "d3_v10_ce_make_nullable_multitype_bug"
+    stage := "D3"
+    docs := [
+      mkObj [("r", mkArr [mkObj [("a", .int 1)], mkObj [("a", .str "x")]])],
+      mkObj [("r", mkArr [.str "offline"])]
+    ]
+    cfg := {} },
+  -- V11: process_anyof_unions field-name leak across additionalProperties
+  { id := "d3_v11_ce_process_anyof_unions_leak"
+    stage := "D3"
+    docs := [mkObj [("m", mkObj [
+      ("k1", mkArr [mkObj [("a", .int 1)], .str "x"]),
+      ("k2", mkArr [mkObj [("a", .int 2)], .str "y"])
+    ])]]
+    cfg := { mapThreshold := 2, unifyMaps := true, noRootMap := true } },
+  -- V12: unified_anyofs deferral order (anyOf field seen first, plain field second)
+  { id := "d3_v12_unified_anyofs_deferral_order"
+    stage := "D3"
+    docs := [
+      mkObj [("r", mkArr [
+        mkObj [("cal", mkObj [("o", .int 1)]), ("t", .int 1)],
+        mkObj [("cal", .str "pending"), ("t", .int 2)]
+      ])],
+      mkObj [("r", mkArr [mkObj [("t", .int 3), ("err", .str "e")]])]
+    ]
+    cfg := {} },
+  -- V13: single-type gate rejects non-clashing multi-type ["integer","number"]
+  { id := "d3_v13_single_type_gate_multitype"
+    stage := "D3"
+    docs := []
+    schemaOverride := some (.record false (.some (.cons "x"
+      (.anyOf (.cons (.array false (.some (.typeOnly [.integer])) (defaultArrayKwOrder true))
+                     (.cons (.typeOnly [.integer, .number]) .nil))) .nil))
+      (some ["x"]) (defaultRecordKwOrder true true))
+    cfg := {}
+    liveExpected := false },
+  -- V14: unify_anyof_schemas non-monotonicity in null
+  { id := "d3_v14_ce_unify_anyof_non_monotone_null"
+    stage := "D3"
+    docs := []
+    schemaOverride := some (.record false (.some (.cons "x"
+      (.anyOf (.cons (.array false (.some (.typeOnly [.integer])) (defaultArrayKwOrder true))
+              (.cons (.array false (.some (.typeOnly [.string])) (defaultArrayKwOrder true))
+              (.cons (.typeOnly [.null]) .nil)))) .nil))
+      (some ["x"]) (defaultRecordKwOrder true true))
+    cfg := {}
+    liveExpected := false }
+]
+
 def renderCase (c : L2VectorCase) : String :=
   let base := match c.schemaOverride with
     | some s => s
@@ -130,7 +248,7 @@ def renderCase (c : L2VectorCase) : String :=
   ]
 
 def exportJson : String :=
-  let all := d2Cases
+  let all := d2Cases ++ d3Cases
   jsonObj [
     ("schema_version", "1"),
     ("vectors", jsonArr (all.map renderCase))
