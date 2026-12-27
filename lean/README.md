@@ -14,9 +14,13 @@ Lean `4.37.1` formalization using pinned Mathlib `v4.37.1` (`58f6e1abecd1dd1ec62
 | `Genson/CostVocab.lean` | 6-stage, 39-op atomic cost vocabulary (`Stage`, `Op`, `WorkMetrics`, `CostModel`), traced evaluators, and proved structural identities (`treeMerges = k - 1`, `u - 1 ≤ n - 1`, `evalCost_additive`). |
 | `Genson/LowerBounds.lean` | Myhill-Nerode minimality (`summary_minimal`, `sem_minimal`), `canonicalize`, and 8 concrete lower-bound impossibility witnesses (`lb_*`). |
 | `Genson/Counterexamples.lean` | 14 machine-checked counterexample theorems (`ce_*`) covering all 12 bug/non-monoid families. |
+| `Genson/Layer2.lean` | D2 bare-object map conversion (`map_threshold == 0`), D3 anonymous `__string` array-item promotion / union flattening / `makeNullableShipped` vs `makeNullableClean`, D4 all-array map-value unification / `promotionFieldName` / `len >= 50` halves split, plus shipped-bug counterexamples and `prune_sensors` exact theorem. |
+| `Genson/Avro.lean` | D5 Avro conversion boundary: Layer A exact `prepareForAvro` (`core.rs:209-330`, universal elimination/idempotence + 2 counterexamples), Layer B pure `toAvroCore` + structural `avroToArrowType`/`avroToPolarsType` (`parquet.rs:525-603`, universal totality/parity), and Layer C concrete `AvrotizeExternalContract` (zero Lean `axiom` declarations). |
 | `Genson.lean` | Root library re-exporting all modules. |
 | `AxiomsCheck.lean` | `#print axioms` audit script for the 71 legacy audited theorems. |
+| `AxiomsCheckLayer2.lean` | `#print axioms` audit script for all 79 D2–D5 Layer-2 and Avro theorems. |
 | `Vectors.lean` | Executable `genson_vectors` exporting canonical JSON test vectors to `research/data/lean_vectors.json`. |
+| `Layer2Vectors.lean` | Executable `genson_layer2_vectors` exporting 36 D2–D4 differential vectors and 6 Avro Layer A prep vectors to `research/data/lean_layer2_vectors.json`. |
 
 ## Commands
 
@@ -26,5 +30,7 @@ Run from `lean/`:
 export PATH="$HOME/.elan/bin:$PATH"
 lake build
 lake env lean AxiomsCheck.lean > ../research/AXIOMS.txt
+lake env lean AxiomsCheckLayer2.lean > ../research/distillation/layer2_axioms_new.txt
 lake exe genson_vectors > ../research/data/lean_vectors.json
+lake env lean --run Layer2Vectors.lean > ../research/data/lean_layer2_vectors.json
 ```

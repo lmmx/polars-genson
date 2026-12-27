@@ -1,0 +1,181 @@
+{
+  "source_totals": {
+    "modules": 10,
+    "lines": 11738,
+    "code_lines": 10066,
+    "theorem_or_lemma": 458,
+    "def_like": 433,
+    "distinct_direct_mathlib_imports": 5,
+    "direct_mathlib_imports": [
+      "Mathlib.Algebra.BigOperators.Group.List.Basic",
+      "Mathlib.Algebra.Group.Defs",
+      "Mathlib.Data.List.Pairwise",
+      "Mathlib.Data.List.Sort",
+      "Mathlib.Data.String.Basic"
+    ]
+  },
+  "modules": [
+    {
+      "module": "Genson.AbsorbParity",
+      "file": "lean/Genson/AbsorbParity.lean",
+      "lines": 259,
+      "code_lines": 197,
+      "theorem_or_lemma": 12,
+      "def_like": 10,
+      "direct_imports": [
+        "Genson.Reference"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.Algebra",
+      "file": "lean/Genson/Algebra.lean",
+      "lines": 4050,
+      "code_lines": 3693,
+      "theorem_or_lemma": 206,
+      "def_like": 86,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand",
+        "Genson.Reference"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.Avro",
+      "file": "lean/Genson/Avro.lean",
+      "lines": 1427,
+      "code_lines": 1213,
+      "theorem_or_lemma": 55,
+      "def_like": 67,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.Reference",
+        "Genson.Layer2"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.CostVocab",
+      "file": "lean/Genson/CostVocab.lean",
+      "lines": 303,
+      "code_lines": 233,
+      "theorem_or_lemma": 10,
+      "def_like": 12,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand",
+        "Genson.Algebra"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.Counterexamples",
+      "file": "lean/Genson/Counterexamples.lean",
+      "lines": 973,
+      "code_lines": 799,
+      "theorem_or_lemma": 39,
+      "def_like": 15,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand",
+        "Genson.Reference",
+        "Genson.Algebra"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.Layer2",
+      "file": "lean/Genson/Layer2.lean",
+      "lines": 1456,
+      "code_lines": 1196,
+      "theorem_or_lemma": 42,
+      "def_like": 58,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand",
+        "Genson.Reference",
+        "Genson.Algebra"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.LowerBounds",
+      "file": "lean/Genson/LowerBounds.lean",
+      "lines": 1209,
+      "code_lines": 1094,
+      "theorem_or_lemma": 43,
+      "def_like": 11,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand",
+        "Genson.Reference",
+        "Genson.Algebra"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.OrderBand",
+      "file": "lean/Genson/OrderBand.lean",
+      "lines": 418,
+      "code_lines": 325,
+      "theorem_or_lemma": 40,
+      "def_like": 16,
+      "direct_imports": [
+        "Mathlib.Algebra.Group.Defs",
+        "Mathlib.Algebra.BigOperators.Group.List.Basic",
+        "Mathlib.Data.List.Pairwise",
+        "Mathlib.Data.List.Sort",
+        "Mathlib.Data.String.Basic"
+      ],
+      "mathlib_imports": [
+        "Mathlib.Algebra.Group.Defs",
+        "Mathlib.Algebra.BigOperators.Group.List.Basic",
+        "Mathlib.Data.List.Pairwise",
+        "Mathlib.Data.List.Sort",
+        "Mathlib.Data.String.Basic"
+      ]
+    },
+    {
+      "module": "Genson.Reference",
+      "file": "lean/Genson/Reference.lean",
+      "lines": 1191,
+      "code_lines": 985,
+      "theorem_or_lemma": 0,
+      "def_like": 101,
+      "direct_imports": [
+        "Genson.Syntax",
+        "Genson.OrderBand"
+      ],
+      "mathlib_imports": []
+    },
+    {
+      "module": "Genson.Syntax",
+      "file": "lean/Genson/Syntax.lean",
+      "lines": 452,
+      "code_lines": 331,
+      "theorem_or_lemma": 11,
+      "def_like": 57,
+      "direct_imports": [],
+      "mathlib_imports": []
+    }
+  ],
+  "elaborated": {
+    "first_party_modules": 11,
+    "imported_modules_total": 2380,
+    "imported_mathlib_modules": 348,
+    "elaborated_first_party_constants": 7560,
+    "public_theorems_all": 2834,
+    "public_theorems_non_internal": 1011,
+    "private_theorems": 1250,
+    "public_defs": 2505,
+    "private_defs": 712,
+    "inductives": 39,
+    "ctors": 158,
+    "recursors": 39,
+    "axioms_declared": 0,
+    "opaques_declared": 23,
+    "reachable_from_public_thms": 2623,
+    "non_standard_axiom_theorems": []
+  }
+}

@@ -1,0 +1,15 @@
+✔ [1307/1329] Built Genson.OrderBand (3.7s)
+✔ [1309/1329] Built Genson.Syntax (6.8s)
+✔ [1311/1329] Built Genson.Reference (18s)
+✔ [1313/1329] Built Genson.AbsorbParity (4.2s)
+✔ [1315/1329] Built Genson.Algebra (25s)
+✔ [1317/1329] Built Genson.CostVocab (6.6s)
+✔ [1319/1329] Built Genson.LowerBounds (9.3s)
+✔ [1321/1329] Built Genson.Counterexamples (9.9s)
+✔ [1323/1329] Built Genson.Layer2 (143s)
+✔ [1325/1329] Built Genson.Avro (13s)
+✔ [1327/1329] Built Genson (1.3s)
+Build completed successfully (1329 jobs).
+real 211.96
+user 259.50
+sys 31.56
