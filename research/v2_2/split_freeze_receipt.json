@@ -1,0 +1,69 @@
+{
+  "version": "2.2.0-split-freeze",
+  "frozen_before_calibration": true,
+  "split_v2_2_sha256": "f9844546d0cd4b7f582ec71d93ce580d1b92de1521c247ebad5e79bbceee68b0",
+  "workload_count": 14,
+  "paired_mechanism_count": 10,
+  "input_file_hashes": {
+    "v22_s90_claims_infer": {
+      "path": "/tmp/perf-swarm-5-data/bench-data/s90.parquet",
+      "sha256": "3093b2e363138c36e06ada3b53deae6348779ceaabf085e94229bbdfba387791"
+    },
+    "v22_s70_claims_pipe": {
+      "path": "/tmp/perf-swarm-5-data/bench-data/s70.parquet",
+      "sha256": "56518706e15f869ad8f2d6349159e345d47c505e849bbdc56c18aadc8b87825e"
+    },
+    "v22_r10_claims_cold_pipe": {
+      "path": "/tmp/perf-swarm-5-data/bench-data/r10.parquet",
+      "sha256": "6ca2c54c10d63278e8bef4182b6285a13d1116142133cf1944d7a4aa107e8506"
+    },
+    "v22_s90_labels_infer": {
+      "path": "/tmp/perf-swarm-5-data/bench-data/s90.parquet",
+      "sha256": "3093b2e363138c36e06ada3b53deae6348779ceaabf085e94229bbdfba387791"
+    },
+    "v22_r10_labels_pipe": {
+      "path": "/tmp/perf-swarm-5-data/bench-data/r10.parquet",
+      "sha256": "6ca2c54c10d63278e8bef4182b6285a13d1116142133cf1944d7a4aa107e8506"
+    },
+    "v22_s90_desc_infer": {
+      "path": "/tmp/perf-swarm-5-data/bench-data/s90.parquet",
+      "sha256": "3093b2e363138c36e06ada3b53deae6348779ceaabf085e94229bbdfba387791"
+    },
+    "v22_r70_desc_pipe": {
+      "path": "/tmp/perf-swarm-5-data/bench-data/r70.parquet",
+      "sha256": "0284d0afe4e9b04ad3c04d8bcc210fe870e24d5029cab7bda8cfc493539a122c"
+    },
+    "v22_r10_sitelinks_infer": {
+      "path": "/tmp/perf-swarm-5-data/bench-data/r10.parquet",
+      "sha256": "6ca2c54c10d63278e8bef4182b6285a13d1116142133cf1944d7a4aa107e8506"
+    },
+    "v22_claims_xl_infer": {
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_claims_xl_120.parquet",
+      "sha256": "d01a2891a4eba5cd9dd113d0310c95ce6b3a468bb65d38fefddc367697d77348"
+    },
+    "v22_syn_narrow_infer": {
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_narrow_infer.ndjson",
+      "sha256": "76f27cb07f5c1084e43e1b19f027207da5245a3079fa756e5ae511b94cf8a4d8"
+    },
+    "v22_syn_narrow_cold_pipe": {
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_narrow_cold_pipe.parquet",
+      "sha256": "f779197cfbdd49bfb3bebad5b7647caf1a754bc20126b3b60eb6c5c7e1a570e7"
+    },
+    "v22_syn_wide_infer": {
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_wide_infer.ndjson",
+      "sha256": "c9c0f79b3ede6862042b8be511cb658387ad7bc32209cc8a7884294c60206dde"
+    },
+    "v22_syn_hetero_infer": {
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_hetero_infer.ndjson",
+      "sha256": "fe6654f5a314b318df5b441cfb93e3e16008455703188f9d759f25fd75b69294"
+    },
+    "v22_syn_sitelinks_large_infer": {
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_sitelinks_large.parquet",
+      "sha256": "ddfe25a4da4b56998a45d7c9dd78416f72a28aee2a7fff961756f61aad18736d"
+    },
+    "v22_syn_late_incompat_forced": {
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_late_incompat_forced.parquet",
+      "sha256": "d8c06ad08aaabd2970c4687d44893a0e5a838bb609cd1b860f92f1ebb705de67"
+    }
+  }
+}

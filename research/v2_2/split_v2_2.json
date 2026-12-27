@@ -1,0 +1,581 @@
+{
+  "version": "2.2.0-split",
+  "frozen_before_calibration": true,
+  "base_commit": "c23c66abfd038e994072490e8e283472afb29ea4",
+  "shipped_genson_commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+  "untouched_reserve_chunks_for_v2_2_1": [
+    "s10.parquet",
+    "s50.parquet",
+    "r30.parquet"
+  ],
+  "excluded_from_calibration": [
+    "all v22_* workloads in this file",
+    "v2.1.0-cfar val split (s30, r50, r90, pp_claims_200, b1_*)",
+    "M-C2 running merge-discovery outcomes (commit 9feb432)"
+  ],
+  "predeclared_gates": {
+    "gate_1_distillate_fidelity": {
+      "exact_output_hash": true,
+      "live_marks": true,
+      "lackey_vs_callgrind_I_max_abs_pct": 0.5,
+      "nontrivial_d1m_dlm_max_abs_pct": 2.5,
+      "stratified_slice_b_per_row_max_skew_pct": 5.0
+    },
+    "gate_2_individual_projectors": {
+      "core_branch_probes_median_abs_pct": 10.0,
+      "sampling_ladder_scale_invariance_median_abs_pct": 10.0,
+      "cache_alloc_purge_probes_median_abs_pct": 15.0
+    },
+    "gate_3_composed_unseen_absolute": {
+      "unseen_1t_median_abs_pct_le": 15.0,
+      "unseen_4t_median_abs_pct_le": 15.0,
+      "unseen_2t_scale_median_abs_pct_le": 10.0,
+      "unseen_4t_scale_median_abs_pct_le": 10.0
+    },
+    "gate_4_paired_algorithm_deltas": {
+      "outside_noise_band_ordering_accuracy_pct": 100.0,
+      "known_losers_predicted_as_loss_pct": 100.0,
+      "abstention_rule": "abstain (INCONCLUSIVE: MEASURE) when 95% uncertainty interval crosses zero or |pred_delta| < noise_band_pct"
+    }
+  },
+  "workloads": [
+    {
+      "id": "v22_s90_claims_infer",
+      "family": "infer",
+      "size_class": "large",
+      "source_class": "real_wikidata",
+      "cmd": "infer",
+      "path": "/tmp/perf-swarm-5-data/bench-data/s90.parquet",
+      "col": "claims",
+      "mode": "claims_infer",
+      "avsc": null,
+      "full_limit": 8919,
+      "stats": {
+        "rows": 8919,
+        "bytes": 255492826,
+        "mean_bytes": 28645.9,
+        "p50_bytes": 16561,
+        "p90_bytes": 66607,
+        "p99_bytes": 172006,
+        "max_bytes": 651005,
+        "empty_obj_rows": 0,
+        "batch_skew_max_over_mean": 1.1304,
+        "file_sha256": "3093b2e363138c36e06ada3b53deae6348779ceaabf085e94229bbdfba387791",
+        "file_bytes": 14659627
+      }
+    },
+    {
+      "id": "v22_s70_claims_pipe",
+      "family": "pipe",
+      "size_class": "large",
+      "source_class": "real_wikidata",
+      "cmd": "pipe",
+      "path": "/tmp/perf-swarm-5-data/bench-data/s70.parquet",
+      "col": "claims",
+      "mode": "claims_strict",
+      "avsc": "/tmp/perf-swarm-5-data/schemas/claims.avsc",
+      "full_limit": 6236,
+      "stats": {
+        "rows": 6236,
+        "bytes": 128962628,
+        "mean_bytes": 20680.34,
+        "p50_bytes": 17357,
+        "p90_bytes": 34700,
+        "p99_bytes": 64155,
+        "max_bytes": 123959,
+        "empty_obj_rows": 0,
+        "batch_skew_max_over_mean": 1.2348,
+        "file_sha256": "56518706e15f869ad8f2d6349159e345d47c505e849bbdc56c18aadc8b87825e",
+        "file_bytes": 6159272
+      }
+    },
+    {
+      "id": "v22_r10_claims_cold_pipe",
+      "family": "cold_pipe",
+      "size_class": "large",
+      "source_class": "real_wikidata",
+      "cmd": "cold_pipe",
+      "path": "/tmp/perf-swarm-5-data/bench-data/r10.parquet",
+      "col": "claims",
+      "mode": "claims_cold_pipe",
+      "avsc": "/tmp/perf-swarm-5-data/schemas/claims.avsc",
+      "full_limit": 6541,
+      "stats": {
+        "rows": 6541,
+        "bytes": 60009552,
+        "mean_bytes": 9174.37,
+        "p50_bytes": 6530,
+        "p90_bytes": 17870,
+        "p99_bytes": 27538,
+        "max_bytes": 175988,
+        "empty_obj_rows": 43,
+        "batch_skew_max_over_mean": 1.273,
+        "file_sha256": "6ca2c54c10d63278e8bef4182b6285a13d1116142133cf1944d7a4aa107e8506",
+        "file_bytes": 4547753
+      }
+    },
+    {
+      "id": "v22_s90_labels_infer",
+      "family": "infer",
+      "size_class": "medium",
+      "source_class": "real_wikidata",
+      "cmd": "infer",
+      "path": "/tmp/perf-swarm-5-data/bench-data/s90.parquet",
+      "col": "labels",
+      "mode": "map_labels",
+      "avsc": null,
+      "full_limit": 8919,
+      "stats": {
+        "rows": 8919,
+        "bytes": 2719902,
+        "mean_bytes": 304.96,
+        "p50_bytes": 290,
+        "p90_bytes": 458,
+        "p99_bytes": 635,
+        "max_bytes": 5553,
+        "empty_obj_rows": 3,
+        "batch_skew_max_over_mean": 1.0543,
+        "file_sha256": "3093b2e363138c36e06ada3b53deae6348779ceaabf085e94229bbdfba387791",
+        "file_bytes": 14659627
+      }
+    },
+    {
+      "id": "v22_r10_labels_pipe",
+      "family": "pipe",
+      "size_class": "short",
+      "source_class": "real_wikidata",
+      "cmd": "pipe",
+      "path": "/tmp/perf-swarm-5-data/bench-data/r10.parquet",
+      "col": "labels",
+      "mode": "map_labels_pipe",
+      "avsc": "/tmp/perf-swarm-5-data/schemas/labels.avsc",
+      "full_limit": 6541,
+      "stats": {
+        "rows": 6541,
+        "bytes": 1012644,
+        "mean_bytes": 154.81,
+        "p50_bytes": 87,
+        "p90_bytes": 185,
+        "p99_bytes": 1494,
+        "max_bytes": 5490,
+        "empty_obj_rows": 15,
+        "batch_skew_max_over_mean": 1.4974,
+        "file_sha256": "6ca2c54c10d63278e8bef4182b6285a13d1116142133cf1944d7a4aa107e8506",
+        "file_bytes": 4547753
+      }
+    },
+    {
+      "id": "v22_s90_desc_infer",
+      "family": "infer",
+      "size_class": "medium",
+      "source_class": "real_wikidata",
+      "cmd": "infer",
+      "path": "/tmp/perf-swarm-5-data/bench-data/s90.parquet",
+      "col": "descriptions",
+      "mode": "map_descriptions",
+      "avsc": null,
+      "full_limit": 8919,
+      "stats": {
+        "rows": 8919,
+        "bytes": 20951473,
+        "mean_bytes": 2349.08,
+        "p50_bytes": 2257,
+        "p90_bytes": 2888,
+        "p99_bytes": 3062,
+        "max_bytes": 3254,
+        "empty_obj_rows": 0,
+        "batch_skew_max_over_mean": 1.0391,
+        "file_sha256": "3093b2e363138c36e06ada3b53deae6348779ceaabf085e94229bbdfba387791",
+        "file_bytes": 14659627
+      }
+    },
+    {
+      "id": "v22_r70_desc_pipe",
+      "family": "pipe",
+      "size_class": "short",
+      "source_class": "real_wikidata",
+      "cmd": "pipe",
+      "path": "/tmp/perf-swarm-5-data/bench-data/r70.parquet",
+      "col": "descriptions",
+      "mode": "map_descriptions_pipe",
+      "avsc": "/tmp/perf-swarm-5-data/schemas/descriptions.avsc",
+      "full_limit": 3764,
+      "stats": {
+        "rows": 3764,
+        "bytes": 1153800,
+        "mean_bytes": 306.54,
+        "p50_bytes": 291,
+        "p90_bytes": 358,
+        "p99_bytes": 3208,
+        "max_bytes": 5278,
+        "empty_obj_rows": 54,
+        "batch_skew_max_over_mean": 1.823,
+        "file_sha256": "0284d0afe4e9b04ad3c04d8bcc210fe870e24d5029cab7bda8cfc493539a122c",
+        "file_bytes": 1468474
+      }
+    },
+    {
+      "id": "v22_r10_sitelinks_infer",
+      "family": "infer",
+      "size_class": "short",
+      "source_class": "real_wikidata",
+      "cmd": "infer",
+      "path": "/tmp/perf-swarm-5-data/bench-data/r10.parquet",
+      "col": "sitelinks",
+      "mode": "sitelinks_forced",
+      "avsc": null,
+      "full_limit": 6541,
+      "stats": {
+        "rows": 6541,
+        "bytes": 161215,
+        "mean_bytes": 24.65,
+        "p50_bytes": 2,
+        "p90_bytes": 129,
+        "p99_bytes": 214,
+        "max_bytes": 854,
+        "empty_obj_rows": 5492,
+        "batch_skew_max_over_mean": 3.8935,
+        "file_sha256": "6ca2c54c10d63278e8bef4182b6285a13d1116142133cf1944d7a4aa107e8506",
+        "file_bytes": 4547753
+      }
+    },
+    {
+      "id": "v22_claims_xl_infer",
+      "family": "infer",
+      "size_class": "large_gt_l3",
+      "source_class": "real_claims_resampled",
+      "cmd": "infer",
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_claims_xl_120.parquet",
+      "col": "claims",
+      "mode": "claims_infer",
+      "avsc": null,
+      "full_limit": 120,
+      "seed": 2201,
+      "stats": {
+        "rows": 120,
+        "bytes": 154474659,
+        "mean_bytes": 1287288.82,
+        "p50_bytes": 691207,
+        "p90_bytes": 4136841,
+        "p99_bytes": 6748361,
+        "max_bytes": 8265052,
+        "empty_obj_rows": 0,
+        "batch_skew_max_over_mean": 2.2103,
+        "file_sha256": "d01a2891a4eba5cd9dd113d0310c95ce6b3a468bb65d38fefddc367697d77348",
+        "file_bytes": 12936426
+      }
+    },
+    {
+      "id": "v22_syn_narrow_infer",
+      "family": "infer",
+      "size_class": "medium",
+      "source_class": "synthetic_fresh",
+      "cmd": "infer",
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_narrow_infer.ndjson",
+      "col": "row",
+      "mode": "default_ndjson",
+      "avsc": null,
+      "full_limit": 150000,
+      "seed": "0x2201",
+      "stats": {
+        "rows": 150000,
+        "bytes": 17133056,
+        "mean_bytes": 114.22,
+        "p50_bytes": 114,
+        "p90_bytes": 123,
+        "p99_bytes": 133,
+        "max_bytes": 137,
+        "empty_obj_rows": 0,
+        "batch_skew_max_over_mean": 1.0068,
+        "ndjson_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_narrow_infer.ndjson",
+        "parquet_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_narrow_infer.parquet",
+        "ndjson_sha256": "76f27cb07f5c1084e43e1b19f027207da5245a3079fa756e5ae511b94cf8a4d8",
+        "parquet_sha256": "eed211aabaed3963b77308e7dcc41af718392355c9b4e7f920412ac2e52db449"
+      }
+    },
+    {
+      "id": "v22_syn_narrow_cold_pipe",
+      "family": "cold_pipe",
+      "size_class": "medium",
+      "source_class": "synthetic_fresh",
+      "cmd": "cold_pipe",
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_narrow_cold_pipe.parquet",
+      "col": "row",
+      "mode": "default_cold_pipe",
+      "avsc": null,
+      "full_limit": 50000,
+      "seed": "0x2202",
+      "stats": {
+        "rows": 50000,
+        "bytes": 5846241,
+        "mean_bytes": 116.92,
+        "p50_bytes": 116,
+        "p90_bytes": 125,
+        "p99_bytes": 131,
+        "max_bytes": 133,
+        "empty_obj_rows": 0,
+        "batch_skew_max_over_mean": 1.0031,
+        "ndjson_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_narrow_cold_pipe.ndjson",
+        "parquet_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_narrow_cold_pipe.parquet",
+        "ndjson_sha256": "14a001b47e8ccf68cb35841fc9124674deff9101f97afdf8c34c7ca085bdd8de",
+        "parquet_sha256": "f779197cfbdd49bfb3bebad5b7647caf1a754bc20126b3b60eb6c5c7e1a570e7"
+      }
+    },
+    {
+      "id": "v22_syn_wide_infer",
+      "family": "infer",
+      "size_class": "medium",
+      "source_class": "synthetic_fresh",
+      "cmd": "infer",
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_wide_infer.ndjson",
+      "col": "row",
+      "mode": "default_ndjson",
+      "avsc": null,
+      "full_limit": 3000,
+      "seed": "0x2203",
+      "stats": {
+        "rows": 3000,
+        "bytes": 7293185,
+        "mean_bytes": 2431.06,
+        "p50_bytes": 2433,
+        "p90_bytes": 2551,
+        "p99_bytes": 2648,
+        "max_bytes": 2712,
+        "empty_obj_rows": 0,
+        "batch_skew_max_over_mean": 1.0127,
+        "ndjson_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_wide_infer.ndjson",
+        "parquet_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_wide_infer.parquet",
+        "ndjson_sha256": "c9c0f79b3ede6862042b8be511cb658387ad7bc32209cc8a7884294c60206dde",
+        "parquet_sha256": "6c3f2b55433cd384ddf19c95ea3a32dfd17c4db8ce56ee587908b78ef613c0e3"
+      }
+    },
+    {
+      "id": "v22_syn_hetero_infer",
+      "family": "infer",
+      "size_class": "short",
+      "source_class": "synthetic_fresh",
+      "cmd": "infer",
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_hetero_infer.ndjson",
+      "col": "row",
+      "mode": "hetero_avro",
+      "avsc": null,
+      "full_limit": 8000,
+      "seed": "0x2204",
+      "stats": {
+        "rows": 8000,
+        "bytes": 971355,
+        "mean_bytes": 121.42,
+        "p50_bytes": 119,
+        "p90_bytes": 146,
+        "p99_bytes": 214,
+        "max_bytes": 245,
+        "empty_obj_rows": 0,
+        "batch_skew_max_over_mean": 1.0107,
+        "ndjson_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_hetero_infer.ndjson",
+        "parquet_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_hetero_infer.parquet",
+        "ndjson_sha256": "fe6654f5a314b318df5b441cfb93e3e16008455703188f9d759f25fd75b69294",
+        "parquet_sha256": "31640b639b2d46a82afbb42f6fbaf636ca7e36458c8b58c6b4ff4733ceb84f56"
+      }
+    },
+    {
+      "id": "v22_syn_sitelinks_large_infer",
+      "family": "infer",
+      "size_class": "large",
+      "source_class": "synthetic_fresh",
+      "cmd": "infer",
+      "path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_sitelinks_large.parquet",
+      "col": "sitelinks",
+      "mode": "sitelinks_forced",
+      "avsc": null,
+      "full_limit": 4000,
+      "seed": "0x2205",
+      "stats": {
+        "rows": 4000,
+        "bytes": 2833260,
+        "mean_bytes": 708.32,
+        "p50_bytes": 662,
+        "p90_bytes": 1183,
+        "p99_bytes": 2906,
+        "max_bytes": 3350,
+        "empty_obj_rows": 320,
+        "batch_skew_max_over_mean": 1.0664,
+        "ndjson_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_sitelinks_large.ndjson",
+        "parquet_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_sitelinks_large.parquet",
+        "ndjson_sha256": "4ae67ade2af2b497ce25f9ee101fa71db32a295a1a4263d96043fa7274640497",
+        "parquet_sha256": "ddfe25a4da4b56998a45d7c9dd78416f72a28aee2a7fff961756f61aad18736d"
+      }
+    }
+  ],
+  "paired_mechanisms": [
+    {
+      "id": "pair_01_m1_early_map_s90_labels_infer",
+      "category": "winner_large",
+      "corpus": "/tmp/perf-swarm-5-data/bench-data/s90.parquet",
+      "col": "labels",
+      "cmd": "infer",
+      "mode": "labels_forced",
+      "base_arm": "baseline_7b97888",
+      "cand_arm": "m1_early_map_allow_empty",
+      "threads": [
+        1,
+        4
+      ],
+      "expected_role": "constructor_and_merge_win"
+    },
+    {
+      "id": "pair_02_m1_early_map_s90_labels_cold_pipe",
+      "category": "winner_diluted",
+      "corpus": "/tmp/perf-swarm-5-data/bench-data/s90.parquet",
+      "col": "labels",
+      "cmd": "cold_pipe",
+      "mode": "labels_forced",
+      "base_arm": "baseline_7b97888",
+      "cand_arm": "m1_early_map_allow_empty",
+      "threads": [
+        1,
+        4
+      ],
+      "expected_role": "diluted_by_normalise_conform"
+    },
+    {
+      "id": "pair_03_m1_forced_dag_v22_sitelinks_large_infer",
+      "category": "winner_serial_merge",
+      "corpus": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_sitelinks_large.parquet",
+      "col": "sitelinks",
+      "cmd": "infer",
+      "mode": "sitelinks_forced",
+      "base_arm": "baseline_7b97888",
+      "cand_arm": "m1_forced_dag_bypass",
+      "threads": [
+        1,
+        4
+      ],
+      "expected_role": "serial_merge_win_amplified_at_4t"
+    },
+    {
+      "id": "pair_04_m1_early_strict_fallback_r10_desc_infer",
+      "category": "known_loser_fallback",
+      "corpus": "/tmp/perf-swarm-5-data/bench-data/r10.parquet",
+      "col": "descriptions",
+      "cmd": "infer",
+      "mode": "descriptions_forced",
+      "base_arm": "baseline_7b97888",
+      "cand_arm": "m1_early_map_strict",
+      "threads": [
+        1,
+        4
+      ],
+      "expected_role": "fallback_loss_empty_objects"
+    },
+    {
+      "id": "pair_05_m1_early_late_incompat_fallback_infer",
+      "category": "known_loser_late_fallback",
+      "corpus": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_late_incompat_forced.parquet",
+      "col": "labels",
+      "cmd": "infer",
+      "mode": "labels_forced",
+      "base_arm": "baseline_7b97888",
+      "cand_arm": "m1_early_map_allow_empty",
+      "threads": [
+        1,
+        4
+      ],
+      "expected_role": "worst_case_late_fallback_loss"
+    },
+    {
+      "id": "pair_06_m5_stream_decode_s70_claims_pipe",
+      "category": "winner_decode",
+      "corpus": "/tmp/perf-swarm-5-data/bench-data/s70.parquet",
+      "col": "claims",
+      "cmd": "pipe",
+      "mode": "claims_strict",
+      "avsc": "/tmp/perf-swarm-5-data/schemas/claims.avsc",
+      "base_arm": "stock_typed_decode",
+      "cand_arm": "m5_stream_decode",
+      "threads": [
+        1,
+        4
+      ],
+      "expected_role": "parallel_decode_win_with_stage_dilution"
+    },
+    {
+      "id": "pair_07_m5_stream_fallback_r10_claims_pipe",
+      "category": "fallback_degradation",
+      "corpus": "/tmp/perf-swarm-5-data/bench-data/r10.parquet",
+      "col": "claims",
+      "cmd": "pipe",
+      "mode": "claims_strict_pruned_fallback_2of16",
+      "avsc": "/tmp/perf-swarm-5-data/schemas/claims.avsc",
+      "base_arm": "m5_stream_decode_clean",
+      "cand_arm": "m5_stream_decode_fallback_2of16",
+      "threads": [
+        1,
+        4
+      ],
+      "expected_role": "explicit_fallback_penalty_delta"
+    },
+    {
+      "id": "pair_08_ctor_ladder_L2_vs_L4_v22_wide_infer",
+      "category": "winner_constructor",
+      "corpus": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_wide_infer.ndjson",
+      "col": "row",
+      "cmd": "ctor_ladder",
+      "mode": "default_ndjson",
+      "base_arm": "L4_ctor_shipped_rowstates",
+      "cand_arm": "L2_ctor_in_place_summary",
+      "threads": [
+        1,
+        4
+      ],
+      "expected_role": "constructor_win_on_wide_records"
+    },
+    {
+      "id": "pair_09_near_tie_L2_vs_L3_v22_narrow_infer",
+      "category": "near_tie_abstention",
+      "corpus": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_narrow_infer.ndjson",
+      "col": "row",
+      "cmd": "ctor_ladder",
+      "mode": "default_ndjson",
+      "base_arm": "L3_ctor_flat_rowstates",
+      "cand_arm": "L2_ctor_in_place_summary",
+      "threads": [
+        1,
+        4
+      ],
+      "expected_role": "near_tie_inside_noise_band_abstain"
+    },
+    {
+      "id": "pair_10_purge_policy_s70_claims_pipe_vs_s90_claims_infer",
+      "category": "allocator_purge_contrast",
+      "corpus": "/tmp/perf-swarm-5-data/bench-data/s70.parquet",
+      "contrast_corpus": "/tmp/perf-swarm-5-data/bench-data/s90.parquet",
+      "col": "claims",
+      "cmd": "purge_contrast",
+      "mode": "claims_strict_vs_claims_infer",
+      "avsc": "/tmp/perf-swarm-5-data/schemas/claims.avsc",
+      "base_arm": "mimalloc_purge_default",
+      "cand_arm": "mimalloc_purge_off",
+      "threads": [
+        4
+      ],
+      "expected_role": "large_purge_win_on_pipe_near_zero_on_infer"
+    }
+  ],
+  "extra_unseen_inputs": {
+    "v22_syn_late_incompat_forced": {
+      "rows": 5000,
+      "bytes": 835585,
+      "mean_bytes": 167.12,
+      "p50_bytes": 169,
+      "p90_bytes": 241,
+      "p99_bytes": 253,
+      "max_bytes": 253,
+      "empty_obj_rows": 0,
+      "batch_skew_max_over_mean": 1.0471,
+      "ndjson_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_late_incompat_forced.ndjson",
+      "parquet_path": "/tmp/perf-swarm-5-v2-2-data/val_synth/v22_syn_late_incompat_forced.parquet",
+      "ndjson_sha256": "265c95ce3d8200a93a66a9eb3f7d6370240f921259b73835b9be4c35063bd7ee",
+      "parquet_sha256": "d8c06ad08aaabd2970c4687d44893a0e5a838bb609cd1b860f92f1ebb705de67"
+    }
+  }
+}
