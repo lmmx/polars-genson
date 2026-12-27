@@ -1,0 +1,5521 @@
+{
+  "infer:synth_wide_forced_str": {
+    "baseline": {
+      "total_allocs": 24644,
+      "total_bytes": 4154922,
+      "peak_live": 7067386,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 7093,
+          "bytes": 1258704,
+          "peak_live": 6802109
+        },
+        {
+          "stage": "merge",
+          "allocations": 17469,
+          "bytes": 2892501,
+          "peak_live": 7067386
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 6466772
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 6466936
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 6468145
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 6465249
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 104,
+      "total_bytes": 6372,
+      "peak_live": 6468149,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 6461801
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 6464993
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 6466776
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 6466940
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 6468149
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 6465253
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 104,
+      "total_bytes": 6372,
+      "peak_live": 6468149,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 6461801
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 6464993
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 6466776
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 6466940
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 6468149
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 6465253
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 8179,
+      "total_bytes": 1436504,
+      "peak_live": 6940301,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 7093,
+          "bytes": 1258704,
+          "peak_live": 6802114
+        },
+        {
+          "stage": "merge",
+          "allocations": 1004,
+          "bytes": 174083,
+          "peak_live": 6940301
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 6466777
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 6466941
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 6468150
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 6465254
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 104,
+      "total_bytes": 6372,
+      "peak_live": 6468144,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 6461796
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 6464988
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 6466771
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 6466935
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 6468144
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 6465248
+        }
+      ]
+    }
+  },
+  "infer:synth_outer_rec_forced_str": {
+    "baseline": {
+      "total_allocs": 8639,
+      "total_bytes": 1618810,
+      "peak_live": 3464967,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2029,
+          "bytes": 553720,
+          "peak_live": 3310103
+        },
+        {
+          "stage": "merge",
+          "allocations": 6511,
+          "bytes": 1060770,
+          "peak_live": 3464967
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 54,
+          "bytes": 2258,
+          "peak_live": 3139158
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 17,
+          "bytes": 460,
+          "peak_live": 3139418
+        },
+        {
+          "stage": "materialise",
+          "allocations": 28,
+          "bytes": 1602,
+          "peak_live": 3140936
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 3137890
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 6573,
+      "total_bytes": 221660,
+      "peak_live": 3229018,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 6357,
+          "bytes": 173036,
+          "peak_live": 3195731
+        },
+        {
+          "stage": "merge",
+          "allocations": 117,
+          "bytes": 44304,
+          "peak_live": 3229018
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 54,
+          "bytes": 2258,
+          "peak_live": 3139162
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 17,
+          "bytes": 460,
+          "peak_live": 3139422
+        },
+        {
+          "stage": "materialise",
+          "allocations": 28,
+          "bytes": 1602,
+          "peak_live": 3140940
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 3137894
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 6573,
+      "total_bytes": 221660,
+      "peak_live": 3229018,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 6357,
+          "bytes": 173036,
+          "peak_live": 3195731
+        },
+        {
+          "stage": "merge",
+          "allocations": 117,
+          "bytes": 44304,
+          "peak_live": 3229018
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 54,
+          "bytes": 2258,
+          "peak_live": 3139162
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 17,
+          "bytes": 460,
+          "peak_live": 3139422
+        },
+        {
+          "stage": "materialise",
+          "allocations": 28,
+          "bytes": 1602,
+          "peak_live": 3140940
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 3137894
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 2740,
+      "total_bytes": 669278,
+      "peak_live": 3400230,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2029,
+          "bytes": 553720,
+          "peak_live": 3310108
+        },
+        {
+          "stage": "merge",
+          "allocations": 612,
+          "bytes": 111238,
+          "peak_live": 3400230
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 54,
+          "bytes": 2258,
+          "peak_live": 3139163
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 17,
+          "bytes": 460,
+          "peak_live": 3139423
+        },
+        {
+          "stage": "materialise",
+          "allocations": 28,
+          "bytes": 1602,
+          "peak_live": 3140941
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 3137895
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 6640,
+      "total_bytes": 224542,
+      "peak_live": 3232037,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 6357,
+          "bytes": 173036,
+          "peak_live": 3195726
+        },
+        {
+          "stage": "merge",
+          "allocations": 184,
+          "bytes": 47186,
+          "peak_live": 3232037
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 54,
+          "bytes": 2258,
+          "peak_live": 3139157
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 17,
+          "bytes": 460,
+          "peak_live": 3139417
+        },
+        {
+          "stage": "materialise",
+          "allocations": 28,
+          "bytes": 1602,
+          "peak_live": 3140935
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 3137889
+        }
+      ]
+    }
+  },
+  "infer:c0_labels_forced": {
+    "baseline": {
+      "total_allocs": 7915450,
+      "total_bytes": 1299806860,
+      "peak_live": 61536656,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 396509,
+          "bytes": 101340116,
+          "peak_live": 37355156
+        },
+        {
+          "stage": "merge",
+          "allocations": 7518859,
+          "bytes": 1198463027,
+          "peak_live": 61536656
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658059
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658223
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659432
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656536
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 104,
+      "total_bytes": 6372,
+      "peak_live": 13659436,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 13653088
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 13656280
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658063
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658227
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659436
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656540
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 104,
+      "total_bytes": 6372,
+      "peak_live": 13659436,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 13653088
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 13656280
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658063
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658227
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659436
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656540
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 447738,
+      "total_bytes": 104756504,
+      "peak_live": 39896344,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 396509,
+          "bytes": 101340116,
+          "peak_live": 37355161
+        },
+        {
+          "stage": "merge",
+          "allocations": 51147,
+          "bytes": 3412671,
+          "peak_live": 39896344
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658064
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658228
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659437
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656541
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 104,
+      "total_bytes": 6372,
+      "peak_live": 13659431,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 13653083
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 13656275
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658058
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658222
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659431
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656535
+        }
+      ]
+    }
+  },
+  "infer:c0_descriptions_forced": {
+    "baseline": {
+      "total_allocs": 4661624,
+      "total_bytes": 720501724,
+      "peak_live": 51081046,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 366640,
+          "bytes": 59652446,
+          "peak_live": 28205416
+        },
+        {
+          "stage": "merge",
+          "allocations": 4294902,
+          "bytes": 660845537,
+          "peak_live": 51081046
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979049
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979213
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980434
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977526
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 105,
+      "total_bytes": 6516,
+      "peak_live": 12980438,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 12974054
+        },
+        {
+          "stage": "merge",
+          "allocations": 18,
+          "bytes": 2407,
+          "peak_live": 12978879
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979053
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979217
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980438
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977530
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 4661627,
+      "total_bytes": 720501956,
+      "peak_live": 51081050,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 3,
+          "bytes": 232,
+          "peak_live": 12973918
+        },
+        {
+          "stage": "rows",
+          "allocations": 366640,
+          "bytes": 59652446,
+          "peak_live": 28205580
+        },
+        {
+          "stage": "merge",
+          "allocations": 4294902,
+          "bytes": 660845537,
+          "peak_live": 51081050
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979053
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979217
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980598
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977530
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 414030,
+      "total_bytes": 62877490,
+      "peak_live": 30586090,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 366640,
+          "bytes": 59652446,
+          "peak_live": 28205421
+        },
+        {
+          "stage": "merge",
+          "allocations": 47308,
+          "bytes": 3221303,
+          "peak_live": 30586090
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979054
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979218
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980439
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977531
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 105,
+      "total_bytes": 6516,
+      "peak_live": 12980433,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 12974049
+        },
+        {
+          "stage": "merge",
+          "allocations": 18,
+          "bytes": 2407,
+          "peak_live": 12978874
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979048
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979212
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980433
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977525
+        }
+      ]
+    }
+  },
+  "infer:r50_labels_forced": {
+    "baseline": {
+      "total_allocs": 83821,
+      "total_bytes": 7253156,
+      "peak_live": 2619254,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 35444,
+          "bytes": 1641364,
+          "peak_live": 1536270
+        },
+        {
+          "stage": "merge",
+          "allocations": 48295,
+          "bytes": 5608075,
+          "peak_live": 2619254
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 950313
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 950477
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 951686
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 948790
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 105,
+      "total_bytes": 6492,
+      "peak_live": 951690,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 945342
+        },
+        {
+          "stage": "merge",
+          "allocations": 18,
+          "bytes": 2407,
+          "peak_live": 950143
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 950317
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 950481
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 951690
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 948794
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 83824,
+      "total_bytes": 7253388,
+      "peak_live": 2619258,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 3,
+          "bytes": 232,
+          "peak_live": 945206
+        },
+        {
+          "stage": "rows",
+          "allocations": 35444,
+          "bytes": 1641364,
+          "peak_live": 1536434
+        },
+        {
+          "stage": "merge",
+          "allocations": 48295,
+          "bytes": 5608075,
+          "peak_live": 2619258
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 950317
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 950481
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 951850
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 948794
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 37771,
+      "total_bytes": 1887844,
+      "peak_live": 1737629,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 35444,
+          "bytes": 1641364,
+          "peak_live": 1536275
+        },
+        {
+          "stage": "merge",
+          "allocations": 2245,
+          "bytes": 242763,
+          "peak_live": 1737629
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 950318
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 950482
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 951691
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 948795
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 105,
+      "total_bytes": 6492,
+      "peak_live": 951685,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 945337
+        },
+        {
+          "stage": "merge",
+          "allocations": 18,
+          "bytes": 2407,
+          "peak_live": 950138
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 950312
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 950476
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 951685
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 948789
+        }
+      ]
+    }
+  },
+  "infer:r50_descriptions_forced": {
+    "baseline": {
+      "total_allocs": 161193,
+      "total_bytes": 21392208,
+      "peak_live": 4439105,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 36675,
+          "bytes": 3090888,
+          "peak_live": 3188671
+        },
+        {
+          "stage": "merge",
+          "allocations": 124436,
+          "bytes": 18297579,
+          "peak_live": 4439105
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 2256970
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 2257134
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 2258355
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 2255447
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 105,
+      "total_bytes": 6516,
+      "peak_live": 2258359,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 2251975
+        },
+        {
+          "stage": "merge",
+          "allocations": 18,
+          "bytes": 2407,
+          "peak_live": 2256800
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 2256974
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 2257138
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 2258359
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 2255451
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 161193,
+      "total_bytes": 21392208,
+      "peak_live": 4439109,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 2251607
+        },
+        {
+          "stage": "rows",
+          "allocations": 36675,
+          "bytes": 3090888,
+          "peak_live": 3188835
+        },
+        {
+          "stage": "merge",
+          "allocations": 124436,
+          "bytes": 18297579,
+          "peak_live": 4439109
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 2256974
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 2257138
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 2258519
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 2255451
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 38967,
+      "total_bytes": 3338446,
+      "peak_live": 3374308,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 36675,
+          "bytes": 3090888,
+          "peak_live": 3188676
+        },
+        {
+          "stage": "merge",
+          "allocations": 2210,
+          "bytes": 243817,
+          "peak_live": 3374308
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 2256975
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 2257139
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 2258360
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 2255452
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 105,
+      "total_bytes": 6516,
+      "peak_live": 2258354,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 2251970
+        },
+        {
+          "stage": "merge",
+          "allocations": 18,
+          "bytes": 2407,
+          "peak_live": 2256795
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 2256969
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 2257133
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 2258354
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 2255446
+        }
+      ]
+    }
+  },
+  "infer:c0_sitelinks_forced": {
+    "baseline": {
+      "total_allocs": 30057981,
+      "total_bytes": 4128593503,
+      "peak_live": 53878931,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48468931
+        },
+        {
+          "stage": "merge",
+          "allocations": 29671472,
+          "bytes": 4049131170,
+          "peak_live": 53878931
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147392
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29147756
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29150891
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29146803
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 30057981,
+      "total_bytes": 4128593503,
+      "peak_live": 53878935,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29135815
+        },
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48469095
+        },
+        {
+          "stage": "merge",
+          "allocations": 29671472,
+          "bytes": 4049131170,
+          "peak_live": 53878935
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147396
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29147760
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29151055
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29146807
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 30057981,
+      "total_bytes": 4128593503,
+      "peak_live": 53878935,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29135815
+        },
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48469095
+        },
+        {
+          "stage": "merge",
+          "allocations": 29671472,
+          "bytes": 4049131170,
+          "peak_live": 53878935
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147396
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29147760
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29151055
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29146807
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 1338763,
+      "total_bytes": 197361978,
+      "peak_live": 50730687,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48468936
+        },
+        {
+          "stage": "merge",
+          "allocations": 952254,
+          "bytes": 117899645,
+          "peak_live": 50730687
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147397
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29147761
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29150896
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29146808
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 1338763,
+      "total_bytes": 197361978,
+      "peak_live": 50730681,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29135810
+        },
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48469090
+        },
+        {
+          "stage": "merge",
+          "allocations": 952254,
+          "bytes": 117899645,
+          "peak_live": 50730681
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147391
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29147755
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29151050
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29146802
+        }
+      ]
+    }
+  },
+  "infer:c0_labels_prod": {
+    "baseline": {
+      "total_allocs": 422977,
+      "total_bytes": 130251073,
+      "peak_live": 51224836,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 396509,
+          "bytes": 101340116,
+          "peak_live": 37354710
+        },
+        {
+          "stage": "merge",
+          "allocations": 25220,
+          "bytes": 28763318,
+          "peak_live": 51224836
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1205,
+          "bytes": 140606,
+          "peak_live": 14139016
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 21,
+          "bytes": 5768,
+          "peak_live": 14141492
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 14141061
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 14056135
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 422977,
+      "total_bytes": 130251073,
+      "peak_live": 51224840,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 396509,
+          "bytes": 101340116,
+          "peak_live": 37354714
+        },
+        {
+          "stage": "merge",
+          "allocations": 25220,
+          "bytes": 28763318,
+          "peak_live": 51224840
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1205,
+          "bytes": 140606,
+          "peak_live": 14139020
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 21,
+          "bytes": 5768,
+          "peak_live": 14141496
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 14141065
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 14056139
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 422977,
+      "total_bytes": 130251073,
+      "peak_live": 51224840,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 396509,
+          "bytes": 101340116,
+          "peak_live": 37354714
+        },
+        {
+          "stage": "merge",
+          "allocations": 25220,
+          "bytes": 28763318,
+          "peak_live": 51224840
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1205,
+          "bytes": 140606,
+          "peak_live": 14139020
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 21,
+          "bytes": 5768,
+          "peak_live": 14141496
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 14141065
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 14056139
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 422977,
+      "total_bytes": 130251073,
+      "peak_live": 51224841,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 396509,
+          "bytes": 101340116,
+          "peak_live": 37354715
+        },
+        {
+          "stage": "merge",
+          "allocations": 25220,
+          "bytes": 28763318,
+          "peak_live": 51224841
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1205,
+          "bytes": 140606,
+          "peak_live": 14139021
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 21,
+          "bytes": 5768,
+          "peak_live": 14141497
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 14141066
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 14056140
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 422977,
+      "total_bytes": 130251073,
+      "peak_live": 51224835,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 396509,
+          "bytes": 101340116,
+          "peak_live": 37354709
+        },
+        {
+          "stage": "merge",
+          "allocations": 25220,
+          "bytes": 28763318,
+          "peak_live": 51224835
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1205,
+          "bytes": 140606,
+          "peak_live": 14139015
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 21,
+          "bytes": 5768,
+          "peak_live": 14141491
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 14141060
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 14056134
+        }
+      ]
+    }
+  },
+  "infer:c0_aliases_prod": {
+    "baseline": {
+      "total_allocs": 290257,
+      "total_bytes": 28811796,
+      "peak_live": 13534972,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 272544,
+          "bytes": 23204018,
+          "peak_live": 11088038
+        },
+        {
+          "stage": "merge",
+          "allocations": 16603,
+          "bytes": 5494373,
+          "peak_live": 13534972
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1057,
+          "bytes": 106608,
+          "peak_live": 4979928
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 26,
+          "bytes": 5256,
+          "peak_live": 4981772
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1541,
+          "peak_live": 4981857
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 4914937
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 290257,
+      "total_bytes": 28811796,
+      "peak_live": 13534976,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 272544,
+          "bytes": 23204018,
+          "peak_live": 11088042
+        },
+        {
+          "stage": "merge",
+          "allocations": 16603,
+          "bytes": 5494373,
+          "peak_live": 13534976
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1057,
+          "bytes": 106608,
+          "peak_live": 4979932
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 26,
+          "bytes": 5256,
+          "peak_live": 4981776
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1541,
+          "peak_live": 4981861
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 4914941
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 290257,
+      "total_bytes": 28811796,
+      "peak_live": 13534976,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 272544,
+          "bytes": 23204018,
+          "peak_live": 11088042
+        },
+        {
+          "stage": "merge",
+          "allocations": 16603,
+          "bytes": 5494373,
+          "peak_live": 13534976
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1057,
+          "bytes": 106608,
+          "peak_live": 4979932
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 26,
+          "bytes": 5256,
+          "peak_live": 4981776
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1541,
+          "peak_live": 4981861
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 4914941
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 290257,
+      "total_bytes": 28811796,
+      "peak_live": 13534977,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 272544,
+          "bytes": 23204018,
+          "peak_live": 11088043
+        },
+        {
+          "stage": "merge",
+          "allocations": 16603,
+          "bytes": 5494373,
+          "peak_live": 13534977
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1057,
+          "bytes": 106608,
+          "peak_live": 4979933
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 26,
+          "bytes": 5256,
+          "peak_live": 4981777
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1541,
+          "peak_live": 4981862
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 4914942
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 290257,
+      "total_bytes": 28811796,
+      "peak_live": 13534971,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 272544,
+          "bytes": 23204018,
+          "peak_live": 11088037
+        },
+        {
+          "stage": "merge",
+          "allocations": 16603,
+          "bytes": 5494373,
+          "peak_live": 13534971
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1057,
+          "bytes": 106608,
+          "peak_live": 4979927
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 26,
+          "bytes": 5256,
+          "peak_live": 4981771
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1541,
+          "peak_live": 4981856
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 4914936
+        }
+      ]
+    }
+  },
+  "infer:c0_claims_prod": {
+    "baseline": {
+      "total_allocs": 3873179,
+      "total_bytes": 404499316,
+      "peak_live": 519205127,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933241
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205127
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461104799
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469664699
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469471953
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458029433
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 3873179,
+      "total_bytes": 404499316,
+      "peak_live": 519205131,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933245
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205131
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461104803
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469664703
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469471957
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458029437
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 3873179,
+      "total_bytes": 404499316,
+      "peak_live": 519205131,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933245
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205131
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461104803
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469664703
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469471957
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458029437
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 3873179,
+      "total_bytes": 404499316,
+      "peak_live": 519205132,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933246
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205132
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461104804
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469664704
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469471958
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458029438
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 3873179,
+      "total_bytes": 404499316,
+      "peak_live": 519205126,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933240
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205126
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461104798
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469664698
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469471952
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458029432
+        }
+      ]
+    }
+  },
+  "infer:s30_claims_prod": {
+    "baseline": {
+      "total_allocs": 262634,
+      "total_bytes": 27195856,
+      "peak_live": 220009469,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 230862,
+          "bytes": 19700746,
+          "peak_live": 218189373
+        },
+        {
+          "stage": "merge",
+          "allocations": 24715,
+          "bytes": 6989713,
+          "peak_live": 220009469
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1203,
+          "bytes": 86536,
+          "peak_live": 213860010
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 5325,
+          "bytes": 386928,
+          "peak_live": 213935108
+        },
+        {
+          "stage": "materialise",
+          "allocations": 529,
+          "bytes": 31933,
+          "peak_live": 213964683
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 213842987
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 262634,
+      "total_bytes": 27195856,
+      "peak_live": 220009473,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 230862,
+          "bytes": 19700746,
+          "peak_live": 218189377
+        },
+        {
+          "stage": "merge",
+          "allocations": 24715,
+          "bytes": 6989713,
+          "peak_live": 220009473
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1203,
+          "bytes": 86536,
+          "peak_live": 213860014
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 5325,
+          "bytes": 386928,
+          "peak_live": 213935112
+        },
+        {
+          "stage": "materialise",
+          "allocations": 529,
+          "bytes": 31933,
+          "peak_live": 213964687
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 213842991
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 262634,
+      "total_bytes": 27195856,
+      "peak_live": 220009473,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 230862,
+          "bytes": 19700746,
+          "peak_live": 218189377
+        },
+        {
+          "stage": "merge",
+          "allocations": 24715,
+          "bytes": 6989713,
+          "peak_live": 220009473
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1203,
+          "bytes": 86536,
+          "peak_live": 213860014
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 5325,
+          "bytes": 386928,
+          "peak_live": 213935112
+        },
+        {
+          "stage": "materialise",
+          "allocations": 529,
+          "bytes": 31933,
+          "peak_live": 213964687
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 213842991
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 262634,
+      "total_bytes": 27195856,
+      "peak_live": 220009474,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 230862,
+          "bytes": 19700746,
+          "peak_live": 218189378
+        },
+        {
+          "stage": "merge",
+          "allocations": 24715,
+          "bytes": 6989713,
+          "peak_live": 220009474
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1203,
+          "bytes": 86536,
+          "peak_live": 213860015
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 5325,
+          "bytes": 386928,
+          "peak_live": 213935113
+        },
+        {
+          "stage": "materialise",
+          "allocations": 529,
+          "bytes": 31933,
+          "peak_live": 213964688
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 213842992
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 262634,
+      "total_bytes": 27195856,
+      "peak_live": 220009468,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 230862,
+          "bytes": 19700746,
+          "peak_live": 218189372
+        },
+        {
+          "stage": "merge",
+          "allocations": 24715,
+          "bytes": 6989713,
+          "peak_live": 220009468
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1203,
+          "bytes": 86536,
+          "peak_live": 213860009
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 5325,
+          "bytes": 386928,
+          "peak_live": 213935107
+        },
+        {
+          "stage": "materialise",
+          "allocations": 529,
+          "bytes": 31933,
+          "peak_live": 213964682
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 213842986
+        }
+      ]
+    }
+  },
+  "infer:pp_claims_30": {
+    "baseline": {
+      "total_allocs": 3046339,
+      "total_bytes": 531896634,
+      "peak_live": 332476381,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 439877,
+          "bytes": 105946097,
+          "peak_live": 129733001
+        },
+        {
+          "stage": "merge",
+          "allocations": 1680788,
+          "bytes": 272656297,
+          "peak_live": 329766247
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46722,
+          "bytes": 8586586,
+          "peak_live": 303819237
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 878306,
+          "bytes": 144668377,
+          "peak_live": 332476381
+        },
+        {
+          "stage": "materialise",
+          "allocations": 646,
+          "bytes": 39277,
+          "peak_live": 332471898
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 296950214
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 3046339,
+      "total_bytes": 531896634,
+      "peak_live": 332476385,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 439877,
+          "bytes": 105946097,
+          "peak_live": 129733005
+        },
+        {
+          "stage": "merge",
+          "allocations": 1680788,
+          "bytes": 272656297,
+          "peak_live": 329766251
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46722,
+          "bytes": 8586586,
+          "peak_live": 303819241
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 878306,
+          "bytes": 144668377,
+          "peak_live": 332476385
+        },
+        {
+          "stage": "materialise",
+          "allocations": 646,
+          "bytes": 39277,
+          "peak_live": 332471902
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 296950218
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 3046339,
+      "total_bytes": 531896634,
+      "peak_live": 332476385,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 439877,
+          "bytes": 105946097,
+          "peak_live": 129733005
+        },
+        {
+          "stage": "merge",
+          "allocations": 1680788,
+          "bytes": 272656297,
+          "peak_live": 329766251
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46722,
+          "bytes": 8586586,
+          "peak_live": 303819241
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 878306,
+          "bytes": 144668377,
+          "peak_live": 332476385
+        },
+        {
+          "stage": "materialise",
+          "allocations": 646,
+          "bytes": 39277,
+          "peak_live": 332471902
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 296950218
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 3046339,
+      "total_bytes": 531896634,
+      "peak_live": 332476386,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 439877,
+          "bytes": 105946097,
+          "peak_live": 129733006
+        },
+        {
+          "stage": "merge",
+          "allocations": 1680788,
+          "bytes": 272656297,
+          "peak_live": 329766252
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46722,
+          "bytes": 8586586,
+          "peak_live": 303819242
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 878306,
+          "bytes": 144668377,
+          "peak_live": 332476386
+        },
+        {
+          "stage": "materialise",
+          "allocations": 646,
+          "bytes": 39277,
+          "peak_live": 332471903
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 296950219
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 3046339,
+      "total_bytes": 531896634,
+      "peak_live": 332476380,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 439877,
+          "bytes": 105946097,
+          "peak_live": 129733000
+        },
+        {
+          "stage": "merge",
+          "allocations": 1680788,
+          "bytes": 272656297,
+          "peak_live": 329766246
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46722,
+          "bytes": 8586586,
+          "peak_live": 303819236
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 878306,
+          "bytes": 144668377,
+          "peak_live": 332476380
+        },
+        {
+          "stage": "materialise",
+          "allocations": 646,
+          "bytes": 39277,
+          "peak_live": 332471897
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 296950213
+        }
+      ]
+    }
+  },
+  "infer:late_incompat_last_row": {
+    "baseline": {
+      "total_allocs": 10938,
+      "total_bytes": 1228291,
+      "peak_live": 1948489,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1846444
+        },
+        {
+          "stage": "merge",
+          "allocations": 4908,
+          "bytes": 778955,
+          "peak_live": 1948489
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 62,
+          "bytes": 3309,
+          "peak_live": 1715877
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1718201
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1719638
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1714414
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 10943,
+      "total_bytes": 1228659,
+      "peak_live": 1948493,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 1708962
+        },
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1846608
+        },
+        {
+          "stage": "merge",
+          "allocations": 4908,
+          "bytes": 778955,
+          "peak_live": 1948493
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 62,
+          "bytes": 3309,
+          "peak_live": 1715881
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1718205
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1719802
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1714418
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 10943,
+      "total_bytes": 1228659,
+      "peak_live": 1948493,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 1708962
+        },
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1846608
+        },
+        {
+          "stage": "merge",
+          "allocations": 4908,
+          "bytes": 778955,
+          "peak_live": 1948493
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 62,
+          "bytes": 3309,
+          "peak_live": 1715881
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1718205
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1719802
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1714418
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 6511,
+      "total_bytes": 535818,
+      "peak_live": 1910574,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1846449
+        },
+        {
+          "stage": "merge",
+          "allocations": 481,
+          "bytes": 86482,
+          "peak_live": 1910574
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 62,
+          "bytes": 3309,
+          "peak_live": 1715882
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1718206
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1719643
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1714419
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 6516,
+      "total_bytes": 536186,
+      "peak_live": 1910568,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 1708957
+        },
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1846603
+        },
+        {
+          "stage": "merge",
+          "allocations": 481,
+          "bytes": 86482,
+          "peak_live": 1910568
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 62,
+          "bytes": 3309,
+          "peak_live": 1715876
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1718200
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1719797
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1714413
+        }
+      ]
+    }
+  },
+  "infer:early_incompat_row0": {
+    "baseline": {
+      "total_allocs": 10937,
+      "total_bytes": 1228187,
+      "peak_live": 1902800,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1798486
+        },
+        {
+          "stage": "merge",
+          "allocations": 4908,
+          "bytes": 778955,
+          "peak_live": 1902800
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3205,
+          "peak_live": 1667871
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1670195
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1671632
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1666456
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 10937,
+      "total_bytes": 1228187,
+      "peak_live": 1902804,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1660636
+        },
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1798650
+        },
+        {
+          "stage": "merge",
+          "allocations": 4908,
+          "bytes": 778955,
+          "peak_live": 1902804
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3205,
+          "peak_live": 1667875
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1670199
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1671796
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1666460
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 10937,
+      "total_bytes": 1228187,
+      "peak_live": 1902804,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1660636
+        },
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1798650
+        },
+        {
+          "stage": "merge",
+          "allocations": 4908,
+          "bytes": 778955,
+          "peak_live": 1902804
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3205,
+          "peak_live": 1667875
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1670199
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1671796
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1666460
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 6507,
+      "total_bytes": 535530,
+      "peak_live": 1865121,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1798491
+        },
+        {
+          "stage": "merge",
+          "allocations": 478,
+          "bytes": 86298,
+          "peak_live": 1865121
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3205,
+          "peak_live": 1667876
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1670200
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1671637
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1666461
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 6507,
+      "total_bytes": 535530,
+      "peak_live": 1865115,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1660631
+        },
+        {
+          "stage": "rows",
+          "allocations": 5831,
+          "bytes": 439454,
+          "peak_live": 1798645
+        },
+        {
+          "stage": "merge",
+          "allocations": 478,
+          "bytes": 86298,
+          "peak_live": 1865115
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3205,
+          "peak_live": 1667870
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 1670194
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2285,
+          "peak_live": 1671791
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1666455
+        }
+      ]
+    }
+  },
+  "infer:dup_key_homog": {
+    "baseline": {
+      "total_allocs": 2522,
+      "total_bytes": 110574,
+      "peak_live": 124323,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2321,
+          "bytes": 78032,
+          "peak_live": 106033
+        },
+        {
+          "stage": "merge",
+          "allocations": 119,
+          "bytes": 28816,
+          "peak_live": 124323
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2184,
+          "peak_live": 74764
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 74928
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1266,
+          "peak_live": 76138
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 73234
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 104,
+      "total_bytes": 6381,
+      "peak_live": 76142,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 69785
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 72977
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2184,
+          "peak_live": 74768
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 74932
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1266,
+          "peak_live": 76142
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 73238
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 104,
+      "total_bytes": 6381,
+      "peak_live": 76142,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 69785
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 72977
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2184,
+          "peak_live": 74768
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 74932
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1266,
+          "peak_live": 76142
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 73238
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 2571,
+      "total_bytes": 111854,
+      "peak_live": 126938,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2321,
+          "bytes": 78032,
+          "peak_live": 106038
+        },
+        {
+          "stage": "merge",
+          "allocations": 168,
+          "bytes": 30096,
+          "peak_live": 126938
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2184,
+          "peak_live": 74769
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 74933
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1266,
+          "peak_live": 76143
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 73239
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 104,
+      "total_bytes": 6381,
+      "peak_live": 76137,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 69780
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 72972
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2184,
+          "peak_live": 74763
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 74927
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1266,
+          "peak_live": 76137
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 73233
+        }
+      ]
+    }
+  },
+  "infer:dup_key_mixed_ce13": {
+    "baseline": {
+      "total_allocs": 692,
+      "total_bytes": 81360,
+      "peak_live": 73888,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 349,
+          "bytes": 43376,
+          "peak_live": 61539
+        },
+        {
+          "stage": "merge",
+          "allocations": 145,
+          "bytes": 28226,
+          "peak_live": 73888
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3195,
+          "peak_live": 43114
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 45438
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2275,
+          "peak_live": 46865
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 41699
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 716,
+      "total_bytes": 82410,
+      "peak_live": 73892,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 24,
+          "bytes": 1050,
+          "peak_live": 36705
+        },
+        {
+          "stage": "rows",
+          "allocations": 349,
+          "bytes": 43376,
+          "peak_live": 61703
+        },
+        {
+          "stage": "merge",
+          "allocations": 145,
+          "bytes": 28226,
+          "peak_live": 73892
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3195,
+          "peak_live": 43118
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 45442
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2275,
+          "peak_live": 47029
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 41703
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 716,
+      "total_bytes": 82410,
+      "peak_live": 73892,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 24,
+          "bytes": 1050,
+          "peak_live": 36705
+        },
+        {
+          "stage": "rows",
+          "allocations": 349,
+          "bytes": 43376,
+          "peak_live": 61703
+        },
+        {
+          "stage": "merge",
+          "allocations": 145,
+          "bytes": 28226,
+          "peak_live": 73892
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3195,
+          "peak_live": 43118
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 45442
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2275,
+          "peak_live": 47029
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 41703
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 746,
+      "total_bytes": 83276,
+      "peak_live": 76809,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 349,
+          "bytes": 43376,
+          "peak_live": 61544
+        },
+        {
+          "stage": "merge",
+          "allocations": 199,
+          "bytes": 30142,
+          "peak_live": 76809
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3195,
+          "peak_live": 43119
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 45443
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2275,
+          "peak_live": 46870
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 41704
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 770,
+      "total_bytes": 84326,
+      "peak_live": 76803,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 24,
+          "bytes": 1050,
+          "peak_live": 36700
+        },
+        {
+          "stage": "rows",
+          "allocations": 349,
+          "bytes": 43376,
+          "peak_live": 61698
+        },
+        {
+          "stage": "merge",
+          "allocations": 199,
+          "bytes": 30142,
+          "peak_live": 76803
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 61,
+          "bytes": 3195,
+          "peak_live": 43113
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 98,
+          "bytes": 4288,
+          "peak_live": 45437
+        },
+        {
+          "stage": "materialise",
+          "allocations": 39,
+          "bytes": 2275,
+          "peak_live": 47024
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 41698
+        }
+      ]
+    }
+  },
+  "infer:outer_null_absent": {
+    "baseline": {
+      "total_allocs": 106464,
+      "total_bytes": 8666859,
+      "peak_live": 2820660,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 31813,
+          "bytes": 1466696,
+          "peak_live": 583385
+        },
+        {
+          "stage": "merge",
+          "allocations": 74526,
+          "bytes": 7194048,
+          "peak_live": 2820660
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 64,
+          "bytes": 3794,
+          "peak_live": 81007
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 792,
+          "peak_live": 81471
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1529,
+          "peak_live": 82916
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 78882
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 106491,
+      "total_bytes": 8667945,
+      "peak_live": 2820664,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 27,
+          "bytes": 1086,
+          "peak_live": 74339
+        },
+        {
+          "stage": "rows",
+          "allocations": 31813,
+          "bytes": 1466696,
+          "peak_live": 583549
+        },
+        {
+          "stage": "merge",
+          "allocations": 74526,
+          "bytes": 7194048,
+          "peak_live": 2820664
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 64,
+          "bytes": 3794,
+          "peak_live": 81011
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 792,
+          "peak_live": 81475
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1529,
+          "peak_live": 83080
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 78886
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 106491,
+      "total_bytes": 8667945,
+      "peak_live": 2820664,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 27,
+          "bytes": 1086,
+          "peak_live": 74339
+        },
+        {
+          "stage": "rows",
+          "allocations": 31813,
+          "bytes": 1466696,
+          "peak_live": 583549
+        },
+        {
+          "stage": "merge",
+          "allocations": 74526,
+          "bytes": 7194048,
+          "peak_live": 2820664
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 64,
+          "bytes": 3794,
+          "peak_live": 81011
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 792,
+          "peak_live": 81475
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1529,
+          "peak_live": 83080
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 78886
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 36236,
+      "total_bytes": 1825725,
+      "peak_live": 842091,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 31813,
+          "bytes": 1466696,
+          "peak_live": 583390
+        },
+        {
+          "stage": "merge",
+          "allocations": 4298,
+          "bytes": 352914,
+          "peak_live": 842091
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 64,
+          "bytes": 3794,
+          "peak_live": 81012
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 792,
+          "peak_live": 81476
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1529,
+          "peak_live": 82921
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 78887
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 36263,
+      "total_bytes": 1826811,
+      "peak_live": 842085,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 27,
+          "bytes": 1086,
+          "peak_live": 74334
+        },
+        {
+          "stage": "rows",
+          "allocations": 31813,
+          "bytes": 1466696,
+          "peak_live": 583544
+        },
+        {
+          "stage": "merge",
+          "allocations": 4298,
+          "bytes": 352914,
+          "peak_live": 842085
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 64,
+          "bytes": 3794,
+          "peak_live": 81006
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 792,
+          "peak_live": 81470
+        },
+        {
+          "stage": "materialise",
+          "allocations": 27,
+          "bytes": 1529,
+          "peak_live": 83075
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 78881
+        }
+      ]
+    }
+  },
+  "infer:nested_forced_map": {
+    "baseline": {
+      "total_allocs": 153615,
+      "total_bytes": 12032158,
+      "peak_live": 4584216,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 56457,
+          "bytes": 2415908,
+          "peak_live": 985281
+        },
+        {
+          "stage": "merge",
+          "allocations": 97048,
+          "bytes": 9610737,
+          "peak_live": 4584216
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 58,
+          "bytes": 3136,
+          "peak_live": 94806
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 19,
+          "bytes": 492,
+          "peak_live": 94650
+        },
+        {
+          "stage": "materialise",
+          "allocations": 33,
+          "bytes": 1885,
+          "peak_live": 96451
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 92975
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 153642,
+      "total_bytes": 12033206,
+      "peak_live": 4584220,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 27,
+          "bytes": 1048,
+          "peak_live": 88201
+        },
+        {
+          "stage": "rows",
+          "allocations": 56457,
+          "bytes": 2415908,
+          "peak_live": 985445
+        },
+        {
+          "stage": "merge",
+          "allocations": 97048,
+          "bytes": 9610737,
+          "peak_live": 4584220
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 58,
+          "bytes": 3136,
+          "peak_live": 94810
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 19,
+          "bytes": 492,
+          "peak_live": 94654
+        },
+        {
+          "stage": "materialise",
+          "allocations": 33,
+          "bytes": 1885,
+          "peak_live": 96615
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 92979
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 153642,
+      "total_bytes": 12033206,
+      "peak_live": 4584220,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 27,
+          "bytes": 1048,
+          "peak_live": 88201
+        },
+        {
+          "stage": "rows",
+          "allocations": 56457,
+          "bytes": 2415908,
+          "peak_live": 985445
+        },
+        {
+          "stage": "merge",
+          "allocations": 97048,
+          "bytes": 9610737,
+          "peak_live": 4584220
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 58,
+          "bytes": 3136,
+          "peak_live": 94810
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 19,
+          "bytes": 492,
+          "peak_live": 94654
+        },
+        {
+          "stage": "materialise",
+          "allocations": 33,
+          "bytes": 1885,
+          "peak_live": 96615
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 92979
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 153693,
+      "total_bytes": 12104782,
+      "peak_live": 4636733,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 56457,
+          "bytes": 2415908,
+          "peak_live": 985286
+        },
+        {
+          "stage": "merge",
+          "allocations": 97126,
+          "bytes": 9683361,
+          "peak_live": 4636733
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 58,
+          "bytes": 3136,
+          "peak_live": 94811
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 19,
+          "bytes": 492,
+          "peak_live": 94655
+        },
+        {
+          "stage": "materialise",
+          "allocations": 33,
+          "bytes": 1885,
+          "peak_live": 96456
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 92980
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 153720,
+      "total_bytes": 12105830,
+      "peak_live": 4636727,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 27,
+          "bytes": 1048,
+          "peak_live": 88196
+        },
+        {
+          "stage": "rows",
+          "allocations": 56457,
+          "bytes": 2415908,
+          "peak_live": 985440
+        },
+        {
+          "stage": "merge",
+          "allocations": 97126,
+          "bytes": 9683361,
+          "peak_live": 4636727
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 58,
+          "bytes": 3136,
+          "peak_live": 94805
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 19,
+          "bytes": 492,
+          "peak_live": 94649
+        },
+        {
+          "stage": "materialise",
+          "allocations": 33,
+          "bytes": 1885,
+          "peak_live": 96610
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 92974
+        }
+      ]
+    }
+  },
+  "infer:ce8_no_unify_forced": {
+    "baseline": {
+      "total_allocs": 426,
+      "total_bytes": 34480,
+      "peak_live": 26682,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 151,
+          "bytes": 11288,
+          "peak_live": 22679
+        },
+        {
+          "stage": "merge",
+          "allocations": 193,
+          "bytes": 19491,
+          "peak_live": 26682
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2170,
+          "peak_live": 19034
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 19198
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1255,
+          "peak_live": 20397
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 17507
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 583,
+      "total_bytes": 46646,
+      "peak_live": 26686,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 157,
+          "bytes": 12166,
+          "peak_live": 23477
+        },
+        {
+          "stage": "rows",
+          "allocations": 151,
+          "bytes": 11288,
+          "peak_live": 22843
+        },
+        {
+          "stage": "merge",
+          "allocations": 193,
+          "bytes": 19491,
+          "peak_live": 26686
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2170,
+          "peak_live": 19038
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 19202
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1255,
+          "peak_live": 20561
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 17511
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 583,
+      "total_bytes": 46646,
+      "peak_live": 26686,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 157,
+          "bytes": 12166,
+          "peak_live": 23477
+        },
+        {
+          "stage": "rows",
+          "allocations": 151,
+          "bytes": 11288,
+          "peak_live": 22843
+        },
+        {
+          "stage": "merge",
+          "allocations": 193,
+          "bytes": 19491,
+          "peak_live": 26686
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2170,
+          "peak_live": 19038
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 19202
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1255,
+          "peak_live": 20561
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 17511
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 475,
+      "total_bytes": 35437,
+      "peak_live": 30424,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 151,
+          "bytes": 11288,
+          "peak_live": 22684
+        },
+        {
+          "stage": "merge",
+          "allocations": 242,
+          "bytes": 20448,
+          "peak_live": 30424
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2170,
+          "peak_live": 19039
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 19203
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1255,
+          "peak_live": 20402
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 17512
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 632,
+      "total_bytes": 47603,
+      "peak_live": 30418,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 157,
+          "bytes": 12166,
+          "peak_live": 23472
+        },
+        {
+          "stage": "rows",
+          "allocations": 151,
+          "bytes": 11288,
+          "peak_live": 22838
+        },
+        {
+          "stage": "merge",
+          "allocations": 242,
+          "bytes": 20448,
+          "peak_live": 30418
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2170,
+          "peak_live": 19033
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 19197
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1255,
+          "peak_live": 20556
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 17506
+        }
+      ]
+    }
+  },
+  "cold_pipe:c0_labels_forced": {
+    "baseline": {
+      "total_allocs": 7915648,
+      "total_bytes": 1354713495,
+      "peak_live": 61536901,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 396509,
+          "bytes": 101340116,
+          "peak_live": 37355401
+        },
+        {
+          "stage": "merge",
+          "allocations": 7518859,
+          "bytes": 1198463027,
+          "peak_live": 61536901
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658304
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658468
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659677
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656781
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4671,
+          "peak_live": 13661026
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 118,
+          "bytes": 54901948,
+          "peak_live": 41199335
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 40997251
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 302,
+      "total_bytes": 54913007,
+      "peak_live": 41199339,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 13653333
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 13656525
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658308
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658472
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659681
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656785
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4671,
+          "peak_live": 13661030
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 118,
+          "bytes": 54901948,
+          "peak_live": 41199339
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 40997255
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 302,
+      "total_bytes": 54913007,
+      "peak_live": 41199339,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 13653333
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 13656525
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658308
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658472
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659681
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656785
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4671,
+          "peak_live": 13661030
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 118,
+          "bytes": 54901948,
+          "peak_live": 41199339
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 40997255
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 447936,
+      "total_bytes": 159663139,
+      "peak_live": 41199340,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 396509,
+          "bytes": 101340116,
+          "peak_live": 37355406
+        },
+        {
+          "stage": "merge",
+          "allocations": 51147,
+          "bytes": 3412671,
+          "peak_live": 39896589
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658309
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658473
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659682
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656786
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4671,
+          "peak_live": 13661031
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 118,
+          "bytes": 54901948,
+          "peak_live": 41199340
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 40997256
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 302,
+      "total_bytes": 54913007,
+      "peak_live": 41199334,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 13653328
+        },
+        {
+          "stage": "merge",
+          "allocations": 17,
+          "bytes": 2287,
+          "peak_live": 13656520
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2176,
+          "peak_live": 13658303
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 13658467
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1265,
+          "peak_live": 13659676
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13656780
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4671,
+          "peak_live": 13661025
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 118,
+          "bytes": 54901948,
+          "peak_live": 41199334
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 40997250
+        }
+      ]
+    }
+  },
+  "cold_pipe:c0_descriptions_forced": {
+    "baseline": {
+      "total_allocs": 4661820,
+      "total_bytes": 764885684,
+      "peak_live": 51081309,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 366640,
+          "bytes": 59652446,
+          "peak_live": 28205679
+        },
+        {
+          "stage": "merge",
+          "allocations": 4294902,
+          "bytes": 660845537,
+          "peak_live": 51081309
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979312
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979476
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980697
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977789
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4724,
+          "peak_live": 12982058
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 116,
+          "bytes": 44379220,
+          "peak_live": 35257621
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 35072753
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 301,
+      "total_bytes": 44390476,
+      "peak_live": 35257625,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 12974317
+        },
+        {
+          "stage": "merge",
+          "allocations": 18,
+          "bytes": 2407,
+          "peak_live": 12979142
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979316
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979480
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980701
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977793
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4724,
+          "peak_live": 12982062
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 116,
+          "bytes": 44379220,
+          "peak_live": 35257625
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 35072757
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 4661823,
+      "total_bytes": 764885916,
+      "peak_live": 51081313,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 3,
+          "bytes": 232,
+          "peak_live": 12974181
+        },
+        {
+          "stage": "rows",
+          "allocations": 366640,
+          "bytes": 59652446,
+          "peak_live": 28205843
+        },
+        {
+          "stage": "merge",
+          "allocations": 4294902,
+          "bytes": 660845537,
+          "peak_live": 51081313
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979316
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979480
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980861
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977793
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4724,
+          "peak_live": 12982062
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 116,
+          "bytes": 44379220,
+          "peak_live": 35257625
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 35073077
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 414226,
+      "total_bytes": 107261450,
+      "peak_live": 35257626,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 366640,
+          "bytes": 59652446,
+          "peak_live": 28205684
+        },
+        {
+          "stage": "merge",
+          "allocations": 47308,
+          "bytes": 3221303,
+          "peak_live": 30586353
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979317
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979481
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980702
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977794
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4724,
+          "peak_live": 12982063
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 116,
+          "bytes": 44379220,
+          "peak_live": 35257626
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 35072758
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 301,
+      "total_bytes": 44390476,
+      "peak_live": 35257620,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 5,
+          "bytes": 368,
+          "peak_live": 12974312
+        },
+        {
+          "stage": "merge",
+          "allocations": 18,
+          "bytes": 2407,
+          "peak_live": 12979137
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46,
+          "bytes": 2188,
+          "peak_live": 12979311
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 14,
+          "bytes": 276,
+          "peak_live": 12979475
+        },
+        {
+          "stage": "materialise",
+          "allocations": 22,
+          "bytes": 1277,
+          "peak_live": 12980696
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12977788
+        },
+        {
+          "stage": "avro",
+          "allocations": 79,
+          "bytes": 4724,
+          "peak_live": 12982057
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 116,
+          "bytes": 44379220,
+          "peak_live": 35257620
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 35072752
+        }
+      ]
+    }
+  },
+  "cold_pipe:c0_sitelinks_forced": {
+    "baseline": {
+      "total_allocs": 30058451,
+      "total_bytes": 4179931471,
+      "peak_live": 54920119,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48469185
+        },
+        {
+          "stage": "merge",
+          "allocations": 29671472,
+          "bytes": 4049131170,
+          "peak_live": 53879185
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147646
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29148010
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29151145
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29147057
+        },
+        {
+          "stage": "avro",
+          "allocations": 238,
+          "bytes": 14348,
+          "peak_live": 29156330
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 231,
+          "bytes": 51323604,
+          "peak_live": 54920119
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 54559791
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 30058451,
+      "total_bytes": 4179931471,
+      "peak_live": 54920123,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29136069
+        },
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48469349
+        },
+        {
+          "stage": "merge",
+          "allocations": 29671472,
+          "bytes": 4049131170,
+          "peak_live": 53879189
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147650
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29148014
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29151309
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29147061
+        },
+        {
+          "stage": "avro",
+          "allocations": 238,
+          "bytes": 14348,
+          "peak_live": 29156334
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 231,
+          "bytes": 51323604,
+          "peak_live": 54920123
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 54560115
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 30058451,
+      "total_bytes": 4179931471,
+      "peak_live": 54920123,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29136069
+        },
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48469349
+        },
+        {
+          "stage": "merge",
+          "allocations": 29671472,
+          "bytes": 4049131170,
+          "peak_live": 53879189
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147650
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29148014
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29151309
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29147061
+        },
+        {
+          "stage": "avro",
+          "allocations": 238,
+          "bytes": 14348,
+          "peak_live": 29156334
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 231,
+          "bytes": 51323604,
+          "peak_live": 54920123
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 54560115
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 1339233,
+      "total_bytes": 248699946,
+      "peak_live": 54920124,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48469190
+        },
+        {
+          "stage": "merge",
+          "allocations": 952254,
+          "bytes": 117899645,
+          "peak_live": 50730941
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147651
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29148015
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29151150
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29147062
+        },
+        {
+          "stage": "avro",
+          "allocations": 238,
+          "bytes": 14348,
+          "peak_live": 29156335
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 231,
+          "bytes": 51323604,
+          "peak_live": 54920124
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 54559796
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 1339233,
+      "total_bytes": 248699946,
+      "peak_live": 54920118,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29136064
+        },
+        {
+          "stage": "rows",
+          "allocations": 386320,
+          "bytes": 79453704,
+          "peak_live": 48469344
+        },
+        {
+          "stage": "merge",
+          "allocations": 952254,
+          "bytes": 117899645,
+          "peak_live": 50730935
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 99,
+          "bytes": 4454,
+          "peak_live": 29147645
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 34,
+          "bytes": 852,
+          "peak_live": 29148009
+        },
+        {
+          "stage": "materialise",
+          "allocations": 56,
+          "bytes": 3323,
+          "peak_live": 29151304
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 29147056
+        },
+        {
+          "stage": "avro",
+          "allocations": 238,
+          "bytes": 14348,
+          "peak_live": 29156329
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 231,
+          "bytes": 51323604,
+          "peak_live": 54920118
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 54560110
+        }
+      ]
+    }
+  },
+  "cold_pipe:c0_claims_prod": {
+    "baseline": {
+      "total_allocs": 3880770,
+      "total_bytes": 1449759612,
+      "peak_live": 982300569,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933876
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205762
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461105434
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469665334
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469472588
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458030068
+        },
+        {
+          "stage": "avro",
+          "allocations": 4551,
+          "bytes": 327164,
+          "peak_live": 458182359
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 3039,
+          "bytes": 1044933116,
+          "peak_live": 982300569
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 975643341
+        }
+      ]
+    },
+    "m1_early_allow_empty": {
+      "total_allocs": 3880770,
+      "total_bytes": 1449759612,
+      "peak_live": 982300573,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933880
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205766
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461105438
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469665338
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469472592
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458030072
+        },
+        {
+          "stage": "avro",
+          "allocations": 4551,
+          "bytes": 327164,
+          "peak_live": 458182363
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 3039,
+          "bytes": 1044933116,
+          "peak_live": 982300573
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 975643345
+        }
+      ]
+    },
+    "m1_early_strict": {
+      "total_allocs": 3880770,
+      "total_bytes": 1449759612,
+      "peak_live": 982300573,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933880
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205766
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461105438
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469665338
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469472592
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458030072
+        },
+        {
+          "stage": "avro",
+          "allocations": 4551,
+          "bytes": 327164,
+          "peak_live": 458182363
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 3039,
+          "bytes": 1044933116,
+          "peak_live": 982300573
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 975643345
+        }
+      ]
+    },
+    "m1_forced_dag": {
+      "total_allocs": 3880770,
+      "total_bytes": 1449759612,
+      "peak_live": 982300574,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933881
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205767
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461105439
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469665339
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469472593
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458030073
+        },
+        {
+          "stage": "avro",
+          "allocations": 4551,
+          "bytes": 327164,
+          "peak_live": 458182364
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 3039,
+          "bytes": 1044933116,
+          "peak_live": 982300574
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 975643346
+        }
+      ]
+    },
+    "m1_both_allow_empty": {
+      "total_allocs": 3880770,
+      "total_bytes": 1449759612,
+      "peak_live": 982300568,
+      "stages": [
+        {
+          "stage": "rows",
+          "allocations": 2331821,
+          "bytes": 204159909,
+          "peak_live": 435933875
+        },
+        {
+          "stage": "merge",
+          "allocations": 1019431,
+          "bytes": 149415600,
+          "peak_live": 519205761
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 72266,
+          "bytes": 5599822,
+          "peak_live": 461105433
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 448932,
+          "bytes": 45279417,
+          "peak_live": 469665333
+        },
+        {
+          "stage": "materialise",
+          "allocations": 729,
+          "bytes": 44568,
+          "peak_live": 469472587
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 458030067
+        },
+        {
+          "stage": "avro",
+          "allocations": 4551,
+          "bytes": 327164,
+          "peak_live": 458182358
+        },
+        {
+          "stage": "stage_decode",
+          "allocations": 3039,
+          "bytes": 1044933116,
+          "peak_live": 982300568
+        },
+        {
+          "stage": "stage_conform",
+          "allocations": 1,
+          "bytes": 16,
+          "peak_live": 975643340
+        }
+      ]
+    }
+  }
+}
