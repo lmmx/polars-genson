@@ -36,6 +36,8 @@ pub struct Opts {
     pub mispredict: std::collections::HashMap<u64, f64>,
     /// cycles lost per mispredicted branch
     pub branch_penalty: f64,
+    /// analyze loop-free functions as a straight-line region when no natural loops are found
+    pub func_body: bool,
 }
 
 fn default_mca() -> String {
@@ -74,6 +76,7 @@ impl Default for Opts {
             exec: Default::default(),
             calls: Default::default(),
             branch_penalty: 16.0,
+            func_body: false,
         }
     }
 }
@@ -356,6 +359,45 @@ pub fn analyse_func(f: &Func, o: &Opts) -> FuncResult {
         // one region, address order, treated as a single path
         let blocks: std::collections::BTreeSet<usize> =
             (0..c.blocks.len()).filter(|&b| f.insns[c.blocks[b].lo].addr >= lo && f.insns[c.blocks[b].hi - 1].addr <= hi).collect();
+        if let Some(&h) = blocks.iter().next() {
+            lps = vec![Loop { header: h, latches: vec![*blocks.iter().last().unwrap()], body: blocks }];
+            range_mode = true;
+        }
+    } else if o.func_body && lps.is_empty() && !c.blocks.is_empty() {
+        // Straight-line / acyclic hot function: pick executed blocks (or entry prefix up to 160 insns)
+        // so llvm-mca-18 measures real compiled-code IPC instead of assuming 4.0 dispatch ceiling.
+        let mut blocks = std::collections::BTreeSet::new();
+        let mut count = 0usize;
+        let has_prof = c.blocks.iter().any(|bl| o.exec.contains_key(&f.insns[bl.hi - 1].addr));
+        if has_prof {
+            // Sort blocks by execution count descending and include top hot blocks up to 160 insns
+            let mut ranked: Vec<(f64, usize)> = (0..c.blocks.len())
+                .map(|b| {
+                    let ex = o.exec.get(&f.insns[c.blocks[b].hi - 1].addr).copied().unwrap_or(0.0);
+                    (ex, b)
+                })
+                .filter(|&(ex, _)| ex > 0.0)
+                .collect();
+            ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
+            for (_, b) in ranked {
+                let len = c.blocks[b].hi - c.blocks[b].lo;
+                if count + len > 160 && !blocks.is_empty() {
+                    break;
+                }
+                blocks.insert(b);
+                count += len;
+            }
+        }
+        if blocks.is_empty() {
+            for b in 0..c.blocks.len() {
+                let len = c.blocks[b].hi - c.blocks[b].lo;
+                if count + len > 160 && !blocks.is_empty() {
+                    break;
+                }
+                blocks.insert(b);
+                count += len;
+            }
+        }
         if let Some(&h) = blocks.iter().next() {
             lps = vec![Loop { header: h, latches: vec![*blocks.iter().last().unwrap()], body: blocks }];
             range_mode = true;

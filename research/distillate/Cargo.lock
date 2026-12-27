@@ -42,6 +42,7 @@ name = "distillate"
 version = "0.1.0"
 dependencies = [
  "mimalloc",
+ "projectors",
  "rayon",
 ]
 
@@ -74,6 +75,10 @@ checksum = "2d4139bb28d14ad1facf21d5eb8825051b326e172d216b39f6d31df53cc97862"
 dependencies = [
  "libmimalloc-sys",
 ]
+
+[[package]]
+name = "projectors"
+version = "0.1.0"
 
 [[package]]
 name = "rayon"

@@ -123,6 +123,26 @@ impl Machine {
             dram_exposed: 1.0,
         }
     }
+    /// v2.2 physically isolated Haswell KVM VM model (`research/v2_2/probes/mem_alloc_probe.json`):
+    /// 2 MiB THP pointer chase separates true L1/L2/L3/DRAM from 4 KiB STLB/EPT walks and exposes
+    /// the VM's effective L3 capacity cliff (~10 MiB vs host socket's 45 MiB reported by sysfs).
+    pub fn genson_vm_v2_2() -> Machine {
+        let ghz = 2.505;
+        Machine {
+            name: "genson-vm-v2.2 (Haswell Xeon, THP-isolated)",
+            l1: Level { bytes: 32 << 10, ways: 8, latency: 4.85 },
+            l2: Level { bytes: 256 << 10, ways: 8, latency: 13.65 },
+            l3: Level { bytes: 10 << 20, ways: 20, latency: 67.8 },
+            inclusive_l3: true,
+            writeback_alloc: true,
+            dram_latency: 315.0,
+            ghz,
+            fill_buffers: 10,
+            load_buffer: 72,
+            store_buffer: 42,
+            dram_exposed: 1.0,
+        }
+    }
     /// The same caches as Valgrind's Cachegrind configured `--D1=32768,8,64 --LL=262144,4,64`
     /// (two levels, no L3): a check of this simulator against Cachegrind's on the same trace
     pub fn cachegrind_like(d1: Level, ll: Level) -> Machine {

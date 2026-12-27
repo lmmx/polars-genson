@@ -6,6 +6,7 @@
 //! Each marker encodes `(stage_id << 1) | enter_or_exit` via the distinct marker slot address
 //! (`mark_base + stage_id * 8` for enter, or `mark_exit_addr` to return to `after`/`outside`).
 
+use crate::branch_trace::{StaticBranchMap, StreamingBranchSim};
 use crate::log::{Log, NONE};
 use std::io::{self, BufRead, BufReader};
 use std::path::Path;
@@ -14,6 +15,7 @@ pub struct Converted {
     pub log: Log,
     pub instructions: Vec<u64>,
     pub accesses: Vec<u64>,
+    pub branch_json: Option<String>,
 }
 
 pub struct Marks {
@@ -62,11 +64,14 @@ pub fn parse_marks(spec: &str) -> Marks {
 /// Records only accesses inside the measured window (between `_win_enter` / first stage marker
 /// and `_win_exit` marker) unless `include_outer` is true. Preserves inter-stage accesses under
 /// the `"glue"` stage so instruction/miss totals match the unmodified Callgrind toggle window.
+/// When `binary_path` is provided, also runs the hardware-faithful Haswell TAGE/Loop/ITTAGE/RSB
+/// branch predictor in the exact same single pass.
 pub fn convert_stream<R: BufRead>(
     reader: R,
     mark_spec: &str,
     kernel_meta: &str,
     include_outer: bool,
+    binary_path: Option<&Path>,
 ) -> Converted {
     let mut marks = parse_marks(mark_spec);
     let stage_names = marks.names.clone();
@@ -75,6 +80,12 @@ pub fn convert_stream<R: BufRead>(
     let after_id = (stage_names.len() - 1) as u8;
     let mut log = Log::new(&stage_refs);
     let _all = log.region("address-space", 0, 1u64 << 62);
+
+    let bmap = binary_path.map(StaticBranchMap::from_binary);
+    let mut bsim = bmap.as_ref().map(StreamingBranchSim::new);
+    if let (Some(sim), Some(&first_mark)) = (bsim.as_mut(), marks.enter_addrs.first()) {
+        sim.set_slide_from_sym("STAGE_MARKS", first_mark);
+    }
 
     let mut stage = 0u8;
     let mut in_window = include_outer;
@@ -98,6 +109,9 @@ pub fn convert_stream<R: BufRead>(
                 marks.win_enter_addr = live.win_enter_addr;
                 marks.win_exit_addr = live.win_exit_addr;
                 live_marks_seen = true;
+                if let (Some(sim), Some(&first_mark)) = (bsim.as_mut(), marks.enter_addrs.first()) {
+                    sim.set_slide_from_sym("STAGE_MARKS", first_mark);
+                }
             } else {
                 eprintln!(
                     "[lackey] warning: DSTL_MARKS count mismatch (live={} init={})",
@@ -114,6 +128,18 @@ pub fn convert_stream<R: BufRead>(
         if b[0] == b'I' {
             if in_window {
                 insns[usize::from(stage)] += 1;
+                if let Some(sim) = bsim.as_mut() {
+                    if let Some((a, s)) = line[2..].split_once(',') {
+                        if let (Ok(pc), Ok(len)) = (
+                            u64::from_str_radix(a.trim(), 16),
+                            s.trim().parse::<u64>(),
+                        ) {
+                            sim.observe_insn(stage, pc, len);
+                        }
+                    }
+                }
+            } else if let Some(sim) = bsim.as_mut() {
+                sim.reset_prev();
             }
             continue;
         }
@@ -180,22 +206,38 @@ pub fn convert_stream<R: BufRead>(
     log.meta("dependences", "none (whole-executable Lackey trace; see kernel_trace for dep-annotated hot kernels)");
     log.meta("instructions", stage_insns_str.join(" "));
     log.meta("total_instructions", insns.iter().sum::<u64>().to_string());
+    let branch_json = bsim.map(|sim| sim.format_summary_json(&stage_names));
+    if let Some(ref bj) = branch_json {
+        log.meta("branch_sim", bj.clone());
+    }
     Converted {
         log,
         instructions: insns,
         accesses: accs,
+        branch_json,
     }
 }
 
-pub fn convert_from_stdin(mark_spec: &str, kernel_meta: &str, out_path: &Path, include_outer: bool) {
+pub fn convert_from_stdin(
+    mark_spec: &str,
+    kernel_meta: &str,
+    out_path: &Path,
+    include_outer: bool,
+    binary_path: Option<&Path>,
+) {
     let stdin = io::stdin();
     let r = BufReader::with_capacity(1 << 20, stdin.lock());
-    let conv = convert_stream(r, mark_spec, kernel_meta, include_outer);
+    let conv = convert_stream(r, mark_spec, kernel_meta, include_outer, binary_path);
     conv.log.write(out_path).expect("write dstl 1");
     let tot_i: u64 = conv.instructions.iter().sum();
     let tot_a: u64 = conv.accesses.iter().sum();
     let live = conv.log.meta.iter().find(|(k, _)| k == "live_marks").map_or("false", |(_, v)| v.as_str());
-    println!("{{\"out\":\"{}\",\"live_marks\":{live},\"total_insns\":{tot_i},\"total_accesses\":{tot_a},\"stage_insns\":{:?}}}",
+    let branch_field = match conv.branch_json {
+        Some(ref bj) => format!(",\"branch_sim\":{bj}"),
+        None => String::new(),
+    };
+    println!(
+        "{{\"out\":\"{}\",\"live_marks\":{live},\"total_insns\":{tot_i},\"total_accesses\":{tot_a},\"stage_insns\":{:?}{branch_field}}}",
         out_path.display(),
         conv.log.stages.iter().zip(conv.instructions.iter()).map(|(s, n)| format!("{s}={n}")).collect::<Vec<_>>(),
     );

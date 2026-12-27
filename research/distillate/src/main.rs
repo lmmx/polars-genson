@@ -1,8 +1,10 @@
 //! CLI for `research/distillate`: standalone VM hardware probe and streaming Lackey -> dstl 1 converter.
 
+mod branch_trace;
 mod lackey;
 mod log;
 mod probe;
+mod probe_v2_2;
 
 use mimalloc::MiMalloc;
 use std::path::Path;
@@ -21,6 +23,31 @@ fn main() {
         Some("smt-alloc-probe") => {
             let out_json = args.get(2).map_or("results/probe-smt-alloc.json", String::as_str);
             probe::run_smt_alloc_probe(Path::new(out_json));
+        }
+        Some("core-branch-probe") => {
+            let mut out: Option<String> = None;
+            let mut only: Option<String> = None;
+            let mut iters: Option<u64> = None;
+            let mut i = 2;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--out" => { out = Some(args[i + 1].clone()); i += 1; }
+                    "--only" => { only = Some(args[i + 1].clone()); i += 1; }
+                    "--iters" => { iters = Some(args[i + 1].parse().unwrap()); i += 1; }
+                    other if out.is_none() && !other.starts_with("--") => { out = Some(other.to_string()); }
+                    other => panic!("unknown core-branch-probe arg: {other}"),
+                }
+                i += 1;
+            }
+            probe_v2_2::run_core_branch_probe(out.as_deref().map(Path::new), only.as_deref(), iters);
+        }
+        Some("mem-alloc-probe") => {
+            let out_json = args.get(2).map_or("research/v2_2/probes/mem_alloc_probe.json", String::as_str);
+            probe_v2_2::run_mem_alloc_probe(Path::new(out_json));
+        }
+        Some("purge-sweep-probe") => {
+            let out_json = args.get(2).map_or("research/v2_2/probes/purge_sweep.json", String::as_str);
+            probe_v2_2::run_purge_sweep_probe(Path::new(out_json));
         }
         Some("purge-probe") => {
             // Standalone mimalloc alloc+touch+drop timing (run with MIMALLOC_PURGE_DELAY=0 vs -1)
@@ -61,22 +88,39 @@ fn main() {
             let mut out = String::new();
             let mut meta = String::from("genson-core 1.4.1 (7b97888) Lackey trace");
             let mut include_outer = false;
+            let mut binary: Option<String> = None;
             let mut i = 2;
             while i < args.len() {
                 match args[i].as_str() {
                     "--marks" => { marks = args[i + 1].clone(); i += 1; }
                     "--out" => { out = args[i + 1].clone(); i += 1; }
                     "--meta" => { meta = args[i + 1].clone(); i += 1; }
+                    "--binary" => { binary = Some(args[i + 1].clone()); i += 1; }
                     "--include-outer" => include_outer = true,
                     other => panic!("unknown lackey-stdin arg: {other}"),
                 }
                 i += 1;
             }
-            assert!(!marks.is_empty() && !out.is_empty(), "usage: distillate lackey-stdin --marks SPEC --out FILE [--meta TEXT]");
-            lackey::convert_from_stdin(&marks, &meta, Path::new(&out), include_outer);
+            assert!(!marks.is_empty() && !out.is_empty(), "usage: distillate lackey-stdin --marks SPEC --out FILE [--meta TEXT] [--binary PATH]");
+            lackey::convert_from_stdin(&marks, &meta, Path::new(&out), include_outer, binary.as_deref().map(Path::new));
+        }
+        Some("branch-sim") => {
+            let mut binary = String::new();
+            let mut sym: Option<String> = None;
+            let mut i = 2;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--binary" => { binary = args[i + 1].clone(); i += 1; }
+                    "--sym" => { sym = Some(args[i + 1].clone()); i += 1; }
+                    other => panic!("unknown branch-sim arg: {other}"),
+                }
+                i += 1;
+            }
+            assert!(!binary.is_empty(), "usage: distillate branch-sim --binary PATH [--sym FUNC]");
+            branch_trace::run_branch_sim_stdin(Path::new(&binary), sym.as_deref());
         }
         _ => {
-            eprintln!("usage: distillate probe [OUT_TSV] [OUT_JSON] | purge-probe [MB] [THREADS] [ITERS] | lackey-stdin --marks SPEC --out FILE");
+            eprintln!("usage: distillate probe | smt-alloc-probe | core-branch-probe | mem-alloc-probe | purge-sweep-probe | purge-probe | lackey-stdin | branch-sim");
             std::process::exit(2);
         }
     }

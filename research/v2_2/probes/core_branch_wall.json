@@ -1,0 +1,27 @@
+{
+  "eff_ghz": 2.5012,
+  "derived": {
+    "cond_mispredict_cyc": 26.491,
+    "ind_mispredict_cyc": 32.372
+  },
+  "kernels": [
+    {"kernel":"ipc_alu4","iters":10000000,"wall_ns":11836150.0,"ns_per_iter":1.1836,"cyc_per_iter":2.960},
+    {"kernel":"ipc_dep_chain","iters":10000000,"wall_ns":15821634.0,"ns_per_iter":1.5822,"cyc_per_iter":3.957},
+    {"kernel":"ipc_l1_load_alu","iters":10000000,"wall_ns":10616337.0,"ns_per_iter":1.0616,"cyc_per_iter":2.655},
+    {"kernel":"br_always_taken","iters":10000000,"wall_ns":15331308.0,"ns_per_iter":1.5331,"cyc_per_iter":3.835},
+    {"kernel":"br_prng50","iters":10000000,"wall_ns":68289053.0,"ns_per_iter":6.8289,"cyc_per_iter":17.080},
+    {"kernel":"br_prng25","iters":10000000,"wall_ns":45087751.0,"ns_per_iter":4.5088,"cyc_per_iter":11.277},
+    {"kernel":"br_prng12","iters":10000000,"wall_ns":29562671.0,"ns_per_iter":2.9563,"cyc_per_iter":7.394},
+    {"kernel":"br_periodic8","iters":10000000,"wall_ns":16496432.0,"ns_per_iter":1.6496,"cyc_per_iter":4.126},
+    {"kernel":"br_periodic16","iters":10000000,"wall_ns":17031903.0,"ns_per_iter":1.7032,"cyc_per_iter":4.260},
+    {"kernel":"br_periodic32","iters":10000000,"wall_ns":22887167.0,"ns_per_iter":2.2887,"cyc_per_iter":5.724},
+    {"kernel":"br_correlated12","iters":10000000,"wall_ns":63190556.0,"ns_per_iter":6.3191,"cyc_per_iter":15.805},
+    {"kernel":"ind_const","iters":10000000,"wall_ns":19617483.0,"ns_per_iter":1.9617,"cyc_per_iter":4.907},
+    {"kernel":"ind_prng8","iters":10000000,"wall_ns":132868056.0,"ns_per_iter":13.2868,"cyc_per_iter":33.233},
+    {"kernel":"ind_fsm8","iters":10000000,"wall_ns":24824391.0,"ns_per_iter":2.4824,"cyc_per_iter":6.209},
+    {"kernel":"ind_fsm16","iters":10000000,"wall_ns":22405143.0,"ns_per_iter":2.2405,"cyc_per_iter":5.604},
+    {"kernel":"loop_fixed6","iters":2500000,"wall_ns":9072557.0,"ns_per_iter":3.6290,"cyc_per_iter":9.077},
+    {"kernel":"loop_periodic8","iters":2500000,"wall_ns":9152136.0,"ns_per_iter":3.6609,"cyc_per_iter":9.156},
+    {"kernel":"loop_prng_2_10","iters":2500000,"wall_ns":33421936.0,"ns_per_iter":13.3688,"cyc_per_iter":33.438}
+  ]
+}

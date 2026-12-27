@@ -78,6 +78,11 @@ fn load_rows(path: &str, col: &str, limit: usize) -> Vec<String> {
     }
 }
 
+#[inline(never)]
+fn on_the_pool<R>(f: impl FnOnce() -> R) -> R {
+    f()
+}
+
 fn config_for(mode: &str) -> SchemaInferenceConfig {
     let set = |xs: &[&str]| xs.iter().map(|s| s.to_string()).collect::<HashSet<_>>();
     let mut cfg = SchemaInferenceConfig::default();
@@ -86,7 +91,24 @@ fn config_for(mode: &str) -> SchemaInferenceConfig {
             cfg.delimiter = Some(b'\n');
             cfg.max_builders = Some(100);
         }
-        "claims_infer" | "pp_claims_extract_infer" => {
+        "default_avro" | "default_cold_pipe" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.max_builders = Some(100);
+            cfg.avro = true;
+        }
+        "hetero_avro" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.max_builders = Some(100);
+            cfg.avro = true;
+        }
+        "unify_maps" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.map_threshold = 0;
+            cfg.unify_maps = true;
+            cfg.max_builders = Some(100);
+            cfg.avro = true;
+        }
+        "claims_infer" | "pp_claims_extract_infer" | "claims_cold_pipe" => {
             cfg.delimiter = Some(b'\n');
             cfg.map_threshold = 0;
             cfg.unify_maps = true;
@@ -104,10 +126,24 @@ fn config_for(mode: &str) -> SchemaInferenceConfig {
             cfg.wrap_root = Some("labels".into());
             cfg.avro = true;
         }
+        "labels_forced" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.wrap_root = Some("labels".into());
+            cfg.force_field_types = [("labels".into(), "map".into())].into();
+            cfg.max_builders = Some(100);
+            cfg.avro = true;
+        }
         "map_descriptions" => {
             cfg.delimiter = Some(b'\n');
             cfg.map_threshold = 0;
             cfg.wrap_root = Some("descriptions".into());
+            cfg.avro = true;
+        }
+        "descriptions_forced" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.wrap_root = Some("descriptions".into());
+            cfg.force_field_types = [("descriptions".into(), "map".into())].into();
+            cfg.max_builders = Some(100);
             cfg.avro = true;
         }
         "map_aliases" => {
@@ -290,10 +326,12 @@ fn run_infer(args: &[String]) {
         let (u0, s0, f0, _) = rusage();
         let t0 = Instant::now();
         let res = pool().install(|| {
-            dh::mark_win_enter();
-            let out = infer_json_schema_from_strings(&rows, cfg.clone()).expect("infer ok");
-            dh::mark_win_exit();
-            out
+            on_the_pool(|| {
+                dh::mark_win_enter();
+                let out = infer_json_schema_from_strings(&rows, cfg.clone()).expect("infer ok");
+                dh::mark_win_exit();
+                out
+            })
         });
         let wall = t0.elapsed().as_secs_f64();
         let (u1, s1, f1, rss) = rusage();
@@ -399,97 +437,99 @@ fn run_pipe(args: &[String]) {
         let (u0, s0, f0, _) = rusage();
         let t_all = Instant::now();
         let (rn, bn, ah) = pool().install(|| {
-            dh::mark_win_enter();
-            let sa = dh::sched_active();
-            let tp0 = if sa { dh::now_ns() } else { 0 };
-            dh::mark_enter("parquet_read");
-            let sc = wrap_alloc("parquet_read", || read_string_column_arrays(path, col).expect("read pq"));
-            dh::mark_exit("parquet_read");
-            let raw_rows: Vec<Option<&str>> = sc.rows().into_iter().take(limit).collect();
-            let bytes_seen: usize = raw_rows.iter().flatten().map(|s| s.len()).sum();
-            if sa { dh::record_stage_span("parquet_read", tp0, dh::now_ns(), bytes_seen as u64); }
+            on_the_pool(|| {
+                dh::mark_win_enter();
+                let sa = dh::sched_active();
+                let tp0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("parquet_read");
+                let sc = wrap_alloc("parquet_read", || read_string_column_arrays(path, col).expect("read pq"));
+                dh::mark_exit("parquet_read");
+                let raw_rows: Vec<Option<&str>> = sc.rows().into_iter().take(limit).collect();
+                let bytes_seen: usize = raw_rows.iter().flatten().map(|s| s.len()).sum();
+                if sa { dh::record_stage_span("parquet_read", tp0, dh::now_ns(), bytes_seen as u64); }
 
-            let te0 = if sa { dh::now_ns() } else { 0 };
-            dh::mark_enter("extract");
-            let slim_owned: Option<Extracted> = if !invariants.is_empty() {
-                Some(wrap_alloc("extract", || {
-                    Extracted::from(extract_invariants_rows(&raw_rows, &invariants, Scan::Keyed).expect("extract"))
-                }))
-            } else {
-                None
-            };
-            dh::mark_exit("extract");
-            if sa { dh::record_stage_span("extract", te0, dh::now_ns(), bytes_seen as u64); }
+                let te0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("extract");
+                let slim_owned: Option<Extracted> = if !invariants.is_empty() {
+                    Some(wrap_alloc("extract", || {
+                        Extracted::from(extract_invariants_rows(&raw_rows, &invariants, Scan::Keyed).expect("extract"))
+                    }))
+                } else {
+                    None
+                };
+                dh::mark_exit("extract");
+                if sa { dh::record_stage_span("extract", te0, dh::now_ns(), bytes_seen as u64); }
 
-            let slim_refs: Vec<Option<&str>> = match &slim_owned {
-                Some(e) => e.rows.iter().map(Option::as_deref).collect(),
-                None => raw_rows,
-            };
-            let rows_seen = slim_refs.len();
-            let batch_rows = rows_seen.div_ceil(rayon::current_num_threads() * 4).max(1);
+                let slim_refs: Vec<Option<&str>> = match &slim_owned {
+                    Some(e) => e.rows.iter().map(Option::as_deref).collect(),
+                    None => raw_rows,
+                };
+                let rows_seen = slim_refs.len();
+                let batch_rows = rows_seen.div_ceil(rayon::current_num_threads() * 4).max(1);
 
-            let td0 = if sa { dh::now_ns() } else { 0 };
-            dh::mark_enter("decode");
-            let decoded: Vec<_> = wrap_alloc("decode", || {
-                slim_refs
-                    .par_chunks(batch_rows)
-                    .enumerate()
-                    .map(|(b, ch)| {
-                        let tt0 = if sa { dh::now_ns() } else { 0 };
-                        let out = arrow_plan.normalise(ch, b * batch_rows).expect("decode");
-                        if sa {
-                            let wb: u64 = ch.iter().flatten().map(|s| s.len() as u64).sum();
-                            dh::record_task("decode", b as u32, tt0, dh::now_ns(), wb);
-                        }
-                        out
-                    })
-                    .collect()
-            });
-            dh::mark_exit("decode");
-            if sa { dh::record_stage_span("decode", td0, dh::now_ns(), bytes_seen as u64); }
-            drop(slim_refs);
+                let td0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("decode");
+                let decoded: Vec<_> = wrap_alloc("decode", || {
+                    slim_refs
+                        .par_chunks(batch_rows)
+                        .enumerate()
+                        .map(|(b, ch)| {
+                            let tt0 = if sa { dh::now_ns() } else { 0 };
+                            let out = arrow_plan.normalise(ch, b * batch_rows).expect("decode");
+                            if sa {
+                                let wb: u64 = ch.iter().flatten().map(|s| s.len() as u64).sum();
+                                dh::record_task("decode", b as u32, tt0, dh::now_ns(), wb);
+                            }
+                            out
+                        })
+                        .collect()
+                });
+                dh::mark_exit("decode");
+                if sa { dh::record_stage_span("decode", td0, dh::now_ns(), bytes_seen as u64); }
+                drop(slim_refs);
 
-            let (arrays, pruned): (Vec<_>, Vec<_>) = decoded.into_iter().unzip();
-            let tc0 = if sa { dh::now_ns() } else { 0 };
-            dh::mark_enter("conform");
-            let conformed: Vec<_> = wrap_alloc("conform", || {
-                arrays
-                    .into_par_iter()
-                    .enumerate()
-                    .map(|(b, a)| {
-                        let tt0 = if sa { dh::now_ns() } else { 0 };
-                        let aref: ArrayRef = std::sync::Arc::new(a);
-                        let c = conform(&aref, &target).expect("conform");
-                        if sa {
-                            dh::record_task("conform", b as u32, tt0, dh::now_ns(), c.len() as u64);
-                        }
-                        c
-                    })
-                    .collect()
-            });
-            dh::mark_exit("conform");
-            if sa { dh::record_stage_span("conform", tc0, dh::now_ns(), bytes_seen as u64); }
+                let (arrays, pruned): (Vec<_>, Vec<_>) = decoded.into_iter().unzip();
+                let tc0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("conform");
+                let conformed: Vec<_> = wrap_alloc("conform", || {
+                    arrays
+                        .into_par_iter()
+                        .enumerate()
+                        .map(|(b, a)| {
+                            let tt0 = if sa { dh::now_ns() } else { 0 };
+                            let aref: ArrayRef = std::sync::Arc::new(a);
+                            let c = conform(&aref, &target).expect("conform");
+                            if sa {
+                                dh::record_task("conform", b as u32, tt0, dh::now_ns(), c.len() as u64);
+                            }
+                            c
+                        })
+                        .collect()
+                });
+                dh::mark_exit("conform");
+                if sa { dh::record_stage_span("conform", tc0, dh::now_ns(), bytes_seen as u64); }
 
-            let mut ah = 0u64;
-            if do_hash && is_last {
-                for c in &conformed {
-                    ah = ah.rotate_left(13) ^ hash_array_tree(c.as_ref());
+                let mut ah = 0u64;
+                if do_hash && is_last {
+                    for c in &conformed {
+                        ah = ah.rotate_left(13) ^ hash_array_tree(c.as_ref());
+                    }
                 }
-            }
 
-            let tdr0 = if sa { dh::now_ns() } else { 0 };
-            dh::mark_enter("drop");
-            wrap_alloc("drop", || {
-                drop(conformed);
-                drop(pruned);
-                drop(slim_owned);
-                drop(sc);
-            });
-            dh::mark_exit("drop");
-            if sa { dh::record_stage_span("drop", tdr0, dh::now_ns(), bytes_seen as u64); }
+                let tdr0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("drop");
+                wrap_alloc("drop", || {
+                    drop(conformed);
+                    drop(pruned);
+                    drop(slim_owned);
+                    drop(sc);
+                });
+                dh::mark_exit("drop");
+                if sa { dh::record_stage_span("drop", tdr0, dh::now_ns(), bytes_seen as u64); }
 
-            dh::mark_win_exit();
-            (rows_seen, bytes_seen, ah)
+                dh::mark_win_exit();
+                (rows_seen, bytes_seen, ah)
+            })
         });
         let wall = t_all.elapsed().as_secs_f64();
         let (u1, s1, f1, rss) = rusage();
@@ -516,6 +556,202 @@ fn run_pipe(args: &[String]) {
     );
 }
 
+fn run_cold_pipe(args: &[String]) {
+    // End-to-end cold pipeline: parquet_read -> optional extract -> infer(avro=true) -> plan -> decode -> conform -> drop
+    let path = &args[2];
+    let col = &args[3];
+    let mode = &args[4];
+    let limit = flag_val(args, "--limit").map_or(usize::MAX, |s| s.parse().unwrap());
+    let runs = flag_val(args, "--runs").map_or(1, |s| s.parse().unwrap());
+    let sched_out = flag_val(args, "--sched");
+    let alloc_out = flag_val(args, "--alloc");
+    let emit_marks = args.iter().any(|a| a == "--emit-marks");
+    let do_hash = args.iter().any(|a| a == "--hash");
+    let purge_mode = if std::env::var("MIMALLOC_PURGE_DELAY").as_deref() == Ok("-1") { "off" } else { "default" };
+
+    let infer_cfg = config_for(mode);
+    let is_claims = mode.contains("claims");
+    let invariants: Vec<(String, String)> = if is_claims {
+        [("labels", "id"), ("property-labels", "property"), ("unit-labels", "unit")]
+            .iter()
+            .map(|(a, b)| (a.to_string(), b.to_string()))
+            .collect()
+    } else {
+        vec![]
+    };
+    let prune: HashSet<String> = if is_claims {
+        ["mainsnak__string", "value__string", "value", "error"].iter().map(|s| s.to_string()).collect()
+    } else {
+        HashSet::new()
+    };
+    let norm_cfg = NormaliseConfig {
+        empty_as_null: true,
+        coerce_string: false,
+        map_encoding: MapEncoding::KeyValueEntries,
+        wrap_root: infer_cfg.wrap_root.clone(),
+    };
+
+    let _ = pool();
+    if emit_marks {
+        use std::io::Write;
+        let line = format!("\nDSTL_MARKS {}\n", dh::marks_spec());
+        let mut err = std::io::stderr().lock();
+        let _ = err.write_all(line.as_bytes());
+        let _ = err.flush();
+    }
+
+    let mut timings = Vec::new();
+    let mut rows_n = 0usize;
+    let mut bytes_n = 0usize;
+    let mut schema_hash = 0u64;
+    let mut arr_hash = 0u64;
+
+    for r in 0..runs {
+        let is_last = r == runs - 1;
+        if is_last {
+            clear_alloc();
+            if sched_out.is_some() {
+                dh::start_sched();
+            }
+        }
+        let (u0, s0, f0, _) = rusage();
+        let t_all = Instant::now();
+        let (rn, bn, sh, ah) = pool().install(|| {
+            on_the_pool(|| {
+                dh::mark_win_enter();
+                let sa = dh::sched_active();
+
+                let tp0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("parquet_read");
+                let sc = wrap_alloc("parquet_read", || read_string_column_arrays(path, col).expect("read pq"));
+                dh::mark_exit("parquet_read");
+                let raw_rows: Vec<Option<&str>> = sc.rows().into_iter().take(limit).collect();
+                let bytes_seen: usize = raw_rows.iter().flatten().map(|s| s.len()).sum();
+                if sa { dh::record_stage_span("parquet_read", tp0, dh::now_ns(), bytes_seen as u64); }
+
+                let te0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("extract");
+                let slim_owned: Option<Extracted> = if !invariants.is_empty() {
+                    Some(wrap_alloc("extract", || {
+                        Extracted::from(extract_invariants_rows(&raw_rows, &invariants, Scan::Keyed).expect("extract"))
+                    }))
+                } else {
+                    None
+                };
+                dh::mark_exit("extract");
+                if sa { dh::record_stage_span("extract", te0, dh::now_ns(), bytes_seen as u64); }
+
+                let slim_refs: Vec<Option<&str>> = match &slim_owned {
+                    Some(e) => e.rows.iter().map(Option::as_deref).collect(),
+                    None => raw_rows,
+                };
+                let rows_seen = slim_refs.len();
+                let infer_slice: Vec<&str> = slim_refs.iter().flatten().copied().collect();
+
+                // Infer Avro schema cold (emits rows/merge/write_schema/rewrite/materialise/reorder/avro stages!)
+                let infer_res = infer_json_schema_from_strings(&infer_slice, infer_cfg.clone()).expect("cold infer ok");
+                let sh = xxhash_rust::xxh64::xxh64(infer_res.schema.to_string().as_bytes(), 0);
+
+                // Compile NormalisePlan & Arrow target from inferred Avro schema
+                let mut pruned_schema = infer_res.schema.clone();
+                prune_schema(&mut pruned_schema, &prune);
+                let fields = avro_record_fields(&pruned_schema, false).expect("fields");
+                let target = data_type_from_spec(&fields_to_polars_spec(&fields)).expect("target");
+                let plan = NormalisePlan::new(&infer_res.schema, &norm_cfg, &prune);
+                let arrow_plan = plan.to_arrow_strict(&fields).expect("strict plan");
+
+                let batch_rows = rows_seen.div_ceil(rayon::current_num_threads() * 4).max(1);
+                let td0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("decode");
+                let decoded: Vec<_> = wrap_alloc("decode", || {
+                    slim_refs
+                        .par_chunks(batch_rows)
+                        .enumerate()
+                        .map(|(b, ch)| {
+                            let tt0 = if sa { dh::now_ns() } else { 0 };
+                            let out = arrow_plan.normalise(ch, b * batch_rows).expect("decode");
+                            if sa {
+                                let wb: u64 = ch.iter().flatten().map(|s| s.len() as u64).sum();
+                                dh::record_task("decode", b as u32, tt0, dh::now_ns(), wb);
+                            }
+                            out
+                        })
+                        .collect()
+                });
+                dh::mark_exit("decode");
+                if sa { dh::record_stage_span("decode", td0, dh::now_ns(), bytes_seen as u64); }
+                drop(infer_slice);
+                drop(slim_refs);
+
+                let (arrays, pruned): (Vec<_>, Vec<_>) = decoded.into_iter().unzip();
+                let tc0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("conform");
+                let conformed: Vec<_> = wrap_alloc("conform", || {
+                    arrays
+                        .into_par_iter()
+                        .enumerate()
+                        .map(|(b, a)| {
+                            let tt0 = if sa { dh::now_ns() } else { 0 };
+                            let aref: ArrayRef = std::sync::Arc::new(a);
+                            let c = conform(&aref, &target).expect("conform");
+                            if sa {
+                                dh::record_task("conform", b as u32, tt0, dh::now_ns(), c.len() as u64);
+                            }
+                            c
+                        })
+                        .collect()
+                });
+                dh::mark_exit("conform");
+                if sa { dh::record_stage_span("conform", tc0, dh::now_ns(), bytes_seen as u64); }
+
+                let mut ah = 0u64;
+                if do_hash && is_last {
+                    for c in &conformed {
+                        ah = ah.rotate_left(13) ^ hash_array_tree(c.as_ref());
+                    }
+                }
+
+                let tdr0 = if sa { dh::now_ns() } else { 0 };
+                dh::mark_enter("drop");
+                wrap_alloc("drop", || {
+                    drop(conformed);
+                    drop(pruned);
+                    drop(slim_owned);
+                    drop(sc);
+                });
+                dh::mark_exit("drop");
+                if sa { dh::record_stage_span("drop", tdr0, dh::now_ns(), bytes_seen as u64); }
+
+                dh::mark_win_exit();
+                (rows_seen, bytes_seen, sh, ah)
+            })
+        });
+        let wall = t_all.elapsed().as_secs_f64();
+        let (u1, s1, f1, rss) = rusage();
+        rows_n = rn;
+        bytes_n = bn;
+        schema_hash = sh;
+        arr_hash = ah;
+        if is_last {
+            if let Some(sp) = &sched_out {
+                dh::stop_and_write_sched(Path::new(sp), rayon::current_num_threads(), &[("cmd", "cold_pipe"), ("mode", mode)]);
+            }
+            if let Some(ap) = &alloc_out {
+                save_alloc(Path::new(ap), u1 - u0, s1 - s0, f1 - f0, rss, purge_mode);
+            }
+        }
+        timings.push(format!(
+            "{{\"wall\":{wall:.6},\"user\":{:.6},\"sys\":{:.6},\"minflt\":{},\"maxrss_kb\":{rss}}}",
+            u1 - u0, s1 - s0, f1 - f0
+        ));
+    }
+    println!(
+        "{{\"cmd\":\"cold_pipe\",\"mode\":\"{mode}\",\"rows\":{rows_n},\"bytes\":{bytes_n},\"threads\":{},\"schema_hash\":\"{schema_hash:016x}\",\"arrow_hash\":\"{arr_hash:016x}\",\"runs\":[{}]}}",
+        rayon::current_num_threads(),
+        timings.join(","),
+    );
+}
+
 fn run_kernel(args: &[String]) {
     let path = &args[2];
     let col = &args[3];
@@ -536,9 +772,10 @@ fn main() {
         Some("--print-marks") => println!("{}", dh::marks_spec()),
         Some("infer") => run_infer(&args),
         Some("pipe") => run_pipe(&args),
+        Some("cold_pipe") => run_cold_pipe(&args),
         Some("kernel") => run_kernel(&args),
         _ => {
-            eprintln!("usage: distill_driver --print-marks | infer ... | pipe ... | kernel ...");
+            eprintln!("usage: distill_driver --print-marks | infer ... | pipe ... | cold_pipe ... | kernel ...");
             std::process::exit(2);
         }
     }

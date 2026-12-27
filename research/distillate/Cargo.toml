@@ -8,6 +8,7 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 mimalloc = "0.1"
+projectors = { path = "../projectors" }
 rayon = "1.10"
 
 [workspace]

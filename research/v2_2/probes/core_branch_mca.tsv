@@ -1,0 +1,6 @@
+function	loop	header	body_insns	insns_per_iter	mca_cycles	mca_alias_cycles	recurrence	interval	uica	branch_cycles	estimate	bottleneck	func_rsp_refs	loop_rsp_loads	loop_rsp_stores	loop_calls	partial_forwards	reloads_cross	reloads_same	possible_partial	heat	loop_cycles	calls
+probe_cond_loop	0	424d7	12	9.8	2.45	2.45	2.00	2.44	-	-	2.45	front end / dispatch width	0	0	0	0	0	0	0	0	0	0.0000e0	0
+probe_ipc_alu4	0	425a4	10	10.0	2.51	2.51	2.00	2.50	-	-	2.51	front end / dispatch width	0	0	0	0	0	0	0	0	0	0.0000e0	0
+probe_ipc_dep_chain	0	425ea	4	4.0	4.00	4.00	4.00	4.00	-	-	4.00	dependency chain (llvm-mca, registers)	0	0	0	0	0	0	0	0	0	0.0000e0	0
+probe_ipc_l1_load_alu	0	42604	8	8.0	2.01	2.01	2.00	2.00	-	-	2.01	front end / dispatch width	0	0	0	0	0	0	0	0	0	0.0000e0	0
+probe_short_loop_scan	0	42631	3	3.0	1.01	1.01	1.00	1.00	-	-	1.01	dependency chain (llvm-mca, registers)	0	0	0	0	0	0	0	0	0	0.0000e0	0

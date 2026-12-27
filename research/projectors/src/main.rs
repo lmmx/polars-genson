@@ -165,6 +165,7 @@ fn opts(a: &[String]) -> Opts {
                     "i9" => Machine::i9_10900k(),
                     "vm" => Machine::xeon_vm(),
                     "genson-vm" => Machine::genson_vm(),
+                    "genson-vm-v2-2" => Machine::genson_vm_v2_2(),
                     "cg" => Machine::cachegrind_like(
                         cache::Level { bytes: 32768, ways: 8, latency: 1.0 },
                         cache::Level { bytes: 262_144, ways: 4, latency: 1.0 },
@@ -471,6 +472,7 @@ fn main() {
                     }
                     "--tsv" => tsv = true,
                     "--all-loops" => co.all_loops = true,
+                    "--func-body" => co.func_body = true,
                     "--range" => {
                         let x = v(i + 1);
                         let (lo, hi) = x.split_once('-').expect("--range LO-HI");
