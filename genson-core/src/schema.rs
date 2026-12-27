@@ -16,6 +16,8 @@ pub(crate) mod core;
 pub use core::*;
 mod map_inference;
 use map_inference::*;
+#[cfg(feature = "finalise-bench")]
+pub(crate) use map_inference::{rewrite_objects as map_rewrite_objects, OnDag as MapOnDag};
 
 /// Maximum length of JSON string to include in error messages before truncating
 const MAX_JSON_ERROR_LENGTH: usize = 100;
@@ -918,6 +920,32 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
         Ok(Err(e)) => Err(e),
         Err(_panic) => Err("JSON schema inference failed due to invalid JSON input".to_string()),
     }
+}
+
+#[cfg(feature = "finalise-bench")]
+pub(crate) fn build_merged_builder<S: AsRef<str> + Sync>(
+    json_strings: &[S],
+    config: &SchemaInferenceConfig,
+) -> Result<(SchemaBuilder, usize), String> {
+    if json_strings.is_empty() {
+        return Err("No JSON strings provided".to_string());
+    }
+    let mut builder = get_builder(config.schema_uri.as_deref());
+    let use_parallel = std::env::var("GENSON_PARALLEL")
+        .map(|v| v == "1" || v.to_lowercase() == "true")
+        .unwrap_or_else(|_| json_strings.len() >= PARALLEL_THRESHOLD);
+
+    let processed_count = if use_parallel {
+        match process_json_strings_interned(json_strings, config, &mut builder) {
+            Some(processed_count) => processed_count,
+            None => crate::phase::rows(|| {
+                process_json_strings_parallel(json_strings, config, &mut builder)
+            })?,
+        }
+    } else {
+        crate::phase::rows(|| process_json_strings_sequential(json_strings, config, &mut builder))?
+    };
+    Ok((builder, processed_count))
 }
 
 #[cfg(test)]

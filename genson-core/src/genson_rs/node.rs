@@ -109,6 +109,11 @@ impl SchemaNode {
         )
     }
 
+    #[cfg(feature = "finalise-bench")]
+    pub(crate) fn active_strategies(&self) -> &[BasicSchemaStrategy] {
+        &self.active_strategies
+    }
+
     /// `ObjectStrategy::unintern` of each object in this node's tree.
     pub(crate) fn unintern(&mut self) {
         self.active_strategies

@@ -1,0 +1,4160 @@
+{
+  "real_pp_claims_30": {
+    "corpus": "real_pp_claims_30",
+    "rows": 30,
+    "bytes": 96878734,
+    "processed": 30,
+    "total_ir": 1557304657,
+    "stages_ir": {
+      "stage_f0_traverse": 22038508,
+      "stage_f1_to_dag": 410463036,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 1116288004,
+      "stage_f3_materialise": 159466,
+      "stage_drop_dag": 5690641,
+      "stage_f4_reorder": 25049,
+      "stage_f7c_json_ser": 64397,
+      "stage_f5a_avro_clone": 96889,
+      "stage_drop_json_val": 65746,
+      "stage_f5b_empty_arr": 39713,
+      "stage_f5c_empty_obj": 40856,
+      "stage_f6_avrotize": 1333528,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 318547,
+      "stage_f7b_arrow_plan": 300052
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 994390,
+      "avrotize_resolve_refs": 23254,
+      "avrotize_disambiguate": 94307,
+      "avrotize_inline_deps": 113020,
+      "avrotize_adjust_deps": 112520,
+      "avrotize_strip_bookkeeping": 104484,
+      "avrotize_union_members": 83780,
+      "avrotize_avro_name": 80372
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 121061390,
+      "dag_intern_scratch": 153090374,
+      "dag_sym": 108247591,
+      "dag_same": 0,
+      "ondag_unified_values": 1115267398,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 121243252,
+      "ondag_check_unifiable": 875171939,
+      "ondag_unify_field_schemas": 964580931,
+      "ondag_unify_anyof": 1854593,
+      "ondag_contains_anyof": 3687971,
+      "ondag_process_anyof": 16820349,
+      "ondag_non_null": 153038
+    },
+    "receipt": {
+      "f0_checksum": 8488764550941075222,
+      "json_schema_hash": 280115238641588505,
+      "json_schema_bytes": 3846,
+      "avro_schema_hash": 13426555600587542852,
+      "avro_schema_bytes": 5712,
+      "arrow_ok": true,
+      "arrow_hash": 9266971237861649163,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          191925.137
+        ],
+        [
+          "f1_to_dag",
+          3833339.971
+        ],
+        [
+          "f2a_preprocess",
+          217.481
+        ],
+        [
+          "f2b_rewrite",
+          13202421.114
+        ],
+        [
+          "f3_materialise",
+          7203.588000000001
+        ],
+        [
+          "drop_dag",
+          119960.64300000001
+        ],
+        [
+          "f4_reorder",
+          3840.315
+        ],
+        [
+          "f7c_json_ser",
+          5297.695
+        ],
+        [
+          "f5a_avro_clone",
+          8595.685000000001
+        ],
+        [
+          "drop_json_val",
+          1981.76
+        ],
+        [
+          "f5b_empty_arr",
+          2455.62
+        ],
+        [
+          "f5c_empty_obj",
+          2693.248
+        ],
+        [
+          "f6_avrotize",
+          170866.198
+        ],
+        [
+          "drop_avro_clone",
+          771.436
+        ],
+        [
+          "f7a_arrow_fields",
+          18840.645
+        ],
+        [
+          "f7b_arrow_plan",
+          52930.049
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        1557304657
+      ],
+      [
+        "clone",
+        1557304657
+      ],
+      [
+        "start_thread",
+        1557304657
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        1557304657
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        1557304657
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        1557304657
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        1557304657
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        1557304657
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        1557304657
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        1557304657
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        1557304657
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        1557304616
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        1557304616
+      ],
+      [
+        "genson_core::finalise_probe::stage_f2b_rewrite",
+        1116288004
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f2b_rewrite (1x)",
+        1116288004
+      ]
+    ]
+  },
+  "real_x1818_l26_wiki": {
+    "corpus": "real_x1818_l26_wiki",
+    "rows": 1,
+    "bytes": 15457820,
+    "processed": 1,
+    "total_ir": 398646187,
+    "stages_ir": {
+      "stage_f0_traverse": 5257397,
+      "stage_f1_to_dag": 90665193,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 298552536,
+      "stage_f3_materialise": 143129,
+      "stage_drop_dag": 1713827,
+      "stage_f4_reorder": 22828,
+      "stage_f7c_json_ser": 57999,
+      "stage_f5a_avro_clone": 88620,
+      "stage_drop_json_val": 58653,
+      "stage_f5b_empty_arr": 36689,
+      "stage_f5c_empty_obj": 37750,
+      "stage_f6_avrotize": 1161866,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 268661,
+      "stage_f7b_arrow_plan": 236046
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 874434,
+      "avrotize_resolve_refs": 20277,
+      "avrotize_disambiguate": 77182,
+      "avrotize_inline_deps": 94499,
+      "avrotize_adjust_deps": 93999,
+      "avrotize_strip_bookkeeping": 91401,
+      "avrotize_union_members": 68895,
+      "avrotize_avro_name": 72261
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 34045033,
+      "dag_intern_scratch": 41034722,
+      "dag_sym": 24381292,
+      "dag_same": 0,
+      "ondag_unified_values": 297797420,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 31524242,
+      "ondag_check_unifiable": 219181693,
+      "ondag_unify_field_schemas": 218503188,
+      "ondag_unify_anyof": 111068,
+      "ondag_contains_anyof": 641650,
+      "ondag_process_anyof": 6134276,
+      "ondag_non_null": 136219
+    },
+    "receipt": {
+      "f0_checksum": 15539058982763080585,
+      "json_schema_hash": 3132897574424699141,
+      "json_schema_bytes": 3473,
+      "avro_schema_hash": 4997151815462895199,
+      "avro_schema_bytes": 5003,
+      "arrow_ok": true,
+      "arrow_hash": 14254625895778252197,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          47402.976
+        ],
+        [
+          "f1_to_dag",
+          871414.201
+        ],
+        [
+          "f2a_preprocess",
+          171.666
+        ],
+        [
+          "f2b_rewrite",
+          3348358.563
+        ],
+        [
+          "f3_materialise",
+          4811.668
+        ],
+        [
+          "drop_dag",
+          28065.887000000002
+        ],
+        [
+          "f4_reorder",
+          1436.656
+        ],
+        [
+          "f7c_json_ser",
+          2914.7019999999998
+        ],
+        [
+          "f5a_avro_clone",
+          5632.641
+        ],
+        [
+          "drop_json_val",
+          838.115
+        ],
+        [
+          "f5b_empty_arr",
+          1711.738
+        ],
+        [
+          "f5c_empty_obj",
+          1856.067
+        ],
+        [
+          "f6_avrotize",
+          110673.18
+        ],
+        [
+          "drop_avro_clone",
+          572.01
+        ],
+        [
+          "f7a_arrow_fields",
+          11962.552
+        ],
+        [
+          "f7b_arrow_plan",
+          32769.527
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        398646187
+      ],
+      [
+        "clone",
+        398646187
+      ],
+      [
+        "start_thread",
+        398646187
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        398646187
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        398646187
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        398646187
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        398646187
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        398646187
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        398646187
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        398646187
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        398646187
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        398646146
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        398646146
+      ],
+      [
+        "genson_core::finalise_probe::stage_f2b_rewrite",
+        298552536
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f2b_rewrite (1x)",
+        298552536
+      ]
+    ]
+  },
+  "real_x1818_l26_def": {
+    "corpus": "real_x1818_l26_def",
+    "rows": 1,
+    "bytes": 15457820,
+    "processed": 1,
+    "total_ir": 290227740,
+    "stages_ir": {
+      "stage_f0_traverse": 5257307,
+      "stage_f1_to_dag": 90689939,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 6648806,
+      "stage_f3_materialise": 12768086,
+      "stage_drop_dag": 551610,
+      "stage_f4_reorder": 2115291,
+      "stage_f7c_json_ser": 5532343,
+      "stage_f5a_avro_clone": 8086626,
+      "stage_drop_json_val": 4977825,
+      "stage_f5b_empty_arr": 3730971,
+      "stage_f5c_empty_obj": 3310644,
+      "stage_f6_avrotize": 77978590,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 23810173,
+      "stage_f7b_arrow_plan": 18768192
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 52689481,
+      "avrotize_resolve_refs": 1429167,
+      "avrotize_disambiguate": 7202238,
+      "avrotize_inline_deps": 8734890,
+      "avrotize_adjust_deps": 8734390,
+      "avrotize_strip_bookkeeping": 7918741,
+      "avrotize_union_members": 258707,
+      "avrotize_avro_name": 4882023
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 8182369,
+      "dag_sym": 21823324,
+      "dag_same": 0,
+      "ondag_unified_values": 2980070,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 15299,
+      "ondag_check_unifiable": 191948,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 201147,
+      "ondag_contains_anyof": 24327,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 2099217
+    },
+    "receipt": {
+      "f0_checksum": 5678355584372059993,
+      "json_schema_hash": 11075959622519679641,
+      "json_schema_bytes": 317897,
+      "avro_schema_hash": 9272246844263592336,
+      "avro_schema_bytes": 401722,
+      "arrow_ok": true,
+      "arrow_hash": 11884422726298193472,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          46288.836
+        ],
+        [
+          "f1_to_dag",
+          901819.378
+        ],
+        [
+          "f2a_preprocess",
+          220.612
+        ],
+        [
+          "f2b_rewrite",
+          121222.58
+        ],
+        [
+          "f3_materialise",
+          143802.654
+        ],
+        [
+          "drop_dag",
+          10769.098
+        ],
+        [
+          "f4_reorder",
+          24100.344999999998
+        ],
+        [
+          "f7c_json_ser",
+          88142.685
+        ],
+        [
+          "f5a_avro_clone",
+          114601.173
+        ],
+        [
+          "drop_json_val",
+          27758.214
+        ],
+        [
+          "f5b_empty_arr",
+          31686.42
+        ],
+        [
+          "f5c_empty_obj",
+          28142.584
+        ],
+        [
+          "f6_avrotize",
+          920262.425
+        ],
+        [
+          "drop_avro_clone",
+          31506.746000000003
+        ],
+        [
+          "f7a_arrow_fields",
+          272493.709
+        ],
+        [
+          "f7b_arrow_plan",
+          199559.763
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        290227740
+      ],
+      [
+        "clone",
+        290227740
+      ],
+      [
+        "start_thread",
+        290227740
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        290227740
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        290227740
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        290227740
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        290227740
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        290227740
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        290227740
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        290227740
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        290227740
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        290227699
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        290227699
+      ],
+      [
+        "events annotated",
+        110712930
+      ],
+      [
+        "genson_core::finalise_probe::stage_f1_to_dag",
+        90689939
+      ]
+    ]
+  },
+  "real_x1818_l12_wiki": {
+    "corpus": "real_x1818_l12_wiki",
+    "rows": 1,
+    "bytes": 1419022,
+    "processed": 1,
+    "total_ir": 119357964,
+    "stages_ir": {
+      "stage_f0_traverse": 1353957,
+      "stage_f1_to_dag": 24584489,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 90927285,
+      "stage_f3_materialise": 105183,
+      "stage_drop_dag": 703892,
+      "stage_f4_reorder": 17468,
+      "stage_f7c_json_ser": 43638,
+      "stage_f5a_avro_clone": 66529,
+      "stage_drop_json_val": 42790,
+      "stage_f5b_empty_arr": 28678,
+      "stage_f5c_empty_obj": 29603,
+      "stage_f6_avrotize": 808055,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 202650,
+      "stage_f7b_arrow_plan": 176251
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 589083,
+      "avrotize_resolve_refs": 14754,
+      "avrotize_disambiguate": 60129,
+      "avrotize_inline_deps": 72871,
+      "avrotize_adjust_deps": 72371,
+      "avrotize_strip_bookkeeping": 67145,
+      "avrotize_union_members": 41791,
+      "avrotize_avro_name": 51250
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 10717418,
+      "dag_intern_scratch": 12770242,
+      "dag_sym": 7160813,
+      "dag_same": 0,
+      "ondag_unified_values": 90460302,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 9599770,
+      "ondag_check_unifiable": 69526904,
+      "ondag_unify_field_schemas": 60196618,
+      "ondag_unify_anyof": 64923,
+      "ondag_contains_anyof": 654308,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 89447
+    },
+    "receipt": {
+      "f0_checksum": 5033135260219390957,
+      "json_schema_hash": 5938248608791644274,
+      "json_schema_bytes": 2626,
+      "avro_schema_hash": 10877435165947969452,
+      "avro_schema_bytes": 3770,
+      "arrow_ok": true,
+      "arrow_hash": 6294795610406813984,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          13481.877
+        ],
+        [
+          "f1_to_dag",
+          261868.219
+        ],
+        [
+          "f2a_preprocess",
+          155.18300000000002
+        ],
+        [
+          "f2b_rewrite",
+          1116650.1339999998
+        ],
+        [
+          "f3_materialise",
+          6843.106
+        ],
+        [
+          "drop_dag",
+          14876.103
+        ],
+        [
+          "f4_reorder",
+          2209.227
+        ],
+        [
+          "f7c_json_ser",
+          2627.467
+        ],
+        [
+          "f5a_avro_clone",
+          5184.393
+        ],
+        [
+          "drop_json_val",
+          1187.407
+        ],
+        [
+          "f5b_empty_arr",
+          1768.195
+        ],
+        [
+          "f5c_empty_obj",
+          1665.845
+        ],
+        [
+          "f6_avrotize",
+          95360.178
+        ],
+        [
+          "drop_avro_clone",
+          410.703
+        ],
+        [
+          "f7a_arrow_fields",
+          11085.563
+        ],
+        [
+          "f7b_arrow_plan",
+          30635.543
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        119357964
+      ],
+      [
+        "clone",
+        119357964
+      ],
+      [
+        "start_thread",
+        119357964
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        119357964
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        119357964
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        119357964
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        119357964
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        119357964
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        119357964
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        119357964
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        119357964
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        119357923
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        119357923
+      ],
+      [
+        "genson_core::finalise_probe::stage_f2b_rewrite",
+        90927285
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f2b_rewrite (1x)",
+        90927285
+      ]
+    ]
+  },
+  "real_x1818_l12_def": {
+    "corpus": "real_x1818_l12_def",
+    "rows": 1,
+    "bytes": 1419022,
+    "processed": 1,
+    "total_ir": 86584402,
+    "stages_ir": {
+      "stage_f0_traverse": 1353867,
+      "stage_f1_to_dag": 24585667,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 2214998,
+      "stage_f3_materialise": 3967093,
+      "stage_drop_dag": 241393,
+      "stage_f4_reorder": 660714,
+      "stage_f7c_json_ser": 1682403,
+      "stage_f5a_avro_clone": 2515340,
+      "stage_drop_json_val": 1541934,
+      "stage_f5b_empty_arr": 1167132,
+      "stage_f5c_empty_obj": 1030290,
+      "stage_f6_avrotize": 24353772,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 7333781,
+      "stage_f7b_arrow_plan": 5816168
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 16231928,
+      "avrotize_resolve_refs": 443237,
+      "avrotize_disambiguate": 2395013,
+      "avrotize_inline_deps": 2826447,
+      "avrotize_adjust_deps": 2825947,
+      "avrotize_strip_bookkeeping": 2453066,
+      "avrotize_union_members": 47401,
+      "avrotize_avro_name": 1522305
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 2845542,
+      "dag_sym": 5838481,
+      "dag_same": 0,
+      "ondag_unified_values": 887943,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 5492,
+      "ondag_check_unifiable": 57592,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 66758,
+      "ondag_contains_anyof": 9143,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 621667
+    },
+    "receipt": {
+      "f0_checksum": 17473001754117295777,
+      "json_schema_hash": 16732147133639443814,
+      "json_schema_bytes": 98794,
+      "avro_schema_hash": 8091648254895694001,
+      "avro_schema_bytes": 123603,
+      "arrow_ok": true,
+      "arrow_hash": 8218961930930193189,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          14882.652
+        ],
+        [
+          "f1_to_dag",
+          304855.841
+        ],
+        [
+          "f2a_preprocess",
+          153.405
+        ],
+        [
+          "f2b_rewrite",
+          81629.005
+        ],
+        [
+          "f3_materialise",
+          62866.916999999994
+        ],
+        [
+          "drop_dag",
+          6991.058
+        ],
+        [
+          "f4_reorder",
+          12147.397
+        ],
+        [
+          "f7c_json_ser",
+          23981.545
+        ],
+        [
+          "f5a_avro_clone",
+          36716.327
+        ],
+        [
+          "drop_json_val",
+          10066.052000000001
+        ],
+        [
+          "f5b_empty_arr",
+          11916.438
+        ],
+        [
+          "f5c_empty_obj",
+          10772.867
+        ],
+        [
+          "f6_avrotize",
+          359672.834
+        ],
+        [
+          "drop_avro_clone",
+          9500.783000000001
+        ],
+        [
+          "f7a_arrow_fields",
+          87605.629
+        ],
+        [
+          "f7b_arrow_plan",
+          83020.265
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        86584402
+      ],
+      [
+        "clone",
+        86584402
+      ],
+      [
+        "start_thread",
+        86584402
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        86584402
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        86584402
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        86584402
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        86584402
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        86584402
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        86584402
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        86584402
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        86584402
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        86584361
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        86584361
+      ],
+      [
+        "events annotated",
+        33054571
+      ],
+      [
+        "genson_core::finalise_probe::stage_f1_to_dag",
+        24585667
+      ]
+    ]
+  },
+  "real_claims_pq": {
+    "corpus": "real_claims_pq",
+    "rows": 4,
+    "bytes": 1174826,
+    "processed": 4,
+    "total_ir": 111938503,
+    "stages_ir": {
+      "stage_f0_traverse": 1235737,
+      "stage_f1_to_dag": 22776061,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 85539698,
+      "stage_f3_materialise": 103810,
+      "stage_drop_dag": 562970,
+      "stage_f4_reorder": 17304,
+      "stage_f7c_json_ser": 42908,
+      "stage_f5a_avro_clone": 63869,
+      "stage_drop_json_val": 54834,
+      "stage_f5b_empty_arr": 28269,
+      "stage_f5c_empty_obj": 29824,
+      "stage_f6_avrotize": 818794,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 208085,
+      "stage_f7b_arrow_plan": 191699
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 607341,
+      "avrotize_resolve_refs": 14386,
+      "avrotize_disambiguate": 57752,
+      "avrotize_inline_deps": 69879,
+      "avrotize_adjust_deps": 69379,
+      "avrotize_strip_bookkeeping": 65363,
+      "avrotize_union_members": 44868,
+      "avrotize_avro_name": 51087
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 10440053,
+      "dag_intern_scratch": 11900311,
+      "dag_sym": 6541903,
+      "dag_same": 0,
+      "ondag_unified_values": 85050337,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 8935076,
+      "ondag_check_unifiable": 73895099,
+      "ondag_unify_field_schemas": 67424993,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 513145,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 95259
+    },
+    "receipt": {
+      "f0_checksum": 8497442811562644862,
+      "json_schema_hash": 3681537552906822267,
+      "json_schema_bytes": 2552,
+      "avro_schema_hash": 10623845020345584581,
+      "avro_schema_bytes": 3606,
+      "arrow_ok": true,
+      "arrow_hash": 8325273425531666761,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          12888.223
+        ],
+        [
+          "f1_to_dag",
+          288391.371
+        ],
+        [
+          "f2a_preprocess",
+          149.06
+        ],
+        [
+          "f2b_rewrite",
+          1098486.45
+        ],
+        [
+          "f3_materialise",
+          4440.9439999999995
+        ],
+        [
+          "drop_dag",
+          12855.834
+        ],
+        [
+          "f4_reorder",
+          1658.0259999999998
+        ],
+        [
+          "f7c_json_ser",
+          2905.7309999999998
+        ],
+        [
+          "f5a_avro_clone",
+          5449.178
+        ],
+        [
+          "drop_json_val",
+          1153.691
+        ],
+        [
+          "f5b_empty_arr",
+          1708.811
+        ],
+        [
+          "f5c_empty_obj",
+          2002.6330000000003
+        ],
+        [
+          "f6_avrotize",
+          99937.761
+        ],
+        [
+          "drop_avro_clone",
+          1102.7050000000002
+        ],
+        [
+          "f7a_arrow_fields",
+          11055.469000000001
+        ],
+        [
+          "f7b_arrow_plan",
+          33348.316000000006
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        111938503
+      ],
+      [
+        "clone",
+        111938503
+      ],
+      [
+        "start_thread",
+        111938503
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        111938503
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        111938503
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        111938503
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        111938503
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        111938503
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        111938503
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        111938503
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        111938503
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        111938462
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        111938462
+      ],
+      [
+        "genson_core::finalise_probe::stage_f2b_rewrite",
+        85539698
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f2b_rewrite (1x)",
+        85539698
+      ]
+    ]
+  },
+  "real_labels_pq_map": {
+    "corpus": "real_labels_pq_map",
+    "rows": 1000,
+    "bytes": 6124488,
+    "processed": 996,
+    "total_ir": 566591,
+    "stages_ir": {
+      "stage_f0_traverse": 12636,
+      "stage_f1_to_dag": 349394,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 16193,
+      "stage_f3_materialise": 12383,
+      "stage_drop_dag": 40857,
+      "stage_f4_reorder": 1234,
+      "stage_f7c_json_ser": 2766,
+      "stage_f5a_avro_clone": 3791,
+      "stage_drop_json_val": 2641,
+      "stage_f5b_empty_arr": 2141,
+      "stage_f5c_empty_obj": 3300,
+      "stage_f6_avrotize": 45044,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 14979,
+      "stage_f7b_arrow_plan": 11253
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 29096,
+      "avrotize_resolve_refs": 703,
+      "avrotize_disambiguate": 3599,
+      "avrotize_inline_deps": 4022,
+      "avrotize_adjust_deps": 3522,
+      "avrotize_strip_bookkeeping": 3608,
+      "avrotize_union_members": 0,
+      "avrotize_avro_name": 2336
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 58931,
+      "dag_sym": 258794,
+      "dag_same": 0,
+      "ondag_unified_values": 1283,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 511,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 487
+    },
+    "receipt": {
+      "f0_checksum": 17355066812587940962,
+      "json_schema_hash": 1108312230635401450,
+      "json_schema_bytes": 163,
+      "avro_schema_hash": 10623107653211704913,
+      "avro_schema_bytes": 188,
+      "arrow_ok": true,
+      "arrow_hash": 4113438575945883848,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1257.322
+        ],
+        [
+          "f1_to_dag",
+          51208.768000000004
+        ],
+        [
+          "f2a_preprocess",
+          153.81199999999998
+        ],
+        [
+          "f2b_rewrite",
+          20665.659
+        ],
+        [
+          "f3_materialise",
+          4154.798000000001
+        ],
+        [
+          "drop_dag",
+          3758.642
+        ],
+        [
+          "f4_reorder",
+          2785.897
+        ],
+        [
+          "f7c_json_ser",
+          2579.632
+        ],
+        [
+          "f5a_avro_clone",
+          4549.375
+        ],
+        [
+          "drop_json_val",
+          1094.826
+        ],
+        [
+          "f5b_empty_arr",
+          1238.432
+        ],
+        [
+          "f5c_empty_obj",
+          1915.217
+        ],
+        [
+          "f6_avrotize",
+          66175.768
+        ],
+        [
+          "drop_avro_clone",
+          186.19299999999998
+        ],
+        [
+          "f7a_arrow_fields",
+          7098.577
+        ],
+        [
+          "f7b_arrow_plan",
+          15879.706
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        566591
+      ],
+      [
+        "clone",
+        566591
+      ],
+      [
+        "start_thread",
+        566591
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        566591
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        566591
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        566591
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        566591
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        566591
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        566591
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        566591
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        566591
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        566550
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        566550
+      ],
+      [
+        "genson_core::finalise_probe::stage_f1_to_dag",
+        349394
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f1_to_dag (1x)",
+        349394
+      ]
+    ]
+  },
+  "real_labels_pq_forced": {
+    "corpus": "real_labels_pq_forced",
+    "rows": 1000,
+    "bytes": 6124488,
+    "processed": 1,
+    "total_ir": 212061,
+    "stages_ir": {
+      "stage_f0_traverse": 360,
+      "stage_f1_to_dag": 17992,
+      "stage_f2a_preprocess": 3437,
+      "stage_f2b_rewrite": 7058,
+      "stage_f3_materialise": 13228,
+      "stage_drop_dag": 3388,
+      "stage_f4_reorder": 1690,
+      "stage_f7c_json_ser": 3849,
+      "stage_f5a_avro_clone": 5565,
+      "stage_drop_json_val": 3834,
+      "stage_f5b_empty_arr": 2892,
+      "stage_f5c_empty_obj": 3206,
+      "stage_f6_avrotize": 64433,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 17675,
+      "stage_f7b_arrow_plan": 13050
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 40832,
+      "avrotize_resolve_refs": 1060,
+      "avrotize_disambiguate": 5910,
+      "avrotize_inline_deps": 7234,
+      "avrotize_adjust_deps": 6734,
+      "avrotize_strip_bookkeeping": 5389,
+      "avrotize_union_members": 0,
+      "avrotize_avro_name": 3114
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 10488,
+      "dag_sym": 25478,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 4793269314551914335,
+      "json_schema_hash": 8186027867928487554,
+      "json_schema_bytes": 224,
+      "avro_schema_hash": 10438975181066826121,
+      "avro_schema_bytes": 289,
+      "arrow_ok": true,
+      "arrow_hash": 2783734532915448252,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1013.457
+        ],
+        [
+          "f1_to_dag",
+          17382.159
+        ],
+        [
+          "f2a_preprocess",
+          4763.505999999999
+        ],
+        [
+          "f2b_rewrite",
+          13717.673999999999
+        ],
+        [
+          "f3_materialise",
+          2411.495
+        ],
+        [
+          "drop_dag",
+          2645.341
+        ],
+        [
+          "f4_reorder",
+          1439.5149999999999
+        ],
+        [
+          "f7c_json_ser",
+          2927.0910000000003
+        ],
+        [
+          "f5a_avro_clone",
+          519.1110000000001
+        ],
+        [
+          "drop_json_val",
+          133.556
+        ],
+        [
+          "f5b_empty_arr",
+          1048.697
+        ],
+        [
+          "f5c_empty_obj",
+          1151.062
+        ],
+        [
+          "f6_avrotize",
+          68686.31599999999
+        ],
+        [
+          "drop_avro_clone",
+          188.274
+        ],
+        [
+          "f7a_arrow_fields",
+          6431.334000000001
+        ],
+        [
+          "f7b_arrow_plan",
+          19300.008
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        212061
+      ],
+      [
+        "clone",
+        212061
+      ],
+      [
+        "start_thread",
+        212061
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        212061
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        212061
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        212061
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        212061
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        212061
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        212061
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        212061
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        212061
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        212020
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        212020
+      ],
+      [
+        "events annotated",
+        101337
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        64433
+      ]
+    ]
+  },
+  "real_prune_sensors": {
+    "corpus": "real_prune_sensors",
+    "rows": 3,
+    "bytes": 258,
+    "processed": 3,
+    "total_ir": 463377,
+    "stages_ir": {
+      "stage_f0_traverse": 668,
+      "stage_f1_to_dag": 33108,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 63225,
+      "stage_f3_materialise": 20688,
+      "stage_drop_dag": 7301,
+      "stage_f4_reorder": 3545,
+      "stage_f7c_json_ser": 8560,
+      "stage_f5a_avro_clone": 13919,
+      "stage_drop_json_val": 8655,
+      "stage_f5b_empty_arr": 5988,
+      "stage_f5c_empty_obj": 4685,
+      "stage_f6_avrotize": 155737,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 36200,
+      "stage_f7b_arrow_plan": 31822
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 110989,
+      "avrotize_resolve_refs": 2747,
+      "avrotize_disambiguate": 11421,
+      "avrotize_inline_deps": 14463,
+      "avrotize_adjust_deps": 13963,
+      "avrotize_strip_bookkeeping": 12109,
+      "avrotize_union_members": 7885,
+      "avrotize_avro_name": 8229
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 28987,
+      "dag_sym": 25832,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 2617,
+      "ondag_check_unifiable": 39079,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 43781,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 6805426430822865116,
+      "json_schema_hash": 4515389788150854323,
+      "json_schema_bytes": 485,
+      "avro_schema_hash": 6329509650582908675,
+      "avro_schema_bytes": 637,
+      "arrow_ok": true,
+      "arrow_hash": 18069028984469552466,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1375.672
+        ],
+        [
+          "f1_to_dag",
+          21287.494
+        ],
+        [
+          "f2a_preprocess",
+          151.776
+        ],
+        [
+          "f2b_rewrite",
+          45174.684
+        ],
+        [
+          "f3_materialise",
+          4124.148999999999
+        ],
+        [
+          "drop_dag",
+          2536.1
+        ],
+        [
+          "f4_reorder",
+          1280.539
+        ],
+        [
+          "f7c_json_ser",
+          2815.7999999999997
+        ],
+        [
+          "f5a_avro_clone",
+          4821.915
+        ],
+        [
+          "drop_json_val",
+          781.612
+        ],
+        [
+          "f5b_empty_arr",
+          1396.941
+        ],
+        [
+          "f5c_empty_obj",
+          1308.001
+        ],
+        [
+          "f6_avrotize",
+          84366.538
+        ],
+        [
+          "drop_avro_clone",
+          264.09
+        ],
+        [
+          "f7a_arrow_fields",
+          8644.568
+        ],
+        [
+          "f7b_arrow_plan",
+          25117.899999999998
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        463377
+      ],
+      [
+        "clone",
+        463377
+      ],
+      [
+        "start_thread",
+        463377
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        463377
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        463377
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        463377
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        463377
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        463377
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        463377
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        463377
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        463377
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        463336
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        463336
+      ],
+      [
+        "events annotated",
+        217388
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        155737
+      ]
+    ]
+  },
+  "real_ddminv2": {
+    "corpus": "real_ddminv2",
+    "rows": 3,
+    "bytes": 8308,
+    "processed": 3,
+    "total_ir": 4020776,
+    "stages_ir": {
+      "stage_f0_traverse": 10300,
+      "stage_f1_to_dag": 240142,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 130385,
+      "stage_f3_materialise": 258185,
+      "stage_drop_dag": 17729,
+      "stage_f4_reorder": 37397,
+      "stage_f7c_json_ser": 102780,
+      "stage_f5a_avro_clone": 171161,
+      "stage_drop_json_val": 102752,
+      "stage_f5b_empty_arr": 59148,
+      "stage_f5c_empty_obj": 46593,
+      "stage_f6_avrotize": 1497159,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 470380,
+      "stage_f7b_arrow_plan": 374919
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 989007,
+      "avrotize_resolve_refs": 29235,
+      "avrotize_disambiguate": 135653,
+      "avrotize_inline_deps": 178760,
+      "avrotize_adjust_deps": 178260,
+      "avrotize_strip_bookkeeping": 160427,
+      "avrotize_union_members": 15786,
+      "avrotize_avro_name": 65945
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 102859,
+      "dag_sym": 67176,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 3029,
+      "ondag_check_unifiable": 30334,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 35243,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 3023010804430014191,
+      "json_schema_hash": 17146313378637286142,
+      "json_schema_bytes": 5553,
+      "avro_schema_hash": 2776841908429551801,
+      "avro_schema_bytes": 7581,
+      "arrow_ok": true,
+      "arrow_hash": 18414272365927682095,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1102.032
+        ],
+        [
+          "f1_to_dag",
+          30429.873
+        ],
+        [
+          "f2a_preprocess",
+          152.588
+        ],
+        [
+          "f2b_rewrite",
+          43324.196
+        ],
+        [
+          "f3_materialise",
+          7003.678
+        ],
+        [
+          "drop_dag",
+          3079.8790000000004
+        ],
+        [
+          "f4_reorder",
+          3972.321
+        ],
+        [
+          "f7c_json_ser",
+          3985.889
+        ],
+        [
+          "f5a_avro_clone",
+          6997.955
+        ],
+        [
+          "drop_json_val",
+          1286.787
+        ],
+        [
+          "f5b_empty_arr",
+          2273.11
+        ],
+        [
+          "f5c_empty_obj",
+          2117.5370000000003
+        ],
+        [
+          "f6_avrotize",
+          101215.79999999999
+        ],
+        [
+          "drop_avro_clone",
+          714.344
+        ],
+        [
+          "f7a_arrow_fields",
+          12552.514000000001
+        ],
+        [
+          "f7b_arrow_plan",
+          28105.802
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        4020776
+      ],
+      [
+        "clone",
+        4020776
+      ],
+      [
+        "start_thread",
+        4020776
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        4020776
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        4020776
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        4020776
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        4020776
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        4020776
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        4020776
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        4020776
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        4020776
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        4020735
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        4020735
+      ],
+      [
+        "events annotated",
+        1673385
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        1497159
+      ]
+    ]
+  },
+  "syn_sc_claims": {
+    "corpus": "syn_sc_claims",
+    "rows": 2000,
+    "bytes": 14991978,
+    "processed": 1976,
+    "total_ir": 882711368,
+    "stages_ir": {
+      "stage_f0_traverse": 13927116,
+      "stage_f1_to_dag": 180113188,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 679147054,
+      "stage_f3_materialise": 202060,
+      "stage_drop_dag": 5975464,
+      "stage_f4_reorder": 31468,
+      "stage_f7c_json_ser": 86061,
+      "stage_f5a_avro_clone": 128127,
+      "stage_drop_json_val": 87922,
+      "stage_f5b_empty_arr": 49089,
+      "stage_f5c_empty_obj": 43006,
+      "stage_f6_avrotize": 1757752,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 378989,
+      "stage_f7b_arrow_plan": 329070
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 1324597,
+      "avrotize_resolve_refs": 29387,
+      "avrotize_disambiguate": 119289,
+      "avrotize_inline_deps": 147981,
+      "avrotize_adjust_deps": 147481,
+      "avrotize_strip_bookkeeping": 132421,
+      "avrotize_union_members": 102444,
+      "avrotize_avro_name": 101432
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 52419736,
+      "dag_intern_scratch": 108217598,
+      "dag_sym": 61655486,
+      "dag_same": 0,
+      "ondag_unified_values": 678367570,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 76312942,
+      "ondag_check_unifiable": 644558087,
+      "ondag_unify_field_schemas": 665845891,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 132629,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 4126
+    },
+    "receipt": {
+      "f0_checksum": 2458820000519226164,
+      "json_schema_hash": 3833403123930726557,
+      "json_schema_bytes": 4792,
+      "avro_schema_hash": 17531333025677292997,
+      "avro_schema_bytes": 7434,
+      "arrow_ok": true,
+      "arrow_hash": 5403787627329112723,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          146444.59100000001
+        ],
+        [
+          "f1_to_dag",
+          1926066.789
+        ],
+        [
+          "f2a_preprocess",
+          164.322
+        ],
+        [
+          "f2b_rewrite",
+          7964076.527
+        ],
+        [
+          "f3_materialise",
+          5413.099
+        ],
+        [
+          "drop_dag",
+          87031.135
+        ],
+        [
+          "f4_reorder",
+          2604.491
+        ],
+        [
+          "f7c_json_ser",
+          3752.49
+        ],
+        [
+          "f5a_avro_clone",
+          6050.244
+        ],
+        [
+          "drop_json_val",
+          990.716
+        ],
+        [
+          "f5b_empty_arr",
+          1798.357
+        ],
+        [
+          "f5c_empty_obj",
+          1958.861
+        ],
+        [
+          "f6_avrotize",
+          118999.955
+        ],
+        [
+          "drop_avro_clone",
+          649.087
+        ],
+        [
+          "f7a_arrow_fields",
+          12960.512
+        ],
+        [
+          "f7b_arrow_plan",
+          33083.996999999996
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        882711368
+      ],
+      [
+        "clone",
+        882711368
+      ],
+      [
+        "start_thread",
+        882711368
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        882711368
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        882711368
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        882711368
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        882711368
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        882711368
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        882711368
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        882711368
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        882711368
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        882711327
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        882711327
+      ],
+      [
+        "genson_core::finalise_probe::stage_f2b_rewrite",
+        679147054
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f2b_rewrite (1x)",
+        679147054
+      ]
+    ]
+  },
+  "syn_sc_entities": {
+    "corpus": "syn_sc_entities",
+    "rows": 150,
+    "bytes": 3359950,
+    "processed": 150,
+    "total_ir": 2792669661,
+    "stages_ir": {
+      "stage_f0_traverse": 5089127,
+      "stage_f1_to_dag": 67039523,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 7692887,
+      "stage_f3_materialise": 185010669,
+      "stage_drop_dag": 816026,
+      "stage_f4_reorder": 30159093,
+      "stage_f7c_json_ser": 73015576,
+      "stage_f5a_avro_clone": 118114483,
+      "stage_drop_json_val": 72925759,
+      "stage_f5b_empty_arr": 53267934,
+      "stage_f5c_empty_obj": 39514145,
+      "stage_f6_avrotize": 1173600655,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 349217292,
+      "stage_f7b_arrow_plan": 272925392
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 773591112,
+      "avrotize_resolve_refs": 21500103,
+      "avrotize_disambiguate": 115840056,
+      "avrotize_inline_deps": 144199469,
+      "avrotize_adjust_deps": 144198969,
+      "avrotize_strip_bookkeeping": 118465841,
+      "avrotize_union_members": 18606969,
+      "avrotize_avro_name": 60203200
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 103892,
+      "dag_intern_scratch": 16219173,
+      "dag_sym": 21534390,
+      "dag_same": 0,
+      "ondag_unified_values": 162295,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 13835
+    },
+    "receipt": {
+      "f0_checksum": 13483443431569585739,
+      "json_schema_hash": 16476136687953262708,
+      "json_schema_bytes": 4370831,
+      "avro_schema_hash": 9894436572959550296,
+      "avro_schema_bytes": 6650232,
+      "arrow_ok": true,
+      "arrow_hash": 16050329862670856140,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          53569.021
+        ],
+        [
+          "f1_to_dag",
+          747121.759
+        ],
+        [
+          "f2a_preprocess",
+          165.31
+        ],
+        [
+          "f2b_rewrite",
+          120853.068
+        ],
+        [
+          "f3_materialise",
+          2229006.5979999998
+        ],
+        [
+          "drop_dag",
+          15119.697
+        ],
+        [
+          "f4_reorder",
+          288453.975
+        ],
+        [
+          "f7c_json_ser",
+          863602.066
+        ],
+        [
+          "f5a_avro_clone",
+          1675072.093
+        ],
+        [
+          "drop_json_val",
+          396432.256
+        ],
+        [
+          "f5b_empty_arr",
+          445202.955
+        ],
+        [
+          "f5c_empty_obj",
+          338027.508
+        ],
+        [
+          "f6_avrotize",
+          12033855.038
+        ],
+        [
+          "drop_avro_clone",
+          403975.625
+        ],
+        [
+          "f7a_arrow_fields",
+          3998118.579
+        ],
+        [
+          "f7b_arrow_plan",
+          2543374.9639999997
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        2792669661
+      ],
+      [
+        "clone",
+        2792669661
+      ],
+      [
+        "start_thread",
+        2792669661
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        2792669661
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        2792669661
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        2792669661
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        2792669661
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        2792669661
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        2792669661
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        2792669661
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        2792669661
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        2792669620
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        2792669620
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        1173600655
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f6_avrotize (1x)",
+        1173600655
+      ]
+    ]
+  },
+  "syn_sc_labels": {
+    "corpus": "syn_sc_labels",
+    "rows": 1000,
+    "bytes": 2890106,
+    "processed": 1000,
+    "total_ir": 28639848,
+    "stages_ir": {
+      "stage_f0_traverse": 8537,
+      "stage_f1_to_dag": 225003,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 498887,
+      "stage_f3_materialise": 1787720,
+      "stage_drop_dag": 28143,
+      "stage_f4_reorder": 293605,
+      "stage_f7c_json_ser": 720080,
+      "stage_f5a_avro_clone": 1139647,
+      "stage_drop_json_val": 687212,
+      "stage_f5b_empty_arr": 497644,
+      "stage_f5c_empty_obj": 405858,
+      "stage_f6_avrotize": 12417462,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 3610831,
+      "stage_f7b_arrow_plan": 2781473
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 8224150,
+      "avrotize_resolve_refs": 237899,
+      "avrotize_disambiguate": 1272415,
+      "avrotize_inline_deps": 1517742,
+      "avrotize_adjust_deps": 1517242,
+      "avrotize_strip_bookkeeping": 1161232,
+      "avrotize_union_members": 727711,
+      "avrotize_avro_name": 439864
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 116030,
+      "dag_sym": 161461,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 1916555397358291681,
+      "json_schema_hash": 4417652443403505859,
+      "json_schema_bytes": 40464,
+      "avro_schema_hash": 18051763023022033304,
+      "avro_schema_bytes": 57239,
+      "arrow_ok": true,
+      "arrow_hash": 15858194245270611176,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1232.641
+        ],
+        [
+          "f1_to_dag",
+          38730.307
+        ],
+        [
+          "f2a_preprocess",
+          151.677
+        ],
+        [
+          "f2b_rewrite",
+          19989.758
+        ],
+        [
+          "f3_materialise",
+          30400.262000000002
+        ],
+        [
+          "drop_dag",
+          5738.989
+        ],
+        [
+          "f4_reorder",
+          6441.659
+        ],
+        [
+          "f7c_json_ser",
+          25493.515000000003
+        ],
+        [
+          "f5a_avro_clone",
+          17521.104
+        ],
+        [
+          "drop_json_val",
+          4138.289
+        ],
+        [
+          "f5b_empty_arr",
+          5792.3640000000005
+        ],
+        [
+          "f5c_empty_obj",
+          6146.3369999999995
+        ],
+        [
+          "f6_avrotize",
+          235627.56600000002
+        ],
+        [
+          "drop_avro_clone",
+          4115.652
+        ],
+        [
+          "f7a_arrow_fields",
+          47193.804
+        ],
+        [
+          "f7b_arrow_plan",
+          44281.554000000004
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        28639848
+      ],
+      [
+        "clone",
+        28639848
+      ],
+      [
+        "start_thread",
+        28639848
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        28639848
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        28639848
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        28639848
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        28639848
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        28639848
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        28639848
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        28639848
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        28639848
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        28639807
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        28639807
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        12417462
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f6_avrotize (1x)",
+        12417462
+      ]
+    ]
+  },
+  "syn_sc_events": {
+    "corpus": "syn_sc_events",
+    "rows": 20000,
+    "bytes": 7643128,
+    "processed": 147,
+    "total_ir": 2038918,
+    "stages_ir": {
+      "stage_f0_traverse": 4761,
+      "stage_f1_to_dag": 120203,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 45441,
+      "stage_f3_materialise": 124170,
+      "stage_drop_dag": 10770,
+      "stage_f4_reorder": 19158,
+      "stage_f7c_json_ser": 51261,
+      "stage_f5a_avro_clone": 81782,
+      "stage_drop_json_val": 48918,
+      "stage_f5b_empty_arr": 32411,
+      "stage_f5c_empty_obj": 25043,
+      "stage_f6_avrotize": 780663,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 234083,
+      "stage_f7b_arrow_plan": 190494
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 508026,
+      "avrotize_resolve_refs": 15576,
+      "avrotize_disambiguate": 77742,
+      "avrotize_inline_deps": 95918,
+      "avrotize_adjust_deps": 95418,
+      "avrotize_strip_bookkeeping": 79393,
+      "avrotize_union_members": 24640,
+      "avrotize_avro_name": 32139
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 53173,
+      "dag_sym": 32581,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 8000293688670413282,
+      "json_schema_hash": 749409988352916622,
+      "json_schema_bytes": 2912,
+      "avro_schema_hash": 17037662964194765672,
+      "avro_schema_bytes": 3933,
+      "arrow_ok": true,
+      "arrow_hash": 13479967529397737999,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1580.458
+        ],
+        [
+          "f1_to_dag",
+          28193.257999999998
+        ],
+        [
+          "f2a_preprocess",
+          186.498
+        ],
+        [
+          "f2b_rewrite",
+          18152.216
+        ],
+        [
+          "f3_materialise",
+          4722.591
+        ],
+        [
+          "drop_dag",
+          2724.0060000000003
+        ],
+        [
+          "f4_reorder",
+          3185.741
+        ],
+        [
+          "f7c_json_ser",
+          5240.317
+        ],
+        [
+          "f5a_avro_clone",
+          5010.535
+        ],
+        [
+          "drop_json_val",
+          663.526
+        ],
+        [
+          "f5b_empty_arr",
+          1737.78
+        ],
+        [
+          "f5c_empty_obj",
+          2062.661
+        ],
+        [
+          "f6_avrotize",
+          104374.352
+        ],
+        [
+          "drop_avro_clone",
+          2483.7320000000004
+        ],
+        [
+          "f7a_arrow_fields",
+          9928.85
+        ],
+        [
+          "f7b_arrow_plan",
+          21506.148
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        2038918
+      ],
+      [
+        "clone",
+        2038918
+      ],
+      [
+        "start_thread",
+        2038918
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        2038918
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        2038918
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        2038918
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        2038918
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        2038918
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        2038918
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        2038918
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        2038918
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        2038877
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        2038877
+      ],
+      [
+        "events annotated",
+        856583
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        780663
+      ]
+    ]
+  },
+  "syn_sc_narrow": {
+    "corpus": "syn_sc_narrow",
+    "rows": 100000,
+    "bytes": 10379611,
+    "processed": 8,
+    "total_ir": 337286,
+    "stages_ir": {
+      "stage_f0_traverse": 797,
+      "stage_f1_to_dag": 34834,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 12651,
+      "stage_f3_materialise": 20478,
+      "stage_drop_dag": 5135,
+      "stage_f4_reorder": 2771,
+      "stage_f7c_json_ser": 7741,
+      "stage_f5a_avro_clone": 12817,
+      "stage_drop_json_val": 7361,
+      "stage_f5b_empty_arr": 4860,
+      "stage_f5c_empty_obj": 3534,
+      "stage_f6_avrotize": 104975,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 30654,
+      "stage_f7b_arrow_plan": 24457
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 65234,
+      "avrotize_resolve_refs": 2025,
+      "avrotize_disambiguate": 8903,
+      "avrotize_inline_deps": 11652,
+      "avrotize_adjust_deps": 11152,
+      "avrotize_strip_bookkeeping": 13153,
+      "avrotize_union_members": 1448,
+      "avrotize_avro_name": 3729
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 20744,
+      "dag_sym": 25965,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 3368507817358262822,
+      "json_schema_hash": 12756313642104647302,
+      "json_schema_bytes": 424,
+      "avro_schema_hash": 6736111017107040440,
+      "avro_schema_bytes": 445,
+      "arrow_ok": true,
+      "arrow_hash": 9352952497422892343,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1324.03
+        ],
+        [
+          "f1_to_dag",
+          19609.877
+        ],
+        [
+          "f2a_preprocess",
+          147.066
+        ],
+        [
+          "f2b_rewrite",
+          10696.437
+        ],
+        [
+          "f3_materialise",
+          3191.068
+        ],
+        [
+          "drop_dag",
+          2643.406
+        ],
+        [
+          "f4_reorder",
+          2940.008
+        ],
+        [
+          "f7c_json_ser",
+          2912.8880000000004
+        ],
+        [
+          "f5a_avro_clone",
+          4907.8369999999995
+        ],
+        [
+          "drop_json_val",
+          405.189
+        ],
+        [
+          "f5b_empty_arr",
+          1477.346
+        ],
+        [
+          "f5c_empty_obj",
+          1027.954
+        ],
+        [
+          "f6_avrotize",
+          80887.95599999999
+        ],
+        [
+          "drop_avro_clone",
+          217.527
+        ],
+        [
+          "f7a_arrow_fields",
+          8153.621
+        ],
+        [
+          "f7b_arrow_plan",
+          20417.568
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        337286
+      ],
+      [
+        "clone",
+        337286
+      ],
+      [
+        "start_thread",
+        337286
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        337286
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        337286
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        337286
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        337286
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        337286
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        337286
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        337286
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        337286
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        337245
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        337245
+      ],
+      [
+        "events annotated",
+        159731
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        104975
+      ]
+    ]
+  },
+  "syn_sc_usual": {
+    "corpus": "syn_sc_usual",
+    "rows": 20000,
+    "bytes": 7643128,
+    "processed": 96,
+    "total_ir": 1688616,
+    "stages_ir": {
+      "stage_f0_traverse": 3458,
+      "stage_f1_to_dag": 123576,
+      "stage_f2a_preprocess": 41233,
+      "stage_f2b_rewrite": 182848,
+      "stage_f3_materialise": 104099,
+      "stage_drop_dag": 12750,
+      "stage_f4_reorder": 16408,
+      "stage_f7c_json_ser": 42858,
+      "stage_f5a_avro_clone": 71313,
+      "stage_drop_json_val": 43164,
+      "stage_f5b_empty_arr": 29770,
+      "stage_f5c_empty_obj": 20811,
+      "stage_f6_avrotize": 552492,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 144829,
+      "stage_f7b_arrow_plan": 115447
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 387207,
+      "avrotize_resolve_refs": 10523,
+      "avrotize_disambiguate": 44318,
+      "avrotize_inline_deps": 55436,
+      "avrotize_adjust_deps": 54936,
+      "avrotize_strip_bookkeeping": 51000,
+      "avrotize_union_members": 33650,
+      "avrotize_avro_name": 27749
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 1200,
+      "dag_intern_scratch": 72219,
+      "dag_sym": 38421,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 6547,
+      "ondag_check_unifiable": 82291,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 107101,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 12205399899642039498,
+      "json_schema_hash": 15552949775131545867,
+      "json_schema_bytes": 2335,
+      "avro_schema_hash": 2417916995570974797,
+      "avro_schema_bytes": 2321,
+      "arrow_ok": true,
+      "arrow_hash": 3908635223994672046,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1383.19
+        ],
+        [
+          "f1_to_dag",
+          31115.911
+        ],
+        [
+          "f2a_preprocess",
+          7778.706
+        ],
+        [
+          "f2b_rewrite",
+          62956.049
+        ],
+        [
+          "f3_materialise",
+          3792.3869999999997
+        ],
+        [
+          "drop_dag",
+          3213.399
+        ],
+        [
+          "f4_reorder",
+          1345.863
+        ],
+        [
+          "f7c_json_ser",
+          3407.33
+        ],
+        [
+          "f5a_avro_clone",
+          1668.8059999999998
+        ],
+        [
+          "drop_json_val",
+          331.677
+        ],
+        [
+          "f5b_empty_arr",
+          2743.7149999999997
+        ],
+        [
+          "f5c_empty_obj",
+          1600.745
+        ],
+        [
+          "f6_avrotize",
+          100212.731
+        ],
+        [
+          "drop_avro_clone",
+          392.59499999999997
+        ],
+        [
+          "f7a_arrow_fields",
+          10756.341
+        ],
+        [
+          "f7b_arrow_plan",
+          29354.563000000002
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        1688616
+      ],
+      [
+        "clone",
+        1688616
+      ],
+      [
+        "start_thread",
+        1688616
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        1688616
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        1688616
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        1688616
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        1688616
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        1688616
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        1688616
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        1688616
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        1688616
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        1688575
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        1688575
+      ],
+      [
+        "events annotated",
+        748540
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        552492
+      ]
+    ]
+  },
+  "syn_wide_norewrite_2000": {
+    "corpus": "syn_wide_norewrite_2000",
+    "rows": 20,
+    "bytes": 2939905,
+    "processed": 20,
+    "total_ir": 446808922,
+    "stages_ir": {
+      "stage_f0_traverse": 423711,
+      "stage_f1_to_dag": 9966186,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 3864811,
+      "stage_f3_materialise": 26178068,
+      "stage_drop_dag": 315880,
+      "stage_f4_reorder": 3846578,
+      "stage_f7c_json_ser": 11044763,
+      "stage_f5a_avro_clone": 16965918,
+      "stage_drop_json_val": 10632249,
+      "stage_f5b_empty_arr": 6739356,
+      "stage_f5c_empty_obj": 4708344,
+      "stage_f6_avrotize": 216766150,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 48388362,
+      "stage_f7b_arrow_plan": 38395228
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 167921785,
+      "avrotize_resolve_refs": 3054244,
+      "avrotize_disambiguate": 13128964,
+      "avrotize_inline_deps": 16496843,
+      "avrotize_adjust_deps": 16496343,
+      "avrotize_strip_bookkeeping": 16160208,
+      "avrotize_union_members": 3843954,
+      "avrotize_avro_name": 5799282
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 2436340,
+      "dag_sym": 2511615,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 422085785622574724,
+      "json_schema_hash": 14603200982695608824,
+      "json_schema_bytes": 566088,
+      "avro_schema_hash": 18359932917154184782,
+      "avro_schema_bytes": 668067,
+      "arrow_ok": true,
+      "arrow_hash": 12835932266455041505,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          5656.706
+        ],
+        [
+          "f1_to_dag",
+          170056.428
+        ],
+        [
+          "f2a_preprocess",
+          208.641
+        ],
+        [
+          "f2b_rewrite",
+          53008.503
+        ],
+        [
+          "f3_materialise",
+          300265.965
+        ],
+        [
+          "drop_dag",
+          7512.037
+        ],
+        [
+          "f4_reorder",
+          46649.09099999999
+        ],
+        [
+          "f7c_json_ser",
+          158782.45899999997
+        ],
+        [
+          "f5a_avro_clone",
+          251091.256
+        ],
+        [
+          "drop_json_val",
+          59596.493
+        ],
+        [
+          "f5b_empty_arr",
+          60530.005999999994
+        ],
+        [
+          "f5c_empty_obj",
+          44019.02
+        ],
+        [
+          "f6_avrotize",
+          2623017.885
+        ],
+        [
+          "drop_avro_clone",
+          73666.92599999999
+        ],
+        [
+          "f7a_arrow_fields",
+          534376.768
+        ],
+        [
+          "f7b_arrow_plan",
+          378231.485
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        446808922
+      ],
+      [
+        "clone",
+        446808922
+      ],
+      [
+        "start_thread",
+        446808922
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        446808922
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        446808922
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        446808922
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        446808922
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        446808922
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        446808922
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        446808922
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        446808922
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        446808881
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        446808881
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        216766150
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f6_avrotize (1x)",
+        216766150
+      ]
+    ]
+  },
+  "syn_wide_collision_500": {
+    "corpus": "syn_wide_collision_500",
+    "rows": 10,
+    "bytes": 201710,
+    "processed": 1,
+    "total_ir": 96684319,
+    "stages_ir": {
+      "stage_f0_traverse": 14562,
+      "stage_f1_to_dag": 1146651,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 796624,
+      "stage_f3_materialise": 5000325,
+      "stage_drop_dag": 83591,
+      "stage_f4_reorder": 868749,
+      "stage_f7c_json_ser": 1929442,
+      "stage_f5a_avro_clone": 3200931,
+      "stage_drop_json_val": 1970900,
+      "stage_f5b_empty_arr": 1512281,
+      "stage_f5c_empty_obj": 1201569,
+      "stage_f6_avrotize": 53326336,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 9407812,
+      "stage_f7b_arrow_plan": 7064486
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 23455057,
+      "avrotize_resolve_refs": 574244,
+      "avrotize_disambiguate": 21752294,
+      "avrotize_inline_deps": 4415046,
+      "avrotize_adjust_deps": 4414546,
+      "avrotize_strip_bookkeeping": 3125589,
+      "avrotize_union_members": 0,
+      "avrotize_avro_name": 1077844
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 440559,
+      "dag_sym": 328372,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 4546306600446240129,
+      "json_schema_hash": 2885938582520030302,
+      "json_schema_bytes": 100523,
+      "avro_schema_hash": 4383453890177018601,
+      "avro_schema_bytes": 149782,
+      "arrow_ok": true,
+      "arrow_hash": 6184428442361995405,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1772.837
+        ],
+        [
+          "f1_to_dag",
+          67445.41
+        ],
+        [
+          "f2a_preprocess",
+          149.476
+        ],
+        [
+          "f2b_rewrite",
+          21133.885000000002
+        ],
+        [
+          "f3_materialise",
+          71233.88
+        ],
+        [
+          "drop_dag",
+          5012.789
+        ],
+        [
+          "f4_reorder",
+          13507.778999999999
+        ],
+        [
+          "f7c_json_ser",
+          26232.611
+        ],
+        [
+          "f5a_avro_clone",
+          44008.236
+        ],
+        [
+          "drop_json_val",
+          11893.366
+        ],
+        [
+          "f5b_empty_arr",
+          13637.492
+        ],
+        [
+          "f5c_empty_obj",
+          11709.384999999998
+        ],
+        [
+          "f6_avrotize",
+          638565.348
+        ],
+        [
+          "drop_avro_clone",
+          12059.943
+        ],
+        [
+          "f7a_arrow_fields",
+          105851.83300000001
+        ],
+        [
+          "f7b_arrow_plan",
+          94443.92899999999
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        96684319
+      ],
+      [
+        "clone",
+        96684319
+      ],
+      [
+        "start_thread",
+        96684319
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        96684319
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        96684319
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        96684319
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        96684319
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        96684319
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        96684319
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        96684319
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        96684319
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        96684278
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        96684278
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        53326336
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f6_avrotize (1x)",
+        53326336
+      ]
+    ]
+  },
+  "syn_unify_hetero_200": {
+    "corpus": "syn_unify_hetero_200",
+    "rows": 10,
+    "bytes": 256060,
+    "processed": 1,
+    "total_ir": 5417677,
+    "stages_ir": {
+      "stage_f0_traverse": 225159,
+      "stage_f1_to_dag": 3149614,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 1276038,
+      "stage_f3_materialise": 46636,
+      "stage_drop_dag": 41279,
+      "stage_f4_reorder": 7526,
+      "stage_f7c_json_ser": 18039,
+      "stage_f5a_avro_clone": 28669,
+      "stage_drop_json_val": 19076,
+      "stage_f5b_empty_arr": 11680,
+      "stage_f5c_empty_obj": 10267,
+      "stage_f6_avrotize": 328991,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 77787,
+      "stage_f7b_arrow_plan": 64211
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 240381,
+      "avrotize_resolve_refs": 5679,
+      "avrotize_disambiguate": 23774,
+      "avrotize_inline_deps": 29280,
+      "avrotize_adjust_deps": 28780,
+      "avrotize_strip_bookkeeping": 25869,
+      "avrotize_union_members": 20869,
+      "avrotize_avro_name": 10638
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 8286,
+      "dag_intern_scratch": 552213,
+      "dag_sym": 993058,
+      "dag_same": 0,
+      "ondag_unified_values": 1233780,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 130065,
+      "ondag_check_unifiable": 1218072,
+      "ondag_unify_field_schemas": 188164,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 8080,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 3309
+    },
+    "receipt": {
+      "f0_checksum": 8388887286797301719,
+      "json_schema_hash": 4000974948633069532,
+      "json_schema_bytes": 954,
+      "avro_schema_hash": 7152663351066325535,
+      "avro_schema_bytes": 1186,
+      "arrow_ok": true,
+      "arrow_hash": 6194406147332572081,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          3160.588
+        ],
+        [
+          "f1_to_dag",
+          63707.004
+        ],
+        [
+          "f2a_preprocess",
+          154.62900000000002
+        ],
+        [
+          "f2b_rewrite",
+          77716.978
+        ],
+        [
+          "f3_materialise",
+          5692.046
+        ],
+        [
+          "drop_dag",
+          3566.6769999999997
+        ],
+        [
+          "f4_reorder",
+          2964.1910000000003
+        ],
+        [
+          "f7c_json_ser",
+          3217.93
+        ],
+        [
+          "f5a_avro_clone",
+          4722.311
+        ],
+        [
+          "drop_json_val",
+          1161.284
+        ],
+        [
+          "f5b_empty_arr",
+          1130.182
+        ],
+        [
+          "f5c_empty_obj",
+          1601.814
+        ],
+        [
+          "f6_avrotize",
+          89891.636
+        ],
+        [
+          "drop_avro_clone",
+          271.87
+        ],
+        [
+          "f7a_arrow_fields",
+          9629.605
+        ],
+        [
+          "f7b_arrow_plan",
+          24046.428
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        5417677
+      ],
+      [
+        "clone",
+        5417677
+      ],
+      [
+        "start_thread",
+        5417677
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        5417677
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        5417677
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        5417677
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        5417677
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        5417677
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        5417677
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        5417677
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        5417677
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        5417636
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        5417636
+      ],
+      [
+        "genson_core::finalise_probe::stage_f1_to_dag",
+        3149614
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f1_to_dag (1x)",
+        3149614
+      ]
+    ]
+  },
+  "syn_deep_12_norewrite": {
+    "corpus": "syn_deep_12_norewrite",
+    "rows": 50,
+    "bytes": 112120,
+    "processed": 1,
+    "total_ir": 6150623,
+    "stages_ir": {
+      "stage_f0_traverse": 15456,
+      "stage_f1_to_dag": 234120,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 31508,
+      "stage_f3_materialise": 382031,
+      "stage_drop_dag": 6015,
+      "stage_f4_reorder": 63593,
+      "stage_f7c_json_ser": 156039,
+      "stage_f5a_avro_clone": 248406,
+      "stage_drop_json_val": 150557,
+      "stage_f5b_empty_arr": 107303,
+      "stage_f5c_empty_obj": 86821,
+      "stage_f6_avrotize": 2657975,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 703553,
+      "stage_f7b_arrow_plan": 534988
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 1706024,
+      "avrotize_resolve_refs": 43699,
+      "avrotize_disambiguate": 298266,
+      "avrotize_inline_deps": 367748,
+      "avrotize_adjust_deps": 367248,
+      "avrotize_strip_bookkeeping": 238230,
+      "avrotize_union_members": 0,
+      "avrotize_avro_name": 231417
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 63704,
+      "dag_sym": 71347,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 0,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 2969583483509783106,
+      "json_schema_hash": 13183821298811997413,
+      "json_schema_bytes": 8806,
+      "avro_schema_hash": 4696132882692730808,
+      "avro_schema_bytes": 16945,
+      "arrow_ok": true,
+      "arrow_hash": 16578458166619007777,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1350.057
+        ],
+        [
+          "f1_to_dag",
+          28047.365
+        ],
+        [
+          "f2a_preprocess",
+          339.492
+        ],
+        [
+          "f2b_rewrite",
+          11559.326
+        ],
+        [
+          "f3_materialise",
+          9465.057
+        ],
+        [
+          "drop_dag",
+          3421.365
+        ],
+        [
+          "f4_reorder",
+          3492.3469999999998
+        ],
+        [
+          "f7c_json_ser",
+          5252.334
+        ],
+        [
+          "f5a_avro_clone",
+          9790.059000000001
+        ],
+        [
+          "drop_json_val",
+          2595.724
+        ],
+        [
+          "f5b_empty_arr",
+          2141.585
+        ],
+        [
+          "f5c_empty_obj",
+          2036.3769999999997
+        ],
+        [
+          "f6_avrotize",
+          116230.731
+        ],
+        [
+          "drop_avro_clone",
+          984.7420000000001
+        ],
+        [
+          "f7a_arrow_fields",
+          13086.114
+        ],
+        [
+          "f7b_arrow_plan",
+          19487.426
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        6150623
+      ],
+      [
+        "clone",
+        6150623
+      ],
+      [
+        "start_thread",
+        6150623
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        6150623
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        6150623
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        6150623
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        6150623
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        6150623
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        6150623
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        6150623
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        6150623
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        6150582
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        6150582
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        2657975
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f6_avrotize (1x)",
+        2657975
+      ]
+    ]
+  },
+  "syn_many_unions_100": {
+    "corpus": "syn_many_unions_100",
+    "rows": 500,
+    "bytes": 824330,
+    "processed": 6,
+    "total_ir": 25367692,
+    "stages_ir": {
+      "stage_f0_traverse": 4912,
+      "stage_f1_to_dag": 282491,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 4914418,
+      "stage_f3_materialise": 1362907,
+      "stage_drop_dag": 22553,
+      "stage_f4_reorder": 216059,
+      "stage_f7c_json_ser": 533259,
+      "stage_f5a_avro_clone": 941131,
+      "stage_drop_json_val": 586584,
+      "stage_f5b_empty_arr": 422613,
+      "stage_f5c_empty_obj": 261351,
+      "stage_f6_avrotize": 9175070,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 2284864,
+      "stage_f7b_arrow_plan": 1935469
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 6798778,
+      "avrotize_resolve_refs": 179189,
+      "avrotize_disambiguate": 641602,
+      "avrotize_inline_deps": 800163,
+      "avrotize_adjust_deps": 775840,
+      "avrotize_strip_bookkeeping": 748311,
+      "avrotize_union_members": 691062,
+      "avrotize_avro_name": 475761
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 495609,
+      "dag_sym": 139654,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 200917,
+      "ondag_check_unifiable": 1699168,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 4481234,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 10718577918505254823,
+      "json_schema_hash": 10418995395650089265,
+      "json_schema_bytes": 28888,
+      "avro_schema_hash": 9412904868159832705,
+      "avro_schema_bytes": 35167,
+      "arrow_ok": true,
+      "arrow_hash": 11706236176035241177,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1501.1770000000001
+        ],
+        [
+          "f1_to_dag",
+          39922.923
+        ],
+        [
+          "f2a_preprocess",
+          153.46
+        ],
+        [
+          "f2b_rewrite",
+          119119.773
+        ],
+        [
+          "f3_materialise",
+          23551.131999999998
+        ],
+        [
+          "drop_dag",
+          3224.802
+        ],
+        [
+          "f4_reorder",
+          6932.812
+        ],
+        [
+          "f7c_json_ser",
+          9093.927
+        ],
+        [
+          "f5a_avro_clone",
+          19225.12
+        ],
+        [
+          "drop_json_val",
+          4119.483
+        ],
+        [
+          "f5b_empty_arr",
+          8617.952
+        ],
+        [
+          "f5c_empty_obj",
+          3816.8650000000002
+        ],
+        [
+          "f6_avrotize",
+          192991.161
+        ],
+        [
+          "drop_avro_clone",
+          4570.496999999999
+        ],
+        [
+          "f7a_arrow_fields",
+          31534.158
+        ],
+        [
+          "f7b_arrow_plan",
+          43882.882999999994
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        25367692
+      ],
+      [
+        "clone",
+        25367692
+      ],
+      [
+        "start_thread",
+        25367692
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        25367692
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        25367692
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        25367692
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        25367692
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        25367692
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        25367692
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        25367692
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        25367692
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        25367651
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        25367651
+      ],
+      [
+        "events annotated",
+        11508646
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        9175070
+      ]
+    ]
+  },
+  "syn_many_unions_100_nowrap": {
+    "corpus": "syn_many_unions_100_nowrap",
+    "rows": 500,
+    "bytes": 824330,
+    "processed": 6,
+    "total_ir": 16578481,
+    "stages_ir": {
+      "stage_f0_traverse": 4912,
+      "stage_f1_to_dag": 282487,
+      "stage_f2a_preprocess": 8,
+      "stage_f2b_rewrite": 740949,
+      "stage_f3_materialise": 1079292,
+      "stage_drop_dag": 20547,
+      "stage_f4_reorder": 242268,
+      "stage_f7c_json_ser": 448137,
+      "stage_f5a_avro_clone": 756293,
+      "stage_drop_json_val": 477313,
+      "stage_f5b_empty_arr": 766348,
+      "stage_f5c_empty_obj": 224784,
+      "stage_f6_avrotize": 8233971,
+      "stage_drop_avro_clone": 0,
+      "stage_f7a_arrow_fields": 1314984,
+      "stage_f7b_arrow_plan": 623229
+    },
+    "avrotize_sub_ir": {
+      "avrotize_process_definition": 6642284,
+      "avrotize_resolve_refs": 112544,
+      "avrotize_disambiguate": 466842,
+      "avrotize_inline_deps": 538888,
+      "avrotize_adjust_deps": 538388,
+      "avrotize_strip_bookkeeping": 469405,
+      "avrotize_union_members": 923832,
+      "avrotize_avro_name": 424778
+    },
+    "rewrite_sub_ir": {
+      "dag_canonical": 0,
+      "dag_intern_scratch": 195229,
+      "dag_sym": 73596,
+      "dag_same": 0,
+      "ondag_unified_values": 0,
+      "ondag_identical_record_values": 0,
+      "ondag_unify_record_schemas": 0,
+      "ondag_check_unifiable": 0,
+      "ondag_unify_field_schemas": 0,
+      "ondag_unify_anyof": 4623,
+      "ondag_contains_anyof": 0,
+      "ondag_process_anyof": 0,
+      "ondag_non_null": 0
+    },
+    "receipt": {
+      "f0_checksum": 10718577918505254823,
+      "json_schema_hash": 3717128602235892605,
+      "json_schema_bytes": 24088,
+      "avro_schema_hash": 12399504074116208361,
+      "avro_schema_bytes": 24067,
+      "arrow_ok": true,
+      "arrow_hash": 8645451765018396953,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          1465.266
+        ],
+        [
+          "f1_to_dag",
+          40958.045999999995
+        ],
+        [
+          "f2a_preprocess",
+          153.448
+        ],
+        [
+          "f2b_rewrite",
+          29952.029000000002
+        ],
+        [
+          "f3_materialise",
+          20641.670000000002
+        ],
+        [
+          "drop_dag",
+          3127.97
+        ],
+        [
+          "f4_reorder",
+          10916.857
+        ],
+        [
+          "f7c_json_ser",
+          8025.081
+        ],
+        [
+          "f5a_avro_clone",
+          16672.923
+        ],
+        [
+          "drop_json_val",
+          3235.7000000000003
+        ],
+        [
+          "f5b_empty_arr",
+          16253.52
+        ],
+        [
+          "f5c_empty_obj",
+          3621.257
+        ],
+        [
+          "f6_avrotize",
+          186965.08000000002
+        ],
+        [
+          "drop_avro_clone",
+          3394.613
+        ],
+        [
+          "f7a_arrow_fields",
+          23009.213
+        ],
+        [
+          "f7b_arrow_plan",
+          25669.615999999998
+        ]
+      ]
+    },
+    "top_funcs": [
+      [
+        "PROGRAM TOTALS",
+        16578481
+      ],
+      [
+        "clone",
+        16578481
+      ],
+      [
+        "start_thread",
+        16578481
+      ],
+      [
+        "finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>",
+        16578481
+      ],
+      [
+        "<rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<finalise_bench::bench_impl::measured<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}, genson_core::finalise_probe::LadderReceipt>::{closure#0}::{closure#0}, genson_core::finalise_probe::LadderReceipt> as rayon_core::job::Job>::execute",
+        16578481
+      ],
+      [
+        "<rayon_core::registry::WorkerThread>::wait_until_cold",
+        16578481
+      ],
+      [
+        "<rayon_core::registry::ThreadBuilder>::run",
+        16578481
+      ],
+      [
+        "std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>",
+        16578481
+      ],
+      [
+        "<std::sys::thread::unix::Thread>::new::thread_start",
+        16578481
+      ],
+      [
+        "<std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        16578481
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/examples/finalise_bench.rs:finalise_bench::bench_impl::measured::on_the_pool::<genson_core::finalise_probe::LadderReceipt, finalise_bench::bench_impl::run_main::{closure#6}> (1x)",
+        16578481
+      ],
+      [
+        "genson_core::finalise_probe::run_ladder_once",
+        16578440
+      ],
+      [
+        "=> /home/antigravity/lmmx/polars-genson/genson-core/src/finalise_probe.rs:genson_core::finalise_probe::run_ladder_once (1x)",
+        16578440
+      ],
+      [
+        "genson_core::finalise_probe::stage_f6_avrotize",
+        8233971
+      ],
+      [
+        "=> genson-core/src/finalise_probe.rs:genson_core::finalise_probe::stage_f6_avrotize (1x)",
+        8233971
+      ]
+    ]
+  }
+}

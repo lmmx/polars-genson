@@ -235,7 +235,7 @@ impl SchemaInferenceResult {
 /// wraps such a scalar into the array (its first branch), so typed `null` the array held
 /// values it could not decode (`List(Null)` holding `["x"]`).
 #[cfg(feature = "avro")]
-fn type_empty_array_items_as_null(schema: &mut Value) {
+pub(crate) fn type_empty_array_items_as_null(schema: &mut Value) {
     match schema {
         Value::Object(obj) => {
             if let Some(Value::Array(branches)) = obj.get_mut("anyOf") {
@@ -258,7 +258,7 @@ fn type_empty_array_items_as_null(schema: &mut Value) {
 /// its properties given as none, the object stays a record with no fields
 /// (`Struct({})`), as inferred, since no row had a key there.
 #[cfg(feature = "avro")]
-fn keep_empty_objects_as_records(schema: &mut Value) {
+pub(crate) fn keep_empty_objects_as_records(schema: &mut Value) {
     match schema {
         Value::Object(obj) => {
             if is_empty_object(obj) {

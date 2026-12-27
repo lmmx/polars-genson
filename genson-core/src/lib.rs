@@ -5,6 +5,8 @@ compile_error!("genson-core requires panic=unwind to catch genson-rs panics. Set
 pub mod conform;
 mod dag;
 pub mod extract;
+#[cfg(feature = "finalise-bench")]
+pub mod finalise_probe;
 pub mod genson_rs;
 #[cfg(feature = "avro")]
 pub mod normalise;

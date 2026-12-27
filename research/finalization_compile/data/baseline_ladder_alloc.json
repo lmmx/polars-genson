@@ -1,0 +1,5656 @@
+{
+  "real_pp_claims_30": {
+    "mode": "ladder",
+    "corpus": "real_pp_claims_30",
+    "rows": 30,
+    "bytes": 96878734,
+    "processed": 30,
+    "threads": 1,
+    "peak_rss_kb": 654560,
+    "receipt": {
+      "f0_checksum": 8488764550941075222,
+      "json_schema_hash": 280115238641588505,
+      "json_schema_bytes": 3846,
+      "avro_schema_hash": 13426555600587542852,
+      "avro_schema_bytes": 5712,
+      "arrow_ok": true,
+      "arrow_hash": 9266971237861649163,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          12636.648000000001
+        ],
+        [
+          "f1_to_dag",
+          162523.75
+        ],
+        [
+          "f2a_preprocess",
+          0.721
+        ],
+        [
+          "f2b_rewrite",
+          431244.49199999997
+        ],
+        [
+          "f3_materialise",
+          78.522
+        ],
+        [
+          "drop_dag",
+          4625.607
+        ],
+        [
+          "f4_reorder",
+          18.403
+        ],
+        [
+          "f7c_json_ser",
+          19.517
+        ],
+        [
+          "f5a_avro_clone",
+          57.857
+        ],
+        [
+          "drop_json_val",
+          9.445
+        ],
+        [
+          "f5b_empty_arr",
+          8.881
+        ],
+        [
+          "f5c_empty_obj",
+          8.15
+        ],
+        [
+          "f6_avrotize",
+          493.801
+        ],
+        [
+          "drop_avro_clone",
+          8.242
+        ],
+        [
+          "f7a_arrow_fields",
+          115.43499999999999
+        ],
+        [
+          "f7b_arrow_plan",
+          210.556
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.625959587,
+        "user": 0.31642900000000007,
+        "sys": 0.30629799999999996,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            12636.648000000001
+          ],
+          [
+            "f1_to_dag",
+            162523.75
+          ],
+          [
+            "f2a_preprocess",
+            0.721
+          ],
+          [
+            "f2b_rewrite",
+            431244.49199999997
+          ],
+          [
+            "f3_materialise",
+            78.522
+          ],
+          [
+            "drop_dag",
+            4625.607
+          ],
+          [
+            "f4_reorder",
+            18.403
+          ],
+          [
+            "f7c_json_ser",
+            19.517
+          ],
+          [
+            "f5a_avro_clone",
+            57.857
+          ],
+          [
+            "drop_json_val",
+            9.445
+          ],
+          [
+            "f5b_empty_arr",
+            8.881
+          ],
+          [
+            "f5c_empty_obj",
+            8.15
+          ],
+          [
+            "f6_avrotize",
+            493.801
+          ],
+          [
+            "drop_avro_clone",
+            8.242
+          ],
+          [
+            "f7a_arrow_fields",
+            115.43499999999999
+          ],
+          [
+            "f7b_arrow_plan",
+            210.556
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 496909041
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 46716,
+        "bytes": 8586274,
+        "peak_live": 503817553
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 503817521
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 878302,
+        "bytes": 144668305,
+        "peak_live": 532474601
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 644,
+        "bytes": 39100,
+        "peak_live": 532469933
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 532470093
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 496948461
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 6,
+        "bytes": 8064,
+        "peak_live": 496952557
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 644,
+        "bytes": 59484,
+        "peak_live": 497012041
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 497012361
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 496973261
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 496973261
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 3228,
+        "bytes": 216311,
+        "peak_live": 497044484
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 497029393
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 1226,
+        "bytes": 93222,
+        "peak_live": 497055797
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 270,
+        "bytes": 31108,
+        "peak_live": 497087465
+      }
+    ]
+  },
+  "real_x1818_l26_wiki": {
+    "mode": "ladder",
+    "corpus": "real_x1818_l26_wiki",
+    "rows": 1,
+    "bytes": 15457820,
+    "processed": 1,
+    "threads": 1,
+    "peak_rss_kb": 150172,
+    "receipt": {
+      "f0_checksum": 15539058982763080585,
+      "json_schema_hash": 3132897574424699141,
+      "json_schema_bytes": 3473,
+      "avro_schema_hash": 4997151815462895199,
+      "avro_schema_bytes": 5003,
+      "arrow_ok": true,
+      "arrow_hash": 14254625895778252197,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          3433.138
+        ],
+        [
+          "f1_to_dag",
+          24534.053
+        ],
+        [
+          "f2a_preprocess",
+          0.539
+        ],
+        [
+          "f2b_rewrite",
+          72117.25099999999
+        ],
+        [
+          "f3_materialise",
+          64.683
+        ],
+        [
+          "drop_dag",
+          1144.3619999999999
+        ],
+        [
+          "f4_reorder",
+          13.594999999999999
+        ],
+        [
+          "f7c_json_ser",
+          55.455
+        ],
+        [
+          "f5a_avro_clone",
+          39.400000000000006
+        ],
+        [
+          "drop_json_val",
+          8.688
+        ],
+        [
+          "f5b_empty_arr",
+          7.883000000000001
+        ],
+        [
+          "f5c_empty_obj",
+          7.723000000000001
+        ],
+        [
+          "f6_avrotize",
+          544.514
+        ],
+        [
+          "drop_avro_clone",
+          10.916
+        ],
+        [
+          "f7a_arrow_fields",
+          102.813
+        ],
+        [
+          "f7b_arrow_plan",
+          68.134
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.103368821,
+        "user": 0.08895700000000001,
+        "sys": 0.00015799999999999148,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            3433.138
+          ],
+          [
+            "f1_to_dag",
+            24534.053
+          ],
+          [
+            "f2a_preprocess",
+            0.539
+          ],
+          [
+            "f2b_rewrite",
+            72117.25099999999
+          ],
+          [
+            "f3_materialise",
+            64.683
+          ],
+          [
+            "drop_dag",
+            1144.3619999999999
+          ],
+          [
+            "f4_reorder",
+            13.594999999999999
+          ],
+          [
+            "f7c_json_ser",
+            55.455
+          ],
+          [
+            "f5a_avro_clone",
+            39.400000000000006
+          ],
+          [
+            "drop_json_val",
+            8.688
+          ],
+          [
+            "f5b_empty_arr",
+            7.883000000000001
+          ],
+          [
+            "f5c_empty_obj",
+            7.723000000000001
+          ],
+          [
+            "f6_avrotize",
+            544.514
+          ],
+          [
+            "drop_avro_clone",
+            10.916
+          ],
+          [
+            "f7a_arrow_fields",
+            102.813
+          ],
+          [
+            "f7b_arrow_plan",
+            68.134
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 102321985
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 12437,
+        "bytes": 2643624,
+        "peak_live": 104486697
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 104486665
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 238861,
+        "bytes": 38963978,
+        "peak_live": 112639757
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 575,
+        "bytes": 34789,
+        "peak_live": 112642350
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 112642510
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 102357094
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 6,
+        "bytes": 8064,
+        "peak_live": 102361190
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 575,
+        "bytes": 52365,
+        "peak_live": 102413555
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 102413875
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 102379086
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 102379086
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 2819,
+        "bytes": 181920,
+        "peak_live": 102439683
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 102427481
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 1095,
+        "bytes": 81470,
+        "peak_live": 102451674
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 234,
+        "bytes": 25860,
+        "peak_live": 102480058
+      }
+    ]
+  },
+  "real_x1818_l26_def": {
+    "mode": "ladder",
+    "corpus": "real_x1818_l26_def",
+    "rows": 1,
+    "bytes": 15457820,
+    "processed": 1,
+    "threads": 1,
+    "peak_rss_kb": 148408,
+    "receipt": {
+      "f0_checksum": 5678355584372059993,
+      "json_schema_hash": 11075959622519679641,
+      "json_schema_bytes": 317897,
+      "avro_schema_hash": 9272246844263592336,
+      "avro_schema_bytes": 401722,
+      "arrow_ok": true,
+      "arrow_hash": 11884422726298193472,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          3227.906
+        ],
+        [
+          "f1_to_dag",
+          22272.417999999998
+        ],
+        [
+          "f2a_preprocess",
+          0.43
+        ],
+        [
+          "f2b_rewrite",
+          1595.85
+        ],
+        [
+          "f3_materialise",
+          4221.789
+        ],
+        [
+          "drop_dag",
+          271.608
+        ],
+        [
+          "f4_reorder",
+          479.331
+        ],
+        [
+          "f7c_json_ser",
+          1123.4389999999999
+        ],
+        [
+          "f5a_avro_clone",
+          3289.558
+        ],
+        [
+          "drop_json_val",
+          731.929
+        ],
+        [
+          "f5b_empty_arr",
+          808.75
+        ],
+        [
+          "f5c_empty_obj",
+          745.172
+        ],
+        [
+          "f6_avrotize",
+          36482.765
+        ],
+        [
+          "drop_avro_clone",
+          985.596
+        ],
+        [
+          "f7a_arrow_fields",
+          8825.819
+        ],
+        [
+          "f7b_arrow_plan",
+          5584.016
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.097943229,
+        "user": 0.073408,
+        "sys": 0.020359999999999996,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            3227.906
+          ],
+          [
+            "f1_to_dag",
+            22272.417999999998
+          ],
+          [
+            "f2a_preprocess",
+            0.43
+          ],
+          [
+            "f2b_rewrite",
+            1595.85
+          ],
+          [
+            "f3_materialise",
+            4221.789
+          ],
+          [
+            "drop_dag",
+            271.608
+          ],
+          [
+            "f4_reorder",
+            479.331
+          ],
+          [
+            "f7c_json_ser",
+            1123.4389999999999
+          ],
+          [
+            "f5a_avro_clone",
+            3289.558
+          ],
+          [
+            "drop_json_val",
+            731.929
+          ],
+          [
+            "f5b_empty_arr",
+            808.75
+          ],
+          [
+            "f5c_empty_obj",
+            745.172
+          ],
+          [
+            "f6_avrotize",
+            36482.765
+          ],
+          [
+            "drop_avro_clone",
+            985.596
+          ],
+          [
+            "f7a_arrow_fields",
+            8825.819
+          ],
+          [
+            "f7b_arrow_plan",
+            5584.016
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 102319194
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 12431,
+        "bytes": 2636664,
+        "peak_live": 104480474
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 104480442
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 5870,
+        "bytes": 658953,
+        "peak_live": 104647654
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 50315,
+        "bytes": 2980745,
+        "peak_live": 107605967
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 107606127
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 105300259
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 13,
+        "bytes": 1048448,
+        "peak_live": 105824547
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 50315,
+        "bytes": 4402113,
+        "peak_live": 110226660
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 110226980
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 107246235
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 107246235
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 133371,
+        "bytes": 5263147,
+        "peak_live": 111064753
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 110870314
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 89778,
+        "bytes": 6451150,
+        "peak_live": 112596607
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 12719,
+        "bytes": 1741888,
+        "peak_live": 114553503
+      }
+    ]
+  },
+  "real_x1818_l12_wiki": {
+    "mode": "ladder",
+    "corpus": "real_x1818_l12_wiki",
+    "rows": 1,
+    "bytes": 1419022,
+    "processed": 1,
+    "threads": 1,
+    "peak_rss_kb": 47972,
+    "receipt": {
+      "f0_checksum": 5033135260219390957,
+      "json_schema_hash": 5938248608791644274,
+      "json_schema_bytes": 2626,
+      "avro_schema_hash": 10877435165947969452,
+      "avro_schema_bytes": 3770,
+      "arrow_ok": true,
+      "arrow_hash": 6294795610406813984,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          804.028
+        ],
+        [
+          "f1_to_dag",
+          31972.494999999995
+        ],
+        [
+          "f2a_preprocess",
+          0.38299999999999995
+        ],
+        [
+          "f2b_rewrite",
+          43911.162
+        ],
+        [
+          "f3_materialise",
+          46.537
+        ],
+        [
+          "drop_dag",
+          343.527
+        ],
+        [
+          "f4_reorder",
+          6.134
+        ],
+        [
+          "f7c_json_ser",
+          10.07
+        ],
+        [
+          "f5a_avro_clone",
+          29.824
+        ],
+        [
+          "drop_json_val",
+          5.6899999999999995
+        ],
+        [
+          "f5b_empty_arr",
+          7.069000000000001
+        ],
+        [
+          "f5c_empty_obj",
+          6.498
+        ],
+        [
+          "f6_avrotize",
+          278.422
+        ],
+        [
+          "drop_avro_clone",
+          5.609
+        ],
+        [
+          "f7a_arrow_fields",
+          122.23299999999999
+        ],
+        [
+          "f7b_arrow_plan",
+          47.751
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.092601245,
+        "user": 0.024181,
+        "sys": 0.06765,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            804.028
+          ],
+          [
+            "f1_to_dag",
+            31972.494999999995
+          ],
+          [
+            "f2a_preprocess",
+            0.38299999999999995
+          ],
+          [
+            "f2b_rewrite",
+            43911.162
+          ],
+          [
+            "f3_materialise",
+            46.537
+          ],
+          [
+            "drop_dag",
+            343.527
+          ],
+          [
+            "f4_reorder",
+            6.134
+          ],
+          [
+            "f7c_json_ser",
+            10.07
+          ],
+          [
+            "f5a_avro_clone",
+            29.824
+          ],
+          [
+            "drop_json_val",
+            5.6899999999999995
+          ],
+          [
+            "f5b_empty_arr",
+            7.069000000000001
+          ],
+          [
+            "f5c_empty_obj",
+            6.498
+          ],
+          [
+            "f6_avrotize",
+            278.422
+          ],
+          [
+            "drop_avro_clone",
+            5.609
+          ],
+          [
+            "f7a_arrow_fields",
+            122.23299999999999
+          ],
+          [
+            "f7b_arrow_plan",
+            47.751
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 23852971
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 5616,
+        "bytes": 1059792,
+        "peak_live": 24665563
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 24665531
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 74787,
+        "bytes": 12339321,
+        "peak_live": 27451075
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 428,
+        "bytes": 25764,
+        "peak_live": 27450851
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 27451011
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 23879055
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 6,
+        "bytes": 8064,
+        "peak_live": 23883151
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 428,
+        "bytes": 39284,
+        "peak_live": 23922435
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 23922755
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 23896991
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 23896991
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 1768,
+        "bytes": 104577,
+        "peak_live": 23935048
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 23932859
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 826,
+        "bytes": 61120,
+        "peak_live": 23948993
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 176,
+        "bytes": 19300,
+        "peak_live": 23972289
+      }
+    ]
+  },
+  "real_x1818_l12_def": {
+    "mode": "ladder",
+    "corpus": "real_x1818_l12_def",
+    "rows": 1,
+    "bytes": 1419022,
+    "processed": 1,
+    "threads": 1,
+    "peak_rss_kb": 45932,
+    "receipt": {
+      "f0_checksum": 17473001754117295777,
+      "json_schema_hash": 16732147133639443814,
+      "json_schema_bytes": 98794,
+      "avro_schema_hash": 8091648254895694001,
+      "avro_schema_bytes": 123603,
+      "arrow_ok": true,
+      "arrow_hash": 8218961930930193189,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          767.3969999999999
+        ],
+        [
+          "f1_to_dag",
+          6378.108
+        ],
+        [
+          "f2a_preprocess",
+          0.42800000000000005
+        ],
+        [
+          "f2b_rewrite",
+          522.694
+        ],
+        [
+          "f3_materialise",
+          2020.3550000000002
+        ],
+        [
+          "drop_dag",
+          122.08999999999999
+        ],
+        [
+          "f4_reorder",
+          129.331
+        ],
+        [
+          "f7c_json_ser",
+          200.14600000000002
+        ],
+        [
+          "f5a_avro_clone",
+          1298.3700000000001
+        ],
+        [
+          "drop_json_val",
+          220.954
+        ],
+        [
+          "f5b_empty_arr",
+          225.591
+        ],
+        [
+          "f5c_empty_obj",
+          164.276
+        ],
+        [
+          "f6_avrotize",
+          5599.86
+        ],
+        [
+          "drop_avro_clone",
+          391.274
+        ],
+        [
+          "f7a_arrow_fields",
+          2331.75
+        ],
+        [
+          "f7b_arrow_plan",
+          1512.7160000000001
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.024443155,
+        "user": 0.019708000000000003,
+        "sys": 0.004071999999999999,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            767.3969999999999
+          ],
+          [
+            "f1_to_dag",
+            6378.108
+          ],
+          [
+            "f2a_preprocess",
+            0.42800000000000005
+          ],
+          [
+            "f2b_rewrite",
+            522.694
+          ],
+          [
+            "f3_materialise",
+            2020.3550000000002
+          ],
+          [
+            "drop_dag",
+            122.08999999999999
+          ],
+          [
+            "f4_reorder",
+            129.331
+          ],
+          [
+            "f7c_json_ser",
+            200.14600000000002
+          ],
+          [
+            "f5a_avro_clone",
+            1298.3700000000001
+          ],
+          [
+            "drop_json_val",
+            220.954
+          ],
+          [
+            "f5b_empty_arr",
+            225.591
+          ],
+          [
+            "f5c_empty_obj",
+            164.276
+          ],
+          [
+            "f6_avrotize",
+            5599.86
+          ],
+          [
+            "drop_avro_clone",
+            391.274
+          ],
+          [
+            "f7a_arrow_fields",
+            2331.75
+          ],
+          [
+            "f7b_arrow_plan",
+            1512.7160000000001
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 23850180
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 5611,
+        "bytes": 1059872,
+        "peak_live": 24662860
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 24662828
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 2258,
+        "bytes": 183857,
+        "peak_live": 24699012
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 15657,
+        "bytes": 927847,
+        "peak_live": 25625843
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 25626003
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 24778347
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 11,
+        "bytes": 262016,
+        "peak_live": 24909419
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 15657,
+        "bytes": 1367767,
+        "peak_live": 26277186
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 26277506
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 25349659
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 25349659
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 41588,
+        "bytes": 1697157,
+        "peak_live": 26572823
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 26477166
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 27823,
+        "bytes": 2005414,
+        "peak_live": 26986367
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 3946,
+        "bytes": 545180,
+        "peak_live": 27691683
+      }
+    ]
+  },
+  "real_claims_pq": {
+    "mode": "ladder",
+    "corpus": "real_claims_pq",
+    "rows": 4,
+    "bytes": 1174826,
+    "processed": 4,
+    "threads": 1,
+    "peak_rss_kb": 48152,
+    "receipt": {
+      "f0_checksum": 8497442811562644862,
+      "json_schema_hash": 3681537552906822267,
+      "json_schema_bytes": 2552,
+      "avro_schema_hash": 10623845020345584581,
+      "avro_schema_bytes": 3606,
+      "arrow_ok": true,
+      "arrow_hash": 8325273425531666761,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          732.763
+        ],
+        [
+          "f1_to_dag",
+          14406.944
+        ],
+        [
+          "f2a_preprocess",
+          0.36600000000000005
+        ],
+        [
+          "f2b_rewrite",
+          25362.411
+        ],
+        [
+          "f3_materialise",
+          55.254000000000005
+        ],
+        [
+          "drop_dag",
+          277.23199999999997
+        ],
+        [
+          "f4_reorder",
+          6.146999999999999
+        ],
+        [
+          "f7c_json_ser",
+          19.916
+        ],
+        [
+          "f5a_avro_clone",
+          27.814
+        ],
+        [
+          "drop_json_val",
+          5.885000000000001
+        ],
+        [
+          "f5b_empty_arr",
+          6.443
+        ],
+        [
+          "f5c_empty_obj",
+          6.577
+        ],
+        [
+          "f6_avrotize",
+          263.35200000000003
+        ],
+        [
+          "drop_avro_clone",
+          5.917000000000001
+        ],
+        [
+          "f7a_arrow_fields",
+          111.50800000000001
+        ],
+        [
+          "f7b_arrow_plan",
+          51.65
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.042449319,
+        "user": 0.022579999999999996,
+        "sys": 0.005310000000000002,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            732.763
+          ],
+          [
+            "f1_to_dag",
+            14406.944
+          ],
+          [
+            "f2a_preprocess",
+            0.36600000000000005
+          ],
+          [
+            "f2b_rewrite",
+            25362.411
+          ],
+          [
+            "f3_materialise",
+            55.254000000000005
+          ],
+          [
+            "drop_dag",
+            277.23199999999997
+          ],
+          [
+            "f4_reorder",
+            6.146999999999999
+          ],
+          [
+            "f7c_json_ser",
+            19.916
+          ],
+          [
+            "f5a_avro_clone",
+            27.814
+          ],
+          [
+            "drop_json_val",
+            5.885000000000001
+          ],
+          [
+            "f5b_empty_arr",
+            6.443
+          ],
+          [
+            "f5c_empty_obj",
+            6.577
+          ],
+          [
+            "f6_avrotize",
+            263.35200000000003
+          ],
+          [
+            "drop_avro_clone",
+            5.917000000000001
+          ],
+          [
+            "f7a_arrow_fields",
+            111.50800000000001
+          ],
+          [
+            "f7b_arrow_plan",
+            51.65
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 21580472
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 4659,
+        "bytes": 918518,
+        "peak_live": 22335954
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 22335922
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 66479,
+        "bytes": 11588980,
+        "peak_live": 24926802
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 418,
+        "bytes": 25044,
+        "peak_live": 24926610
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 24926770
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 21605836
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 6,
+        "bytes": 8064,
+        "peak_live": 21609932
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 418,
+        "bytes": 37108,
+        "peak_live": 21647040
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 21647360
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 21622316
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 21622316
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 1876,
+        "bytes": 113620,
+        "peak_live": 21662138
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 21656241
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 810,
+        "bytes": 57851,
+        "peak_live": 21673166
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 170,
+        "bytes": 16600,
+        "peak_live": 21694846
+      }
+    ]
+  },
+  "real_labels_pq_map": {
+    "mode": "ladder",
+    "corpus": "real_labels_pq_map",
+    "rows": 1000,
+    "bytes": 6124488,
+    "processed": 996,
+    "threads": 1,
+    "peak_rss_kb": 37904,
+    "receipt": {
+      "f0_checksum": 17355066812587940962,
+      "json_schema_hash": 1108312230635401450,
+      "json_schema_bytes": 163,
+      "avro_schema_hash": 10623107653211704913,
+      "avro_schema_bytes": 188,
+      "arrow_ok": true,
+      "arrow_hash": 4113438575945883848,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          8.579
+        ],
+        [
+          "f1_to_dag",
+          18441.09
+        ],
+        [
+          "f2a_preprocess",
+          0.664
+        ],
+        [
+          "f2b_rewrite",
+          10.34
+        ],
+        [
+          "f3_materialise",
+          15.627
+        ],
+        [
+          "drop_dag",
+          12.734
+        ],
+        [
+          "f4_reorder",
+          1.8780000000000001
+        ],
+        [
+          "f7c_json_ser",
+          14.036000000000001
+        ],
+        [
+          "f5a_avro_clone",
+          5.572
+        ],
+        [
+          "drop_json_val",
+          0.596
+        ],
+        [
+          "f5b_empty_arr",
+          1.575
+        ],
+        [
+          "f5c_empty_obj",
+          1.152
+        ],
+        [
+          "f6_avrotize",
+          79.71
+        ],
+        [
+          "drop_avro_clone",
+          0.514
+        ],
+        [
+          "f7a_arrow_fields",
+          10.715
+        ],
+        [
+          "f7b_arrow_plan",
+          9.456999999999999
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.020180095,
+        "user": 0.0,
+        "sys": 0.017237000000000002,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            8.579
+          ],
+          [
+            "f1_to_dag",
+            18441.09
+          ],
+          [
+            "f2a_preprocess",
+            0.664
+          ],
+          [
+            "f2b_rewrite",
+            10.34
+          ],
+          [
+            "f3_materialise",
+            15.627
+          ],
+          [
+            "drop_dag",
+            12.734
+          ],
+          [
+            "f4_reorder",
+            1.8780000000000001
+          ],
+          [
+            "f7c_json_ser",
+            14.036000000000001
+          ],
+          [
+            "f5a_avro_clone",
+            5.572
+          ],
+          [
+            "drop_json_val",
+            0.596
+          ],
+          [
+            "f5b_empty_arr",
+            1.575
+          ],
+          [
+            "f5c_empty_obj",
+            1.152
+          ],
+          [
+            "f6_avrotize",
+            79.71
+          ],
+          [
+            "drop_avro_clone",
+            0.514
+          ],
+          [
+            "f7a_arrow_fields",
+            10.715
+          ],
+          [
+            "f7b_arrow_plan",
+            9.456999999999999
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6441634
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 1037,
+        "bytes": 106758,
+        "peak_live": 6507888
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6507856
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 21,
+        "bytes": 2500,
+        "peak_live": 6509804
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 25,
+        "bytes": 1378,
+        "peak_live": 6509650
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6509810
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6443332
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 2,
+        "bytes": 384,
+        "peak_live": 6443588
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 25,
+        "bytes": 2002,
+        "peak_live": 6445590
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6445910
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6444532
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6444532
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 70,
+        "bytes": 3044,
+        "peak_live": 6447074
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6446428
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 54,
+        "bytes": 3430,
+        "peak_live": 6447800
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 11,
+        "bytes": 740,
+        "peak_live": 6448732
+      }
+    ]
+  },
+  "real_labels_pq_forced": {
+    "mode": "ladder",
+    "corpus": "real_labels_pq_forced",
+    "rows": 1000,
+    "bytes": 6124488,
+    "processed": 1,
+    "threads": 1,
+    "peak_rss_kb": 36624,
+    "receipt": {
+      "f0_checksum": 4793269314551914335,
+      "json_schema_hash": 8186027867928487554,
+      "json_schema_bytes": 224,
+      "avro_schema_hash": 10438975181066826121,
+      "avro_schema_bytes": 289,
+      "arrow_ok": true,
+      "arrow_hash": 2783734532915448252,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          2.6479999999999997
+        ],
+        [
+          "f1_to_dag",
+          15.319999999999999
+        ],
+        [
+          "f2a_preprocess",
+          3.9
+        ],
+        [
+          "f2b_rewrite",
+          6.789
+        ],
+        [
+          "f3_materialise",
+          8.345
+        ],
+        [
+          "drop_dag",
+          1.7
+        ],
+        [
+          "f4_reorder",
+          1.299
+        ],
+        [
+          "f7c_json_ser",
+          2.453
+        ],
+        [
+          "f5a_avro_clone",
+          3.773
+        ],
+        [
+          "drop_json_val",
+          0.6829999999999999
+        ],
+        [
+          "f5b_empty_arr",
+          1.427
+        ],
+        [
+          "f5c_empty_obj",
+          1.101
+        ],
+        [
+          "f6_avrotize",
+          80.96400000000001
+        ],
+        [
+          "drop_avro_clone",
+          1.0
+        ],
+        [
+          "f7a_arrow_fields",
+          9.995
+        ],
+        [
+          "f7b_arrow_plan",
+          8.165000000000001
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.001047629,
+        "user": 0.0011069999999999691,
+        "sys": 0.0,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            2.6479999999999997
+          ],
+          [
+            "f1_to_dag",
+            15.319999999999999
+          ],
+          [
+            "f2a_preprocess",
+            3.9
+          ],
+          [
+            "f2b_rewrite",
+            6.789
+          ],
+          [
+            "f3_materialise",
+            8.345
+          ],
+          [
+            "drop_dag",
+            1.7
+          ],
+          [
+            "f4_reorder",
+            1.299
+          ],
+          [
+            "f7c_json_ser",
+            2.453
+          ],
+          [
+            "f5a_avro_clone",
+            3.773
+          ],
+          [
+            "drop_json_val",
+            0.6829999999999999
+          ],
+          [
+            "f5b_empty_arr",
+            1.427
+          ],
+          [
+            "f5c_empty_obj",
+            1.101
+          ],
+          [
+            "f6_avrotize",
+            80.96400000000001
+          ],
+          [
+            "drop_avro_clone",
+            1.0
+          ],
+          [
+            "f7a_arrow_fields",
+            9.995
+          ],
+          [
+            "f7b_arrow_plan",
+            8.165000000000001
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6179487
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 57,
+        "bytes": 2962,
+        "peak_live": 6183465
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 8,
+        "bytes": 120,
+        "peak_live": 6183113
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 9,
+        "bytes": 340,
+        "peak_live": 6183285
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 37,
+        "bytes": 2076,
+        "peak_live": 6185245
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6185405
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6181883
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 2,
+        "bytes": 384,
+        "peak_live": 6182139
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 37,
+        "bytes": 2908,
+        "peak_live": 6185047
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6185367
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6183291
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6183291
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 106,
+        "bytes": 4425,
+        "peak_live": 6186883
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 6186203
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 68,
+        "bytes": 4891,
+        "peak_live": 6188230
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 13,
+        "bytes": 1272,
+        "peak_live": 6189710
+      }
+    ]
+  },
+  "real_prune_sensors": {
+    "mode": "ladder",
+    "corpus": "real_prune_sensors",
+    "rows": 3,
+    "bytes": 258,
+    "processed": 3,
+    "threads": 1,
+    "peak_rss_kb": 24728,
+    "receipt": {
+      "f0_checksum": 6805426430822865116,
+      "json_schema_hash": 4515389788150854323,
+      "json_schema_bytes": 485,
+      "avro_schema_hash": 6329509650582908675,
+      "avro_schema_bytes": 637,
+      "arrow_ok": true,
+      "arrow_hash": 18069028984469552466,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          4.438
+        ],
+        [
+          "f1_to_dag",
+          42.038
+        ],
+        [
+          "f2a_preprocess",
+          0.318
+        ],
+        [
+          "f2b_rewrite",
+          80.37700000000001
+        ],
+        [
+          "f3_materialise",
+          14.788
+        ],
+        [
+          "drop_dag",
+          3.038
+        ],
+        [
+          "f4_reorder",
+          2.047
+        ],
+        [
+          "f7c_json_ser",
+          10.984
+        ],
+        [
+          "f5a_avro_clone",
+          8.722999999999999
+        ],
+        [
+          "drop_json_val",
+          1.81
+        ],
+        [
+          "f5b_empty_arr",
+          39.614
+        ],
+        [
+          "f5c_empty_obj",
+          2.264
+        ],
+        [
+          "f6_avrotize",
+          204.003
+        ],
+        [
+          "drop_avro_clone",
+          1.897
+        ],
+        [
+          "f7a_arrow_fields",
+          29.697
+        ],
+        [
+          "f7b_arrow_plan",
+          14.786999999999999
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.001403751,
+        "user": 0.0,
+        "sys": 0.001967,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            4.438
+          ],
+          [
+            "f1_to_dag",
+            42.038
+          ],
+          [
+            "f2a_preprocess",
+            0.318
+          ],
+          [
+            "f2b_rewrite",
+            80.37700000000001
+          ],
+          [
+            "f3_materialise",
+            14.788
+          ],
+          [
+            "drop_dag",
+            3.038
+          ],
+          [
+            "f4_reorder",
+            2.047
+          ],
+          [
+            "f7c_json_ser",
+            10.984
+          ],
+          [
+            "f5a_avro_clone",
+            8.722999999999999
+          ],
+          [
+            "drop_json_val",
+            1.81
+          ],
+          [
+            "f5b_empty_arr",
+            39.614
+          ],
+          [
+            "f5c_empty_obj",
+            2.264
+          ],
+          [
+            "f6_avrotize",
+            204.003
+          ],
+          [
+            "drop_avro_clone",
+            1.897
+          ],
+          [
+            "f7a_arrow_fields",
+            29.697
+          ],
+          [
+            "f7b_arrow_plan",
+            14.786999999999999
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 34174
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 104,
+        "bytes": 6088,
+        "peak_live": 40354
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 39546
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 167,
+        "bytes": 8593,
+        "peak_live": 43392
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 83,
+        "bytes": 4957,
+        "peak_live": 47797
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 47957
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 39451
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 3,
+        "bytes": 896,
+        "peak_live": 39963
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 83,
+        "bytes": 7453,
+        "peak_live": 47416
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 47736
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 42779
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 42779
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 348,
+        "bytes": 20207,
+        "peak_live": 51094
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 49448
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 141,
+        "bytes": 10732,
+        "peak_live": 52789
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 33,
+        "bytes": 3332,
+        "peak_live": 56217
+      }
+    ]
+  },
+  "real_ddminv2": {
+    "mode": "ladder",
+    "corpus": "real_ddminv2",
+    "rows": 3,
+    "bytes": 8308,
+    "processed": 3,
+    "threads": 1,
+    "peak_rss_kb": 24728,
+    "receipt": {
+      "f0_checksum": 3023010804430014191,
+      "json_schema_hash": 17146313378637286142,
+      "json_schema_bytes": 5553,
+      "avro_schema_hash": 2776841908429551801,
+      "avro_schema_bytes": 7581,
+      "arrow_ok": true,
+      "arrow_hash": 18414272365927682095,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          10.214
+        ],
+        [
+          "f1_to_dag",
+          96.223
+        ],
+        [
+          "f2a_preprocess",
+          0.719
+        ],
+        [
+          "f2b_rewrite",
+          50.246
+        ],
+        [
+          "f3_materialise",
+          151.95700000000002
+        ],
+        [
+          "drop_dag",
+          6.622
+        ],
+        [
+          "f4_reorder",
+          9.615
+        ],
+        [
+          "f7c_json_ser",
+          19.46
+        ],
+        [
+          "f5a_avro_clone",
+          524.2909999999999
+        ],
+        [
+          "drop_json_val",
+          14.181000000000001
+        ],
+        [
+          "f5b_empty_arr",
+          11.352
+        ],
+        [
+          "f5c_empty_obj",
+          9.533
+        ],
+        [
+          "f6_avrotize",
+          619.8100000000001
+        ],
+        [
+          "drop_avro_clone",
+          14.925
+        ],
+        [
+          "f7a_arrow_fields",
+          134.67700000000002
+        ],
+        [
+          "f7b_arrow_plan",
+          80.607
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.00274969,
+        "user": 0.0,
+        "sys": 0.0026320000000000024,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            10.214
+          ],
+          [
+            "f1_to_dag",
+            96.223
+          ],
+          [
+            "f2a_preprocess",
+            0.719
+          ],
+          [
+            "f2b_rewrite",
+            50.246
+          ],
+          [
+            "f3_materialise",
+            151.95700000000002
+          ],
+          [
+            "drop_dag",
+            6.622
+          ],
+          [
+            "f4_reorder",
+            9.615
+          ],
+          [
+            "f7c_json_ser",
+            19.46
+          ],
+          [
+            "f5a_avro_clone",
+            524.2909999999999
+          ],
+          [
+            "drop_json_val",
+            14.181000000000001
+          ],
+          [
+            "f5b_empty_arr",
+            11.352
+          ],
+          [
+            "f5c_empty_obj",
+            9.533
+          ],
+          [
+            "f6_avrotize",
+            619.8100000000001
+          ],
+          [
+            "drop_avro_clone",
+            14.925
+          ],
+          [
+            "f7a_arrow_fields",
+            134.67700000000002
+          ],
+          [
+            "f7b_arrow_plan",
+            80.607
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 208424
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 410,
+        "bytes": 36052,
+        "peak_live": 234834
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 231868
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 244,
+        "bytes": 16245,
+        "peak_live": 239056
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 1044,
+        "bytes": 62135,
+        "peak_live": 299967
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 300127
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 270879
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 7,
+        "bytes": 16256,
+        "peak_live": 279071
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 1044,
+        "bytes": 98743,
+        "peak_live": 377814
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 378134
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 315999
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 2,
+        "bytes": 20,
+        "peak_live": 316019
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 2869,
+        "bytes": 130561,
+        "peak_live": 397079
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 393321
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 1727,
+        "bytes": 140027,
+        "peak_live": 414346
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 198,
+        "bytes": 51380,
+        "peak_live": 465289
+      }
+    ]
+  },
+  "syn_sc_claims": {
+    "mode": "ladder",
+    "corpus": "syn_sc_claims",
+    "rows": 2000,
+    "bytes": 14991978,
+    "processed": 1976,
+    "threads": 1,
+    "peak_rss_kb": 380056,
+    "receipt": {
+      "f0_checksum": 2458820000519226164,
+      "json_schema_hash": 3833403123930726557,
+      "json_schema_bytes": 4792,
+      "avro_schema_hash": 17531333025677292997,
+      "avro_schema_bytes": 7434,
+      "arrow_ok": true,
+      "arrow_hash": 5403787627329112723,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          30053.626
+        ],
+        [
+          "f1_to_dag",
+          148410.706
+        ],
+        [
+          "f2a_preprocess",
+          0.5619999999999999
+        ],
+        [
+          "f2b_rewrite",
+          399756.83400000003
+        ],
+        [
+          "f3_materialise",
+          128.58800000000002
+        ],
+        [
+          "drop_dag",
+          6439.71
+        ],
+        [
+          "f4_reorder",
+          26.262
+        ],
+        [
+          "f7c_json_ser",
+          33.397
+        ],
+        [
+          "f5a_avro_clone",
+          82.77
+        ],
+        [
+          "drop_json_val",
+          12.115
+        ],
+        [
+          "f5b_empty_arr",
+          30.926000000000002
+        ],
+        [
+          "f5c_empty_obj",
+          9.585
+        ],
+        [
+          "f6_avrotize",
+          835.654
+        ],
+        [
+          "drop_avro_clone",
+          19.363
+        ],
+        [
+          "f7a_arrow_fields",
+          149.614
+        ],
+        [
+          "f7b_arrow_plan",
+          204.62099999999998
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.587944646,
+        "user": 0.3228160000000001,
+        "sys": 0.22699399999999997,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            30053.626
+          ],
+          [
+            "f1_to_dag",
+            148410.706
+          ],
+          [
+            "f2a_preprocess",
+            0.5619999999999999
+          ],
+          [
+            "f2b_rewrite",
+            399756.83400000003
+          ],
+          [
+            "f3_materialise",
+            128.58800000000002
+          ],
+          [
+            "drop_dag",
+            6439.71
+          ],
+          [
+            "f4_reorder",
+            26.262
+          ],
+          [
+            "f7c_json_ser",
+            33.397
+          ],
+          [
+            "f5a_avro_clone",
+            82.77
+          ],
+          [
+            "drop_json_val",
+            12.115
+          ],
+          [
+            "f5b_empty_arr",
+            30.926000000000002
+          ],
+          [
+            "f5c_empty_obj",
+            9.585
+          ],
+          [
+            "f6_avrotize",
+            835.654
+          ],
+          [
+            "drop_avro_clone",
+            19.363
+          ],
+          [
+            "f7a_arrow_fields",
+            149.614
+          ],
+          [
+            "f7b_arrow_plan",
+            204.62099999999998
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 280580549
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 92356,
+        "bytes": 6696468,
+        "peak_live": 283996617
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 283996585
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 722602,
+        "bytes": 79078144,
+        "peak_live": 299672059
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 838,
+        "bytes": 51088,
+        "peak_live": 299428241
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 299428401
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 280631957
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 7,
+        "bytes": 16256,
+        "peak_live": 280640149
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 838,
+        "bytes": 76256,
+        "peak_live": 280716405
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 280716725
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 280665637
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 280665637
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 4451,
+        "bytes": 308307,
+        "peak_live": 280778869
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 280738013
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 1475,
+        "bytes": 117817,
+        "peak_live": 280766688
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 326,
+        "bytes": 41460,
+        "peak_live": 280806578
+      }
+    ]
+  },
+  "syn_sc_entities": {
+    "mode": "ladder",
+    "corpus": "syn_sc_entities",
+    "rows": 150,
+    "bytes": 3359950,
+    "processed": 150,
+    "threads": 1,
+    "peak_rss_kb": 339136,
+    "receipt": {
+      "f0_checksum": 13483443431569585739,
+      "json_schema_hash": 16476136687953262708,
+      "json_schema_bytes": 4370831,
+      "avro_schema_hash": 9894436572959550296,
+      "avro_schema_bytes": 6650232,
+      "arrow_ok": true,
+      "arrow_hash": 16050329862670856140,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          5037.741
+        ],
+        [
+          "f1_to_dag",
+          59918.532
+        ],
+        [
+          "f2a_preprocess",
+          0.592
+        ],
+        [
+          "f2b_rewrite",
+          2451.833
+        ],
+        [
+          "f3_materialise",
+          361036.862
+        ],
+        [
+          "drop_dag",
+          522.481
+        ],
+        [
+          "f4_reorder",
+          8969.805
+        ],
+        [
+          "f7c_json_ser",
+          105042.188
+        ],
+        [
+          "f5a_avro_clone",
+          380027.385
+        ],
+        [
+          "drop_json_val",
+          10988.651
+        ],
+        [
+          "f5b_empty_arr",
+          12345.14
+        ],
+        [
+          "f5c_empty_obj",
+          11856.491
+        ],
+        [
+          "f6_avrotize",
+          445082.305
+        ],
+        [
+          "drop_avro_clone",
+          15870.695000000002
+        ],
+        [
+          "f7a_arrow_fields",
+          305759.334
+        ],
+        [
+          "f7b_arrow_plan",
+          239364.45200000002
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 2.136561439,
+        "user": 0.808107,
+        "sys": 1.306899,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            5037.741
+          ],
+          [
+            "f1_to_dag",
+            59918.532
+          ],
+          [
+            "f2a_preprocess",
+            0.592
+          ],
+          [
+            "f2b_rewrite",
+            2451.833
+          ],
+          [
+            "f3_materialise",
+            361036.862
+          ],
+          [
+            "drop_dag",
+            522.481
+          ],
+          [
+            "f4_reorder",
+            8969.805
+          ],
+          [
+            "f7c_json_ser",
+            105042.188
+          ],
+          [
+            "f5a_avro_clone",
+            380027.385
+          ],
+          [
+            "drop_json_val",
+            10988.651
+          ],
+          [
+            "f5b_empty_arr",
+            12345.14
+          ],
+          [
+            "f5c_empty_obj",
+            11856.491
+          ],
+          [
+            "f6_avrotize",
+            445082.305
+          ],
+          [
+            "drop_avro_clone",
+            15870.695000000002
+          ],
+          [
+            "f7a_arrow_fields",
+            305759.334
+          ],
+          [
+            "f7b_arrow_plan",
+            239364.45200000002
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 99626533
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 38636,
+        "bytes": 2935310,
+        "peak_live": 101124487
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 101124455
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 9216,
+        "bytes": 562344,
+        "peak_live": 101351943
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 734240,
+        "bytes": 43106418,
+        "peak_live": 144380081
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 144380241
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 142733271
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 17,
+        "bytes": 16777088,
+        "peak_live": 151121879
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 734240,
+        "bytes": 62409442,
+        "peak_live": 213531321
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 213531641
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 95,
+        "bytes": 7163,
+        "peak_live": 170432296
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 170432291
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 2009974,
+        "bytes": 92852041,
+        "peak_live": 231932084
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 227425938
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 1263899,
+        "bytes": 97700933,
+        "peak_live": 255894934
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 188373,
+        "bytes": 28920396,
+        "peak_live": 288215265
+      }
+    ]
+  },
+  "syn_sc_labels": {
+    "mode": "ladder",
+    "corpus": "syn_sc_labels",
+    "rows": 1000,
+    "bytes": 2890106,
+    "processed": 1000,
+    "threads": 1,
+    "peak_rss_kb": 27768,
+    "receipt": {
+      "f0_checksum": 1916555397358291681,
+      "json_schema_hash": 4417652443403505859,
+      "json_schema_bytes": 40464,
+      "avro_schema_hash": 18051763023022033304,
+      "avro_schema_bytes": 57239,
+      "arrow_ok": true,
+      "arrow_hash": 15858194245270611176,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          5.586
+        ],
+        [
+          "f1_to_dag",
+          519.3109999999999
+        ],
+        [
+          "f2a_preprocess",
+          0.255
+        ],
+        [
+          "f2b_rewrite",
+          89.996
+        ],
+        [
+          "f3_materialise",
+          1025.4579999999999
+        ],
+        [
+          "drop_dag",
+          9.969000000000001
+        ],
+        [
+          "f4_reorder",
+          43.401
+        ],
+        [
+          "f7c_json_ser",
+          496.461
+        ],
+        [
+          "f5a_avro_clone",
+          663.873
+        ],
+        [
+          "drop_json_val",
+          89.23
+        ],
+        [
+          "f5b_empty_arr",
+          78.432
+        ],
+        [
+          "f5c_empty_obj",
+          55.49
+        ],
+        [
+          "f6_avrotize",
+          2628.617
+        ],
+        [
+          "drop_avro_clone",
+          98.366
+        ],
+        [
+          "f7a_arrow_fields",
+          1207.457
+        ],
+        [
+          "f7b_arrow_plan",
+          523.289
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.00954333,
+        "user": 0.008384999999999997,
+        "sys": 0.000281,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            5.586
+          ],
+          [
+            "f1_to_dag",
+            519.3109999999999
+          ],
+          [
+            "f2a_preprocess",
+            0.255
+          ],
+          [
+            "f2b_rewrite",
+            89.996
+          ],
+          [
+            "f3_materialise",
+            1025.4579999999999
+          ],
+          [
+            "drop_dag",
+            9.969000000000001
+          ],
+          [
+            "f4_reorder",
+            43.401
+          ],
+          [
+            "f7c_json_ser",
+            496.461
+          ],
+          [
+            "f5a_avro_clone",
+            663.873
+          ],
+          [
+            "drop_json_val",
+            89.23
+          ],
+          [
+            "f5b_empty_arr",
+            78.432
+          ],
+          [
+            "f5c_empty_obj",
+            55.49
+          ],
+          [
+            "f6_avrotize",
+            2628.617
+          ],
+          [
+            "drop_avro_clone",
+            98.366
+          ],
+          [
+            "f7a_arrow_fields",
+            1207.457
+          ],
+          [
+            "f7b_arrow_plan",
+            523.289
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4173155
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 715,
+        "bytes": 70122,
+        "peak_live": 4216425
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4216393
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 650,
+        "bytes": 32820,
+        "peak_live": 4232057
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 7027,
+        "bytes": 407499,
+        "peak_live": 4632612
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4632772
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4580974
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 10,
+        "bytes": 130944,
+        "peak_live": 4646510
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 7027,
+        "bytes": 586795,
+        "peak_live": 5233305
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 5233625
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4826126
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4826126
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 21742,
+        "bytes": 1009593,
+        "peak_live": 5489681
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 5446102
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 13099,
+        "bytes": 1034777,
+        "peak_live": 5823510
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 2252,
+        "bytes": 329656,
+        "peak_live": 6142794
+      }
+    ]
+  },
+  "syn_sc_events": {
+    "mode": "ladder",
+    "corpus": "syn_sc_events",
+    "rows": 20000,
+    "bytes": 7643128,
+    "processed": 147,
+    "threads": 1,
+    "peak_rss_kb": 27680,
+    "receipt": {
+      "f0_checksum": 8000293688670413282,
+      "json_schema_hash": 749409988352916622,
+      "json_schema_bytes": 2912,
+      "avro_schema_hash": 17037662964194765672,
+      "avro_schema_bytes": 3933,
+      "arrow_ok": true,
+      "arrow_hash": 13479967529397737999,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          9.115
+        ],
+        [
+          "f1_to_dag",
+          64.15
+        ],
+        [
+          "f2a_preprocess",
+          0.358
+        ],
+        [
+          "f2b_rewrite",
+          17.409
+        ],
+        [
+          "f3_materialise",
+          51.078
+        ],
+        [
+          "drop_dag",
+          4.140000000000001
+        ],
+        [
+          "f4_reorder",
+          10.489
+        ],
+        [
+          "f7c_json_ser",
+          18.413
+        ],
+        [
+          "f5a_avro_clone",
+          32.524
+        ],
+        [
+          "drop_json_val",
+          6.6610000000000005
+        ],
+        [
+          "f5b_empty_arr",
+          7.024
+        ],
+        [
+          "f5c_empty_obj",
+          5.603000000000001
+        ],
+        [
+          "f6_avrotize",
+          259.649
+        ],
+        [
+          "drop_avro_clone",
+          6.406000000000001
+        ],
+        [
+          "f7a_arrow_fields",
+          66.60799999999999
+        ],
+        [
+          "f7b_arrow_plan",
+          49.150999999999996
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.014764687,
+        "user": 0.001895999999999995,
+        "sys": 0.012793000000000002,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            9.115
+          ],
+          [
+            "f1_to_dag",
+            64.15
+          ],
+          [
+            "f2a_preprocess",
+            0.358
+          ],
+          [
+            "f2b_rewrite",
+            17.409
+          ],
+          [
+            "f3_materialise",
+            51.078
+          ],
+          [
+            "drop_dag",
+            4.140000000000001
+          ],
+          [
+            "f4_reorder",
+            10.489
+          ],
+          [
+            "f7c_json_ser",
+            18.413
+          ],
+          [
+            "f5a_avro_clone",
+            32.524
+          ],
+          [
+            "drop_json_val",
+            6.6610000000000005
+          ],
+          [
+            "f5b_empty_arr",
+            7.024
+          ],
+          [
+            "f5c_empty_obj",
+            5.603000000000001
+          ],
+          [
+            "f6_avrotize",
+            259.649
+          ],
+          [
+            "drop_avro_clone",
+            6.406000000000001
+          ],
+          [
+            "f7a_arrow_fields",
+            66.60799999999999
+          ],
+          [
+            "f7b_arrow_plan",
+            49.150999999999996
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10547293
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 286,
+        "bytes": 19484,
+        "peak_live": 10560161
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10560129
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 63,
+        "bytes": 3308,
+        "peak_live": 10562065
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 501,
+        "bytes": 29427,
+        "peak_live": 10590660
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10590820
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10577040
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 6,
+        "bytes": 8064,
+        "peak_live": 10581136
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 501,
+        "bytes": 44403,
+        "peak_live": 10625539
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10625859
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10596432
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10596432
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 1464,
+        "bytes": 64535,
+        "peak_live": 10638073
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10634634
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 879,
+        "bytes": 65474,
+        "peak_live": 10651785
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 138,
+        "bytes": 19352,
+        "peak_live": 10675821
+      }
+    ]
+  },
+  "syn_sc_narrow": {
+    "mode": "ladder",
+    "corpus": "syn_sc_narrow",
+    "rows": 100000,
+    "bytes": 10379611,
+    "processed": 8,
+    "threads": 1,
+    "peak_rss_kb": 31776,
+    "receipt": {
+      "f0_checksum": 3368507817358262822,
+      "json_schema_hash": 12756313642104647302,
+      "json_schema_bytes": 424,
+      "avro_schema_hash": 6736111017107040440,
+      "avro_schema_bytes": 445,
+      "arrow_ok": true,
+      "arrow_hash": 9352952497422892343,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          4.181
+        ],
+        [
+          "f1_to_dag",
+          27.697
+        ],
+        [
+          "f2a_preprocess",
+          0.374
+        ],
+        [
+          "f2b_rewrite",
+          34.449999999999996
+        ],
+        [
+          "f3_materialise",
+          17.333000000000002
+        ],
+        [
+          "drop_dag",
+          3.364
+        ],
+        [
+          "f4_reorder",
+          2.67
+        ],
+        [
+          "f7c_json_ser",
+          4.881
+        ],
+        [
+          "f5a_avro_clone",
+          10.535
+        ],
+        [
+          "drop_json_val",
+          1.7329999999999999
+        ],
+        [
+          "f5b_empty_arr",
+          130.298
+        ],
+        [
+          "f5c_empty_obj",
+          2.0269999999999997
+        ],
+        [
+          "f6_avrotize",
+          141.522
+        ],
+        [
+          "drop_avro_clone",
+          1.472
+        ],
+        [
+          "f7a_arrow_fields",
+          15.636999999999999
+        ],
+        [
+          "f7b_arrow_plan",
+          13.53
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.015427767,
+        "user": 0.0,
+        "sys": 0.014703999999999998,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            4.181
+          ],
+          [
+            "f1_to_dag",
+            27.697
+          ],
+          [
+            "f2a_preprocess",
+            0.374
+          ],
+          [
+            "f2b_rewrite",
+            34.449999999999996
+          ],
+          [
+            "f3_materialise",
+            17.333000000000002
+          ],
+          [
+            "drop_dag",
+            3.364
+          ],
+          [
+            "f4_reorder",
+            2.67
+          ],
+          [
+            "f7c_json_ser",
+            4.881
+          ],
+          [
+            "f5a_avro_clone",
+            10.535
+          ],
+          [
+            "drop_json_val",
+            1.7329999999999999
+          ],
+          [
+            "f5b_empty_arr",
+            130.298
+          ],
+          [
+            "f5c_empty_obj",
+            2.0269999999999997
+          ],
+          [
+            "f6_avrotize",
+            141.522
+          ],
+          [
+            "drop_avro_clone",
+            1.472
+          ],
+          [
+            "f7a_arrow_fields",
+            15.636999999999999
+          ],
+          [
+            "f7b_arrow_plan",
+            13.53
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 15239641
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 107,
+        "bytes": 6150,
+        "peak_live": 15245819
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 15245083
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 16,
+        "bytes": 732,
+        "peak_live": 15245651
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 74,
+        "bytes": 4285,
+        "peak_live": 15249656
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 15249816
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 15244246
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 3,
+        "bytes": 896,
+        "peak_live": 15244758
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 74,
+        "bytes": 6469,
+        "peak_live": 15251227
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 15251547
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 15247262
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 15247262
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 202,
+        "bytes": 9621,
+        "peak_live": 15253686
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 15252450
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 116,
+        "bytes": 8501,
+        "peak_live": 15254346
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 14,
+        "bytes": 2320,
+        "peak_live": 15256742
+      }
+    ]
+  },
+  "syn_sc_usual": {
+    "mode": "ladder",
+    "corpus": "syn_sc_usual",
+    "rows": 20000,
+    "bytes": 7643128,
+    "processed": 96,
+    "threads": 1,
+    "peak_rss_kb": 34020,
+    "receipt": {
+      "f0_checksum": 12205399899642039498,
+      "json_schema_hash": 15552949775131545867,
+      "json_schema_bytes": 2335,
+      "avro_schema_hash": 2417916995570974797,
+      "avro_schema_bytes": 2321,
+      "arrow_ok": true,
+      "arrow_hash": 3908635223994672046,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          6.168
+        ],
+        [
+          "f1_to_dag",
+          48.238
+        ],
+        [
+          "f2a_preprocess",
+          13.020999999999999
+        ],
+        [
+          "f2b_rewrite",
+          68.514
+        ],
+        [
+          "f3_materialise",
+          31.365999999999996
+        ],
+        [
+          "drop_dag",
+          4.846
+        ],
+        [
+          "f4_reorder",
+          4.941
+        ],
+        [
+          "f7c_json_ser",
+          11.511999999999999
+        ],
+        [
+          "f5a_avro_clone",
+          24.909000000000002
+        ],
+        [
+          "drop_json_val",
+          5.629
+        ],
+        [
+          "f5b_empty_arr",
+          11.215
+        ],
+        [
+          "f5c_empty_obj",
+          5.295
+        ],
+        [
+          "f6_avrotize",
+          244.15500000000003
+        ],
+        [
+          "drop_avro_clone",
+          5.656
+        ],
+        [
+          "f7a_arrow_fields",
+          43.467000000000006
+        ],
+        [
+          "f7b_arrow_plan",
+          33.446
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.0013776,
+        "user": 0.0013979999999999965,
+        "sys": 5.799999999999989e-05,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            6.168
+          ],
+          [
+            "f1_to_dag",
+            48.238
+          ],
+          [
+            "f2a_preprocess",
+            13.020999999999999
+          ],
+          [
+            "f2b_rewrite",
+            68.514
+          ],
+          [
+            "f3_materialise",
+            31.365999999999996
+          ],
+          [
+            "drop_dag",
+            4.846
+          ],
+          [
+            "f4_reorder",
+            4.941
+          ],
+          [
+            "f7c_json_ser",
+            11.511999999999999
+          ],
+          [
+            "f5a_avro_clone",
+            24.909000000000002
+          ],
+          [
+            "drop_json_val",
+            5.629
+          ],
+          [
+            "f5b_empty_arr",
+            11.215
+          ],
+          [
+            "f5c_empty_obj",
+            5.295
+          ],
+          [
+            "f6_avrotize",
+            244.15500000000003
+          ],
+          [
+            "drop_avro_clone",
+            5.656
+          ],
+          [
+            "f7a_arrow_fields",
+            43.467000000000006
+          ],
+          [
+            "f7b_arrow_plan",
+            33.446
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10544276
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 349,
+        "bytes": 20785,
+        "peak_live": 10556932
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 80,
+        "bytes": 1172,
+        "peak_live": 10557200
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 310,
+        "bytes": 16816,
+        "peak_live": 10563646
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 432,
+        "bytes": 25700,
+        "peak_live": 10587472
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10587632
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10570296
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 6,
+        "bytes": 8064,
+        "peak_live": 10574392
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 432,
+        "bytes": 40052,
+        "peak_live": 10614444
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10614764
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 9,
+        "bytes": 144,
+        "peak_live": 10589080
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10589064
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 1178,
+        "bytes": 63854,
+        "peak_live": 10616833
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 10614471
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 553,
+        "bytes": 42643,
+        "peak_live": 10614951
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 100,
+        "bytes": 14768,
+        "peak_live": 10629352
+      }
+    ]
+  },
+  "syn_wide_norewrite_2000": {
+    "mode": "ladder",
+    "corpus": "syn_wide_norewrite_2000",
+    "rows": 20,
+    "bytes": 2939905,
+    "processed": 20,
+    "threads": 1,
+    "peak_rss_kb": 58472,
+    "receipt": {
+      "f0_checksum": 422085785622574724,
+      "json_schema_hash": 14603200982695608824,
+      "json_schema_bytes": 566088,
+      "avro_schema_hash": 18359932917154184782,
+      "avro_schema_bytes": 668067,
+      "arrow_ok": true,
+      "arrow_hash": 12835932266455041505,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          262.708
+        ],
+        [
+          "f1_to_dag",
+          3221.968
+        ],
+        [
+          "f2a_preprocess",
+          0.378
+        ],
+        [
+          "f2b_rewrite",
+          640.246
+        ],
+        [
+          "f3_materialise",
+          8679.055999999999
+        ],
+        [
+          "drop_dag",
+          102.62700000000001
+        ],
+        [
+          "f4_reorder",
+          918.5699999999999
+        ],
+        [
+          "f7c_json_ser",
+          2003.117
+        ],
+        [
+          "f5a_avro_clone",
+          8692.547999999999
+        ],
+        [
+          "drop_json_val",
+          1872.413
+        ],
+        [
+          "f5b_empty_arr",
+          1848.583
+        ],
+        [
+          "f5c_empty_obj",
+          1384.6799999999998
+        ],
+        [
+          "f6_avrotize",
+          46087.646
+        ],
+        [
+          "drop_avro_clone",
+          2132.893
+        ],
+        [
+          "f7a_arrow_fields",
+          17318.511000000002
+        ],
+        [
+          "f7b_arrow_plan",
+          11568.653999999999
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.11838181,
+        "user": 0.10927500000000001,
+        "sys": 0.007716999999999999,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            262.708
+          ],
+          [
+            "f1_to_dag",
+            3221.968
+          ],
+          [
+            "f2a_preprocess",
+            0.378
+          ],
+          [
+            "f2b_rewrite",
+            640.246
+          ],
+          [
+            "f3_materialise",
+            8679.055999999999
+          ],
+          [
+            "drop_dag",
+            102.62700000000001
+          ],
+          [
+            "f4_reorder",
+            918.5699999999999
+          ],
+          [
+            "f7c_json_ser",
+            2003.117
+          ],
+          [
+            "f5a_avro_clone",
+            8692.547999999999
+          ],
+          [
+            "drop_json_val",
+            1872.413
+          ],
+          [
+            "f5b_empty_arr",
+            1848.583
+          ],
+          [
+            "f5c_empty_obj",
+            1384.6799999999998
+          ],
+          [
+            "f6_avrotize",
+            46087.646
+          ],
+          [
+            "drop_avro_clone",
+            2132.893
+          ],
+          [
+            "f7a_arrow_fields",
+            17318.511000000002
+          ],
+          [
+            "f7b_arrow_plan",
+            11568.653999999999
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 13439131
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 13287,
+        "bytes": 911694,
+        "peak_live": 13947323
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 13915907
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 4023,
+        "bytes": 299556,
+        "peak_live": 14036419
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 106011,
+        "bytes": 6265449,
+        "peak_live": 20251004
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 20251164
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 19704900
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 14,
+        "bytes": 2097024,
+        "peak_live": 20753476
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 106011,
+        "bytes": 9342497,
+        "peak_live": 30095973
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 30096293
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 23830844
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 23830844
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 304068,
+        "bytes": 14009489,
+        "peak_live": 31610753
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 31260847
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 176022,
+        "bytes": 13173505,
+        "peak_live": 34157257
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 26024,
+        "bytes": 4154900,
+        "peak_live": 38287081
+      }
+    ]
+  },
+  "syn_wide_collision_500": {
+    "mode": "ladder",
+    "corpus": "syn_wide_collision_500",
+    "rows": 10,
+    "bytes": 201710,
+    "processed": 1,
+    "threads": 1,
+    "peak_rss_kb": 27464,
+    "receipt": {
+      "f0_checksum": 4546306600446240129,
+      "json_schema_hash": 2885938582520030302,
+      "json_schema_bytes": 100523,
+      "avro_schema_hash": 4383453890177018601,
+      "avro_schema_bytes": 149782,
+      "arrow_ok": true,
+      "arrow_hash": 6184428442361995405,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          7.565
+        ],
+        [
+          "f1_to_dag",
+          765.259
+        ],
+        [
+          "f2a_preprocess",
+          0.277
+        ],
+        [
+          "f2b_rewrite",
+          142.258
+        ],
+        [
+          "f3_materialise",
+          2194.02
+        ],
+        [
+          "drop_dag",
+          26.241000000000003
+        ],
+        [
+          "f4_reorder",
+          133.031
+        ],
+        [
+          "f7c_json_ser",
+          345.65000000000003
+        ],
+        [
+          "f5a_avro_clone",
+          1215.838
+        ],
+        [
+          "drop_json_val",
+          260.047
+        ],
+        [
+          "f5b_empty_arr",
+          256.056
+        ],
+        [
+          "f5c_empty_obj",
+          220.51500000000001
+        ],
+        [
+          "f6_avrotize",
+          11075.878
+        ],
+        [
+          "drop_avro_clone",
+          362.34499999999997
+        ],
+        [
+          "f7a_arrow_fields",
+          2947.229
+        ],
+        [
+          "f7b_arrow_plan",
+          1924.8519999999999
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.02455493,
+        "user": 0.0181,
+        "sys": 0.006087000000000002,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            7.565
+          ],
+          [
+            "f1_to_dag",
+            765.259
+          ],
+          [
+            "f2a_preprocess",
+            0.277
+          ],
+          [
+            "f2b_rewrite",
+            142.258
+          ],
+          [
+            "f3_materialise",
+            2194.02
+          ],
+          [
+            "drop_dag",
+            26.241000000000003
+          ],
+          [
+            "f4_reorder",
+            133.031
+          ],
+          [
+            "f7c_json_ser",
+            345.65000000000003
+          ],
+          [
+            "f5a_avro_clone",
+            1215.838
+          ],
+          [
+            "drop_json_val",
+            260.047
+          ],
+          [
+            "f5b_empty_arr",
+            256.056
+          ],
+          [
+            "f5c_empty_obj",
+            220.51500000000001
+          ],
+          [
+            "f6_avrotize",
+            11075.878
+          ],
+          [
+            "drop_avro_clone",
+            362.34499999999997
+          ],
+          [
+            "f7a_arrow_fields",
+            2947.229
+          ],
+          [
+            "f7b_arrow_plan",
+            1924.8519999999999
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 620926
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 2192,
+        "bytes": 233830,
+        "peak_live": 757744
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 757712
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 1027,
+        "bytes": 59148,
+        "peak_live": 787888
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 19886,
+        "bytes": 1146611,
+        "peak_live": 1921747
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1921907
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1767857
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 11,
+        "bytes": 262016,
+        "peak_live": 1898929
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 19886,
+        "bytes": 1604107,
+        "peak_live": 3503036
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 3503356
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 2356745
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 2356745
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 69852,
+        "bytes": 3313322,
+        "peak_live": 4317010
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 3930106
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 34395,
+        "bytes": 2634566,
+        "peak_live": 4877127
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 5270,
+        "bytes": 766660,
+        "peak_live": 5823607
+      }
+    ]
+  },
+  "syn_unify_hetero_200": {
+    "mode": "ladder",
+    "corpus": "syn_unify_hetero_200",
+    "rows": 10,
+    "bytes": 256060,
+    "processed": 1,
+    "threads": 1,
+    "peak_rss_kb": 24728,
+    "receipt": {
+      "f0_checksum": 8388887286797301719,
+      "json_schema_hash": 4000974948633069532,
+      "json_schema_bytes": 954,
+      "avro_schema_hash": 7152663351066325535,
+      "avro_schema_bytes": 1186,
+      "arrow_ok": true,
+      "arrow_hash": 6194406147332572081,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          98.51899999999999
+        ],
+        [
+          "f1_to_dag",
+          1145.411
+        ],
+        [
+          "f2a_preprocess",
+          0.35400000000000004
+        ],
+        [
+          "f2b_rewrite",
+          295.429
+        ],
+        [
+          "f3_materialise",
+          23.578
+        ],
+        [
+          "drop_dag",
+          12.719
+        ],
+        [
+          "f4_reorder",
+          3.378
+        ],
+        [
+          "f7c_json_ser",
+          12.089
+        ],
+        [
+          "f5a_avro_clone",
+          17.845
+        ],
+        [
+          "drop_json_val",
+          2.808
+        ],
+        [
+          "f5b_empty_arr",
+          3.261
+        ],
+        [
+          "f5c_empty_obj",
+          2.904
+        ],
+        [
+          "f6_avrotize",
+          216.823
+        ],
+        [
+          "drop_avro_clone",
+          2.659
+        ],
+        [
+          "f7a_arrow_fields",
+          38.422
+        ],
+        [
+          "f7b_arrow_plan",
+          22.153
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.002759733,
+        "user": 0.0,
+        "sys": 0.002803999999999999,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            98.51899999999999
+          ],
+          [
+            "f1_to_dag",
+            1145.411
+          ],
+          [
+            "f2a_preprocess",
+            0.35400000000000004
+          ],
+          [
+            "f2b_rewrite",
+            295.429
+          ],
+          [
+            "f3_materialise",
+            23.578
+          ],
+          [
+            "drop_dag",
+            12.719
+          ],
+          [
+            "f4_reorder",
+            3.378
+          ],
+          [
+            "f7c_json_ser",
+            12.089
+          ],
+          [
+            "f5a_avro_clone",
+            17.845
+          ],
+          [
+            "drop_json_val",
+            2.808
+          ],
+          [
+            "f5b_empty_arr",
+            3.261
+          ],
+          [
+            "f5c_empty_obj",
+            2.904
+          ],
+          [
+            "f6_avrotize",
+            216.823
+          ],
+          [
+            "drop_avro_clone",
+            2.659
+          ],
+          [
+            "f7a_arrow_fields",
+            38.422
+          ],
+          [
+            "f7b_arrow_plan",
+            22.153
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4346948
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 1581,
+        "bytes": 112166,
+        "peak_live": 4406668
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4402198
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 632,
+        "bytes": 64506,
+        "peak_live": 4424440
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 185,
+        "bytes": 11028,
+        "peak_live": 4421848
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4422008
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4358296
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 4,
+        "bytes": 1920,
+        "peak_live": 4359320
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 185,
+        "bytes": 15604,
+        "peak_live": 4374924
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4375244
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4364216
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4364216
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 766,
+        "bytes": 45172,
+        "peak_live": 4379127
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 4377967
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 304,
+        "bytes": 22676,
+        "peak_live": 4384338
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 68,
+        "bytes": 7156,
+        "peak_live": 4391695
+      }
+    ]
+  },
+  "syn_deep_12_norewrite": {
+    "mode": "ladder",
+    "corpus": "syn_deep_12_norewrite",
+    "rows": 50,
+    "bytes": 112120,
+    "processed": 1,
+    "threads": 1,
+    "peak_rss_kb": 24728,
+    "receipt": {
+      "f0_checksum": 2969583483509783106,
+      "json_schema_hash": 13183821298811997413,
+      "json_schema_bytes": 8806,
+      "avro_schema_hash": 4696132882692730808,
+      "avro_schema_bytes": 16945,
+      "arrow_ok": true,
+      "arrow_hash": 16578458166619007777,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          12.92
+        ],
+        [
+          "f1_to_dag",
+          57.711999999999996
+        ],
+        [
+          "f2a_preprocess",
+          0.376
+        ],
+        [
+          "f2b_rewrite",
+          12.632
+        ],
+        [
+          "f3_materialise",
+          119.929
+        ],
+        [
+          "drop_dag",
+          2.9000000000000004
+        ],
+        [
+          "f4_reorder",
+          10.914
+        ],
+        [
+          "f7c_json_ser",
+          22.964
+        ],
+        [
+          "f5a_avro_clone",
+          530.985
+        ],
+        [
+          "drop_json_val",
+          18.946
+        ],
+        [
+          "f5b_empty_arr",
+          16.297
+        ],
+        [
+          "f5c_empty_obj",
+          13.78
+        ],
+        [
+          "f6_avrotize",
+          618.1519999999999
+        ],
+        [
+          "drop_avro_clone",
+          19.004
+        ],
+        [
+          "f7a_arrow_fields",
+          297.566
+        ],
+        [
+          "f7b_arrow_plan",
+          101.778
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.002684667,
+        "user": 0.002724,
+        "sys": 0.0,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            12.92
+          ],
+          [
+            "f1_to_dag",
+            57.711999999999996
+          ],
+          [
+            "f2a_preprocess",
+            0.376
+          ],
+          [
+            "f2b_rewrite",
+            12.632
+          ],
+          [
+            "f3_materialise",
+            119.929
+          ],
+          [
+            "drop_dag",
+            2.9000000000000004
+          ],
+          [
+            "f4_reorder",
+            10.914
+          ],
+          [
+            "f7c_json_ser",
+            22.964
+          ],
+          [
+            "f5a_avro_clone",
+            530.985
+          ],
+          [
+            "drop_json_val",
+            18.946
+          ],
+          [
+            "f5b_empty_arr",
+            16.297
+          ],
+          [
+            "f5c_empty_obj",
+            13.78
+          ],
+          [
+            "f6_avrotize",
+            618.1519999999999
+          ],
+          [
+            "drop_avro_clone",
+            19.004
+          ],
+          [
+            "f7a_arrow_fields",
+            297.566
+          ],
+          [
+            "f7b_arrow_plan",
+            101.778
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 495289
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 194,
+        "bytes": 10592,
+        "peak_live": 502277
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 502245
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 40,
+        "bytes": 1852,
+        "peak_live": 503301
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 1540,
+        "bytes": 89371,
+        "peak_live": 592176
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 592336
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 584980
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 8,
+        "bytes": 32640,
+        "peak_live": 601364
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 1540,
+        "bytes": 117659,
+        "peak_live": 719023
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 719343
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 629972
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 629972
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 4235,
+        "bytes": 203901,
+        "peak_live": 766531
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 748229
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 2608,
+        "bytes": 197274,
+        "peak_live": 840094
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 340,
+        "bytes": 45688,
+        "peak_live": 901498
+      }
+    ]
+  },
+  "syn_many_unions_100": {
+    "mode": "ladder",
+    "corpus": "syn_many_unions_100",
+    "rows": 500,
+    "bytes": 824330,
+    "processed": 6,
+    "threads": 1,
+    "peak_rss_kb": 24728,
+    "receipt": {
+      "f0_checksum": 10718577918505254823,
+      "json_schema_hash": 10418995395650089265,
+      "json_schema_bytes": 28888,
+      "avro_schema_hash": 9412904868159832705,
+      "avro_schema_bytes": 35167,
+      "arrow_ok": true,
+      "arrow_hash": 11706236176035241177,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          5.441
+        ],
+        [
+          "f1_to_dag",
+          80.274
+        ],
+        [
+          "f2a_preprocess",
+          0.37
+        ],
+        [
+          "f2b_rewrite",
+          978.8360000000001
+        ],
+        [
+          "f3_materialise",
+          806.481
+        ],
+        [
+          "drop_dag",
+          7.746
+        ],
+        [
+          "f4_reorder",
+          28.875999999999998
+        ],
+        [
+          "f7c_json_ser",
+          60.579
+        ],
+        [
+          "f5a_avro_clone",
+          911.1510000000001
+        ],
+        [
+          "drop_json_val",
+          75.044
+        ],
+        [
+          "f5b_empty_arr",
+          78.476
+        ],
+        [
+          "f5c_empty_obj",
+          35.079
+        ],
+        [
+          "f6_avrotize",
+          2130.439
+        ],
+        [
+          "drop_avro_clone",
+          80.701
+        ],
+        [
+          "f7a_arrow_fields",
+          612.044
+        ],
+        [
+          "f7b_arrow_plan",
+          505.328
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.007617886,
+        "user": 0.003818000000000002,
+        "sys": 0.0038239999999999997,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            5.441
+          ],
+          [
+            "f1_to_dag",
+            80.274
+          ],
+          [
+            "f2a_preprocess",
+            0.37
+          ],
+          [
+            "f2b_rewrite",
+            978.8360000000001
+          ],
+          [
+            "f3_materialise",
+            806.481
+          ],
+          [
+            "drop_dag",
+            7.746
+          ],
+          [
+            "f4_reorder",
+            28.875999999999998
+          ],
+          [
+            "f7c_json_ser",
+            60.579
+          ],
+          [
+            "f5a_avro_clone",
+            911.1510000000001
+          ],
+          [
+            "drop_json_val",
+            75.044
+          ],
+          [
+            "f5b_empty_arr",
+            78.476
+          ],
+          [
+            "f5c_empty_obj",
+            35.079
+          ],
+          [
+            "f6_avrotize",
+            2130.439
+          ],
+          [
+            "drop_avro_clone",
+            80.701
+          ],
+          [
+            "f7a_arrow_fields",
+            612.044
+          ],
+          [
+            "f7b_arrow_plan",
+            505.328
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1149353
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 613,
+        "bytes": 52958,
+        "peak_live": 1180125
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1180093
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 8198,
+        "bytes": 255138,
+        "peak_live": 1196883
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 5711,
+        "bytes": 344037,
+        "peak_live": 1538548
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1538708
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1493710
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 9,
+        "bytes": 65408,
+        "peak_live": 1526478
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 5711,
+        "bytes": 532797,
+        "peak_live": 2059275
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 2059595
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 200,
+        "bytes": 3200,
+        "peak_live": 1715574
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1715558
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 21667,
+        "bytes": 1287005,
+        "peak_live": 2141319
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 2122433
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 8718,
+        "bytes": 668825,
+        "peak_live": 2223863
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 2115,
+        "bytes": 230260,
+        "peak_live": 2463607
+      }
+    ]
+  },
+  "syn_many_unions_100_nowrap": {
+    "mode": "ladder",
+    "corpus": "syn_many_unions_100_nowrap",
+    "rows": 500,
+    "bytes": 824330,
+    "processed": 6,
+    "threads": 1,
+    "peak_rss_kb": 24728,
+    "receipt": {
+      "f0_checksum": 10718577918505254823,
+      "json_schema_hash": 3717128602235892605,
+      "json_schema_bytes": 24088,
+      "avro_schema_hash": 12399504074116208361,
+      "avro_schema_bytes": 24067,
+      "arrow_ok": true,
+      "arrow_hash": 8645451765018396953,
+      "arrow_error": null,
+      "arrow_plan_ok": true,
+      "stage_times_us": [
+        [
+          "f0_traverse",
+          5.6899999999999995
+        ],
+        [
+          "f1_to_dag",
+          80.466
+        ],
+        [
+          "f2a_preprocess",
+          0.35
+        ],
+        [
+          "f2b_rewrite",
+          149.805
+        ],
+        [
+          "f3_materialise",
+          695.307
+        ],
+        [
+          "drop_dag",
+          40.463
+        ],
+        [
+          "f4_reorder",
+          35.743
+        ],
+        [
+          "f7c_json_ser",
+          61.905
+        ],
+        [
+          "f5a_avro_clone",
+          256.153
+        ],
+        [
+          "drop_json_val",
+          59.846000000000004
+        ],
+        [
+          "f5b_empty_arr",
+          173.565
+        ],
+        [
+          "f5c_empty_obj",
+          31.982
+        ],
+        [
+          "f6_avrotize",
+          2018.26
+        ],
+        [
+          "drop_avro_clone",
+          65.908
+        ],
+        [
+          "f7a_arrow_fields",
+          371.86199999999997
+        ],
+        [
+          "f7b_arrow_plan",
+          126.61000000000001
+        ]
+      ]
+    },
+    "runs": [
+      {
+        "wall": 0.005615728,
+        "user": 0.005655999999999998,
+        "sys": 0.0,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            5.6899999999999995
+          ],
+          [
+            "f1_to_dag",
+            80.466
+          ],
+          [
+            "f2a_preprocess",
+            0.35
+          ],
+          [
+            "f2b_rewrite",
+            149.805
+          ],
+          [
+            "f3_materialise",
+            695.307
+          ],
+          [
+            "drop_dag",
+            40.463
+          ],
+          [
+            "f4_reorder",
+            35.743
+          ],
+          [
+            "f7c_json_ser",
+            61.905
+          ],
+          [
+            "f5a_avro_clone",
+            256.153
+          ],
+          [
+            "drop_json_val",
+            59.846000000000004
+          ],
+          [
+            "f5b_empty_arr",
+            173.565
+          ],
+          [
+            "f5c_empty_obj",
+            31.982
+          ],
+          [
+            "f6_avrotize",
+            2018.26
+          ],
+          [
+            "drop_avro_clone",
+            65.908
+          ],
+          [
+            "f7a_arrow_fields",
+            371.86199999999997
+          ],
+          [
+            "f7b_arrow_plan",
+            126.61000000000001
+          ]
+        ]
+      }
+    ],
+    "allocs": [
+      {
+        "stage": "f0_traverse",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1149360
+      },
+      {
+        "stage": "f1_to_dag",
+        "allocations": 613,
+        "bytes": 52958,
+        "peak_live": 1180132
+      },
+      {
+        "stage": "f2a_preprocess",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1180100
+      },
+      {
+        "stage": "f2b_rewrite",
+        "allocations": 1419,
+        "bytes": 40444,
+        "peak_live": 1194040
+      },
+      {
+        "stage": "f3_materialise",
+        "allocations": 4611,
+        "bytes": 278737,
+        "peak_live": 1467557
+      },
+      {
+        "stage": "drop_dag",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1467717
+      },
+      {
+        "stage": "f4_reorder",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1428417
+      },
+      {
+        "stage": "f7c_json_ser",
+        "allocations": 9,
+        "bytes": 65408,
+        "peak_live": 1461185
+      },
+      {
+        "stage": "f5a_avro_clone",
+        "allocations": 4611,
+        "bytes": 405097,
+        "peak_live": 1866282
+      },
+      {
+        "stage": "drop_json_val",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1866602
+      },
+      {
+        "stage": "f5b_empty_arr",
+        "allocations": 1400,
+        "bytes": 100800,
+        "peak_live": 1588777
+      },
+      {
+        "stage": "f5c_empty_obj",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1587865
+      },
+      {
+        "stage": "f6_avrotize",
+        "allocations": 19150,
+        "bytes": 1216945,
+        "peak_live": 1864002
+      },
+      {
+        "stage": "drop_avro_clone",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 1852728
+      },
+      {
+        "stage": "f7a_arrow_fields",
+        "allocations": 5254,
+        "bytes": 396533,
+        "peak_live": 1840806
+      },
+      {
+        "stage": "f7b_arrow_plan",
+        "allocations": 683,
+        "bytes": 89588,
+        "peak_live": 1944310
+      }
+    ]
+  }
+}

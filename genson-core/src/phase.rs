@@ -49,6 +49,17 @@ stages! {
     normalise,
 }
 
+#[cfg(feature = "finalise-bench")]
+#[inline(always)]
+pub fn record<R>(_name: &'static str, f: impl FnOnce() -> R) -> R {
+    #[cfg(feature = "alloc-stats")]
+    let start = stats::enter();
+    let result = f();
+    #[cfg(feature = "alloc-stats")]
+    stats::leave(_name, start);
+    result
+}
+
 #[cfg(feature = "alloc-stats")]
 pub use stats::{take_stats, Counting, StageAllocs};
 

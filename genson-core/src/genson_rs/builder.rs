@@ -8,6 +8,7 @@ use crate::genson_rs::node::{DataType, Deferred, SchemaNode};
 const DEFAULT_SCHEMA_URI: &str = "http://json-schema.org/schema#";
 const NULL_SCHEMA_URI: &str = "NULL";
 
+#[cfg_attr(feature = "finalise-bench", derive(Clone))]
 pub struct SchemaBuilder {
     schema_uri: Option<String>,
     root_node: SchemaNode,
@@ -169,6 +170,11 @@ impl SchemaBuilder {
 
     pub(crate) fn root_node_mut(&mut self) -> &mut SchemaNode {
         &mut self.root_node
+    }
+
+    #[cfg(feature = "finalise-bench")]
+    pub(crate) fn root_node(&self) -> &SchemaNode {
+        &self.root_node
     }
 
     /// A hash of the schema `to_schema` gives, computed without building it: builders with

@@ -71,6 +71,31 @@ impl ObjectStrategy {
             same_as: Vec::new(),
         }
     }
+
+    #[cfg(feature = "finalise-bench")]
+    pub(crate) fn properties_map(&self) -> &PropMap<SchemaNode> {
+        &self.properties
+    }
+
+    #[cfg(feature = "finalise-bench")]
+    pub(crate) fn pattern_properties_map(&self) -> &PropMap<SchemaNode> {
+        &self.pattern_properties
+    }
+
+    #[cfg(feature = "finalise-bench")]
+    pub(crate) fn additional_properties_node(&self) -> Option<&SchemaNode> {
+        self.additional_properties.as_ref()
+    }
+
+    #[cfg(feature = "finalise-bench")]
+    pub(crate) fn required_properties_set(&self) -> Option<&KeySet<String>> {
+        self.required_properties.as_ref()
+    }
+
+    #[cfg(feature = "finalise-bench")]
+    pub(crate) fn same_as_slice(&self) -> &[u32] {
+        &self.same_as
+    }
 }
 
 impl SchemaStrategy for ObjectStrategy {

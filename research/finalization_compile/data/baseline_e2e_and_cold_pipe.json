@@ -1,0 +1,3677 @@
+{
+  "real_claims_pq": {
+    "e2e_avro_cg": {
+      "corpus": "real_claims_pq",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 4,
+      "bytes": 1174826,
+      "schema_hash": "936f7ac22a804bc5",
+      "total_ir": 207902622,
+      "stages_ir": {
+        "rows": 97869528,
+        "merge": 0,
+        "write_schema": 22785615,
+        "rewrite": 85539204,
+        "materialise": 102514,
+        "reorder": 17082,
+        "avro": 989237
+      },
+      "unattributed_ir": 599442,
+      "finalise_ir": 109433652,
+      "front_ir": 97869528,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "real_claims_pq",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 4,
+      "bytes": 1174826,
+      "schema_hash": "331772e61445a27b",
+      "total_ir": 206916829,
+      "stages_ir": {
+        "rows": 97867114,
+        "merge": 0,
+        "write_schema": 22786434,
+        "rewrite": 85545921,
+        "materialise": 102632,
+        "reorder": 17082,
+        "avro": 0
+      },
+      "unattributed_ir": 597646,
+      "finalise_ir": 108452069,
+      "front_ir": 97867114,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "real_claims_pq",
+      "rows": 4,
+      "bytes": 1174826,
+      "processed": 4,
+      "schema_hash": "936f7ac22a804bc5",
+      "schema_bytes": 3606,
+      "threads": 1,
+      "peak_rss_kb": 38512,
+      "runs": [
+        {
+          "wall": 0.078464048,
+          "user": 0.044474999999999994,
+          "sys": 0.033219
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 86525,
+          "bytes": 32049288,
+          "peak_live": 13169023
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 4659,
+          "bytes": 918518,
+          "peak_live": 12145362
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 66483,
+          "bytes": 11589028,
+          "peak_live": 14736298
+        },
+        {
+          "stage": "materialise",
+          "allocations": 418,
+          "bytes": 25044,
+          "peak_live": 14736106
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 11415172
+        },
+        {
+          "stage": "avro",
+          "allocations": 2294,
+          "bytes": 150728,
+          "peak_live": 11492262
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 43.452127,
+      "user_ms_med": 44.112,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 60968
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 42.190574,
+      "user_ms_med": 42.94999999999999,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 60440
+    },
+    "cold_pipe_cg": {
+      "corpus": "real_claims_pq",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 4,
+      "bytes": 1174826,
+      "schema_hash": "936f7ac22a804bc5",
+      "total_ir": 260544608,
+      "stages_ir": {
+        "rows": 97866064,
+        "merge": 0,
+        "write_schema": 22785810,
+        "rewrite": 85550448,
+        "materialise": 102622,
+        "reorder": 17082,
+        "avro": 989466,
+        "cold_pipe_decode": 52635399
+      },
+      "unattributed_ir": 597717,
+      "finalise_ir": 109445428,
+      "front_ir": 97866064,
+      "decode_ir": 52635399
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "real_claims_pq",
+      "rows": 4,
+      "bytes": 1174826,
+      "decoded_rows": 4,
+      "schema_hash": "936f7ac22a804bc5",
+      "decode_hash": "734444e6bf504fe8",
+      "threads": 1,
+      "peak_rss_kb": 40044,
+      "runs": [
+        {
+          "wall": 0.055164978,
+          "user": 0.04414,
+          "sys": 0.008159
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 86525,
+          "bytes": 32049288,
+          "peak_live": 13169038
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 4659,
+          "bytes": 918518,
+          "peak_live": 12145377
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 66483,
+          "bytes": 11589028,
+          "peak_live": 14736313
+        },
+        {
+          "stage": "materialise",
+          "allocations": 418,
+          "bytes": 25044,
+          "peak_live": 14736121
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 11415187
+        },
+        {
+          "stage": "avro",
+          "allocations": 2294,
+          "bytes": 150728,
+          "peak_live": 11492277
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 3331,
+          "bytes": 5385063,
+          "peak_live": 13933564
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 113.185121,
+      "user_ms_med": 48.905499999999996,
+      "sys_ms_med": 50.2515,
+      "peak_rss_kb": 60976
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 75.13985199999999,
+      "user_ms_med": 51.266,
+      "sys_ms_med": 33.2355,
+      "peak_rss_kb": 72376
+    }
+  },
+  "real_x1818_l12_wiki": {
+    "e2e_avro_cg": {
+      "corpus": "real_x1818_l12_wiki",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 1,
+      "bytes": 1419022,
+      "schema_hash": "96f469a6fdabbfac",
+      "total_ir": 206249022,
+      "stages_ir": {
+        "rows": 88797541,
+        "merge": 0,
+        "write_schema": 24634416,
+        "rewrite": 90982173,
+        "materialise": 108258,
+        "reorder": 17332,
+        "avro": 976041
+      },
+      "unattributed_ir": 733261,
+      "finalise_ir": 116718220,
+      "front_ir": 88797541,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "real_x1818_l12_wiki",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 1,
+      "bytes": 1419022,
+      "schema_hash": "5268e5a5c2fbc872",
+      "total_ir": 205273024,
+      "stages_ir": {
+        "rows": 88798325,
+        "merge": 0,
+        "write_schema": 24634283,
+        "rewrite": 90981579,
+        "materialise": 108330,
+        "reorder": 17332,
+        "avro": 0
+      },
+      "unattributed_ir": 733175,
+      "finalise_ir": 115741524,
+      "front_ir": 88798325,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "real_x1818_l12_wiki",
+      "rows": 1,
+      "bytes": 1419022,
+      "processed": 1,
+      "schema_hash": "96f469a6fdabbfac",
+      "schema_bytes": 3770,
+      "threads": 1,
+      "peak_rss_kb": 31556,
+      "runs": [
+        {
+          "wall": 0.058572048,
+          "user": 0.042297,
+          "sys": 0.015619
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 70373,
+          "bytes": 26441078,
+          "peak_live": 16883238
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 5616,
+          "bytes": 1059792,
+          "peak_live": 13452150
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 74791,
+          "bytes": 12339369,
+          "peak_live": 16237750
+        },
+        {
+          "stage": "materialise",
+          "allocations": 428,
+          "bytes": 25764,
+          "peak_live": 16237526
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12665570
+        },
+        {
+          "stage": "avro",
+          "allocations": 2196,
+          "bytes": 143861,
+          "peak_live": 12743071
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 38.867668,
+      "user_ms_med": 41.263,
+      "sys_ms_med": 0.8869999999999989,
+      "peak_rss_kb": 54120
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 40.167955,
+      "user_ms_med": 43.303,
+      "sys_ms_med": 0.16100000000000142,
+      "peak_rss_kb": 54188
+    },
+    "cold_pipe_cg": {
+      "corpus": "real_x1818_l12_wiki",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 1,
+      "bytes": 1419022,
+      "schema_hash": "96f469a6fdabbfac",
+      "total_ir": 265664164,
+      "stages_ir": {
+        "rows": 88798356,
+        "merge": 0,
+        "write_schema": 24635011,
+        "rewrite": 90994542,
+        "materialise": 108366,
+        "reorder": 17332,
+        "avro": 975589,
+        "cold_pipe_decode": 59400911
+      },
+      "unattributed_ir": 734057,
+      "finalise_ir": 116730840,
+      "front_ir": 88798356,
+      "decode_ir": 59400911
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "real_x1818_l12_wiki",
+      "rows": 1,
+      "bytes": 1419022,
+      "decoded_rows": 1,
+      "schema_hash": "96f469a6fdabbfac",
+      "decode_hash": "c93a7b79aeda89b2",
+      "threads": 1,
+      "peak_rss_kb": 31792,
+      "runs": [
+        {
+          "wall": 0.05580157,
+          "user": 0.050587,
+          "sys": 0.003787
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 70373,
+          "bytes": 26441078,
+          "peak_live": 16883205
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 5616,
+          "bytes": 1059792,
+          "peak_live": 13452117
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 74791,
+          "bytes": 12339369,
+          "peak_live": 16237717
+        },
+        {
+          "stage": "materialise",
+          "allocations": 428,
+          "bytes": 25764,
+          "peak_live": 16237493
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 12665537
+        },
+        {
+          "stage": "avro",
+          "allocations": 2196,
+          "bytes": 143861,
+          "peak_live": 12743038
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 1691,
+          "bytes": 4872504,
+          "peak_live": 15528810
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 118.904867,
+      "user_ms_med": 48.722500000000004,
+      "sys_ms_med": 70.79199999999999,
+      "peak_rss_kb": 54512
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 87.820865,
+      "user_ms_med": 48.515,
+      "sys_ms_med": 43.547000000000004,
+      "peak_rss_kb": 54428
+    }
+  },
+  "real_x1818_l12_def": {
+    "e2e_avro_cg": {
+      "corpus": "real_x1818_l12_def",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 1,
+      "bytes": 1419022,
+      "schema_hash": "704b4f376877a0b1",
+      "total_ir": 155303353,
+      "stages_ir": {
+        "rows": 92821530,
+        "merge": 0,
+        "write_schema": 24630949,
+        "rewrite": 2219679,
+        "materialise": 3970851,
+        "reorder": 660926,
+        "avro": 30729984
+      },
+      "unattributed_ir": 269434,
+      "finalise_ir": 62212389,
+      "front_ir": 92821530,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "real_x1818_l12_def",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 1,
+      "bytes": 1419022,
+      "schema_hash": "e834872ad6264566",
+      "total_ir": 124551944,
+      "stages_ir": {
+        "rows": 92804567,
+        "merge": 0,
+        "write_schema": 24628106,
+        "rewrite": 2218945,
+        "materialise": 3969836,
+        "reorder": 661026,
+        "avro": 0
+      },
+      "unattributed_ir": 269464,
+      "finalise_ir": 31477913,
+      "front_ir": 92804567,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "real_x1818_l12_def",
+      "rows": 1,
+      "bytes": 1419022,
+      "processed": 1,
+      "schema_hash": "704b4f376877a0b1",
+      "schema_bytes": 123603,
+      "threads": 1,
+      "peak_rss_kb": 31620,
+      "runs": [
+        {
+          "wall": 0.078554944,
+          "user": 0.039187,
+          "sys": 0.034943
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 70366,
+          "bytes": 26439944,
+          "peak_live": 16881016
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 5611,
+          "bytes": 1059872,
+          "peak_live": 13449616
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 2262,
+          "bytes": 183905,
+          "peak_live": 13485856
+        },
+        {
+          "stage": "materialise",
+          "allocations": 15657,
+          "bytes": 927847,
+          "peak_live": 14412687
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13565031
+        },
+        {
+          "stage": "avro",
+          "allocations": 57245,
+          "bytes": 3064924,
+          "peak_live": 16156122
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 36.84464,
+      "user_ms_med": 33.007,
+      "sys_ms_med": 0.3039999999999987,
+      "peak_rss_kb": 56100
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 36.879476000000004,
+      "user_ms_med": 35.233999999999995,
+      "sys_ms_med": 8.869000000000002,
+      "peak_rss_kb": 56224
+    },
+    "cold_pipe_cg": {
+      "corpus": "real_x1818_l12_def",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 1,
+      "bytes": 1419022,
+      "schema_hash": "704b4f376877a0b1",
+      "total_ir": 232426858,
+      "stages_ir": {
+        "rows": 92826048,
+        "merge": 0,
+        "write_schema": 24631077,
+        "rewrite": 2220977,
+        "materialise": 3969051,
+        "reorder": 661031,
+        "avro": 30728330,
+        "cold_pipe_decode": 77120851
+      },
+      "unattributed_ir": 269493,
+      "finalise_ir": 62210466,
+      "front_ir": 92826048,
+      "decode_ir": 77120851
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "real_x1818_l12_def",
+      "rows": 1,
+      "bytes": 1419022,
+      "decoded_rows": 1,
+      "schema_hash": "704b4f376877a0b1",
+      "decode_hash": "c93a7b79aeda8a35",
+      "threads": 1,
+      "peak_rss_kb": 46300,
+      "runs": [
+        {
+          "wall": 0.057901717,
+          "user": 0.049006,
+          "sys": 0.007857
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 70366,
+          "bytes": 26439944,
+          "peak_live": 16880983
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 5611,
+          "bytes": 1059872,
+          "peak_live": 13449583
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 2262,
+          "bytes": 183905,
+          "peak_live": 13485823
+        },
+        {
+          "stage": "materialise",
+          "allocations": 15657,
+          "bytes": 927847,
+          "peak_live": 14412654
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 13564998
+        },
+        {
+          "stage": "avro",
+          "allocations": 57245,
+          "bytes": 3064924,
+          "peak_live": 16156089
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 46902,
+          "bytes": 16052162,
+          "peak_live": 27529630
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 210.6160635,
+      "user_ms_med": 45.084500000000006,
+      "sys_ms_med": 162.09699999999998,
+      "peak_rss_kb": 108772
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 54.9871185,
+      "user_ms_med": 48.974000000000004,
+      "sys_ms_med": 7.4544999999999995,
+      "peak_rss_kb": 60732
+    }
+  },
+  "real_labels_pq_map": {
+    "e2e_avro_cg": {
+      "corpus": "real_labels_pq_map",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 1000,
+      "bytes": 6124488,
+      "schema_hash": "936cdc20806ace51",
+      "total_ir": 288580084,
+      "stages_ir": {
+        "rows": 247581617,
+        "merge": 39285004,
+        "write_schema": 331670,
+        "rewrite": 18628,
+        "materialise": 6090,
+        "reorder": 1242,
+        "avro": 57093
+      },
+      "unattributed_ir": 1298740,
+      "finalise_ir": 414723,
+      "front_ir": 286866621,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "real_labels_pq_map",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 1000,
+      "bytes": 6124488,
+      "schema_hash": "0f61841a073e70ea",
+      "total_ir": 288521647,
+      "stages_ir": {
+        "rows": 247579138,
+        "merge": 39285008,
+        "write_schema": 331670,
+        "rewrite": 18628,
+        "materialise": 6090,
+        "reorder": 1242,
+        "avro": 0
+      },
+      "unattributed_ir": 1299871,
+      "finalise_ir": 357630,
+      "front_ir": 286864146,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "real_labels_pq_map",
+      "rows": 1000,
+      "bytes": 6124488,
+      "processed": 996,
+      "schema_hash": "936cdc20806ace51",
+      "schema_bytes": 188,
+      "threads": 1,
+      "peak_rss_kb": 44064,
+      "runs": [
+        {
+          "wall": 0.068327263,
+          "user": 0.055972,
+          "sys": 0.011824
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 44318,
+          "bytes": 18085160,
+          "peak_live": 10286754
+        },
+        {
+          "stage": "merge",
+          "allocations": 5820,
+          "bytes": 8080749,
+          "peak_live": 12876712
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1037,
+          "bytes": 106758,
+          "peak_live": 6372566
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 25,
+          "bytes": 2548,
+          "peak_live": 6374570
+        },
+        {
+          "stage": "materialise",
+          "allocations": 25,
+          "bytes": 1378,
+          "peak_live": 6374416
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 6308098
+        },
+        {
+          "stage": "avro",
+          "allocations": 95,
+          "bytes": 5046,
+          "peak_live": 6312642
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 51.492604,
+      "user_ms_med": 50.239000000000004,
+      "sys_ms_med": 0.35699999999999965,
+      "peak_rss_kb": 44096
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 45.7831,
+      "user_ms_med": 60.135999999999996,
+      "sys_ms_med": 26.477,
+      "peak_rss_kb": 72052
+    },
+    "cold_pipe_cg": {
+      "corpus": "real_labels_pq_map",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 1000,
+      "bytes": 6124488,
+      "schema_hash": "936cdc20806ace51",
+      "total_ir": 614915224,
+      "stages_ir": {
+        "rows": 247581711,
+        "merge": 39280846,
+        "write_schema": 331670,
+        "rewrite": 18628,
+        "materialise": 6090,
+        "reorder": 1242,
+        "avro": 56853,
+        "cold_pipe_decode": 326339194
+      },
+      "unattributed_ir": 1298990,
+      "finalise_ir": 414483,
+      "front_ir": 286862557,
+      "decode_ir": 326339194
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "real_labels_pq_map",
+      "rows": 1000,
+      "bytes": 6124488,
+      "decoded_rows": 1000,
+      "schema_hash": "936cdc20806ace51",
+      "decode_hash": "28ddeaa25101aa04",
+      "threads": 1,
+      "peak_rss_kb": 49560,
+      "runs": [
+        {
+          "wall": 0.178589217,
+          "user": 0.11418500000000001,
+          "sys": 0.062168
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 44318,
+          "bytes": 18085160,
+          "peak_live": 10302705
+        },
+        {
+          "stage": "merge",
+          "allocations": 5820,
+          "bytes": 8080749,
+          "peak_live": 12892663
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1037,
+          "bytes": 106758,
+          "peak_live": 6388517
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 25,
+          "bytes": 2548,
+          "peak_live": 6390521
+        },
+        {
+          "stage": "materialise",
+          "allocations": 25,
+          "bytes": 1378,
+          "peak_live": 6390367
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 6324049
+        },
+        {
+          "stage": "avro",
+          "allocations": 95,
+          "bytes": 5046,
+          "peak_live": 6328593
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 587,
+          "bytes": 18412890,
+          "peak_live": 15381379
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 107.22734549999998,
+      "user_ms_med": 97.3575,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 50560
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 39.320372000000006,
+      "user_ms_med": 117.05250000000001,
+      "sys_ms_med": 1.4714999999999867,
+      "peak_rss_kb": 79032
+    }
+  },
+  "real_labels_pq_forced": {
+    "e2e_avro_cg": {
+      "corpus": "real_labels_pq_forced",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 1000,
+      "bytes": 6124488,
+      "schema_hash": "90deb09e7e9b7189",
+      "total_ir": 2480811802,
+      "stages_ir": {
+        "rows": 247580252,
+        "merge": 2232430864,
+        "write_schema": 15111,
+        "rewrite": 13095,
+        "materialise": 8921,
+        "reorder": 1706,
+        "avro": 80131
+      },
+      "unattributed_ir": 681722,
+      "finalise_ir": 118964,
+      "front_ir": 2480011116,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "real_labels_pq_forced",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 1000,
+      "bytes": 6124488,
+      "schema_hash": "719a9cf975536682",
+      "total_ir": 2480804612,
+      "stages_ir": {
+        "rows": 247582223,
+        "merge": 2232501466,
+        "write_schema": 15270,
+        "rewrite": 13243,
+        "materialise": 8921,
+        "reorder": 1706,
+        "avro": 0
+      },
+      "unattributed_ir": 681783,
+      "finalise_ir": 39140,
+      "front_ir": 2480083689,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "real_labels_pq_forced",
+      "rows": 1000,
+      "bytes": 6124488,
+      "processed": 1,
+      "schema_hash": "90deb09e7e9b7189",
+      "schema_bytes": 289,
+      "threads": 1,
+      "peak_rss_kb": 46448,
+      "runs": [
+        {
+          "wall": 0.668595144,
+          "user": 0.605755,
+          "sys": 0.054574
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 44318,
+          "bytes": 18085160,
+          "peak_live": 10287420
+        },
+        {
+          "stage": "merge",
+          "allocations": 5378159,
+          "bytes": 665759688,
+          "peak_live": 15007014
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 57,
+          "bytes": 2962,
+          "peak_live": 6179660
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 21,
+          "bytes": 508,
+          "peak_live": 6179568
+        },
+        {
+          "stage": "materialise",
+          "allocations": 37,
+          "bytes": 2076,
+          "peak_live": 6181528
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 6178166
+        },
+        {
+          "stage": "avro",
+          "allocations": 143,
+          "bytes": 7333,
+          "peak_live": 6184666
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 421.79574399999996,
+      "user_ms_med": 417.14599999999996,
+      "sys_ms_med": 0.059999999999997555,
+      "peak_rss_kb": 46080
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 188.155855,
+      "user_ms_med": 476.38199999999995,
+      "sys_ms_med": 80.63599999999998,
+      "peak_rss_kb": 80464
+    }
+  },
+  "real_prune_sensors": {
+    "e2e_avro_cg": {
+      "corpus": "real_prune_sensors",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 3,
+      "bytes": 258,
+      "schema_hash": "57d6ef7df566af03",
+      "total_ir": 422558,
+      "stages_ir": {
+        "rows": 81821,
+        "merge": 0,
+        "write_schema": 30140,
+        "rewrite": 64455,
+        "materialise": 19260,
+        "reorder": 3545,
+        "avro": 190388
+      },
+      "unattributed_ir": 32949,
+      "finalise_ir": 307788,
+      "front_ir": 81821,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "real_prune_sensors",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 3,
+      "bytes": 258,
+      "schema_hash": "3ea9e316b92872b3",
+      "total_ir": 232084,
+      "stages_ir": {
+        "rows": 81829,
+        "merge": 0,
+        "write_schema": 30138,
+        "rewrite": 64375,
+        "materialise": 19255,
+        "reorder": 3545,
+        "avro": 0
+      },
+      "unattributed_ir": 32942,
+      "finalise_ir": 117313,
+      "front_ir": 81829,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "real_prune_sensors",
+      "rows": 3,
+      "bytes": 258,
+      "processed": 3,
+      "schema_hash": "57d6ef7df566af03",
+      "schema_bytes": 637,
+      "threads": 1,
+      "peak_rss_kb": 30640,
+      "runs": [
+        {
+          "wall": 0.001396028,
+          "user": 0.0002909999999999996,
+          "sys": 0.001157
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 133,
+          "bytes": 26151,
+          "peak_live": 24761
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 104,
+          "bytes": 6088,
+          "peak_live": 26883
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 171,
+          "bytes": 8641,
+          "peak_live": 30009
+        },
+        {
+          "stage": "materialise",
+          "allocations": 83,
+          "bytes": 4957,
+          "peak_live": 34414
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 25908
+        },
+        {
+          "stage": "avro",
+          "allocations": 431,
+          "bytes": 27660,
+          "peak_live": 41836
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 0.347158,
+      "user_ms_med": 0.516,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 30640
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 0.9517730000000001,
+      "user_ms_med": 1.4269999999999994,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 30640
+    },
+    "cold_pipe_cg": {
+      "corpus": "real_prune_sensors",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 3,
+      "bytes": 258,
+      "schema_hash": "57d6ef7df566af03",
+      "total_ir": 591720,
+      "stages_ir": {
+        "rows": 81821,
+        "merge": 0,
+        "write_schema": 30138,
+        "rewrite": 64455,
+        "materialise": 19255,
+        "reorder": 3545,
+        "avro": 190338,
+        "cold_pipe_decode": 169239
+      },
+      "unattributed_ir": 32929,
+      "finalise_ir": 307731,
+      "front_ir": 81821,
+      "decode_ir": 169239
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "real_prune_sensors",
+      "rows": 3,
+      "bytes": 258,
+      "decoded_rows": 3,
+      "schema_hash": "57d6ef7df566af03",
+      "decode_hash": "638abef09804319d",
+      "threads": 1,
+      "peak_rss_kb": 30768,
+      "runs": [
+        {
+          "wall": 0.001685056,
+          "user": 0.0,
+          "sys": 0.001713
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 133,
+          "bytes": 26151,
+          "peak_live": 24760
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 104,
+          "bytes": 6088,
+          "peak_live": 26882
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 171,
+          "bytes": 8641,
+          "peak_live": 30008
+        },
+        {
+          "stage": "materialise",
+          "allocations": 83,
+          "bytes": 4957,
+          "peak_live": 34413
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 25907
+        },
+        {
+          "stage": "avro",
+          "allocations": 431,
+          "bytes": 27660,
+          "peak_live": 41835
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 397,
+          "bytes": 177036,
+          "peak_live": 193629
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 0.563338,
+      "user_ms_med": 0.7240000000000001,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 30768
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 0.8872215000000001,
+      "user_ms_med": 0.0,
+      "sys_ms_med": 2.0795,
+      "peak_rss_kb": 30768
+    }
+  },
+  "syn_sc_claims": {
+    "e2e_avro_cg": {
+      "corpus": "syn_sc_claims",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 2000,
+      "bytes": 14991978,
+      "schema_hash": "f34bce807a91b5c5",
+      "total_ir": 2100140120,
+      "stages_ir": {
+        "rows": 757267119,
+        "merge": 457837624,
+        "write_schema": 180152394,
+        "rewrite": 679031289,
+        "materialise": 205894,
+        "reorder": 31415,
+        "avro": 2060179
+      },
+      "unattributed_ir": 23554206,
+      "finalise_ir": 861481171,
+      "front_ir": 1215104743,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_sc_claims",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 2000,
+      "bytes": 14991978,
+      "schema_hash": "3532fbd4bac3809d",
+      "total_ir": 2098037083,
+      "stages_ir": {
+        "rows": 757262285,
+        "merge": 457839684,
+        "write_schema": 180154160,
+        "rewrite": 678988486,
+        "materialise": 205200,
+        "reorder": 31446,
+        "avro": 0
+      },
+      "unattributed_ir": 23555822,
+      "finalise_ir": 859379292,
+      "front_ir": 1215101969,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_sc_claims",
+      "rows": 2000,
+      "bytes": 14991978,
+      "processed": 1976,
+      "schema_hash": "f34bce807a91b5c5",
+      "schema_bytes": 7434,
+      "threads": 1,
+      "peak_rss_kb": 209884,
+      "runs": [
+        {
+          "wall": 0.796700332,
+          "user": 0.541646,
+          "sys": 0.24372699999999997
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 1054977,
+          "bytes": 69437229,
+          "peak_live": 47615678
+        },
+        {
+          "stage": "merge",
+          "allocations": 1358341,
+          "bytes": 163505825,
+          "peak_live": 177088899
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 92356,
+          "bytes": 6696468,
+          "peak_live": 154711853
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 722606,
+          "bytes": 79078192,
+          "peak_live": 170387383
+        },
+        {
+          "stage": "materialise",
+          "allocations": 838,
+          "bytes": 51088,
+          "peak_live": 170143565
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 151347281
+        },
+        {
+          "stage": "avro",
+          "allocations": 5289,
+          "bytes": 384563,
+          "peak_live": 151536769
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 606.092559,
+      "user_ms_med": 501.89199999999977,
+      "sys_ms_med": 105.47699999999999,
+      "peak_rss_kb": 242648
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 352.559933,
+      "user_ms_med": 612.7149999999999,
+      "sys_ms_med": 51.90999999999998,
+      "peak_rss_kb": 283628
+    },
+    "cold_pipe_cg": {
+      "corpus": "syn_sc_claims",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 2000,
+      "bytes": 14991978,
+      "schema_hash": "f34bce807a91b5c5",
+      "total_ir": 2913086170,
+      "stages_ir": {
+        "rows": 757264378,
+        "merge": 457910874,
+        "write_schema": 180155771,
+        "rewrite": 679007499,
+        "materialise": 205286,
+        "reorder": 31415,
+        "avro": 2060454,
+        "cold_pipe_decode": 812891657
+      },
+      "unattributed_ir": 23558836,
+      "finalise_ir": 861460425,
+      "front_ir": 1215175252,
+      "decode_ir": 812891657
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "syn_sc_claims",
+      "rows": 2000,
+      "bytes": 14991978,
+      "decoded_rows": 2000,
+      "schema_hash": "f34bce807a91b5c5",
+      "decode_hash": "bc3d941dde24d21c",
+      "threads": 1,
+      "peak_rss_kb": 210400,
+      "runs": [
+        {
+          "wall": 0.76344249,
+          "user": 0.67981,
+          "sys": 0.048048
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 1054977,
+          "bytes": 69437229,
+          "peak_live": 47647629
+        },
+        {
+          "stage": "merge",
+          "allocations": 1358341,
+          "bytes": 163505825,
+          "peak_live": 177120850
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 92356,
+          "bytes": 6696468,
+          "peak_live": 154743804
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 722606,
+          "bytes": 79078192,
+          "peak_live": 170419334
+        },
+        {
+          "stage": "materialise",
+          "allocations": 838,
+          "bytes": 51088,
+          "peak_live": 170175516
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 151379232
+        },
+        {
+          "stage": "avro",
+          "allocations": 5289,
+          "bytes": 384563,
+          "peak_live": 151568720
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 8295,
+          "bytes": 41837165,
+          "peak_live": 173142864
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 758.3094815,
+      "user_ms_med": 629.6365,
+      "sys_ms_med": 130.62450000000004,
+      "peak_rss_kb": 242644
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 382.67828049999997,
+      "user_ms_med": 702.6274999999999,
+      "sys_ms_med": 45.691,
+      "peak_rss_kb": 226144
+    }
+  },
+  "syn_sc_entities": {
+    "e2e_avro_cg": {
+      "corpus": "syn_sc_entities",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 150,
+      "bytes": 3359950,
+      "schema_hash": "895019a3dfe32b58",
+      "total_ir": 2074945441,
+      "stages_ir": {
+        "rows": 175822036,
+        "merge": 146434088,
+        "write_schema": 67370354,
+        "rewrite": 7630681,
+        "materialise": 184977245,
+        "reorder": 30158709,
+        "avro": 1457812666
+      },
+      "unattributed_ir": 4739662,
+      "finalise_ir": 1747949655,
+      "front_ir": 322256124,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_sc_entities",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 150,
+      "bytes": 3359950,
+      "schema_hash": "e4a6ff05fc3c3874",
+      "total_ir": 617125032,
+      "stages_ir": {
+        "rows": 175815589,
+        "merge": 146434341,
+        "write_schema": 67370470,
+        "rewrite": 7630775,
+        "materialise": 184975442,
+        "reorder": 30158768,
+        "avro": 0
+      },
+      "unattributed_ir": 4739647,
+      "finalise_ir": 290135455,
+      "front_ir": 322249930,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_sc_entities",
+      "rows": 150,
+      "bytes": 3359950,
+      "processed": 150,
+      "schema_hash": "895019a3dfe32b58",
+      "schema_bytes": 6650232,
+      "threads": 1,
+      "peak_rss_kb": 258752,
+      "runs": [
+        {
+          "wall": 1.435941314,
+          "user": 0.5478930000000001,
+          "sys": 0.864313
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 236000,
+          "bytes": 16604039,
+          "peak_live": 10741019
+        },
+        {
+          "stage": "merge",
+          "allocations": 467977,
+          "bytes": 56093446,
+          "peak_live": 58255603
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 38636,
+          "bytes": 2935310,
+          "peak_live": 53632710
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 9220,
+          "bytes": 562392,
+          "peak_live": 53860254
+        },
+        {
+          "stage": "materialise",
+          "allocations": 734240,
+          "bytes": 43106418,
+          "peak_live": 96888392
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 95241582
+        },
+        {
+          "stage": "avro",
+          "allocations": 2744309,
+          "bytes": 155268646,
+          "peak_live": 219157885
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 490.529025,
+      "user_ms_med": 478.81099999999986,
+      "sys_ms_med": 3.721000000000002,
+      "peak_rss_kb": 269364
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 455.33223,
+      "user_ms_med": 499.05300000000017,
+      "sys_ms_med": 60.876,
+      "peak_rss_kb": 282676
+    }
+  },
+  "syn_sc_labels": {
+    "e2e_avro_cg": {
+      "corpus": "syn_sc_labels",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 1000,
+      "bytes": 2890106,
+      "schema_hash": "fa84bed3bcc28998",
+      "total_ir": 195026335,
+      "stages_ir": {
+        "rows": 153414145,
+        "merge": 22638410,
+        "write_schema": 211726,
+        "rewrite": 496242,
+        "materialise": 1758259,
+        "reorder": 293645,
+        "avro": 15184908
+      },
+      "unattributed_ir": 1029000,
+      "finalise_ir": 17944780,
+      "front_ir": 176052555,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_sc_labels",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 1000,
+      "bytes": 2890106,
+      "schema_hash": "3d4ea77dd633d0c3",
+      "total_ir": 179840965,
+      "stages_ir": {
+        "rows": 153415680,
+        "merge": 22637227,
+        "write_schema": 211583,
+        "rewrite": 496240,
+        "materialise": 1757962,
+        "reorder": 293744,
+        "avro": 0
+      },
+      "unattributed_ir": 1028529,
+      "finalise_ir": 2759529,
+      "front_ir": 176052907,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_sc_labels",
+      "rows": 1000,
+      "bytes": 2890106,
+      "processed": 1000,
+      "schema_hash": "fa84bed3bcc28998",
+      "schema_bytes": 57239,
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.051914641,
+          "user": 0.039819,
+          "sys": 0.011645
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 26330,
+          "bytes": 12310972,
+          "peak_live": 6808213
+        },
+        {
+          "stage": "merge",
+          "allocations": 4550,
+          "bytes": 4457267,
+          "peak_live": 8516409
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 715,
+          "bytes": 70122,
+          "peak_live": 4136244
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 654,
+          "bytes": 32868,
+          "peak_live": 4151964
+        },
+        {
+          "stage": "materialise",
+          "allocations": 7027,
+          "bytes": 407499,
+          "peak_live": 4552519
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 4500881
+        },
+        {
+          "stage": "avro",
+          "allocations": 28769,
+          "bytes": 1596388,
+          "peak_live": 5751231
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 34.274554,
+      "user_ms_med": 34.24300000000001,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 35376
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 24.570978,
+      "user_ms_med": 34.744,
+      "sys_ms_med": 14.233,
+      "peak_rss_kb": 39704
+    },
+    "cold_pipe_cg": {
+      "corpus": "syn_sc_labels",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 1000,
+      "bytes": 2890106,
+      "schema_hash": "fa84bed3bcc28998",
+      "total_ir": 402033390,
+      "stages_ir": {
+        "rows": 153417042,
+        "merge": 22637092,
+        "write_schema": 211583,
+        "rewrite": 496252,
+        "materialise": 1757888,
+        "reorder": 293664,
+        "avro": 15186377,
+        "cold_pipe_decode": 207004208
+      },
+      "unattributed_ir": 1029284,
+      "finalise_ir": 17945764,
+      "front_ir": 176054134,
+      "decode_ir": 207004208
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "syn_sc_labels",
+      "rows": 1000,
+      "bytes": 2890106,
+      "decoded_rows": 1000,
+      "schema_hash": "fa84bed3bcc28998",
+      "decode_hash": "a4d6931ca85f890c",
+      "threads": 1,
+      "peak_rss_kb": 40400,
+      "runs": [
+        {
+          "wall": 0.195607392,
+          "user": 0.077717,
+          "sys": 0.113874
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 26330,
+          "bytes": 12310972,
+          "peak_live": 6824164
+        },
+        {
+          "stage": "merge",
+          "allocations": 4550,
+          "bytes": 4457267,
+          "peak_live": 8532360
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 715,
+          "bytes": 70122,
+          "peak_live": 4152195
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 654,
+          "bytes": 32868,
+          "peak_live": 4167915
+        },
+        {
+          "stage": "materialise",
+          "allocations": 7027,
+          "bytes": 407499,
+          "peak_live": 4568470
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 4516832
+        },
+        {
+          "stage": "avro",
+          "allocations": 28769,
+          "bytes": 1596388,
+          "peak_live": 5767182
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 43507,
+          "bytes": 18152121,
+          "peak_live": 21525024
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 70.07355000000001,
+      "user_ms_med": 68.0935,
+      "sys_ms_med": 1.4340000000000013,
+      "peak_rss_kb": 40168
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 74.883907,
+      "user_ms_med": 96.157,
+      "sys_ms_med": 90.51399999999998,
+      "peak_rss_kb": 138952
+    }
+  },
+  "syn_sc_events": {
+    "e2e_avro_cg": {
+      "corpus": "syn_sc_events",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 20000,
+      "bytes": 7643128,
+      "schema_hash": "ec71f0324fa86b68",
+      "total_ir": 262960403,
+      "stages_ir": {
+        "rows": 256302004,
+        "merge": 962152,
+        "write_schema": 107504,
+        "rewrite": 47495,
+        "materialise": 123258,
+        "reorder": 19230,
+        "avro": 966200
+      },
+      "unattributed_ir": 4432560,
+      "finalise_ir": 1263687,
+      "front_ir": 257264156,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_sc_events",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 20000,
+      "bytes": 7643128,
+      "schema_hash": "0a667069f2e7bc8e",
+      "total_ir": 261991590,
+      "stages_ir": {
+        "rows": 256299772,
+        "merge": 962152,
+        "write_schema": 107504,
+        "rewrite": 47495,
+        "materialise": 123284,
+        "reorder": 19230,
+        "avro": 0
+      },
+      "unattributed_ir": 4432153,
+      "finalise_ir": 297513,
+      "front_ir": 257261924,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_sc_events",
+      "rows": 20000,
+      "bytes": 7643128,
+      "processed": 147,
+      "schema_hash": "ec71f0324fa86b68",
+      "schema_bytes": 3933,
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.056505906,
+          "user": 0.043651,
+          "sys": 0.012795
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 16265,
+          "bytes": 2767100,
+          "peak_live": 11584017
+        },
+        {
+          "stage": "merge",
+          "allocations": 1045,
+          "bytes": 184435,
+          "peak_live": 11938872
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 286,
+          "bytes": 19484,
+          "peak_live": 10506135
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 67,
+          "bytes": 3356,
+          "peak_live": 10508127
+        },
+        {
+          "stage": "materialise",
+          "allocations": 501,
+          "bytes": 29427,
+          "peak_live": 10536722
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 10523102
+        },
+        {
+          "stage": "avro",
+          "allocations": 1965,
+          "bytes": 108938,
+          "peak_live": 10609146
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 42.503349,
+      "user_ms_med": 41.573,
+      "sys_ms_med": 0.4170000000000007,
+      "peak_rss_kb": 35376
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 18.883843000000002,
+      "user_ms_med": 54.146,
+      "sys_ms_med": 7.456999999999992,
+      "peak_rss_kb": 39536
+    },
+    "cold_pipe_cg": {
+      "corpus": "syn_sc_events",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 20000,
+      "bytes": 7643128,
+      "schema_hash": "ec71f0324fa86b68",
+      "total_ir": 648758496,
+      "stages_ir": {
+        "rows": 256301169,
+        "merge": 962150,
+        "write_schema": 107504,
+        "rewrite": 47495,
+        "materialise": 123464,
+        "reorder": 19230,
+        "avro": 966734,
+        "cold_pipe_decode": 385797566
+      },
+      "unattributed_ir": 4433184,
+      "finalise_ir": 1264427,
+      "front_ir": 257263319,
+      "decode_ir": 385797566
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "syn_sc_events",
+      "rows": 20000,
+      "bytes": 7643128,
+      "decoded_rows": 20000,
+      "schema_hash": "ec71f0324fa86b68",
+      "decode_hash": "2961990daaba45b0",
+      "threads": 1,
+      "peak_rss_kb": 35724,
+      "runs": [
+        {
+          "wall": 0.154120565,
+          "user": 0.109555,
+          "sys": 0.044371999999999995
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 16265,
+          "bytes": 2767100,
+          "peak_live": 11903968
+        },
+        {
+          "stage": "merge",
+          "allocations": 1045,
+          "bytes": 184435,
+          "peak_live": 12258823
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 286,
+          "bytes": 19484,
+          "peak_live": 10826086
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 67,
+          "bytes": 3356,
+          "peak_live": 10828078
+        },
+        {
+          "stage": "materialise",
+          "allocations": 501,
+          "bytes": 29427,
+          "peak_live": 10856673
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 10843053
+        },
+        {
+          "stage": "avro",
+          "allocations": 1965,
+          "bytes": 108938,
+          "peak_live": 10929097
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 4556,
+          "bytes": 19885834,
+          "peak_live": 21440182
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 105.833274,
+      "user_ms_med": 104.1685,
+      "sys_ms_med": 0.3079999999999993,
+      "peak_rss_kb": 36056
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 34.838510500000005,
+      "user_ms_med": 117.24199999999999,
+      "sys_ms_med": 5.606000000000002,
+      "peak_rss_kb": 50672
+    }
+  },
+  "syn_sc_narrow": {
+    "e2e_avro_cg": {
+      "corpus": "syn_sc_narrow",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 100000,
+      "bytes": 10379611,
+      "schema_hash": "5d7b7947d642a8b8",
+      "total_ir": 447931923,
+      "stages_ir": {
+        "rows": 427002580,
+        "merge": 63436,
+        "write_schema": 33582,
+        "rewrite": 13992,
+        "materialise": 22348,
+        "reorder": 2827,
+        "avro": 132213
+      },
+      "unattributed_ir": 20660945,
+      "finalise_ir": 204962,
+      "front_ir": 427066016,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_sc_narrow",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 100000,
+      "bytes": 10379611,
+      "schema_hash": "b10787abf11dee86",
+      "total_ir": 447799795,
+      "stages_ir": {
+        "rows": 427002574,
+        "merge": 63432,
+        "write_schema": 33582,
+        "rewrite": 13986,
+        "materialise": 22353,
+        "reorder": 2827,
+        "avro": 0
+      },
+      "unattributed_ir": 20661041,
+      "finalise_ir": 72748,
+      "front_ir": 427066006,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_sc_narrow",
+      "rows": 100000,
+      "bytes": 10379611,
+      "processed": 8,
+      "schema_hash": "5d7b7947d642a8b8",
+      "schema_bytes": 445,
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.103474695,
+          "user": 0.059691999999999995,
+          "sys": 0.042272
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 1285,
+          "bytes": 6373528,
+          "peak_live": 18394345
+        },
+        {
+          "stage": "merge",
+          "allocations": 129,
+          "bytes": 13378,
+          "peak_live": 19994075
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 107,
+          "bytes": 6150,
+          "peak_live": 15229587
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 20,
+          "bytes": 780,
+          "peak_live": 15229507
+        },
+        {
+          "stage": "materialise",
+          "allocations": 74,
+          "bytes": 4285,
+          "peak_live": 15233512
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 15228102
+        },
+        {
+          "stage": "avro",
+          "allocations": 276,
+          "bytes": 16090,
+          "peak_live": 15240995
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 64.58083500000001,
+      "user_ms_med": 63.467,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 35376
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 25.4299,
+      "user_ms_med": 64.823,
+      "sys_ms_med": 8.032999999999998,
+      "peak_rss_kb": 46216
+    },
+    "cold_pipe_cg": {
+      "corpus": "syn_sc_narrow",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 100000,
+      "bytes": 10379611,
+      "schema_hash": "5d7b7947d642a8b8",
+      "total_ir": 1121779031,
+      "stages_ir": {
+        "rows": 427002564,
+        "merge": 63436,
+        "write_schema": 33580,
+        "rewrite": 13906,
+        "materialise": 22348,
+        "reorder": 2827,
+        "avro": 132275,
+        "cold_pipe_decode": 673847166
+      },
+      "unattributed_ir": 20660929,
+      "finalise_ir": 204936,
+      "front_ir": 427066000,
+      "decode_ir": 673847166
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "syn_sc_narrow",
+      "rows": 100000,
+      "bytes": 10379611,
+      "decoded_rows": 100000,
+      "schema_hash": "5d7b7947d642a8b8",
+      "decode_hash": "7bba8829ced33138",
+      "threads": 1,
+      "peak_rss_kb": 38308,
+      "runs": [
+        {
+          "wall": 0.200178282,
+          "user": 0.15887099999999998,
+          "sys": 0.030828999999999995
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 1285,
+          "bytes": 6373528,
+          "peak_live": 19994296
+        },
+        {
+          "stage": "merge",
+          "allocations": 129,
+          "bytes": 13378,
+          "peak_live": 21594026
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 107,
+          "bytes": 6150,
+          "peak_live": 16829538
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 20,
+          "bytes": 780,
+          "peak_live": 16829458
+        },
+        {
+          "stage": "materialise",
+          "allocations": 74,
+          "bytes": 4285,
+          "peak_live": 16833463
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 16828053
+        },
+        {
+          "stage": "avro",
+          "allocations": 276,
+          "bytes": 16090,
+          "peak_live": 16840946
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 679,
+          "bytes": 15155437,
+          "peak_live": 24489361
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 153.664099,
+      "user_ms_med": 153.50150000000002,
+      "sys_ms_med": 0.037000000000000574,
+      "peak_rss_kb": 38472
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 78.61148349999999,
+      "user_ms_med": 210.481,
+      "sys_ms_med": 22.6805,
+      "peak_rss_kb": 55012
+    }
+  },
+  "syn_sc_usual": {
+    "e2e_avro_cg": {
+      "corpus": "syn_sc_usual",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 20000,
+      "bytes": 7643128,
+      "schema_hash": "218e2ab26163404d",
+      "total_ir": 327619760,
+      "stages_ir": {
+        "rows": 256299784,
+        "merge": 69898158,
+        "write_schema": 114150,
+        "rewrite": 222935,
+        "materialise": 102161,
+        "reorder": 16255,
+        "avro": 707256
+      },
+      "unattributed_ir": 259061,
+      "finalise_ir": 1162757,
+      "front_ir": 326197942,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_sc_usual",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 20000,
+      "bytes": 7643128,
+      "schema_hash": "d7d72d6adc35110b",
+      "total_ir": 326933373,
+      "stages_ir": {
+        "rows": 256303179,
+        "merge": 69916586,
+        "write_schema": 114148,
+        "rewrite": 222975,
+        "materialise": 102161,
+        "reorder": 16255,
+        "avro": 0
+      },
+      "unattributed_ir": 258069,
+      "finalise_ir": 455539,
+      "front_ir": 326219765,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_sc_usual",
+      "rows": 20000,
+      "bytes": 7643128,
+      "processed": 96,
+      "schema_hash": "218e2ab26163404d",
+      "schema_bytes": 2321,
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.065082073,
+          "user": 0.06336699999999999,
+          "sys": 0.0001010000000000004
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 16265,
+          "bytes": 2767100,
+          "peak_live": 11584682
+        },
+        {
+          "stage": "merge",
+          "allocations": 143415,
+          "bytes": 18948652,
+          "peak_live": 16278223
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 349,
+          "bytes": 20785,
+          "peak_live": 10508958
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 394,
+          "bytes": 18036,
+          "peak_live": 10515760
+        },
+        {
+          "stage": "materialise",
+          "allocations": 432,
+          "bytes": 25700,
+          "peak_live": 10539586
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 10522410
+        },
+        {
+          "stage": "avro",
+          "allocations": 1619,
+          "bytes": 104050,
+          "peak_live": 10590231
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 54.840897999999996,
+      "user_ms_med": 54.96500000000001,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 35376
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 34.309675,
+      "user_ms_med": 70.84400000000001,
+      "sys_ms_med": 8.420999999999998,
+      "peak_rss_kb": 41644
+    }
+  },
+  "syn_wide_norewrite_2000": {
+    "e2e_avro_cg": {
+      "corpus": "syn_wide_norewrite_2000",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 20,
+      "bytes": 2939905,
+      "schema_hash": "fecb95b68af9fe4e",
+      "total_ir": 502895134,
+      "stages_ir": {
+        "rows": 148641308,
+        "merge": 53483308,
+        "write_schema": 9940365,
+        "rewrite": 3862021,
+        "materialise": 26188899,
+        "reorder": 3845077,
+        "avro": 255933950
+      },
+      "unattributed_ir": 1000206,
+      "finalise_ir": 299770312,
+      "front_ir": 202124616,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_wide_norewrite_2000",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 20,
+      "bytes": 2939905,
+      "schema_hash": "caa8fdec353501f8",
+      "total_ir": 246963706,
+      "stages_ir": {
+        "rows": 148641320,
+        "merge": 53483550,
+        "write_schema": 9940361,
+        "rewrite": 3861919,
+        "materialise": 26187904,
+        "reorder": 3845794,
+        "avro": 0
+      },
+      "unattributed_ir": 1002858,
+      "finalise_ir": 43835978,
+      "front_ir": 202124870,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_wide_norewrite_2000",
+      "rows": 20,
+      "bytes": 2939905,
+      "processed": 20,
+      "schema_hash": "fecb95b68af9fe4e",
+      "schema_bytes": 668067,
+      "threads": 1,
+      "peak_rss_kb": 50324,
+      "runs": [
+        {
+          "wall": 0.193841548,
+          "user": 0.09568399999999999,
+          "sys": 0.093921
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 17845,
+          "bytes": 8640864,
+          "peak_live": 8073355
+        },
+        {
+          "stage": "merge",
+          "allocations": 71822,
+          "bytes": 12113754,
+          "peak_live": 12365053
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 13287,
+          "bytes": 911694,
+          "peak_live": 10192847
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 4027,
+          "bytes": 299604,
+          "peak_live": 10282031
+        },
+        {
+          "stage": "materialise",
+          "allocations": 106011,
+          "bytes": 6265449,
+          "peak_live": 16496616
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 15950512
+        },
+        {
+          "stage": "avro",
+          "allocations": 410079,
+          "bytes": 23351986,
+          "peak_live": 33072918
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 89.47258099999999,
+      "user_ms_med": 86.54999999999998,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 49992
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 138.611014,
+      "user_ms_med": 105.876,
+      "sys_ms_med": 75.72900000000001,
+      "peak_rss_kb": 86268
+    },
+    "cold_pipe_cg": {
+      "corpus": "syn_wide_norewrite_2000",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 20,
+      "bytes": 2939905,
+      "schema_hash": "fecb95b68af9fe4e",
+      "total_ir": 922032652,
+      "stages_ir": {
+        "rows": 148641324,
+        "merge": 53483885,
+        "write_schema": 9940361,
+        "rewrite": 3862085,
+        "materialise": 26188642,
+        "reorder": 3845821,
+        "avro": 255936062,
+        "cold_pipe_decode": 419134075
+      },
+      "unattributed_ir": 1000397,
+      "finalise_ir": 299772971,
+      "front_ir": 202125209,
+      "decode_ir": 419134075
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "syn_wide_norewrite_2000",
+      "rows": 20,
+      "bytes": 2939905,
+      "decoded_rows": 20,
+      "schema_hash": "fecb95b68af9fe4e",
+      "decode_hash": "a7939c031abefa9c",
+      "threads": 1,
+      "peak_rss_kb": 361760,
+      "runs": [
+        {
+          "wall": 0.334884052,
+          "user": 0.22330999999999998,
+          "sys": 0.102755
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 17845,
+          "bytes": 8640864,
+          "peak_live": 8073626
+        },
+        {
+          "stage": "merge",
+          "allocations": 71822,
+          "bytes": 12113754,
+          "peak_live": 12365324
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 13287,
+          "bytes": 911694,
+          "peak_live": 10193118
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 4027,
+          "bytes": 299604,
+          "peak_live": 10282302
+        },
+        {
+          "stage": "materialise",
+          "allocations": 106011,
+          "bytes": 6265449,
+          "peak_live": 16496887
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 15950783
+        },
+        {
+          "stage": "avro",
+          "allocations": 410079,
+          "bytes": 23351986,
+          "peak_live": 33073189
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 581043,
+          "bytes": 324169821,
+          "peak_live": 316838088
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 201.70461749999998,
+      "user_ms_med": 197.8665,
+      "sys_ms_med": 3.6589999999999954,
+      "peak_rss_kb": 363328
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 322.09766299999995,
+      "user_ms_med": 320.23749999999995,
+      "sys_ms_med": 161.8440000000001,
+      "peak_rss_kb": 862452
+    }
+  },
+  "syn_wide_collision_500": {
+    "e2e_avro_cg": {
+      "corpus": "syn_wide_collision_500",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 10,
+      "bytes": 201710,
+      "schema_hash": "3cd52816ad4e2ae9",
+      "total_ir": 84546454,
+      "stages_ir": {
+        "rows": 14470396,
+        "merge": 727656,
+        "write_schema": 1111400,
+        "rewrite": 790046,
+        "materialise": 4992412,
+        "reorder": 868632,
+        "avro": 61304679
+      },
+      "unattributed_ir": 281233,
+      "finalise_ir": 69067169,
+      "front_ir": 15198052,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_wide_collision_500",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 10,
+      "bytes": 201710,
+      "schema_hash": "280ce9d9b6b3645e",
+      "total_ir": 23241979,
+      "stages_ir": {
+        "rows": 14470406,
+        "merge": 727710,
+        "write_schema": 1111400,
+        "rewrite": 789267,
+        "materialise": 4992088,
+        "reorder": 868714,
+        "avro": 0
+      },
+      "unattributed_ir": 282394,
+      "finalise_ir": 7761469,
+      "front_ir": 15198116,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_wide_collision_500",
+      "rows": 10,
+      "bytes": 201710,
+      "processed": 1,
+      "schema_hash": "3cd52816ad4e2ae9",
+      "schema_bytes": 149782,
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.059618107,
+          "user": 0.024761,
+          "sys": 0.034597
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 5265,
+          "bytes": 1003416,
+          "peak_live": 804690
+        },
+        {
+          "stage": "merge",
+          "allocations": 2167,
+          "bytes": 296264,
+          "peak_live": 926748
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 2192,
+          "bytes": 233830,
+          "peak_live": 612874
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 1031,
+          "bytes": 59196,
+          "peak_live": 643106
+        },
+        {
+          "stage": "materialise",
+          "allocations": 19886,
+          "bytes": 1146611,
+          "peak_live": 1776965
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1623075
+        },
+        {
+          "stage": "avro",
+          "allocations": 89738,
+          "bytes": 4917429,
+          "peak_live": 5187447
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 13.961335,
+      "user_ms_med": 14.008,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 35376
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 17.568278,
+      "user_ms_med": 19.392,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 43296
+    }
+  },
+  "syn_unify_hetero_200": {
+    "e2e_avro_cg": {
+      "corpus": "syn_unify_hetero_200",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 10,
+      "bytes": 256060,
+      "schema_hash": "63435d6bde43721f",
+      "total_ir": 25211256,
+      "stages_ir": {
+        "rows": 15194363,
+        "merge": 5000916,
+        "write_schema": 3141139,
+        "rewrite": 1276286,
+        "materialise": 43691,
+        "reorder": 7400,
+        "avro": 401353
+      },
+      "unattributed_ir": 146108,
+      "finalise_ir": 4869869,
+      "front_ir": 20195279,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_unify_hetero_200",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 10,
+      "bytes": 256060,
+      "schema_hash": "378651848882c7dc",
+      "total_ir": 24809805,
+      "stages_ir": {
+        "rows": 15194355,
+        "merge": 5000732,
+        "write_schema": 3140092,
+        "rewrite": 1276200,
+        "materialise": 44753,
+        "reorder": 7431,
+        "avro": 0
+      },
+      "unattributed_ir": 146242,
+      "finalise_ir": 4468476,
+      "front_ir": 20195087,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_unify_hetero_200",
+      "rows": 10,
+      "bytes": 256060,
+      "processed": 1,
+      "schema_hash": "63435d6bde43721f",
+      "schema_bytes": 1186,
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.020643829,
+          "user": 0.005092,
+          "sys": 0.013609
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 2617,
+          "bytes": 493496,
+          "peak_live": 565084
+        },
+        {
+          "stage": "merge",
+          "allocations": 16771,
+          "bytes": 2224396,
+          "peak_live": 2543348
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1581,
+          "bytes": 112166,
+          "peak_live": 2398786
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 636,
+          "bytes": 64554,
+          "peak_live": 2416646
+        },
+        {
+          "stage": "materialise",
+          "allocations": 185,
+          "bytes": 11028,
+          "peak_live": 2414054
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 2350502
+        },
+        {
+          "stage": "avro",
+          "allocations": 951,
+          "bytes": 60776,
+          "peak_live": 2381017
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 4.392872,
+      "user_ms_med": 4.197000000000001,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 35376
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 4.85832,
+      "user_ms_med": 7.028,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 36048
+    },
+    "cold_pipe_cg": {
+      "corpus": "syn_unify_hetero_200",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 10,
+      "bytes": 256060,
+      "schema_hash": "63435d6bde43721f",
+      "total_ir": 51878931,
+      "stages_ir": {
+        "rows": 15194361,
+        "merge": 5000758,
+        "write_schema": 3139997,
+        "rewrite": 1276206,
+        "materialise": 43786,
+        "reorder": 7487,
+        "avro": 401743,
+        "cold_pipe_decode": 26668461
+      },
+      "unattributed_ir": 146132,
+      "finalise_ir": 4869219,
+      "front_ir": 20195119,
+      "decode_ir": 26668461
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "syn_unify_hetero_200",
+      "rows": 10,
+      "bytes": 256060,
+      "decoded_rows": 10,
+      "schema_hash": "63435d6bde43721f",
+      "decode_hash": "2ed04c66b633ebde",
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.011625657,
+          "user": 0.007127,
+          "sys": 0.001975
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 2617,
+          "bytes": 493496,
+          "peak_live": 565195
+        },
+        {
+          "stage": "merge",
+          "allocations": 16771,
+          "bytes": 2224396,
+          "peak_live": 2543459
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 1581,
+          "bytes": 112166,
+          "peak_live": 2398897
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 636,
+          "bytes": 64554,
+          "peak_live": 2416757
+        },
+        {
+          "stage": "materialise",
+          "allocations": 185,
+          "bytes": 11028,
+          "peak_live": 2414165
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 2350613
+        },
+        {
+          "stage": "avro",
+          "allocations": 951,
+          "bytes": 60776,
+          "peak_live": 2381128
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 1260,
+          "bytes": 1826920,
+          "peak_live": 3102960
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 9.1446815,
+      "user_ms_med": 6.0505,
+      "sys_ms_med": 4.243500000000001,
+      "peak_rss_kb": 35376
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 5.644168999999999,
+      "user_ms_med": 9.818499999999998,
+      "sys_ms_med": 3.610500000000001,
+      "peak_rss_kb": 44268
+    }
+  },
+  "syn_deep_12_norewrite": {
+    "e2e_avro_cg": {
+      "corpus": "syn_deep_12_norewrite",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 50,
+      "bytes": 112120,
+      "schema_hash": "412c03f9c2ee6fb8",
+      "total_ir": 8825802,
+      "stages_ir": {
+        "rows": 4427839,
+        "merge": 360189,
+        "write_schema": 229420,
+        "rewrite": 31536,
+        "materialise": 383870,
+        "reorder": 63611,
+        "avro": 3271113
+      },
+      "unattributed_ir": 58224,
+      "finalise_ir": 3979550,
+      "front_ir": 4788028,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_deep_12_norewrite",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 50,
+      "bytes": 112120,
+      "schema_hash": "b6f6579ed1eb0ce5",
+      "total_ir": 5554764,
+      "stages_ir": {
+        "rows": 4427829,
+        "merge": 360191,
+        "write_schema": 229420,
+        "rewrite": 31536,
+        "materialise": 383969,
+        "reorder": 63642,
+        "avro": 0
+      },
+      "unattributed_ir": 58177,
+      "finalise_ir": 708567,
+      "front_ir": 4788020,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_deep_12_norewrite",
+      "rows": 50,
+      "bytes": 112120,
+      "processed": 1,
+      "schema_hash": "412c03f9c2ee6fb8",
+      "schema_bytes": 16945,
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.028967581,
+          "user": 0.0,
+          "sys": 0.029024
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 1189,
+          "bytes": 77600,
+          "peak_live": 253737
+        },
+        {
+          "stage": "merge",
+          "allocations": 1286,
+          "bytes": 134130,
+          "peak_live": 383799
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 194,
+          "bytes": 10592,
+          "peak_live": 359265
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 44,
+          "bytes": 1900,
+          "peak_live": 360377
+        },
+        {
+          "stage": "materialise",
+          "allocations": 1540,
+          "bytes": 89371,
+          "peak_live": 449252
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 442056
+        },
+        {
+          "stage": "avro",
+          "allocations": 5775,
+          "bytes": 321560,
+          "peak_live": 696274
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 1.6792289999999999,
+      "user_ms_med": 0.0,
+      "sys_ms_med": 1.7060000000000026,
+      "peak_rss_kb": 35376
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 1.5276809999999998,
+      "user_ms_med": 1.426,
+      "sys_ms_med": 2.005,
+      "peak_rss_kb": 35376
+    },
+    "cold_pipe_cg": {
+      "corpus": "syn_deep_12_norewrite",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 50,
+      "bytes": 112120,
+      "schema_hash": "412c03f9c2ee6fb8",
+      "total_ir": 18243429,
+      "stages_ir": {
+        "rows": 4427837,
+        "merge": 360223,
+        "write_schema": 229420,
+        "rewrite": 31536,
+        "materialise": 383943,
+        "reorder": 63667,
+        "avro": 3271260,
+        "cold_pipe_decode": 9417297
+      },
+      "unattributed_ir": 58246,
+      "finalise_ir": 3979826,
+      "front_ir": 4788060,
+      "decode_ir": 9417297
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "syn_deep_12_norewrite",
+      "rows": 50,
+      "bytes": 112120,
+      "decoded_rows": 50,
+      "schema_hash": "412c03f9c2ee6fb8",
+      "decode_hash": "b65275a68417c5b2",
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.005553863,
+          "user": 0.004919,
+          "sys": 0.0006909999999999998
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 1189,
+          "bytes": 77600,
+          "peak_live": 254488
+        },
+        {
+          "stage": "merge",
+          "allocations": 1286,
+          "bytes": 134130,
+          "peak_live": 384550
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 194,
+          "bytes": 10592,
+          "peak_live": 360016
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 44,
+          "bytes": 1900,
+          "peak_live": 361128
+        },
+        {
+          "stage": "materialise",
+          "allocations": 1540,
+          "bytes": 89371,
+          "peak_live": 450003
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 442807
+        },
+        {
+          "stage": "avro",
+          "allocations": 5775,
+          "bytes": 321560,
+          "peak_live": 697025
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 6073,
+          "bytes": 3618338,
+          "peak_live": 3951089
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 3.2922305,
+      "user_ms_med": 3.3265000000000002,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 35376
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 10.1191535,
+      "user_ms_med": 7.740500000000001,
+      "sys_ms_med": 13.3115,
+      "peak_rss_kb": 36276
+    }
+  },
+  "syn_many_unions_100": {
+    "e2e_avro_cg": {
+      "corpus": "syn_many_unions_100",
+      "mode": "e2e",
+      "avro": true,
+      "rows": 500,
+      "bytes": 824330,
+      "schema_hash": "82a15b1b1b364281",
+      "total_ir": 54633404,
+      "stages_ir": {
+        "rows": 35800424,
+        "merge": 494268,
+        "write_schema": 265001,
+        "rewrite": 4870040,
+        "materialise": 1354501,
+        "reorder": 215844,
+        "avro": 11436203
+      },
+      "unattributed_ir": 197123,
+      "finalise_ir": 18141589,
+      "front_ir": 36294692,
+      "decode_ir": 0
+    },
+    "e2e_json_cg": {
+      "corpus": "syn_many_unions_100",
+      "mode": "e2e",
+      "avro": false,
+      "rows": 500,
+      "bytes": 824330,
+      "schema_hash": "9097b51c32277131",
+      "total_ir": 43195236,
+      "stages_ir": {
+        "rows": 35800336,
+        "merge": 494278,
+        "write_schema": 265001,
+        "rewrite": 4870040,
+        "materialise": 1352729,
+        "reorder": 215875,
+        "avro": 0
+      },
+      "unattributed_ir": 196977,
+      "finalise_ir": 6703645,
+      "front_ir": 36294614,
+      "decode_ir": 0
+    },
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "syn_many_unions_100",
+      "rows": 500,
+      "bytes": 824330,
+      "processed": 6,
+      "schema_hash": "82a15b1b1b364281",
+      "schema_bytes": 35167,
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.0115611,
+          "user": 0.007755,
+          "sys": 0.0038669999999999998
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 1925,
+          "bytes": 539904,
+          "peak_live": 1202967
+        },
+        {
+          "stage": "merge",
+          "allocations": 874,
+          "bytes": 127458,
+          "peak_live": 1246170
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 613,
+          "bytes": 52958,
+          "peak_live": 1127992
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 8202,
+          "bytes": 255186,
+          "peak_live": 1144838
+        },
+        {
+          "stage": "materialise",
+          "allocations": 5711,
+          "bytes": 344037,
+          "peak_live": 1486503
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1441665
+        },
+        {
+          "stage": "avro",
+          "allocations": 27578,
+          "bytes": 1823002,
+          "peak_live": 2400223
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 9.947089,
+      "user_ms_med": 9.430000000000001,
+      "sys_ms_med": 0.0,
+      "peak_rss_kb": 35376
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 32.474405999999995,
+      "user_ms_med": 4.750999999999999,
+      "sys_ms_med": 33.939000000000014,
+      "peak_rss_kb": 35376
+    },
+    "cold_pipe_cg": {
+      "corpus": "syn_many_unions_100",
+      "mode": "cold_pipe",
+      "avro": true,
+      "rows": 500,
+      "bytes": 824330,
+      "schema_hash": "82a15b1b1b364281",
+      "total_ir": 160664860,
+      "stages_ir": {
+        "rows": 35800555,
+        "merge": 494304,
+        "write_schema": 265001,
+        "rewrite": 4870040,
+        "materialise": 1352919,
+        "reorder": 215782,
+        "avro": 11440009,
+        "cold_pipe_decode": 106029258
+      },
+      "unattributed_ir": 196992,
+      "finalise_ir": 18143751,
+      "front_ir": 36294859,
+      "decode_ir": 106029258
+    },
+    "cold_pipe_alloc": {
+      "mode": "cold_pipe",
+      "corpus": "syn_many_unions_100",
+      "rows": 500,
+      "bytes": 824330,
+      "decoded_rows": 500,
+      "schema_hash": "82a15b1b1b364281",
+      "decode_hash": "a2c18922c772be6c",
+      "threads": 1,
+      "peak_rss_kb": 35376,
+      "runs": [
+        {
+          "wall": 0.059422958,
+          "user": 0.040124,
+          "sys": 0.015265
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 1925,
+          "bytes": 539904,
+          "peak_live": 1210918
+        },
+        {
+          "stage": "merge",
+          "allocations": 874,
+          "bytes": 127458,
+          "peak_live": 1254121
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 613,
+          "bytes": 52958,
+          "peak_live": 1135943
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 8202,
+          "bytes": 255186,
+          "peak_live": 1152789
+        },
+        {
+          "stage": "materialise",
+          "allocations": 5711,
+          "bytes": 344037,
+          "peak_live": 1494454
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 1449616
+        },
+        {
+          "stage": "avro",
+          "allocations": 27578,
+          "bytes": 1823002,
+          "peak_live": 2408174
+        },
+        {
+          "stage": "cold_pipe_decode",
+          "allocations": 30120,
+          "bytes": 12430189,
+          "peak_live": 12745925
+        }
+      ]
+    },
+    "cold_pipe_1t": {
+      "threads": 1,
+      "wall_ms_med": 25.3427625,
+      "user_ms_med": 24.019999999999996,
+      "sys_ms_med": 1.118499999999999,
+      "peak_rss_kb": 35376
+    },
+    "cold_pipe_4t": {
+      "threads": 4,
+      "wall_ms_med": 37.5883955,
+      "user_ms_med": 41.8515,
+      "sys_ms_med": 34.64150000000001,
+      "peak_rss_kb": 75028
+    }
+  },
+  "real_pp_claims_30": {
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "real_pp_claims_30",
+      "rows": 30,
+      "bytes": 96878734,
+      "processed": 30,
+      "schema_hash": "ba54b52e8a0d5144",
+      "schema_bytes": 5712,
+      "threads": 1,
+      "peak_rss_kb": 382704,
+      "runs": [
+        {
+          "wall": 2.584397103,
+          "user": 0.877039,
+          "sys": 1.6858120000000003
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 439877,
+          "bytes": 105946097,
+          "peak_live": 129724587
+        },
+        {
+          "stage": "merge",
+          "allocations": 1680752,
+          "bytes": 272654933,
+          "peak_live": 329757736
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 46716,
+          "bytes": 8586274,
+          "peak_live": 303810560
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 878306,
+          "bytes": 144668353,
+          "peak_live": 332467696
+        },
+        {
+          "stage": "materialise",
+          "allocations": 644,
+          "bytes": 39100,
+          "peak_live": 332463028
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 296941556
+        },
+        {
+          "stage": "avro",
+          "allocations": 3872,
+          "bytes": 275795,
+          "peak_live": 297072263
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 850.0669435,
+      "user_ms_med": 847.9304999999999,
+      "sys_ms_med": 21.965,
+      "peak_rss_kb": 436840
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 512.9902595,
+      "user_ms_med": 977.5245,
+      "sys_ms_med": 50.68199999999999,
+      "peak_rss_kb": 431068
+    },
+    "e2e_json_1t": {
+      "threads": 1,
+      "wall_ms_med": 910.4541875000001,
+      "user_ms_med": 858.871,
+      "sys_ms_med": 93.57149999999997,
+      "peak_rss_kb": 436144
+    },
+    "e2e_json_4t": {
+      "threads": 4,
+      "wall_ms_med": 498.187665,
+      "user_ms_med": 937.3370000000001,
+      "sys_ms_med": 48.49199999999999,
+      "peak_rss_kb": 456964
+    }
+  },
+  "real_x1818_l26_wiki": {
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "real_x1818_l26_wiki",
+      "rows": 1,
+      "bytes": 15457820,
+      "processed": 1,
+      "schema_hash": "45597319a15d3e5f",
+      "schema_bytes": 5003,
+      "threads": 1,
+      "peak_rss_kb": 125304,
+      "runs": [
+        {
+          "wall": 0.283676308,
+          "user": 0.254455,
+          "sys": 0.019311
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 334562,
+          "bytes": 214898486,
+          "peak_live": 138238758
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 12437,
+          "bytes": 2643624,
+          "peak_live": 61058176
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 238865,
+          "bytes": 38964026,
+          "peak_live": 69211324
+        },
+        {
+          "stage": "materialise",
+          "allocations": 575,
+          "bytes": 34789,
+          "peak_live": 69213917
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 58928501
+        },
+        {
+          "stage": "avro",
+          "allocations": 3394,
+          "bytes": 234285,
+          "peak_live": 59041623
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 249.9077575,
+      "user_ms_med": 242.925,
+      "sys_ms_med": 12.148000000000003,
+      "peak_rss_kb": 180100
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 266.6654805,
+      "user_ms_med": 323.78150000000005,
+      "sys_ms_med": 25.608999999999995,
+      "peak_rss_kb": 152660
+    },
+    "e2e_json_1t": {
+      "threads": 1,
+      "wall_ms_med": 267.79604550000005,
+      "user_ms_med": 240.52300000000002,
+      "sys_ms_med": 31.056,
+      "peak_rss_kb": 179784
+    },
+    "e2e_json_4t": {
+      "threads": 4,
+      "wall_ms_med": 271.3122745,
+      "user_ms_med": 319.3475,
+      "sys_ms_med": 33.5935,
+      "peak_rss_kb": 141704
+    }
+  },
+  "real_x1818_l26_def": {
+    "e2e_avro_alloc": {
+      "mode": "e2e",
+      "avro": true,
+      "corpus": "real_x1818_l26_def",
+      "rows": 1,
+      "bytes": 15457820,
+      "processed": 1,
+      "schema_hash": "80ada360de117190",
+      "schema_bytes": 401722,
+      "threads": 1,
+      "peak_rss_kb": 124920,
+      "runs": [
+        {
+          "wall": 0.256847739,
+          "user": 0.22461,
+          "sys": 0.027486
+        }
+      ],
+      "allocs": [
+        {
+          "stage": "rows",
+          "allocations": 334555,
+          "bytes": 214897356,
+          "peak_live": 138236742
+        },
+        {
+          "stage": "write_schema",
+          "allocations": 12431,
+          "bytes": 2636664,
+          "peak_live": 61052122
+        },
+        {
+          "stage": "rewrite",
+          "allocations": 5874,
+          "bytes": 659001,
+          "peak_live": 61219390
+        },
+        {
+          "stage": "materialise",
+          "allocations": 50315,
+          "bytes": 2980745,
+          "peak_live": 64177703
+        },
+        {
+          "stage": "reorder",
+          "allocations": 0,
+          "bytes": 0,
+          "peak_live": 61871835
+        },
+        {
+          "stage": "avro",
+          "allocations": 183686,
+          "bytes": 9665260,
+          "peak_live": 70092626
+        }
+      ]
+    },
+    "e2e_avro_1t": {
+      "threads": 1,
+      "wall_ms_med": 299.4110615,
+      "user_ms_med": 230.05149999999998,
+      "sys_ms_med": 69.40599999999999,
+      "peak_rss_kb": 182732
+    },
+    "e2e_avro_4t": {
+      "threads": 4,
+      "wall_ms_med": 254.79185950000004,
+      "user_ms_med": 301.07399999999996,
+      "sys_ms_med": 43.13699999999999,
+      "peak_rss_kb": 163744
+    },
+    "e2e_json_1t": {
+      "threads": 1,
+      "wall_ms_med": 261.014682,
+      "user_ms_med": 202.059,
+      "sys_ms_med": 48.44799999999999,
+      "peak_rss_kb": 174412
+    },
+    "e2e_json_4t": {
+      "threads": 4,
+      "wall_ms_med": 386.62191599999994,
+      "user_ms_med": 298.34649999999993,
+      "sys_ms_med": 178.0995,
+      "peak_rss_kb": 166128
+    }
+  }
+}

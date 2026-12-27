@@ -31,6 +31,8 @@ simd-json.workspace = true
 alloc-stats = []
 avro = ["avrotize"]
 default = []
+# Opt-in research probe hooks for finalization/conversion cost ladder (not enabled by default)
+finalise-bench = ["avro", "parquet"]
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 

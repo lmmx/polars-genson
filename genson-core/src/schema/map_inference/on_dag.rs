@@ -728,6 +728,17 @@ impl<'c> OnDag<'c> {
         obj.insert(kw::ADDITIONAL_PROPERTIES, values);
         obj.build(&mut self.dag)
     }
+
+    #[cfg(feature = "finalise-bench")]
+    pub(crate) fn stats(&self) -> (usize, usize, usize, usize, usize) {
+        (
+            self.non_null.len(),
+            self.any_of.len(),
+            self.rewritten.len(),
+            self.pairs.len(),
+            self.paths.len(),
+        )
+    }
 }
 
 #[cfg(test)]
