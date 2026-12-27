@@ -189,22 +189,23 @@ def stage_core_branch_ms(
 
 
 def stage_mem_ms(
-    l1_miss: float,
-    l2_miss: float,
-    l3_miss: float,
+    load_l1m: float,
+    load_l2m: float,
+    load_l3m: float,
     peak_live_mb: float,
     threads: int,
     phys: dict[str, Any],
     f_4k: float = 0.0,
     mlp: float | None = None,
+    spill_mode: str = "sim_only",
 ) -> dict[str, float]:
-    """Compute per-stage memory stall breakdown (ms) with 10 MiB eff L3 MVA + DRAM/EPT spill."""
+    """Compute per-stage demand-load memory stall breakdown (ms) with 10 MiB eff L3 MVA + DRAM/EPT spill."""
     ghz = phys["eff_ghz"]
     cyc_to_ms = 1.0 / (ghz * 1e6)
     cc = phys["cache"]
     mlp_eff = cc["mlp_kernel"] if mlp is None else max(1.0, mlp)
 
-    l1_to_l2 = max(0.0, l1_miss - l2_miss)
+    l1_to_l2 = max(0.0, load_l1m - load_l2m)
     l2_hit_cyc = l1_to_l2 * cc["l2_cyc_1t"]
 
     # L3 latency from closed-queue MVA (1T/2T/4T)
@@ -213,13 +214,20 @@ def stage_mem_ms(
     dram_key = "dram_cyc_1t" if threads <= 1 else ("dram_cyc_2t" if threads == 2 else "dram_cyc_4t")
     dram_cyc = cc[dram_key] + f_4k * cc["stlb_ept_walk_cyc_1t"]
 
-    # Working-set spill fraction beyond 10 MiB effective L3 capacity (combines cache sim L3m + live footprint)
-    cap_spill = max(0.0, 1.0 - cc["l3_eff_capacity_mb"] / max(peak_live_mb, cc["l3_eff_capacity_mb"]))
-    sim_spill = l3_miss / max(l2_miss, 1.0)
-    f_dram = min(1.0, max(sim_spill, cap_spill))
+    # Simulated 10 MiB L3 spill fraction from projectors cache --prefetch stream
+    sim_spill = load_l3m / max(load_l2m, 1.0)
+    if spill_mode == "active_chunk_cap":
+        # P concurrent active chunks out of 4*4=16 chunks competing for the shared 10 MiB L3
+        active_ws_mb = peak_live_mb * (float(threads) / 16.0)
+        cap_spill = max(0.0, 1.0 - cc["l3_eff_capacity_mb"] / max(active_ws_mb, cc["l3_eff_capacity_mb"]))
+        f_dram = min(1.0, max(sim_spill, cap_spill))
+    elif spill_mode == "sim_only":
+        f_dram = min(1.0, sim_spill)
+    else:
+        raise ValueError(f"unknown spill_mode: {spill_mode}")
 
-    l3_part_cyc = l2_miss * (1.0 - f_dram) * l3_cyc
-    dram_part_cyc = l2_miss * f_dram * dram_cyc
+    l3_part_cyc = load_l2m * (1.0 - f_dram) * l3_cyc
+    dram_part_cyc = load_l2m * f_dram * dram_cyc
 
     t_l2_ms = (l2_hit_cyc / mlp_eff) * cyc_to_ms
     t_l3_dram_ms = ((l3_part_cyc + dram_part_cyc) / mlp_eff) * cyc_to_ms

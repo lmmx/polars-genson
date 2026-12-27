@@ -198,28 +198,30 @@ def choose_slice_sizes(n_rows: int, full_bytes: int, family: str) -> tuple[int, 
         return (m_lo, m_hi)
 
     mean_b = full_bytes / max(n_rows, 1)
-    # Target ~450 KB for infer, ~300 KB for pipe/cold_pipe (fast under Callgrind ~3-12s!)
-    target_hi_bytes = 350_000 if family in ("pipe", "cold_pipe") else 500_000
-    est_hi = int(round(target_hi_bytes / max(mean_b, 1.0)))
-
-    # Bound rows cleanly: at least 12 rows (unless huge >200KB/row where 12 rows is >2.4MB),
-    # at most 2000 rows (for narrow 100B rows -> 200KB).
+    # Ensure BOTH m_lo and m_hi exceed 4*P=16 batches whenever n_rows >= 64 and mean_b < 200_000,
+    # so infer triggers merge and pipe saturates parallel batching before differential scaling.
     if mean_b >= 200_000:
-        # XL rows (e.g., 1.2 MB/row): 6 rows vs 2 rows is ~7.5 MB vs 2.5 MB
-        m_hi = min(n_rows, max(6, min(12, est_hi)))
-        m_lo = max(2, m_hi // 3)
+        # XL rows (e.g., 1.2 MB/row)
+        m_hi = min(n_rows, max(12, min(20, int(round(10_000_000 / max(mean_b, 1.0))))))
+        m_lo = max(4, m_hi // 3)
     elif mean_b >= 5_000:
-        # Large claims rows (5-35 KB/row): 15-36 rows (~300-600 KB)
-        m_hi = min(n_rows, max(15, min(40, est_hi)))
-        m_lo = max(5, m_hi // 3)
+        # Large claims rows (5-40 KB/row): gives lo=20, hi=60 on c0_claims (matches size_ladders.json)
+        target_hi_bytes = 2_250_000
+        est_hi = int(round(target_hi_bytes / max(mean_b, 1.0)))
+        m_hi = min(n_rows, max(54, min(90, est_hi)))
+        m_lo = max(18, m_hi // 3)
     elif mean_b >= 200:
-        # Medium rows (labels/descriptions/wide/sitelinks): 60-300 rows
-        m_hi = min(n_rows, max(60, min(300, est_hi)))
-        m_lo = max(20, m_hi // 3)
+        # Medium rows (labels/descriptions/wide/sitelinks)
+        target_hi_bytes = 600_000
+        est_hi = int(round(target_hi_bytes / max(mean_b, 1.0)))
+        m_hi = min(n_rows, max(120, min(360, est_hi)))
+        m_lo = max(40, m_hi // 3)
     else:
-        # Short/narrow/sparse rows (<200 B/row): 200-1500 rows (guarantees >=30-200 KB!)
-        m_hi = min(n_rows, max(200, min(1500, est_hi)))
-        m_lo = max(60, m_hi // 3)
+        # Short/narrow/sparse rows (<200 B/row)
+        target_hi_bytes = 250_000
+        est_hi = int(round(target_hi_bytes / max(mean_b, 1.0)))
+        m_hi = min(n_rows, max(300, min(1500, est_hi)))
+        m_lo = max(100, m_hi // 3)
 
     if m_hi >= n_rows:
         m_hi = n_rows

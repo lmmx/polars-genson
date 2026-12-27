@@ -1,0 +1,15 @@
+id	threads	pred_delta%	ci_lo%	ci_hi%	act_delta%	decision	par_surv	hash_eq
+ctrl_m1_early_map_c0_labels_infer	1t	-97.12	-113.07	-81.16	-95.73	GO (PREDICTED WIN)	0.321	True
+ctrl_m1_early_map_c0_labels_infer	4t	-97.08	-113.03	-81.13	-96.86	GO (PREDICTED WIN)	0.321	True
+ctrl_m1_forced_dag_c0_sitelinks_infer	1t	-89.00	-104.95	-73.04	-87.74	GO (PREDICTED WIN)	0.28	True
+ctrl_m1_forced_dag_c0_sitelinks_infer	4t	-79.63	-94.76	-64.51	-78.36	GO (PREDICTED WIN)	0.28	True
+ctrl_m1_loser_strict_c0_descriptions_infer	1t	+2.25	-0.78	+5.28	-0.79	INCONCLUSIVE: MEASURE	0.089	True
+ctrl_m1_loser_strict_c0_descriptions_infer	4t	+0.65	-2.31	+3.61	-1.52	INCONCLUSIVE: MEASURE	0.089	True
+ctrl_m5_stream_decode_c0_claims_pipe	1t	-30.16	-37.83	-22.49	-25.17	GO (PREDICTED WIN)	0.299	True
+ctrl_m5_stream_decode_c0_claims_pipe	4t	-30.15	-37.82	-22.48	-14.26	GO (PREDICTED WIN)	0.299	True
+ctrl_m5_reparse_fallback_c0_claims_pipe	1t	+37.82	+25.71	+49.94	+42.41	STOP (PREDICTED LOSS)	0.299	True
+ctrl_m5_reparse_fallback_c0_claims_pipe	4t	+37.82	+25.71	+49.93	+66.63	STOP (PREDICTED LOSS)	0.299	True
+ctrl_mc1_L2_vs_L4_cal_syn_wide	1t	-33.81	-42.01	-25.61	-37.85	GO (PREDICTED WIN)	0.283	True
+ctrl_mc1_L2_vs_L4_cal_syn_wide	4t	-33.65	-41.83	-25.48	-47.28	GO (PREDICTED WIN)	0.283	True
+ctrl_mc1_near_tie_L2_vs_L3_cal_syn_narrow	1t	-2.37	-7.27	+2.53	-2.42	INCONCLUSIVE: MEASURE	0.281	True
+ctrl_mc1_near_tie_L2_vs_L3_cal_syn_narrow	4t	-2.36	-7.26	+2.54	-15.10	INCONCLUSIVE: MEASURE	0.281	True

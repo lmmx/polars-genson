@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 BIN_PROJ = Path("/tmp/genson-cfar-target-proj/release/projectors")
-CACHE_PATH = Path("/tmp/genson-cfar-v2-2-logs/mca_cache.json")
+CACHE_PATH = Path("/tmp/genson-cfar-v2-2-logs/mca_cache_v2.json")
 
 # Known hand-vectorized libc SIMD routines (memchr/memcpy/memset/memcmp)
 LIBC_SIMD_PATTERNS = ("__memmove", "__memcpy", "__memchr", "__memset", "__memcmp", "memcpy", "memmove", "memchr", "memset")
@@ -138,13 +138,23 @@ def parse_core_tsv(txt: str) -> dict[str, list[dict]]:
 
 def run_mca_batch(binary: Path, funcs: list[str]) -> dict[str, dict]:
     """Run `projectors core --cpu haswell --func-body --tsv` for a list of demangled symbols."""
-    if not funcs:
-        return {}
-    cmd = [str(BIN_PROJ), "core", "--cpu", "haswell", "--func-body", "--tsv", str(binary), *funcs]
+    uniq = list(dict.fromkeys(f for f in funcs if f and not re.fullmatch(r"0x[0-9a-fA-F]+", f)))
+    out: dict[str, dict] = {
+        f: {"ok": False, "ipc_mca": 0.0, "n_blocks": 0, "bottleneck": "hex_addr"}
+        for f in funcs
+        if re.fullmatch(r"0x[0-9a-fA-F]+", f or "")
+    }
+    if not uniq:
+        return out
+    cmd = [str(BIN_PROJ), "core", "--cpu", "haswell", "--func-body", "--tsv", str(binary), *uniq]
     p = subprocess.run(cmd, capture_output=True, text=True)
+    if (p.returncode != 0 or not p.stdout.strip()) and len(uniq) > 1:
+        # Isolate any failing symbol so one bad symbol never poisons the batch cache
+        for f in uniq:
+            out.update(run_mca_batch(binary, [f]))
+        return out
     by_fn = parse_core_tsv(p.stdout)
-    out: dict[str, dict] = {}
-    for q in funcs:
+    for q in uniq:
         # Match exact or substring returned by projectors core
         rows = by_fn.get(q)
         if not rows:
@@ -155,26 +165,28 @@ def run_mca_batch(binary: Path, funcs: list[str]) -> dict[str, dict]:
         if not rows:
             out[q] = {"ok": False, "ipc_mca": 0.0, "n_blocks": 0, "bottleneck": "unmatched"}
             continue
-        tot_i = 0.0
-        tot_c = 0.0
+        w_sum = 0.0
+        c_sum = 0.0
         bns = []
         for r in rows:
             try:
                 ipi = float(r.get("insns_per_iter", "0"))
                 mc = float(r.get("mca_cycles", "0"))
+                bi = float(r.get("body_insns", r.get("insns_per_iter", "0")))
             except ValueError:
                 continue
-            if ipi > 0 and mc > 0:
-                tot_i += ipi
-                tot_c += mc
+            if bi > 0 and ipi > 0 and mc > 0:
+                loop_ipc = ipi / mc
+                w_sum += bi
+                c_sum += bi / loop_ipc
                 bns.append(r.get("bottleneck", ""))
-        if tot_c > 0:
+        if c_sum > 0:
             out[q] = {
                 "ok": True,
-                "ipc_mca": round(tot_i / tot_c, 4),
+                "ipc_mca": round(w_sum / c_sum, 4),
                 "n_blocks": len(rows),
-                "insns": round(tot_i, 1),
-                "mca_cyc": round(tot_c, 2),
+                "insns": round(w_sum, 1),
+                "mca_cyc": round(c_sum, 2),
                 "bottleneck": bns[0] if bns else "",
             }
         else:
@@ -185,7 +197,7 @@ def run_mca_batch(binary: Path, funcs: list[str]) -> dict[str, dict]:
 def audit_binary_profile(
     binary: Path,
     cg_file: Path,
-    eff_width: float = 3.378,
+    eff_width: float = 4.0,
     target_coverage: float = 0.85,
     max_funcs: int = 35,
 ) -> dict:
@@ -214,13 +226,10 @@ def audit_binary_profile(
 
     cache = load_cache()
     bcache = cache.setdefault(bin_sha, {})
-    missing = [f["func"] for f in selected if f["func"] not in bcache]
+    missing = list(dict.fromkeys(f["func"] for f in selected if f["func"] not in bcache))
     if missing:
-        # Query in chunks of 12 so objdump/llvm-mca invocations stay tidy
-        for i in range(0, len(missing), 12):
-            batch = missing[i : i + 12]
-            res = run_mca_batch(binary, batch)
-            bcache.update(res)
+        res = run_mca_batch(binary, missing)
+        bcache.update(res)
         save_cache(cache)
 
     audited_ir = 0
