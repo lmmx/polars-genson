@@ -145,6 +145,27 @@ def pct_err(pred: float, actual: float) -> float:
     return (pred - actual) / max(actual, 1e-9) * 100.0
 
 
+def cg_cache_valid(cg_file: Path, expected_path: str, expected_limit: int) -> bool:
+    if not (cg_file.exists() and cg_file.stat().st_size > 1000):
+        return False
+    cmd_line = None
+    has_nonzero_totals = False
+    try:
+        with cg_file.open("r", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if line.startswith("cmd:") and cmd_line is None:
+                    cmd_line = line
+                elif line.startswith("totals:"):
+                    vals = [int(x) for x in line.split()[1:] if x.isdigit()]
+                    if vals and vals[0] > 0:
+                        has_nonzero_totals = True
+    except OSError:
+        return False
+    if not cmd_line or not has_nonzero_totals:
+        return False
+    return (expected_path in cmd_line) and (f"--limit {expected_limit}" in cmd_line)
+
+
 def eval_workload(w: dict, c: dict[str, float]) -> tuple[dict, list[dict], dict | None]:
     wid = w["id"]
     print(f"\n=== {wid} ({w['family']}, full_limit={w['full_limit']}) ===", flush=True)
@@ -199,9 +220,12 @@ def eval_workload(w: dict, c: dict[str, float]) -> tuple[dict, list[dict], dict 
     pa2 = parse_parallel_alloc(sched2, None)
     pa4 = parse_parallel_alloc(sched4, alloc4)
 
-    # 4. Callgrind on cg_path/cg_limit (reuse existing cached trace when present)
+    # 4. Callgrind on cg_path/cg_limit (reuse only complete, provenance-matched cache!)
     cg_file = Path(w["cg_cache"]) if w.get("cg_cache") else (OUT_LOGS / f"cg.iface.{wid}.out")
-    if not (cg_file.exists() and cg_file.stat().st_size > 1000):
+    if not cg_cache_valid(cg_file, w["cg_path"], w["cg_limit"]):
+        if cg_file.exists():
+            print(f"  [cache] invalid/stale Callgrind cache {cg_file.name}; regenerating for --limit {w['cg_limit']}", flush=True)
+            cg_file.unlink()
         subprocess.check_call(
             [
                 "valgrind", "--tool=callgrind", "--cache-sim=yes", "--branch-sim=yes",
