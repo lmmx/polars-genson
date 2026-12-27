@@ -1,0 +1,411 @@
+{
+  "infer:synth_wide_forced_str": {
+    "baseline": {
+      "Ir": 258725093,
+      "D1mr": 306497,
+      "DLmr": 191,
+      "raw_summary": {
+        "Ir": 258725093,
+        "Dr": 60387423,
+        "Dw": 34564276,
+        "I1mr": 11956,
+        "D1mr": 306497,
+        "D1mw": 63576,
+        "ILmr": 2321,
+        "DLmr": 191,
+        "DLmw": 16723
+      },
+      "schema_hash": "84c918a3e6d4e045",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_early_allow_empty": {
+      "Ir": 123944800,
+      "D1mr": 83209,
+      "DLmr": 50,
+      "raw_summary": {
+        "Ir": 123944800,
+        "Dr": 27215621,
+        "Dw": 17295582,
+        "I1mr": 2367,
+        "D1mr": 83209,
+        "D1mw": 961,
+        "ILmr": 1833,
+        "DLmr": 50,
+        "DLmw": 877
+      },
+      "schema_hash": "84c918a3e6d4e045",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_forced_dag": {
+      "Ir": 251607964,
+      "D1mr": 264631,
+      "DLmr": 146,
+      "raw_summary": {
+        "Ir": 251607964,
+        "Dr": 58672386,
+        "Dw": 33311511,
+        "I1mr": 4317,
+        "D1mr": 264631,
+        "D1mw": 34290,
+        "ILmr": 2088,
+        "DLmr": 146,
+        "DLmw": 10875
+      },
+      "schema_hash": "84c918a3e6d4e045",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_both_allow_empty": {
+      "Ir": 123945082,
+      "D1mr": 83207,
+      "DLmr": 52,
+      "raw_summary": {
+        "Ir": 123945082,
+        "Dr": 27215712,
+        "Dw": 17295643,
+        "I1mr": 2371,
+        "D1mr": 83207,
+        "D1mw": 967,
+        "ILmr": 1839,
+        "DLmr": 52,
+        "DLmw": 880
+      },
+      "schema_hash": "84c918a3e6d4e045",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    }
+  },
+  "infer:synth_outer_rec_forced_str": {
+    "baseline": {
+      "Ir": 131425322,
+      "D1mr": 70757,
+      "DLmr": 112,
+      "raw_summary": {
+        "Ir": 131425322,
+        "Dr": 30710090,
+        "Dw": 17362969,
+        "I1mr": 9346,
+        "D1mr": 70757,
+        "D1mw": 21853,
+        "ILmr": 2335,
+        "DLmr": 112,
+        "DLmw": 9017
+      },
+      "schema_hash": "15c154c89ef5074d",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_early_allow_empty": {
+      "Ir": 72680809,
+      "D1mr": 47649,
+      "DLmr": 52,
+      "raw_summary": {
+        "Ir": 72680809,
+        "Dr": 16469989,
+        "Dw": 10226420,
+        "I1mr": 3523,
+        "D1mr": 47649,
+        "D1mw": 3593,
+        "ILmr": 2203,
+        "DLmr": 52,
+        "DLmw": 3040
+      },
+      "schema_hash": "15c154c89ef5074d",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_forced_dag": {
+      "Ir": 128720494,
+      "D1mr": 58933,
+      "DLmr": 93,
+      "raw_summary": {
+        "Ir": 128720494,
+        "Dr": 30093506,
+        "Dw": 16904709,
+        "I1mr": 3979,
+        "D1mr": 58933,
+        "D1mw": 11996,
+        "ILmr": 2170,
+        "DLmr": 93,
+        "DLmw": 6509
+      },
+      "schema_hash": "15c154c89ef5074d",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_both_allow_empty": {
+      "Ir": 72378926,
+      "D1mr": 49705,
+      "DLmr": 49,
+      "raw_summary": {
+        "Ir": 72378926,
+        "Dr": 16424206,
+        "Dw": 10179562,
+        "I1mr": 3622,
+        "D1mr": 49705,
+        "D1mw": 3669,
+        "ILmr": 2136,
+        "DLmr": 49,
+        "DLmw": 3103
+      },
+      "schema_hash": "15c154c89ef5074d",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    }
+  },
+  "infer:c0_labels_forced": {
+    "baseline": {
+      "Ir": 3857140557,
+      "D1mr": 22347695,
+      "DLmr": 21896,
+      "raw_summary": {
+        "Ir": 3857140557,
+        "Dr": 910315902,
+        "Dw": 619295055,
+        "I1mr": 10532460,
+        "D1mr": 22347695,
+        "D1mw": 16017207,
+        "ILmr": 2494,
+        "DLmr": 21896,
+        "DLmw": 806368
+      },
+      "schema_hash": "84c918a3e6d4e045",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_early_allow_empty": {
+      "Ir": 196795564,
+      "D1mr": 215948,
+      "DLmr": 55,
+      "raw_summary": {
+        "Ir": 196795564,
+        "Dr": 39970355,
+        "Dw": 24373073,
+        "I1mr": 2376,
+        "D1mr": 215948,
+        "D1mw": 958,
+        "ILmr": 1836,
+        "DLmr": 55,
+        "DLmw": 870
+      },
+      "schema_hash": "84c918a3e6d4e045",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_forced_dag": {
+      "Ir": 818163872,
+      "D1mr": 2789186,
+      "DLmr": 1175,
+      "raw_summary": {
+        "Ir": 818163872,
+        "Dr": 190758211,
+        "Dw": 92962851,
+        "I1mr": 76533,
+        "D1mr": 2789186,
+        "D1mw": 2131867,
+        "ILmr": 2111,
+        "DLmr": 1175,
+        "DLmw": 410923
+      },
+      "schema_hash": "84c918a3e6d4e045",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_both_allow_empty": {
+      "Ir": 196795768,
+      "D1mr": 215952,
+      "DLmr": 56,
+      "raw_summary": {
+        "Ir": 196795768,
+        "Dr": 39970404,
+        "Dw": 24373104,
+        "I1mr": 2384,
+        "D1mr": 215952,
+        "D1mw": 964,
+        "ILmr": 1844,
+        "DLmr": 56,
+        "DLmw": 874
+      },
+      "schema_hash": "84c918a3e6d4e045",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    }
+  },
+  "infer:c0_descriptions_forced": {
+    "baseline": {
+      "Ir": 2231995491,
+      "D1mr": 11062045,
+      "DLmr": 8863,
+      "raw_summary": {
+        "Ir": 2231995491,
+        "Dr": 518141350,
+        "Dw": 357004095,
+        "I1mr": 9812471,
+        "D1mr": 11062045,
+        "D1mw": 8460057,
+        "ILmr": 2501,
+        "DLmr": 8863,
+        "DLmw": 634085
+      },
+      "schema_hash": "113968bd35269be5",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_early_allow_empty": {
+      "Ir": 132121946,
+      "D1mr": 205425,
+      "DLmr": 55,
+      "raw_summary": {
+        "Ir": 132121946,
+        "Dr": 24658239,
+        "Dw": 14275004,
+        "I1mr": 3135,
+        "D1mr": 205425,
+        "D1mw": 1008,
+        "ILmr": 1850,
+        "DLmr": 55,
+        "DLmw": 901
+      },
+      "schema_hash": "113968bd35269be5",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_forced_dag": {
+      "Ir": 501522839,
+      "D1mr": 1625259,
+      "DLmr": 607,
+      "raw_summary": {
+        "Ir": 501522839,
+        "Dr": 113284826,
+        "Dw": 56869523,
+        "I1mr": 49337,
+        "D1mr": 1625259,
+        "D1mw": 1190483,
+        "ILmr": 2118,
+        "DLmr": 607,
+        "DLmw": 272272
+      },
+      "schema_hash": "113968bd35269be5",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_both_allow_empty": {
+      "Ir": 132122175,
+      "D1mr": 205432,
+      "DLmr": 56,
+      "raw_summary": {
+        "Ir": 132122175,
+        "Dr": 24658289,
+        "Dw": 14275038,
+        "I1mr": 3123,
+        "D1mr": 205432,
+        "D1mw": 1004,
+        "ILmr": 1853,
+        "DLmr": 56,
+        "DLmw": 900
+      },
+      "schema_hash": "113968bd35269be5",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_early_strict": {
+      "Ir": 2309198039,
+      "D1mr": 11176688,
+      "DLmr": 9524,
+      "raw_summary": {
+        "Ir": 2309198039,
+        "Dr": 532417600,
+        "Dw": 365027828,
+        "I1mr": 9565421,
+        "D1mr": 11176688,
+        "D1mw": 8458171,
+        "ILmr": 2664,
+        "DLmr": 9524,
+        "DLmw": 632407
+      },
+      "schema_hash": "113968bd35269be5",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    }
+  },
+  "infer:late_incompat_last_row": {
+    "baseline": {
+      "Ir": 69237151,
+      "D1mr": 37197,
+      "DLmr": 83,
+      "raw_summary": {
+        "Ir": 69237151,
+        "Dr": 16142551,
+        "Dw": 9056571,
+        "I1mr": 12090,
+        "D1mr": 37197,
+        "D1mw": 15230,
+        "ILmr": 2595,
+        "DLmr": 83,
+        "DLmw": 6065
+      },
+      "schema_hash": "c8479c8baa6372d4",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_early_allow_empty": {
+      "Ir": 100792641,
+      "D1mr": 60541,
+      "DLmr": 86,
+      "raw_summary": {
+        "Ir": 100792641,
+        "Dr": 23058273,
+        "Dw": 13437047,
+        "I1mr": 12429,
+        "D1mr": 60541,
+        "D1mw": 15100,
+        "ILmr": 2743,
+        "DLmr": 86,
+        "DLmw": 6078
+      },
+      "schema_hash": "c8479c8baa6372d4",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_forced_dag": {
+      "Ir": 67138203,
+      "D1mr": 31862,
+      "DLmr": 71,
+      "raw_summary": {
+        "Ir": 67138203,
+        "Dr": 15674695,
+        "Dw": 8700173,
+        "I1mr": 4788,
+        "D1mr": 31862,
+        "D1mw": 8050,
+        "ILmr": 2373,
+        "DLmr": 71,
+        "DLmw": 5017
+      },
+      "schema_hash": "c8479c8baa6372d4",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    },
+    "m1_both_allow_empty": {
+      "Ir": 98692121,
+      "D1mr": 55640,
+      "DLmr": 78,
+      "raw_summary": {
+        "Ir": 98692121,
+        "Dr": 22590122,
+        "Dw": 13080602,
+        "I1mr": 5330,
+        "D1mr": 55640,
+        "D1mw": 8042,
+        "ILmr": 2525,
+        "DLmr": 78,
+        "DLmw": 5035
+      },
+      "schema_hash": "c8479c8baa6372d4",
+      "avro_hash": "0000000000000000",
+      "arrow_hash": "0000000000000000"
+    }
+  }
+}
