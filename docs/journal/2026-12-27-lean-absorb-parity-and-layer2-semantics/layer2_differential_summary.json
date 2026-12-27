@@ -1,0 +1,88 @@
+{
+  "generated_at": "2026-12-27",
+  "branch": "research/genson-lean-distillation",
+  "commits": {
+    "frozen_foundation": "69993b0e5fd0709099bc516da7bea94d6b5db0e0",
+    "distillation_base": "e3408ed76dc1acfce3d480c7c73cf8b8c063863c",
+    "d1_absorb_parity": "a3aca89bc4f0cdc56b8152d2618b78e845623957",
+    "d2_bare_object_map": "b155e332af31b09761993229c556d68f9f7c512a",
+    "d3_anon_string_promo": "566bce031c3cc4f4d9cc8185809cb2fa4b65a7a5",
+    "d4_all_array_map_unif": "fdf74bfdde2a7025fced4c11a0e24e3dcc9cae31",
+    "d5_avro_boundary": "e8eb31d5bc22091dfe3e5b5ab1e50067d78c6102"
+  },
+  "frozen_invariants": {
+    "lean_vectors_json_sha256": "f0282eaacddb92f95f9d0d41d044b67b5ef318463584408e16f675600e77eaf9",
+    "axioms_txt_sha256": "b5548c59e9425ff6c44412c650473ef733b2875fbae6e8524a0406f3d9410f33",
+    "active_forbidden_tokens_in_lean_Genson": 0,
+    "forbidden_tokens_checked": [
+      "sorry",
+      "admit",
+      "native_decide",
+      "axiom",
+      "set_option",
+      "partial",
+      "unsafe",
+      "implemented_by",
+      "extern"
+    ]
+  },
+  "rust_test_suite": {
+    "command": "cargo test --release -- --nocapture",
+    "cwd": "research/semantics_check",
+    "tests_passed": 11,
+    "tests_failed": 0,
+    "semantics_check_warnings": 0,
+    "elapsed_s": 2.90,
+    "note": "One inherited manifest warning from genson-core/Cargo.toml (redundant homepage/repository); zero warnings in semantics_check."
+  },
+  "layer2_vectors": {
+    "file": "research/data/lean_layer2_vectors.json",
+    "total": 36,
+    "live_expected": 30,
+    "model_only": 6,
+    "by_stage": {
+      "D2": { "total": 9, "live_expected": 8, "model_only": 1 },
+      "D3": { "total": 15, "live_expected": 12, "model_only": 3 },
+      "D4": { "total": 12, "live_expected": 10, "model_only": 2 }
+    },
+    "parallel_modes_tested": ["GENSON_PARALLEL=0", "GENSON_PARALLEL=1"],
+    "all_passed": true
+  },
+  "heldout_real_configs": {
+    "kw_norm_exact": "15/15",
+    "configs": [
+      { "dataset": "claims_parquet", "config": "default", "exact_seq": false, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 56425 },
+      { "dataset": "claims_parquet", "config": "wikidata_claims", "exact_seq": false, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 51882 },
+      { "dataset": "labels_parquet", "config": "default", "exact_seq": false, "kw_seq": true, "par_eq_seq_exact": true, "par_eq_seq_kw": true, "bytes": 59653 },
+      { "dataset": "labels_parquet", "config": "wikidata_labels", "exact_seq": false, "kw_seq": true, "par_eq_seq_exact": true, "par_eq_seq_kw": true, "bytes": 224 },
+      { "dataset": "claims_fixture_json", "config": "default", "exact_seq": true, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 7257 },
+      { "dataset": "claims_fixture_json", "config": "wikidata_claims", "exact_seq": true, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 2458 },
+      { "dataset": "claims_fixture_x4_jsonl", "config": "default", "exact_seq": false, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 56425 },
+      { "dataset": "claims_fixture_x4_jsonl", "config": "wikidata_claims", "exact_seq": false, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 51882 },
+      { "dataset": "prune_sensors_jsonl", "config": "default", "exact_seq": false, "kw_seq": true, "par_eq_seq_exact": true, "par_eq_seq_kw": true, "bytes": 442 },
+      { "dataset": "chunk_ddminv2_reduced_jsonl", "config": "default", "exact_seq": false, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 5510 },
+      { "dataset": "chunk_ddminv2_reduced_jsonl", "config": "wikidata_claims", "exact_seq": false, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 2533 },
+      { "dataset": "chunk_x750_t30_rewritten_jsonl", "config": "default", "exact_seq": true, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 2142 },
+      { "dataset": "chunk_x750_t30_rewritten_jsonl", "config": "wikidata_claims", "exact_seq": true, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 1935 },
+      { "dataset": "x1818_L12_jsonl", "config": "default", "exact_seq": true, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 98751 },
+      { "dataset": "x1818_L12_jsonl", "config": "wikidata_claims", "exact_seq": true, "kw_seq": true, "par_eq_seq_exact": false, "par_eq_seq_kw": true, "bytes": 87946 }
+    ]
+  },
+  "avro_boundary": {
+    "lean_prep_vectors_matched": "6/6",
+    "live_checks_passed": "16/16",
+    "avrotize_version": "0.2.0",
+    "lean_axioms_for_avrotize": 0,
+    "external_contract": "Genson.Avro.AvrotizeExternalContract",
+    "key_empirical_findings": [
+      "05a live [{\"a\":[]},{\"a\":null}] emits anyOf([array({}), null]), so string 'array' matches is_untyped_array -> Arrow List(Null).",
+      "05b direct {\"type\":[\"null\",\"array\"],\"items\":{}} passed to to_avro_schema hits core.rs:289 bug -> GENERIC_TYPE -> Arrow List(Boolean).",
+      "09 prepareForAvro non-commutativity (f2 o f1 != f1 o f2) survives into Avro output (items=string vs items=null).",
+      "12 avrotize 0.2.0 inlines duplicate identical nested records as distinct named records (arrow_ok=true); avro_to_arrow_type explicitly rejects string record refs.",
+      "14 root empty record {} double-wraps as record(document, [field(document, record(document_1, []))]).",
+      "15 prune_sensors.jsonl avro=true: 637 bytes, Arrow fields=2 (kv & native ok).",
+      "16 chunk_ddminv2_REDUCED.jsonl (map_threshold=20, unify_maps=true, avro=true): 7581 bytes, Arrow fields=ok(2)."
+    ]
+  },
+  "epistemic_note": "Finite differential vectors and held-out dataset checks are empirical evidence only, not a refinement proof of the shipped Rust implementation or of avrotize 0.2.0."
+}
