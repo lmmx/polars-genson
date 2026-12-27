@@ -37,7 +37,7 @@ use std::sync::Arc;
 
 /// The suffix of a promoted field's name (`name__type`): the scalars that go to it.
 #[derive(Clone, Copy, PartialEq)]
-enum Promoted {
+pub(super) enum Promoted {
     No,
     String,
     Boolean,
@@ -47,7 +47,7 @@ enum Promoted {
 
 impl Promoted {
     /// As `promoted_scalar_matches` reads `name`.
-    fn of(name: &str) -> Self {
+    pub(super) fn of(name: &str) -> Self {
         if !name.contains("__") {
             return Promoted::No;
         }
@@ -322,7 +322,7 @@ enum Seg<'a, 'r> {
 }
 
 /// A column being built, of one of the Arrow types `avro_to_arrow_type` gives.
-enum Column {
+pub(super) enum Column {
     Utf8(StringBuilder),
     Int(Int64Builder),
     Float(Float64Builder),
@@ -350,10 +350,10 @@ enum Column {
 }
 
 /// Something the plan and a column cannot decode exactly as the `Value` path would.
-struct Unsupported;
+pub(super) struct Unsupported;
 
 impl Column {
-    fn new(data_type: &DataType) -> Result<Self, Unsupported> {
+    pub(super) fn new(data_type: &DataType) -> Result<Self, Unsupported> {
         Ok(match data_type {
             DataType::Utf8 => Column::Utf8(StringBuilder::new()),
             DataType::Int64 => Column::Int(Int64Builder::new()),
@@ -396,12 +396,12 @@ impl Column {
 
     /// A null, as decoding a JSON null gives. A struct's children take theirs when next
     /// written to, or when it is finished (`pad`).
-    fn append_null(&mut self) {
+    pub(super) fn append_null(&mut self) {
         self.append_nulls(1);
     }
 
     /// `n` nulls.
-    fn append_nulls(&mut self, n: usize) {
+    pub(super) fn append_nulls(&mut self, n: usize) {
         match self {
             Column::Utf8(b) => b.append_nulls(n),
             Column::Int(b) => b.append_nulls(n),
@@ -421,7 +421,7 @@ impl Column {
     }
 
     /// The rows the column holds.
-    fn len(&self) -> usize {
+    pub(super) fn len(&self) -> usize {
         match self {
             Column::Utf8(b) => b.len(),
             Column::Int(b) => b.len(),
@@ -435,14 +435,98 @@ impl Column {
 
     /// A struct's child brought to the struct's `rows` with nulls: the rows it was not
     /// written for, its field absent or the struct null, are null.
-    fn pad(&mut self, rows: usize) {
+    pub(super) fn pad(&mut self, rows: usize) {
         let missing = rows - self.len();
         if missing > 0 {
             self.append_nulls(missing);
         }
     }
 
-    fn finish(self) -> Result<ArrayRef, ArrowError> {
+    /// The column's first `rows` rows alone: what a row left half written appended to it,
+    /// at every depth, is taken back. A list's items and a struct's children are cut to what
+    /// the rows left of it hold, so nothing need be noted before a row that may be undone.
+    ///
+    /// Gives what that cost, in bytes of a row's text decoded for the same time (roughly:
+    /// every column is visited, and one cut has its nulls counted again).
+    pub(super) fn truncate(&mut self, rows: usize) -> u64 {
+        // Cutting a column of values, and passing over `bits` of its nulls or booleans
+        let cut = |bits: Option<usize>| 40 + bits.map_or(0, |bits| bits as u64 / 64);
+        1 + match self {
+            Column::Utf8(b) => truncate_strings(b, rows),
+            Column::Int(b) if b.len() > rows => {
+                let cost = cut(b.validity_slice().map(|_| b.len()));
+                let kept = b.finish().slice(0, rows);
+                *b = kept.into_builder().unwrap_or_else(|kept| {
+                    let mut b = Int64Builder::with_capacity(rows);
+                    b.append_array(&kept);
+                    b
+                });
+                cost
+            }
+            Column::Float(b) if b.len() > rows => {
+                let cost = cut(b.validity_slice().map(|_| b.len()));
+                let kept = b.finish().slice(0, rows);
+                *b = kept.into_builder().unwrap_or_else(|kept| {
+                    let mut b = Float64Builder::with_capacity(rows);
+                    b.append_array(&kept);
+                    b
+                });
+                cost
+            }
+            Column::Bool(b) if b.len() > rows => {
+                // (copied, its values and its nulls)
+                let cost = cut(Some(2 * b.len()));
+                let kept = b.finish().slice(0, rows);
+                b.append_array(&kept);
+                cost
+            }
+            Column::Int(_) | Column::Float(_) | Column::Bool(_) => 0,
+            Column::Null(n) => {
+                *n = rows.min(*n);
+                0
+            }
+            Column::List {
+                offsets,
+                valid,
+                items,
+                ..
+            } => {
+                if offsets.len() > rows + 1 {
+                    offsets.truncate(rows + 1);
+                    valid.truncate(rows);
+                }
+                items.truncate(*offsets.last().unwrap() as usize)
+            }
+            Column::Map {
+                offsets,
+                valid,
+                keys,
+                values,
+                ..
+            } => {
+                if offsets.len() > rows + 1 {
+                    offsets.truncate(rows + 1);
+                    valid.truncate(rows);
+                }
+                let entries = *offsets.last().unwrap() as usize;
+                truncate_strings(keys, entries) + values.truncate(entries)
+            }
+            Column::Struct {
+                valid,
+                len,
+                children,
+                ..
+            } => {
+                if *len > rows {
+                    valid.truncate(rows);
+                    *len = rows;
+                }
+                children.iter_mut().map(|c| c.truncate(*len)).sum()
+            }
+        }
+    }
+
+    pub(super) fn finish(self) -> Result<ArrayRef, ArrowError> {
         Ok(match self {
             Column::Utf8(mut b) => Arc::new(b.finish()),
             Column::Int(mut b) => Arc::new(b.finish()),
@@ -458,14 +542,19 @@ impl Column {
                 field,
                 OffsetBuffer::new(offsets.into()),
                 items.finish()?,
-                valid.finish(),
+                nulls(&mut valid),
             )?),
             Column::Struct {
                 fields,
                 mut valid,
                 len,
                 children,
-            } => Arc::new(Self::finish_struct(fields, valid.finish(), len, children)?),
+            } => Arc::new(Self::finish_struct(
+                fields,
+                nulls(&mut valid),
+                len,
+                children,
+            )?),
             Column::Map {
                 field,
                 offsets,
@@ -483,7 +572,7 @@ impl Column {
                     field,
                     OffsetBuffer::new(offsets.into()),
                     entries,
-                    valid.finish(),
+                    nulls(&mut valid),
                     false,
                 )?)
             }
@@ -510,8 +599,28 @@ impl Column {
     }
 }
 
+/// `Column::truncate` for a column of strings: its buffers are kept, not copied.
+fn truncate_strings(b: &mut StringBuilder, rows: usize) -> u64 {
+    if b.len() <= rows {
+        return 0;
+    }
+    let cost = 40 + b.validity_slice().map_or(0, |_| b.len() as u64 / 64);
+    let kept = b.finish().slice(0, rows);
+    *b = kept.into_builder().unwrap_or_else(|kept| {
+        let mut b = StringBuilder::new();
+        b.append_array(&kept).expect("no more than the column held");
+        b
+    });
+    cost
+}
+
+/// A column's nulls, none where it has none (its only null can have been truncated).
+fn nulls(valid: &mut NullBufferBuilder) -> Option<NullBuffer> {
+    valid.finish().filter(|nulls| nulls.null_count() > 0)
+}
+
 /// `s` appended, unless the column would then hold more than `arrow-json` decodes into one.
-fn append_str(b: &mut StringBuilder, s: &str) -> Result<(), Unsupported> {
+pub(super) fn append_str(b: &mut StringBuilder, s: &str) -> Result<(), Unsupported> {
     if b.values_slice().len() + s.len() > i32::MAX as usize {
         return Err(Unsupported);
     }
@@ -520,7 +629,7 @@ fn append_str(b: &mut StringBuilder, s: &str) -> Result<(), Unsupported> {
 }
 
 /// The offset `added` items on, unless past what `arrow-json` decodes into a list or map.
-fn push_offset(offsets: &mut Vec<i32>, added: usize) -> Result<(), Unsupported> {
+pub(super) fn push_offset(offsets: &mut Vec<i32>, added: usize) -> Result<(), Unsupported> {
     let last = *offsets.last().unwrap() as usize;
     offsets.push(i32::try_from(last + added).map_err(|_| Unsupported)?);
     Ok(())
@@ -552,7 +661,7 @@ enum Put {
 }
 
 /// The decoding of one batch of rows.
-struct Decoder<'a, 'r> {
+pub(super) struct Decoder<'a, 'r> {
     cfg: &'a NormaliseConfig,
     /// See [`ArrowPlan::strict`]
     strict: bool,
@@ -573,15 +682,80 @@ struct Decoder<'a, 'r> {
     slots: Vec<u32>,
     seen: FxHashSet<&'r str>,
     /// The strings and keys `arrow-json` would hold for the normalised rows
-    strings: u64,
+    pub(super) strings: u64,
 }
 
 impl<'a, 'r> Decoder<'a, 'r> {
+    /// A decoder of rows against `plan`, with nothing decoded yet.
+    pub(super) fn new(plan: &'a ArrowPlan<'_>) -> Self {
+        Decoder {
+            cfg: plan.cfg,
+            strict: plan.strict,
+            misfit: false,
+            row: "",
+            toks: Vec::new(),
+            row_index: 0,
+            path: Vec::new(),
+            pruned: Vec::new(),
+            members: Vec::new(),
+            found: Vec::new(),
+            generation: 0,
+            slots: Vec::new(),
+            seen: FxHashSet::default(),
+            strings: 0,
+        }
+    }
+
+    /// The values pruned from the rows decoded.
+    pub(super) fn into_pruned(self) -> Vec<PrunedValue> {
+        self.pruned
+    }
+
+    /// One row (the `row_index`th) normalised against `plan` and appended to
+    /// `col`. `None` where that cannot be done exactly (see [`ArrowPlan::normalise`]).
+    pub(super) fn decode_row(
+        &mut self,
+        plan: &'a ArrowPlan<'a>,
+        col: &mut Column,
+        row: &'r str,
+        row_index: usize,
+    ) -> Option<()>
+    where
+        'r: 'a,
+    {
+        let valid = lex(row, &mut self.toks).is_ok();
+        self.row = row;
+        self.row_index = row_index;
+        self.slots.clear();
+        if self.found.len() < self.toks.len() {
+            self.found.resize(self.toks.len(), (0, 0));
+        }
+        self.generation = self.generation.wrapping_add(1);
+        if self.generation == 0 {
+            self.found.fill((0, 0));
+            self.generation = 1;
+        }
+        let input = match (plan.cfg.wrap_root.as_deref(), valid) {
+            (Some(field), valid) => Input::Wrapped(field, valid.then_some(0)),
+            (None, true) => Input::Tok(0),
+            (None, false) => Input::Null,
+        };
+        if plan.root.can_prune() && self.prunes(&plan.root, input).ok()? {
+            self.record_pruned(input);
+            col.append_null();
+        } else if let Put::Emptied = self.put(&plan.root, col, input, None).ok()? {
+            col.append_null();
+        }
+        (!self.misfit).then_some(())
+    }
+
     fn text(&self, (start, end): (u32, u32)) -> &'r str {
         &self.row[start as usize..end as usize]
     }
 
-    /// A string token's content, as `Value` holds it.
+    /// A string token's content, as `Value` holds it. (Inlined where a key is matched, once
+    /// a member.)
+    #[inline(always)]
     fn str_of(&self, start: u32, end: u32, escaped: bool) -> Cow<'r, str> {
         if escaped {
             Cow::Owned(unescape(self.text((start, end))))
@@ -1207,61 +1381,24 @@ impl ArrowPlan<'_> {
         first_row: usize,
     ) -> Option<(StructArray, Vec<PrunedValue>)> {
         let mut col = Column::new(&self.root_type).ok()?;
-        let mut d = Decoder {
-            cfg: self.cfg,
-            strict: self.strict,
-            misfit: false,
-            row: "",
-            toks: Vec::new(),
-            row_index: 0,
-            path: Vec::new(),
-            pruned: Vec::new(),
-            members: Vec::new(),
-            found: Vec::new(),
-            generation: 0,
-            slots: Vec::new(),
-            seen: FxHashSet::default(),
-            strings: 0,
-        };
-        let wrap_root = self.cfg.wrap_root.as_deref();
+        let mut d = Decoder::new(self);
         for (i, row) in rows.iter().enumerate() {
-            let Some(row) = row else {
-                col.append_null();
-                continue;
-            };
-            let valid = lex(row, &mut d.toks).is_ok();
-            d.row = row;
-            d.row_index = first_row + i;
-            d.slots.clear();
-            if d.found.len() < d.toks.len() {
-                d.found.resize(d.toks.len(), (0, 0));
-            }
-            d.generation = d.generation.wrapping_add(1);
-            if d.generation == 0 {
-                d.found.fill((0, 0));
-                d.generation = 1;
-            }
-            let input = match (wrap_root, valid) {
-                (Some(field), valid) => Input::Wrapped(field, valid.then_some(0)),
-                (None, true) => Input::Tok(0),
-                (None, false) => Input::Null,
-            };
-            if self.root.can_prune() && d.prunes(&self.root, input).ok()? {
-                d.record_pruned(input);
-                col.append_null();
-            } else if let Put::Emptied = d.put(&self.root, &mut col, input, None).ok()? {
-                col.append_null();
-            }
-            if d.misfit {
-                return None;
+            match row {
+                Some(row) => d.decode_row(self, &mut col, row, first_row + i)?,
+                None => col.append_null(),
             }
         }
-        // `arrow-json` holds no more strings in a batch than its tape's `u32` offsets count
-        if d.strings >= u64::from(u32::MAX) / 2 {
-            return None;
-        }
-        let array = col.finish().ok()?;
-        let array = array.as_any().downcast_ref::<StructArray>()?.clone();
+        let array = finish_rows(col, d.strings)?;
         Some((array, d.pruned))
     }
+}
+
+/// A batch's rows, decoded into `col` with `strings` strings and keys, as a struct array.
+pub(super) fn finish_rows(col: Column, strings: u64) -> Option<StructArray> {
+    // `arrow-json` holds no more strings in a batch than its tape's `u32` offsets count
+    if strings >= u64::from(u32::MAX) / 2 {
+        return None;
+    }
+    let array = col.finish().ok()?;
+    Some(array.as_any().downcast_ref::<StructArray>()?.clone())
 }

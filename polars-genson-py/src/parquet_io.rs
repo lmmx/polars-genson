@@ -1,9 +1,10 @@
 use crate::arrow_stream::{batches_of, ArrowStream};
+use crate::typed::stream_decode;
 use arrow::datatypes::DataType;
 use genson_core::conform::{conform, data_type_from_spec, incompatibilities, SchemaCheck};
 use genson_core::extract::{extract_invariants_rows, Extracted, Scan};
 use genson_core::normalise::{
-    prune_schema, MapEncoding, NormaliseConfig, NormalisePlan, PrunedValue,
+    prune_schema, MapEncoding, NormaliseConfig, NormalisePlan, PrunedValue, StreamStats, TypedPlan,
 };
 use genson_core::parquet::{
     avro_record_fields, read_columns, read_string_column_arrays, struct_batches,
@@ -362,6 +363,23 @@ pub fn normalise_from_parquet(
         wrap_root: wrap_root.clone(),
     };
 
+    let streamed = stream_decode();
+    let stream_stats = |plan: &TypedPlan<'_>| {
+        // (nothing where the rows were decoded against `avro_schema` already)
+        let Some(s) = plan.stream_stats().filter(|s| *s != StreamStats::default()) else {
+            return;
+        };
+        if profile {
+            anstream::eprintln!(
+                "[profile] streamed {} bytes, taped {}, wasted {} in {} rows",
+                s.streamed,
+                s.taped,
+                s.wasted,
+                s.aborts
+            );
+        }
+    };
+
     // Several batches per thread so uneven row sizes still spread over the pool
     let batch_rows = json_strings
         .len()
@@ -383,12 +401,16 @@ pub fn normalise_from_parquet(
             incompatibilities(&DataType::Struct(fields.clone()), target, check).is_empty()
         });
         let plan = NormalisePlan::new(known, &norm_config, &prune);
-        if let Some(arrow_plan) = fits_target.then(|| plan.to_arrow_strict(&fields)).flatten() {
+        if let Some(arrow_plan) = fits_target
+            .then(|| plan.to_typed(&fields, true, streamed))
+            .flatten()
+        {
             strict_decoded = json_strings
                 .par_chunks(batch_rows)
                 .enumerate()
                 .map(|(b, chunk)| arrow_plan.normalise(chunk, b * batch_rows))
                 .collect();
+            stream_stats(&arrow_plan);
         }
         let what = if strict_decoded.is_some() {
             "decode (avro_schema)"
@@ -523,7 +545,7 @@ pub fn normalise_from_parquet(
         write_lookup(lookup)?;
         // Rows go straight from their text into Arrow where the plan can do that exactly,
         // else (a batch at a time) by way of `Value`s
-        let arrow_plan = plan.to_arrow(&fields);
+        let arrow_plan = plan.to_typed(&fields, false, streamed);
         let batches = match strict_decoded {
             Some(decoded) => decoded
                 .into_iter()
@@ -549,6 +571,9 @@ pub fn normalise_from_parquet(
                 .collect::<Result<Vec<_>, String>>()
                 .map_err(pyo3::exceptions::PyValueError::new_err)?,
         };
+        if let Some(plan) = &arrow_plan {
+            stream_stats(plan);
+        }
         let (arrays, pruned): (Vec<_>, Vec<_>) = batches.into_iter().unzip();
         drop(json_strings);
         tick("parse+normalise+decode", &mut t0);
