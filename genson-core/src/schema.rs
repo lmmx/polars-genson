@@ -16,6 +16,8 @@ pub(crate) mod core;
 pub use core::*;
 mod map_inference;
 use map_inference::*;
+#[cfg(feature = "exact-ir")]
+pub(crate) use map_inference::OnDag;
 
 /// Maximum length of JSON string to include in error messages before truncating
 const MAX_JSON_ERROR_LENGTH: usize = 100;

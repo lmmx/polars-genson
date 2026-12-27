@@ -26,3 +26,5 @@ import Genson.ExactIR
 #print axioms Genson.ExactIR.ce_l2_field_dependent_promo
 #print axioms Genson.ExactIR.ce_l2_dedup_values_breaks_ce7
 #print axioms Genson.ExactIR.ce_l2_dedup_values_breaks_halves
+#print axioms Genson.ExactIR.promotionFieldName_effJoin
+#print axioms Genson.ExactIR.promotionFieldName_effJoin_suffix

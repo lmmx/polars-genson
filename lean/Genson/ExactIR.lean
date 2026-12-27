@@ -912,4 +912,42 @@ theorem ce_l2_dedup_values_breaks_halves :
     unifyFieldSchemasFull 16 cfg false "f" [sInt, sStr] := by
   decide
 
+/-- Effective segment predicate for Layer-2 `promotion_field_name`. -/
+def isEffectiveSegment (s : String) : Bool :=
+  !s.isEmpty && s != "items" && s != "additionalProperties"
+
+/-- Exact path-collapse join (`unification.rs` under `exact-ir` Layer-2 quotient):
+    replaces the entire prefix with `[f]` whenever `f` is an effective segment,
+    and keeps `path` unchanged when `f` is `""`, `"items"`, or `"additionalProperties"`. -/
+def effJoin (path : List String) (f : String) : List String :=
+  if isEffectiveSegment f then [f] else path
+
+/-- **Theorem (`promotionFieldName_effJoin`):**
+    Single-step exactness of `effJoin` under `promotionFieldName`. -/
+theorem promotionFieldName_effJoin (path : List String) (f : String) :
+    promotionFieldName (effJoin path f) = promotionFieldName (path ++ [f]) := by
+  unfold effJoin promotionFieldName isEffectiveSegment
+  rw [List.reverse_append, List.reverse_singleton]
+  by_cases hf : (!f.isEmpty && f != "items" && f != "additionalProperties") = true
+  · simp [hf]
+  · simp [hf]
+
+/-- **Theorem (`promotionFieldName_effJoin_suffix`):**
+    Full right-congruence: for ANY future suffix `suf` appended after `effJoin path f`,
+    `promotionFieldName` returns the exact same field name as on the uncollapsed path
+    `path ++ [f] ++ suf`. -/
+theorem promotionFieldName_effJoin_suffix (path : List String) (f : String) (suf : List String) :
+    promotionFieldName (effJoin path f ++ suf) = promotionFieldName (path ++ [f] ++ suf) := by
+  unfold effJoin promotionFieldName isEffectiveSegment
+  rw [List.reverse_append, List.reverse_append, List.reverse_append, List.reverse_singleton]
+  rw [List.find?_append, List.find?_append]
+  cases h : suf.reverse.find? (fun s => !s.isEmpty && s != "items" && s != "additionalProperties") with
+  | some s =>
+    simp
+  | none =>
+    simp only [Option.none_or]
+    by_cases hf : (!f.isEmpty && f != "items" && f != "additionalProperties") = true
+    · simp [hf]
+    · simp [hf]
+
 end Genson.ExactIR

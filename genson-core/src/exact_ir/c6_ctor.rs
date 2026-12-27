@@ -2314,6 +2314,11 @@ impl TagWideTable {
     }
 }
 
+/// Tentative `ORD_ARR_OBJ` when a bare `{}` and an array are both first seen on the same node
+/// in the SAME row (`RowStates::schema_order` places non-bare `List` before bare `Object({})`,
+/// unless the object gains a property later in that same row).
+pub(crate) const ORD_ARR_OBJ_BARE_SAME_ROW: u8 = 5;
+
 #[derive(Clone)]
 pub(crate) struct C6cObj {
     pub(crate) props: Vec<CompactProp>,
@@ -2323,6 +2328,7 @@ pub(crate) struct C6cObj {
     pub(crate) initialized: bool,
     pub(crate) wide_miss_streak: u8,
     pub(crate) wide_probe_tick: u8,
+    pub(crate) first_row: u32,
 }
 
 impl C6cObj {
@@ -2336,6 +2342,7 @@ impl C6cObj {
             initialized: false,
             wide_miss_streak: 0,
             wide_probe_tick: 0,
+            first_row: u32::MAX,
         }
     }
 
@@ -2400,6 +2407,7 @@ impl C6cObj {
 }
 
 struct C6cObjFrame {
+    node_id: NodeId,
     obj_id: ObjId,
     was_initialized: bool,
     track_req: bool,
@@ -2431,6 +2439,7 @@ pub(crate) struct DirectSlotArena {
     pub(crate) objs: Vec<C6cObj>,
     pub(crate) root: NodeId,
     pub(crate) rows_seen: usize,
+    cur_row_id: u32,
     epoch: u32,
     epoch_stamps: Vec<u32>,
     wide_hits: Vec<u32>,
@@ -2452,6 +2461,7 @@ impl DirectSlotArena {
             objs: Vec::with_capacity(32),
             root,
             rows_seen: 0,
+            cur_row_id: 0,
             epoch: 0,
             epoch_stamps: Vec::new(),
             wide_hits: Vec::new(),
@@ -2474,7 +2484,9 @@ impl DirectSlotArena {
             return cur;
         }
         let oid = self.objs.len() as ObjId;
-        self.objs.push(C6cObj::new());
+        let mut obj = C6cObj::new();
+        obj.first_row = self.cur_row_id;
+        self.objs.push(obj);
         self.nodes[nid as usize].obj = oid;
         self.nodes[nid as usize].record_obj();
         oid
@@ -2487,8 +2499,28 @@ impl DirectSlotArena {
             return cur;
         }
         self.nodes[nid as usize].arr = 0;
-        self.nodes[nid as usize].record_arr();
+        let obj_id = self.nodes[nid as usize].obj;
+        if self.cur_row_id != 0
+            && obj_id != NONE
+            && self.nodes[nid as usize].pure_ord() == ORD_OBJ
+            && self.objs[obj_id as usize].props.is_empty()
+            && self.objs[obj_id as usize].first_row == self.cur_row_id
+        {
+            self.nodes[nid as usize].ord = ORD_ARR_OBJ_BARE_SAME_ROW;
+        } else {
+            self.nodes[nid as usize].record_arr();
+        }
         0
+    }
+
+    #[inline]
+    fn on_first_prop_inserted(&mut self, nid: NodeId, oid: ObjId) {
+        if self.cur_row_id != 0
+            && self.nodes[nid as usize].pure_ord() == ORD_ARR_OBJ_BARE_SAME_ROW
+            && self.objs[oid as usize].first_row == self.cur_row_id
+        {
+            self.nodes[nid as usize].ord = ORD_OBJ_ARR;
+        }
     }
 
     #[inline]
@@ -2525,13 +2557,27 @@ impl DirectSlotArena {
         false
     }
 
+    #[inline]
+    pub(crate) fn enter_merge_mode(&mut self) {
+        self.cur_row_id = 0;
+    }
+
     /// Ingest a single pre-validated JSON row text into `target_node` (either `root` or `wrap_child`).
     pub(crate) fn ingest_row_text<const COUNT: bool>(
         &mut self,
         text: &str,
         target_node: NodeId,
+        track_same_row_bare: bool,
         p: &mut CtorPrimitives,
     ) -> Result<(), Invalid> {
+        if track_same_row_bare {
+            self.cur_row_id = self.cur_row_id.wrapping_add(1);
+            if self.cur_row_id == 0 {
+                self.cur_row_id = 1;
+            }
+        } else {
+            self.cur_row_id = 0;
+        }
         let mut stack = std::mem::take(&mut self.stack);
         stack.clear();
         self.wide_hits.clear();
@@ -2580,6 +2626,9 @@ impl<const COUNT: bool> DirectSlotSink<'_, '_, COUNT> {
             o.pending_slot,
             bit as NodeId,
         );
+        if idx == 0 {
+            self.arena.on_first_prop_inserted(o.node_id, o.obj_id);
+        }
         if !o.was_initialized {
             let obj = &mut self.arena.objs[o.obj_id as usize];
             if idx < 64 {
@@ -2654,6 +2703,9 @@ impl<const COUNT: bool> DirectSlotSink<'_, '_, COUNT> {
             o.pending_slot,
             dyn_id,
         );
+        if idx == 0 {
+            self.arena.on_first_prop_inserted(o.node_id, o.obj_id);
+        }
         if !o.was_initialized {
             let obj = &mut self.arena.objs[o.obj_id as usize];
             if idx < 64 {
@@ -2831,6 +2883,7 @@ impl<const COUNT: bool> Sink for DirectSlotSink<'_, '_, COUNT> {
             true
         };
         self.stack.push(C6cFrame::Obj(C6cObjFrame {
+            node_id: nid,
             obj_id: oid,
             was_initialized,
             track_req,
@@ -2960,7 +3013,10 @@ pub(crate) fn run_c6c_block<const COUNT: bool>(
     let target = wrap_child.unwrap_or(arena.root);
     for r in rows {
         if let Some(Some(text)) = prep_row_pub(r, ndjson, wrap) {
-            if arena.ingest_row_text::<COUNT>(text, target, &mut p).is_ok() {
+            if arena
+                .ingest_row_text::<COUNT>(text, target, true, &mut p)
+                .is_ok()
+            {
                 p.rows_processed += 1;
             }
         }

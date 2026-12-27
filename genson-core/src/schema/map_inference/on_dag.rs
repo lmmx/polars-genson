@@ -34,6 +34,16 @@ pub(crate) struct OnDag<'c> {
     pairs: FxHashMap<(Id, Id, Sym), Option<Id>>,
     /// Each path joined with a field
     paths: FxHashMap<(Sym, Sym), Sym>,
+    #[cfg(feature = "exact-ir")]
+    pub(super) field_indep_quotient: bool,
+    #[cfg(feature = "exact-ir")]
+    field_indep_cache: FxHashMap<Id, bool>,
+    #[cfg(feature = "exact-ir")]
+    pub(super) pairs_indep: FxHashMap<(Id, Id), Option<Id>>,
+    #[cfg(feature = "exact-ir")]
+    pub(super) promo_path_reads: u64,
+    #[cfg(feature = "exact-ir")]
+    preprocessed: FxHashMap<Id, Id>,
 }
 
 impl<'c> OnDag<'c> {
@@ -46,7 +56,24 @@ impl<'c> OnDag<'c> {
             rewritten: FxHashMap::default(),
             pairs: FxHashMap::default(),
             paths: FxHashMap::default(),
+            #[cfg(feature = "exact-ir")]
+            field_indep_quotient: false,
+            #[cfg(feature = "exact-ir")]
+            field_indep_cache: FxHashMap::default(),
+            #[cfg(feature = "exact-ir")]
+            pairs_indep: FxHashMap::default(),
+            #[cfg(feature = "exact-ir")]
+            promo_path_reads: 0,
+            #[cfg(feature = "exact-ir")]
+            preprocessed: FxHashMap::default(),
         }
+    }
+
+    #[cfg(feature = "exact-ir")]
+    pub(crate) fn new_with_quotient(dag: Dag, config: &'c SchemaInferenceConfig) -> Self {
+        let mut on = Self::new(dag, config);
+        on.field_indep_quotient = true;
+        on
     }
 
     fn field_name(&self, field: Option<Sym>) -> Option<&str> {
@@ -259,8 +286,80 @@ impl<'c> OnDag<'c> {
         None
     }
 
+    #[cfg(feature = "exact-ir")]
+    fn is_field_independent_schema(&mut self, schema: Id) -> bool {
+        if let Some(&cached) = self.field_indep_cache.get(&schema) {
+            return cached;
+        }
+        let indep = match self.dag.term(schema) {
+            Term::Object(obj) => {
+                if obj.keys().any(|k| k == kw::ANY_OF) || self.type_union_clashes(schema) {
+                    false
+                } else if let Some(props_id) = self.dag.get(schema, kw::PROPERTIES) {
+                    if let Some(props) = self.dag.as_object(props_id) {
+                        let may_be_map = props.len() >= self.config.map_threshold;
+                        let req_len = self
+                            .dag
+                            .get(schema, kw::REQUIRED)
+                            .and_then(|r| self.dag.as_array(r))
+                            .map_or(0, |r| r.len());
+                        let few_required = self
+                            .config
+                            .map_max_required_keys
+                            .is_none_or(|max| req_len <= max);
+                        if !may_be_map || !few_required {
+                            true
+                        } else if !self.config.unify_maps {
+                            !self.contains_anyof(schema)
+                        } else {
+                            false
+                        }
+                    } else {
+                        true
+                    }
+                } else {
+                    true
+                }
+            }
+            _ => true,
+        };
+        self.field_indep_cache.insert(schema, indep);
+        indep
+    }
+
+    #[cfg(feature = "exact-ir")]
+    #[inline]
+    fn normalize_field_quotient(
+        &mut self,
+        schema: Id,
+        field: Option<Sym>,
+        is_root: bool,
+    ) -> Option<Sym> {
+        if is_root {
+            return field;
+        }
+        let f = field?;
+        let name = self.dag.name(f);
+        if self.config.force_field_types.contains_key(name)
+            || self.config.force_scalar_promotion.contains(name)
+        {
+            return Some(f);
+        }
+        if !self.config.wrap_scalars || self.is_field_independent_schema(schema) {
+            None
+        } else {
+            Some(f)
+        }
+    }
+
     /// `rewrite_objects`, returning the rewritten schema.
     pub(crate) fn rewrite_objects(&mut self, schema: Id, field: Option<Sym>, is_root: bool) -> Id {
+        #[cfg(feature = "exact-ir")]
+        let field = if self.field_indep_quotient {
+            self.normalize_field_quotient(schema, field, is_root)
+        } else {
+            field
+        };
         let key = (schema, field.unwrap_or(NO_FIELD), is_root);
         if let Some(&known) = self.rewritten.get(&key) {
             return known;
@@ -623,8 +722,14 @@ impl<'c> OnDag<'c> {
 
     /// `preprocess_force_field_types`
     pub(crate) fn preprocess_force_field_types(&mut self, schema: Id) -> Id {
+        #[cfg(feature = "exact-ir")]
+        if self.field_indep_quotient {
+            if let Some(&known) = self.preprocessed.get(&schema) {
+                return known;
+            }
+        }
         let config = self.config;
-        match self.dag.term(schema) {
+        let out = match self.dag.term(schema) {
             Term::Object(obj) => {
                 let mut obj = ObjBuf::of(obj);
                 if let Some(entries) = obj
@@ -674,7 +779,12 @@ impl<'c> OnDag<'c> {
                 self.dag.array(&items)
             }
             _ => schema,
+        };
+        #[cfg(feature = "exact-ir")]
+        if self.field_indep_quotient {
+            self.preprocessed.insert(schema, out);
         }
+        out
     }
 
     /// `convert_to_map`

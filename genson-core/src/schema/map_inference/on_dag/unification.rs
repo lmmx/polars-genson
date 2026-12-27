@@ -184,6 +184,26 @@ impl OnDag<'_> {
 
     /// `path.field`, as `format!("{path}.{field}")`.
     pub(super) fn join(&mut self, path: Sym, field: Sym) -> Sym {
+        #[cfg(feature = "exact-ir")]
+        if self.field_indep_quotient {
+            if !self.config.wrap_scalars {
+                return kw::EMPTY;
+            }
+            // Exact Path-Collapse Quotient: `promotion_field_name` reads only the last
+            // `.`-delimited segment not in {"", "items", "additionalProperties"}.
+            let field_str = self.dag.name(field);
+            if let Some(seg) = field_str
+                .rsplit('.')
+                .find(|s| !s.is_empty() && *s != "items" && *s != "additionalProperties")
+            {
+                if seg.len() == field_str.len() {
+                    return field;
+                }
+                let seg_owned = seg.to_string();
+                return self.dag.sym(&seg_owned);
+            }
+            return path;
+        }
         if let Some(&joined) = self.paths.get(&(path, field)) {
             return joined;
         }
@@ -218,6 +238,10 @@ impl OnDag<'_> {
 
     /// `promotion_field_name`
     fn promotion_field_name(&mut self, path: Sym) -> Sym {
+        #[cfg(feature = "exact-ir")]
+        {
+            self.promo_path_reads = self.promo_path_reads.wrapping_add(1);
+        }
         let name = self
             .dag
             .name(path)
@@ -427,6 +451,24 @@ impl OnDag<'_> {
     /// `check_unifiable_schemas` of a pair, remembered: unifying is a function of the two
     /// schemas and the path, and the folds below meet the same pairs again and again.
     fn unify_pair(&mut self, a: Id, b: Id, path: Sym) -> Option<Id> {
+        #[cfg(feature = "exact-ir")]
+        if self.field_indep_quotient {
+            if let Some(&known) = self.pairs_indep.get(&(a, b)) {
+                return known;
+            }
+            if let Some(&known) = self.pairs.get(&(a, b, path)) {
+                self.promo_path_reads = self.promo_path_reads.wrapping_add(1);
+                return known;
+            }
+            let reads_before = self.promo_path_reads;
+            let unified = self.check_unifiable_schemas(&[a, b], path);
+            if self.promo_path_reads == reads_before {
+                self.pairs_indep.insert((a, b), unified);
+            } else {
+                self.pairs.insert((a, b, path), unified);
+            }
+            return unified;
+        }
         if let Some(&known) = self.pairs.get(&(a, b, path)) {
             return known;
         }

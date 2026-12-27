@@ -26,3 +26,5 @@
 'Genson.ExactIR.ce_l2_field_dependent_promo' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Genson.ExactIR.ce_l2_dedup_values_breaks_ce7' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Genson.ExactIR.ce_l2_dedup_values_breaks_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.ExactIR.promotionFieldName_effJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Genson.ExactIR.promotionFieldName_effJoin_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]

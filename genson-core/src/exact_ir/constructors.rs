@@ -457,27 +457,34 @@ fn run_l1_block<const COUNT: bool>(rows: &[String], ndjson: bool, wrap: Option<&
 // BASELINE L2 (`S1` in-place `SummaryArena` ctor reproduced from `9feb4328`)
 // ============================================================================
 
-struct S1Obj {
-    props: Vec<(KeyId, NodeId)>,
-    req_mask: u64,
-    req_wide: Vec<u32>,
-    wide_index: Option<Box<FxHashMap<KeyId, u32>>>,
-    initialized: bool,
+pub(crate) struct S1Obj {
+    pub(crate) props: Vec<(KeyId, NodeId)>,
+    pub(crate) req_mask: u64,
+    pub(crate) req_wide: Vec<u32>,
+    pub(crate) wide_index: Option<Box<FxHashMap<KeyId, u32>>>,
+    pub(crate) initialized: bool,
+    pub(crate) first_row: u32,
 }
 
 impl S1Obj {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             props: Vec::new(),
             req_mask: 0,
             req_wide: Vec::new(),
             wide_index: None,
             initialized: false,
+            first_row: u32::MAX,
         }
     }
 
     #[inline]
-    fn find_prop<const COUNT: bool>(&self, key: KeyId, hint: usize, p: &mut CtorPrimitives) -> Option<usize> {
+    pub(crate) fn find_prop<const COUNT: bool>(
+        &self,
+        key: KeyId,
+        hint: usize,
+        p: &mut CtorPrimitives,
+    ) -> Option<usize> {
         if hint < self.props.len() && self.props[hint].0 == key {
             return Some(hint);
         }
@@ -491,7 +498,7 @@ impl S1Obj {
     }
 
     #[inline]
-    fn insert_prop(&mut self, key: KeyId, node: NodeId) -> usize {
+    pub(crate) fn insert_prop(&mut self, key: KeyId, node: NodeId) -> usize {
         let idx = self.props.len();
         self.props.push((key, node));
         if self.wide_index.is_none() && self.props.len() > WIDE {
@@ -508,12 +515,13 @@ impl S1Obj {
     }
 
     #[inline]
-    fn has_any_required(&self) -> bool {
+    pub(crate) fn has_any_required(&self) -> bool {
         self.req_mask != 0 || !self.req_wide.is_empty()
     }
 }
 
 struct S1ObjFrame {
+    node_id: NodeId,
     obj_id: ObjId,
     was_initialized: bool,
     track_req: bool,
@@ -530,11 +538,12 @@ enum S1Frame {
     List(NodeId),
 }
 
-struct S1Arena {
-    keys: FlatKeys,
-    nodes: Vec<SumNode>,
-    objs: Vec<S1Obj>,
-    root: NodeId,
+pub(crate) struct S1Arena {
+    pub(crate) keys: FlatKeys,
+    pub(crate) nodes: Vec<SumNode>,
+    pub(crate) objs: Vec<S1Obj>,
+    pub(crate) root: NodeId,
+    cur_row_id: u32,
     epoch: u32,
     epoch_stamps: Vec<u32>,
     wide_hits: Vec<u32>,
@@ -542,7 +551,7 @@ struct S1Arena {
 }
 
 impl S1Arena {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let mut nodes = Vec::with_capacity(64);
         nodes.push(SumNode::empty());
         Self {
@@ -550,6 +559,7 @@ impl S1Arena {
             nodes,
             objs: Vec::with_capacity(32),
             root: 0,
+            cur_row_id: 0,
             epoch: 0,
             epoch_stamps: Vec::new(),
             wide_hits: Vec::new(),
@@ -558,34 +568,47 @@ impl S1Arena {
     }
 
     #[inline]
-    fn alloc_node(&mut self) -> NodeId {
+    pub(crate) fn alloc_node(&mut self) -> NodeId {
         let id = self.nodes.len() as NodeId;
         self.nodes.push(SumNode::empty());
         id
     }
 
     #[inline]
-    fn ensure_obj(&mut self, nid: NodeId) -> ObjId {
+    pub(crate) fn ensure_obj(&mut self, nid: NodeId) -> ObjId {
         let cur = self.nodes[nid as usize].obj;
         if cur != NONE {
             return cur;
         }
         let oid = self.objs.len() as ObjId;
-        self.objs.push(S1Obj::new());
+        let mut obj = S1Obj::new();
+        obj.first_row = self.cur_row_id;
+        self.objs.push(obj);
         self.nodes[nid as usize].obj = oid;
         self.nodes[nid as usize].record_obj();
         oid
     }
 
     #[inline]
-    fn ensure_arr(&mut self, nid: NodeId) -> NodeId {
+    pub(crate) fn ensure_arr(&mut self, nid: NodeId) -> NodeId {
         let cur = self.nodes[nid as usize].arr;
         if cur != NONE {
             return cur;
         }
         let child = self.alloc_node();
         self.nodes[nid as usize].arr = child;
-        self.nodes[nid as usize].record_arr();
+        let obj_id = self.nodes[nid as usize].obj;
+        if self.cur_row_id != 0
+            && obj_id != NONE
+            && (self.nodes[nid as usize].compound_order & 0x7F) == ORD_OBJ
+            && self.objs[obj_id as usize].props.is_empty()
+            && self.objs[obj_id as usize].first_row == self.cur_row_id
+        {
+            self.nodes[nid as usize].compound_order =
+                crate::exact_ir::c6_ctor::ORD_ARR_OBJ_BARE_SAME_ROW;
+        } else {
+            self.nodes[nid as usize].record_arr();
+        }
         child
     }
 
@@ -618,6 +641,61 @@ impl S1Arena {
             return true;
         }
         false
+    }
+
+    #[inline]
+    pub(crate) fn enter_merge_mode(&mut self) {
+        self.cur_row_id = 0;
+    }
+
+    pub(crate) fn ingest_block<S: AsRef<str>>(
+        rows: &[S],
+        ndjson: bool,
+        wrap: Option<&str>,
+        track_same_row_bare: bool,
+    ) -> Option<(Self, usize)> {
+        let mut p = CtorPrimitives::default();
+        let mut arena = S1Arena::new();
+        let wrap_child = wrap.map(|field| {
+            let oid = arena.ensure_obj(arena.root);
+            let kid = arena.keys.intern_bytes::<false>(field.as_bytes(), &mut p);
+            let c = arena.alloc_node();
+            arena.objs[oid as usize].insert_prop(kid, c);
+            arena.objs[oid as usize].req_mask = 1;
+            arena.objs[oid as usize].initialized = true;
+            c
+        });
+        let target = wrap_child.unwrap_or(arena.root);
+        let mut seen = 0usize;
+        for r in rows {
+            let text = match prep_row(r.as_ref(), ndjson, wrap)? {
+                Some(t) => t,
+                None => continue,
+            };
+            if track_same_row_bare {
+                arena.cur_row_id = arena.cur_row_id.wrapping_add(1);
+                if arena.cur_row_id == 0 {
+                    arena.cur_row_id = 1;
+                }
+            } else {
+                arena.cur_row_id = 0;
+            }
+            arena.keys.reset_row_cursor();
+            let mut stack = std::mem::take(&mut arena.stack);
+            stack.clear();
+            arena.wide_hits.clear();
+            let mut sink = S1Sink::<false> {
+                arena: &mut arena,
+                p: &mut p,
+                text,
+                stack,
+                root_target: target,
+            };
+            read(text, &mut sink).ok()?;
+            arena.stack = sink.stack;
+            seen += 1;
+        }
+        Some((arena, seen))
     }
 }
 
@@ -659,7 +737,16 @@ impl<const COUNT: bool> S1Sink<'_, '_, COUNT> {
                         let child = self.arena.alloc_node();
                         let obj = &mut self.arena.objs[o.obj_id as usize];
                         let idx = obj.insert_prop(key, child);
+                        if idx == 0
+                            && self.arena.cur_row_id != 0
+                            && obj.first_row == self.arena.cur_row_id
+                            && (self.arena.nodes[o.node_id as usize].compound_order & 0x7F)
+                                == crate::exact_ir::c6_ctor::ORD_ARR_OBJ_BARE_SAME_ROW
+                        {
+                            self.arena.nodes[o.node_id as usize].compound_order = ORD_OBJ_ARR;
+                        }
                         if !o.was_initialized {
+                            let obj = &mut self.arena.objs[o.obj_id as usize];
                             if idx < 64 {
                                 obj.req_mask |= 1u64 << idx;
                             } else {
@@ -735,6 +822,7 @@ impl<const COUNT: bool> Sink for S1Sink<'_, '_, COUNT> {
         let track_req = was_initialized && obj.has_any_required();
         let has_wide_req = track_req && !obj.req_wide.is_empty();
         self.stack.push(S1Frame::Obj(S1ObjFrame {
+            node_id: nid,
             obj_id: oid,
             was_initialized,
             track_req,
