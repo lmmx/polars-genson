@@ -11,15 +11,20 @@
 //!   wide >64-key required-set intersections, 600 randomized fuzz corpora,
 //!   adverse regimes, and real/blind held-out Wikidata corpora.
 
-use genson_core::exact_ir::consumer::infer_exact_ir;
+use genson_core::exact_ir::consumer::{infer_exact_ir, infer_exact_ir_only, infer_exact_ir_timed};
 use genson_core::parquet::{avro_record_fields, read_string_column_arrays};
-use genson_core::SchemaInferenceConfig;
+use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
 use std::path::Path;
 
-const ARMS: [&str; 3] = ["S1_in_place_ref", "DirectSlot_L1_only", "DirectSlot_L1_L2Q"];
+const ARMS: [&str; 4] = [
+    "pr336_summary",
+    "S1_in_place_ref",
+    "DirectSlot_L1_only",
+    "DirectSlot_L1_L2Q",
+];
 
 /// Asserts exact semantic + structural equality of two JSON Schemas:
 /// - Exact key insertion order inside EVERY `"properties"` map (schema field order!)
@@ -595,5 +600,426 @@ fn parity_adverse_and_blind_wikidata_corpora() {
         sl_forced.wrap_root = Some("sitelinks".into());
         sl_forced.force_field_types = HashMap::from([("sitelinks".into(), "map".into())]);
         assert_exact_parity("wd_c0_sitelinks_forced", &rows, &sl_forced);
+    }
+}
+
+#[test]
+fn contract_processed_count_forced_maps_and_guards() {
+    // 1. Exact processed_count preservation on infer_json_schema_from_strings (distinct row schemas).
+    let dup_rows: Vec<String> = (0..25).map(|_| r#"{"a":1,"b":"x"}"#.to_string()).collect();
+    let mut cfg = SchemaInferenceConfig::default();
+    cfg.delimiter = Some(b'\n');
+    let r_dup = infer_json_schema_from_strings(&dup_rows, cfg.clone()).unwrap();
+    assert_eq!(r_dup.processed_count, 1, "25 identical schemas must report processed_count == 1");
+
+    let mut four_shapes = Vec::new();
+    for i in 0..20 {
+        four_shapes.push(match i % 4 {
+            0 => r#"{"a":1}"#.to_string(),
+            1 => r#"{"a":"s"}"#.to_string(),
+            2 => r#"{"a":null,"b":true}"#.to_string(),
+            _ => r#"{"c":[1,2]}"#.to_string(),
+        });
+    }
+    let r_four = infer_json_schema_from_strings(&four_shapes, cfg.clone()).unwrap();
+    assert_eq!(r_four.processed_count, 4, "4 distinct row schemas must report processed_count == 4");
+
+    // Blank rows + wrap_root processed_count parity.
+    let mut blank_rows = vec!["   ".to_string(), "".to_string()];
+    blank_rows.extend(dup_rows.iter().cloned());
+    let mut wrap_cfg = cfg.clone();
+    wrap_cfg.wrap_root = Some("root".into());
+    let r_wrap = infer_json_schema_from_strings(&blank_rows, wrap_cfg.clone()).unwrap();
+    assert_eq!(r_wrap.processed_count, 1);
+
+    // 2. infer_exact_ir_only contract across schema_uri (incl. Some("NULL")), <10 rows, debug,
+    //    forced maps, non-\n delimiters, wrap_root with braces, and errors.
+    for arm in ["pr336_summary", "DirectSlot_L1_only"] {
+        for uri in [
+            None,
+            Some("NULL".to_string()),
+            Some("AUTO".to_string()),
+            Some("urn:custom:schema".to_string()),
+        ] {
+            let mut ucfg = cfg.clone();
+            ucfg.schema_uri = uri.clone();
+            let base = infer_json_schema_from_strings(&four_shapes, ucfg.clone()).unwrap().schema;
+            let got = infer_exact_ir_only(&four_shapes, ucfg.clone(), arm, 4).unwrap();
+            assert_eq!(
+                serde_json::to_string(&got).unwrap(),
+                serde_json::to_string(&base).unwrap(),
+                "schema_uri={uri:?} arm={arm} mismatch"
+            );
+            if uri.as_deref() == Some("NULL") {
+                assert!(
+                    got.as_object().unwrap().get("$schema").is_none(),
+                    "schema_uri=Some(\"NULL\") must omit $schema for arm={arm}"
+                );
+            }
+        }
+
+        // < 10 rows delegates cleanly
+        let small = &four_shapes[..5];
+        let base_small = infer_json_schema_from_strings(small, cfg.clone()).unwrap().schema;
+        let got_small = infer_exact_ir_only(small, cfg.clone(), arm, 4).unwrap();
+        assert_eq!(
+            serde_json::to_string(&got_small).unwrap(),
+            serde_json::to_string(&base_small).unwrap(),
+            "<10 rows delegation mismatch for arm={arm}"
+        );
+
+        // debug=true forces fallback
+        let mut dbg_cfg = cfg.clone();
+        dbg_cfg.debug = true;
+        let (_, tm_dbg) = infer_exact_ir_timed(&four_shapes, dbg_cfg, arm, 4).unwrap();
+        assert!(tm_dbg.fell_back, "debug=true must fall back for arm={arm}");
+
+        // forced map forces fallback
+        let mut fmap_cfg = cfg.clone();
+        fmap_cfg.force_field_types = HashMap::from([("a".into(), "map".into())]);
+        let (res_fmap, tm_fmap) = infer_exact_ir_timed(&four_shapes, fmap_cfg.clone(), arm, 4).unwrap();
+        assert!(tm_fmap.fell_back, "forced map must fall back for arm={arm}");
+        let base_fmap = infer_json_schema_from_strings(&four_shapes, fmap_cfg).unwrap();
+        assert_eq!(
+            serde_json::to_string(&res_fmap.schema).unwrap(),
+            serde_json::to_string(&base_fmap.schema).unwrap(),
+        );
+
+        // non-\n delimiter forces fallback and preserves exact error from baseline_master
+        let mut delim_cfg = cfg.clone();
+        delim_cfg.delimiter = Some(b',');
+        let base_delim = infer_json_schema_from_strings(&four_shapes, delim_cfg.clone());
+        let got_delim = infer_exact_ir_timed(&four_shapes, delim_cfg, arm, 4);
+        assert_eq!(
+            got_delim.as_ref().err(),
+            base_delim.as_ref().err(),
+            "non-newline delimiter must preserve exact error for arm={arm}"
+        );
+
+        // non-ndjson wrap_root containing braces forces fallback
+        let mut brace_cfg = SchemaInferenceConfig::default();
+        brace_cfg.delimiter = None;
+        brace_cfg.wrap_root = Some("a{b}".into());
+        let (res_b, tm_b) = infer_exact_ir_timed(&four_shapes, brace_cfg.clone(), arm, 4).unwrap();
+        assert!(tm_b.fell_back, "brace wrap_root non-ndjson must fall back for arm={arm}");
+        let base_b = infer_json_schema_from_strings(&four_shapes, brace_cfg).unwrap();
+        assert_eq!(
+            serde_json::to_string(&res_b.schema).unwrap(),
+            serde_json::to_string(&base_b.schema).unwrap(),
+        );
+    }
+
+    // 3. php_empties: cross-row {} vs [] inside LONG_LIST (>=10 items) must NOT refuse!
+    let mut php_rows = Vec::new();
+    for i in 0..30 {
+        if i % 2 == 0 {
+            php_rows.push(r#"{"v":[{},{},{},{},{},{},{},{},{},{},{},{}]}"#.to_string());
+        } else {
+            php_rows.push(r#"{"v":[[],[],[],[],[],[],[],[],[],[],[],[]]}"#.to_string());
+        }
+    }
+    let base_php = infer_json_schema_from_strings(&php_rows, cfg.clone()).unwrap();
+    for arm in ["pr336_summary", "DirectSlot_L1_only"] {
+        for &t in &[1usize, 4usize] {
+            let (got, tm) = infer_exact_ir_timed(&php_rows, cfg.clone(), arm, t).unwrap();
+            assert!(!tm.fell_back, "php_empties must NOT falsely refuse for arm={arm} t={t}");
+            assert_eq!(
+                serde_json::to_string(&got.schema).unwrap(),
+                serde_json::to_string(&base_php.schema).unwrap(),
+            );
+        }
+    }
+
+    // 4. Same-row mixed LONG_LIST must refuse cleanly and match baseline_master!
+    let mixed_long: Vec<String> = (0..20)
+        .map(|_| r#"{"v":[{"a":1},[1],{"a":2},[2],{"a":3},[3],{"a":4},[4],{"a":5},[5],{"a":6},[6]]}"#.to_string())
+        .collect();
+    let base_ml = infer_json_schema_from_strings(&mixed_long, cfg.clone()).unwrap();
+    for arm in ["pr336_summary", "DirectSlot_L1_only"] {
+        let (got, tm) = infer_exact_ir_timed(&mixed_long, cfg.clone(), arm, 4).unwrap();
+        assert!(tm.fell_back, "same-row mixed LONG_LIST must refuse for arm={arm}");
+        assert_eq!(
+            serde_json::to_string(&got.schema).unwrap(),
+            serde_json::to_string(&base_ml.schema).unwrap(),
+        );
+    }
+
+    // 5. Wide unique-key churn: single-thread AND 32-thread small-block merge guard must bail!
+    let mut churn_rows = Vec::with_capacity(500);
+    for r in 0..500 {
+        let mut s = String::from("{");
+        for k in 0..4 {
+            if k > 0 {
+                s.push(',');
+            }
+            s.push_str(&format!("\"u_{r}_{k}\":{{"));
+            for f in 0..30 {
+                if f > 0 {
+                    s.push(',');
+                }
+                s.push_str(&format!("\"f{f}\":{}", f + r));
+            }
+            s.push('}');
+        }
+        s.push('}');
+        churn_rows.push(s);
+    }
+    let mut churn_cfg = cfg.clone();
+    churn_cfg.map_threshold = 0;
+    let base_churn = infer_json_schema_from_strings(&churn_rows, churn_cfg.clone()).unwrap();
+    for &t in &[1usize, 4usize, 32usize] {
+        let (got, tm) =
+            infer_exact_ir_timed(&churn_rows, churn_cfg.clone(), "DirectSlot_L1_only", t).unwrap();
+        assert!(
+            tm.fell_back,
+            "DirectSlot_L1_only must bail on wide churn at {t}T (including 32T small blocks!)"
+        );
+        assert_eq!(
+            serde_json::to_string(&got.schema).unwrap(),
+            serde_json::to_string(&base_churn.schema).unwrap(),
+        );
+    }
+
+    // 6. Narrow unique-key churn (leaves / small 3-field records): DirectSlot stays in fast path!
+    let mut narrow_rows = Vec::with_capacity(200);
+    for r in 0..200 {
+        let mut s = String::from("{");
+        for k in 0..10 {
+            if k > 0 {
+                s.push(',');
+            }
+            s.push_str(&format!("\"u_{r}_{k}\":{{\"a\":{r},\"b\":\"v{k}\"}}"));
+        }
+        s.push('}');
+        narrow_rows.push(s);
+    }
+    let base_narrow = infer_json_schema_from_strings(&narrow_rows, churn_cfg.clone()).unwrap();
+    for &t in &[1usize, 4usize] {
+        let (got, tm) =
+            infer_exact_ir_timed(&narrow_rows, churn_cfg.clone(), "DirectSlot_L1_only", t).unwrap();
+        assert!(
+            !tm.fell_back,
+            "DirectSlot_L1_only should stay in fast path on narrow leaf churn at {t}T"
+        );
+        assert_eq!(
+            serde_json::to_string(&got.schema).unwrap(),
+            serde_json::to_string(&base_narrow.schema).unwrap(),
+        );
+    }
+
+    // 7. Late churn: 50 clean rows then 150 wide churn rows must bail!
+    let mut late_rows: Vec<String> = (0..50)
+        .map(|i| format!(r#"{{"stable_a":{i},"stable_b":"s","nested":{{"x":1,"y":2}}}}"#))
+        .collect();
+    late_rows.extend(churn_rows.iter().take(150).cloned());
+    let base_late = infer_json_schema_from_strings(&late_rows, churn_cfg.clone()).unwrap();
+    for &t in &[1usize, 4usize] {
+        let (got, tm) =
+            infer_exact_ir_timed(&late_rows, churn_cfg.clone(), "DirectSlot_L1_only", t).unwrap();
+        assert!(tm.fell_back, "DirectSlot_L1_only must bail on late churn at {t}T");
+        assert_eq!(
+            serde_json::to_string(&got.schema).unwrap(),
+            serde_json::to_string(&base_late.schema).unwrap(),
+        );
+    }
+}
+
+fn gen_tricky_val(rng: &mut XorRng, depth: usize, out: &mut String) {
+    let choice = if depth >= 3 { rng.below(7) } else { rng.below(12) };
+    match choice {
+        0 => out.push_str("null"),
+        1 => out.push_str(if rng.below(2) == 0 { "true" } else { "false" }),
+        2 => out.push_str(&format!("{}", (rng.below(400) as i64) - 200)),
+        3 => out.push_str(&format!("{}.25", rng.below(100))),
+        4 => out.push_str(if rng.below(3) == 0 {
+            "\"123\""
+        } else {
+            "\"str\""
+        }),
+        5 => out.push_str(match rng.below(4) {
+            0 => "9223372036854775807",
+            1 => "9223372036854775808",
+            2 => "-9223372036854775808",
+            _ => "1e5",
+        }),
+        6 => out.push_str("{}"), // explicit bare object
+        7 => out.push_str("[]"), // explicit empty array
+        8 | 9 => {
+            out.push('[');
+            // Include LONG_LIST boundary lengths 9, 10, 11!
+            let len = match rng.below(12) {
+                0 => 9,
+                1 => 10,
+                2 => 11,
+                _ => rng.below(5) as usize,
+            };
+            for i in 0..len {
+                if i > 0 {
+                    out.push(',');
+                }
+                gen_tricky_val(rng, depth + 1, out);
+            }
+            out.push(']');
+        }
+        _ => {
+            out.push('{');
+            // Exercise shifted-suffix optional gaps, duplicates, escaped keys, and >16 / >64 width
+            let mode = rng.below(12);
+            if mode == 0 {
+                // Shifted-suffix pattern with missing middle keys
+                let n = 6 + rng.below(4) as usize;
+                let skip = rng.below(n as u64) as usize;
+                let mut first = true;
+                for k in 0..n {
+                    if k == skip {
+                        continue;
+                    }
+                    if !first {
+                        out.push(',');
+                    }
+                    first = false;
+                    out.push_str(&format!("\"s{k}\":"));
+                    gen_tricky_val(rng, depth + 1, out);
+                }
+            } else {
+                let width = if depth == 0 && mode == 1 {
+                    20 + rng.below(55) as usize
+                } else {
+                    rng.below(6) as usize
+                };
+                for i in 0..width {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    let k = rng.below(if width > 16 { 80 } else { 6 });
+                    match rng.below(20) {
+                        0 => out.push_str(&format!("\"\\u006b{k}\":")),
+                        1 => out.push_str(&format!("\"k\\\"{k}\":")),
+                        2 => out.push_str(&format!("\"ké{k}\":")),
+                        _ => out.push_str(&format!("\"k{k}\":")),
+                    }
+                    gen_tricky_val(rng, depth + 1, out);
+                }
+            }
+            out.push('}');
+        }
+    }
+}
+
+#[test]
+fn parity_pr336_style_fuzz_2000_cases() {
+    let mut rng = XorRng(0xD1EC_7510_7033_6000);
+    for case in 0..2000 {
+        // Test across <10, ==10, and multi-block parallel row counts
+        let nrows = match rng.below(8) {
+            0 => 1 + rng.below(9) as usize,
+            1 => 10,
+            _ => 11 + rng.below(35) as usize,
+        };
+        let mut rows = Vec::with_capacity(nrows);
+        let allow_non_obj = rng.below(5) == 0;
+        for _ in 0..nrows {
+            if rng.below(30) == 0 {
+                rows.push("   ".to_string());
+                continue;
+            }
+            let mut s = String::new();
+            if allow_non_obj {
+                gen_tricky_val(&mut rng, 0, &mut s);
+            } else {
+                s.push('{');
+                let width = if rng.below(12) == 0 {
+                    18 + rng.below(60) as usize
+                } else {
+                    rng.below(7) as usize
+                };
+                for i in 0..width {
+                    if i > 0 {
+                        s.push(',');
+                    }
+                    let k = rng.below(if width > 16 { 85 } else { 7 });
+                    if rng.below(18) == 0 {
+                        s.push_str(&format!("\"\\u006b{k}\":"));
+                    } else {
+                        s.push_str(&format!("\"k{k}\":"));
+                    }
+                    gen_tricky_val(&mut rng, 1, &mut s);
+                }
+                s.push('}');
+            }
+            rows.push(s);
+        }
+        let mut cfg = SchemaInferenceConfig::default();
+        cfg.delimiter = if rng.below(5) == 0 { None } else { Some(b'\n') };
+        cfg.schema_uri = match rng.below(5) {
+            0 => None,
+            1 => Some("NULL".into()),
+            2 => Some("AUTO".into()),
+            3 => Some("http://example.org/s#".into()),
+            _ => Some("AUTO".into()),
+        };
+        cfg.map_threshold = match rng.below(4) {
+            0 => 0,
+            1 => 2,
+            2 => 10,
+            _ => 40,
+        };
+        if rng.below(4) == 0 {
+            cfg.map_max_required_keys = Some(rng.below(3) as usize);
+        }
+        cfg.unify_maps = rng.below(2) == 1;
+        cfg.wrap_scalars = rng.below(2) == 1;
+        cfg.coerce_strings = rng.below(5) == 0;
+        cfg.no_root_map = rng.below(2) == 1;
+        cfg.wrap_root = match rng.below(5) {
+            0 => Some("w".into()),
+            1 => Some("w{x}".into()),
+            _ => None,
+        };
+        if allow_non_obj && cfg.wrap_root.is_none() {
+            cfg.wrap_root = Some("wrap".into());
+        }
+        if rng.below(5) == 0 {
+            cfg.force_scalar_promotion = HashSet::from(["k0".into(), "s0".into()]);
+        }
+        if rng.below(6) == 0 {
+            cfg.force_field_types = HashMap::from([(
+                "k2".into(),
+                if rng.below(3) == 0 { "map" } else { "record" }.into(),
+            )]);
+        }
+        if rng.below(8) == 0 {
+            cfg.no_unify = HashSet::from(["k1".into()]);
+        }
+
+        let threads = match case % 4 {
+            0 => 1,
+            1 => 2,
+            2 => 4,
+            _ => 8,
+        };
+        let base = infer_exact_ir_only(&rows, cfg.clone(), "baseline_master", threads);
+        for arm in ["DirectSlot_L1_only", "pr336_summary"] {
+            let got = infer_exact_ir_only(&rows, cfg.clone(), arm, threads);
+            match (&base, &got) {
+                (Err(_), Err(_)) => {}
+                (Ok(b), Ok(g)) => {
+                    let gs = serde_json::to_string(g).unwrap();
+                    let bs = serde_json::to_string(b).unwrap();
+                    if gs != bs {
+                        eprintln!("=== FAIL fuzz2000 case={case} arm={arm} t={threads} nrows={} cfg={cfg:?} ===", rows.len());
+                        for (ri, r) in rows.iter().enumerate() {
+                            eprintln!("  row[{ri}]: {r}");
+                        }
+                        assert_eq!(gs, bs, "[fuzz2000 case={case} arm={arm} t={threads}] schema mismatch");
+                    }
+                }
+                (b, g) => panic!(
+                    "[fuzz2000 case={case} arm={arm} t={threads}] Ok/Err mismatch: base={:?} got={:?}",
+                    b.as_ref().err(),
+                    g.as_ref().err()
+                ),
+            }
+        }
     }
 }

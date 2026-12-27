@@ -96,7 +96,38 @@ fn wrap_root_schema_uri(dag: &mut Dag, root_id: Id, schema_uri: Option<&str>) ->
 // DirectSlotArena (`C6c`) Exact Consumer: Block Ingest + Cross-Block Merge + to_dag
 // ============================================================================
 
+const DAG_KEY_CACHE_BITS: usize = 11; // 2048 slots (~24 KB, 1 alloc per to_dag)
+const DAG_KEY_CACHE_LEN: usize = 1 << DAG_KEY_CACHE_BITS;
+const DAG_KEY_CACHE_MASK: usize = DAG_KEY_CACHE_LEN - 1;
+
+#[derive(Clone, Copy)]
+struct DagKeySlot {
+    off: u32,
+    len: u32,
+    sym: Sym,
+}
+
+#[inline]
+fn dag_cache_idx(kb: &[u8]) -> usize {
+    let h = crate::exact_ir::constructors::fx_hash_bytes(kb);
+    ((h ^ (h >> 21)) as usize) & DAG_KEY_CACHE_MASK
+}
+
 impl DirectSlotArena {
+    #[inline]
+    fn intern_dag_key(&self, off: u32, len: u32, dag: &mut Dag, cache: &mut [DagKeySlot]) -> Sym {
+        let kb = self.slab.slice(off, len);
+        let idx = dag_cache_idx(kb);
+        let slot = &mut cache[idx];
+        if slot.len == len && self.slab.slice(slot.off, len) == kb {
+            return slot.sym;
+        }
+        let key_str = std::str::from_utf8(kb).expect("valid UTF-8 key");
+        let sym = dag.sym(key_str);
+        *slot = DagKeySlot { off, len, sym };
+        sym
+    }
+
     pub(crate) fn ingest_block<S: AsRef<str>>(
         rows: &[S],
         ndjson: bool,
@@ -122,6 +153,9 @@ impl DirectSlotArena {
             arena
                 .ingest_row_text::<false>(text, target, track_same_row_bare, &mut p)
                 .ok()?;
+            if arena.has_copy_explosion() {
+                return None;
+            }
         }
         Some(arena)
     }
@@ -145,6 +179,9 @@ impl DirectSlotArena {
                 let pr = src.objs[src_oid as usize].props[i];
                 let kb = src.slab.slice(pr.off, pr.len);
                 let cloned_child = self.clone_from(src, pr.child);
+                if cloned_child < FIRST_DYNAMIC_NODE {
+                    self.equiv_nodes += 1;
+                }
                 self.objs[dst_oid as usize].insert_new(&mut self.slab, kb, 0, None, cloned_child);
             }
             let sobj = &src.objs[src_oid as usize];
@@ -155,6 +192,9 @@ impl DirectSlotArena {
         }
         if sn.arr != NONE {
             let cloned_items = self.clone_from(src, sn.arr);
+            if cloned_items < FIRST_DYNAMIC_NODE {
+                self.equiv_nodes += 1;
+            }
             self.nodes[dst as usize].arr = cloned_items;
         }
         dst
@@ -231,10 +271,14 @@ impl DirectSlotArena {
         let sobj = &src.objs[src_oid as usize];
         if !dst_had_obj || !self.objs[dst_oid as usize].initialized {
             // `dst` had no object yet: copy `src` object verbatim
+            self.objs[dst_oid as usize].props.reserve(sobj.props.len());
             for i in 0..sobj.props.len() {
                 let pr = sobj.props[i];
                 let kb = src.slab.slice(pr.off, pr.len);
                 let cloned = self.clone_from(src, pr.child);
+                if cloned < FIRST_DYNAMIC_NODE {
+                    self.equiv_nodes += 1;
+                }
                 self.objs[dst_oid as usize].insert_new(&mut self.slab, kb, 0, None, cloned);
             }
             let dobj = &mut self.objs[dst_oid as usize];
@@ -256,21 +300,22 @@ impl DirectSlotArena {
         let mut seen_req_mask = 0u64;
         let mut seen_req_wide: FxHashSet<u32> = FxHashSet::default();
         let mut dummy = CtorPrimitives::default();
+        let mut next = 0usize;
 
         for (src_idx, pr) in sobj.props.iter().enumerate() {
             let kb = src.slab.slice(pr.off, pr.len);
-            // Try matching `dst` at `src_idx` first (O(1) on aligned blocks), else `find_miss`.
+            // Advancing cursor `next` stays O(1) across shifted suffix runs.
             let found = {
                 let dobj = &self.objs[dst_oid as usize];
-                if src_idx < dobj.props.len()
+                if next < dobj.props.len()
                     && self
                         .slab
-                        .eq_at(dobj.props[src_idx].off, dobj.props[src_idx].len, kb)
+                        .eq_at(dobj.props[next].off, dobj.props[next].len, kb)
                 {
-                    Ok(src_idx)
+                    Ok(next)
                 } else {
-                    let skip = if src_idx < dobj.props.len() {
-                        src_idx
+                    let skip = if next < dobj.props.len() {
+                        next
                     } else {
                         usize::MAX
                     };
@@ -279,6 +324,7 @@ impl DirectSlotArena {
             };
             match found {
                 Ok(dst_idx) => {
+                    next = dst_idx + 1;
                     let dst_child = self.objs[dst_oid as usize].props[dst_idx].child;
                     let merged = self.merge_node(dst_child, src, pr.child);
                     self.objs[dst_oid as usize].props[dst_idx].child = merged;
@@ -301,7 +347,12 @@ impl DirectSlotArena {
                 }
                 Err((h, slot)) => {
                     let cloned = self.clone_from(src, pr.child);
-                    self.objs[dst_oid as usize].insert_new(&mut self.slab, kb, h, slot, cloned);
+                    if cloned < FIRST_DYNAMIC_NODE {
+                        self.equiv_nodes += 1;
+                    }
+                    let new_idx =
+                        self.objs[dst_oid as usize].insert_new(&mut self.slab, kb, h, slot, cloned);
+                    next = new_idx + 1;
                 }
             }
         }
@@ -314,7 +365,9 @@ impl DirectSlotArena {
         }
     }
 
-    /// Emit the merged `DirectSlotArena` directly into `Dag` in exact CE1 keyword order.
+    /// Emit the merged `DirectSlotArena` directly into `Dag` in exact CE1 keyword order,
+    /// using a 2048-slot direct-mapped byte cache to eliminate repeated UTF-8 validation
+    /// and `Dag::sym` hashing across objects.
     pub(crate) fn to_dag(
         &self,
         dag: &mut Dag,
@@ -322,7 +375,16 @@ impl DirectSlotArena {
         ce1_props_first: bool,
     ) -> Id {
         let scalar_cache = build_scalar_dag_cache(dag);
-        let root_id = self.node_to_dag(self.root, dag, &scalar_cache, ce1_props_first);
+        let mut key_cache = vec![
+            DagKeySlot {
+                off: 0,
+                len: u32::MAX,
+                sym: kw::EMPTY,
+            };
+            DAG_KEY_CACHE_LEN
+        ];
+        let root_id =
+            self.node_to_dag(self.root, dag, &scalar_cache, &mut key_cache, ce1_props_first);
         wrap_root_schema_uri(dag, root_id, schema_uri)
     }
 
@@ -331,6 +393,7 @@ impl DirectSlotArena {
         oid: ObjId,
         dag: &mut Dag,
         scalar_cache: &[Id; 32],
+        key_cache: &mut [DagKeySlot],
         ce1_props_first: bool,
     ) -> Id {
         let obj = &self.objs[oid as usize];
@@ -342,39 +405,37 @@ impl DirectSlotArena {
         if !obj.props.is_empty() {
             let pstart = dag.entries.len();
             for pr in &obj.props {
-                let child_id = self.node_to_dag(pr.child, dag, scalar_cache, ce1_props_first);
-                let key_str = std::str::from_utf8(self.slab.slice(pr.off, pr.len))
-                    .expect("valid UTF-8 key");
-                let ksym = dag.sym(key_str);
+                let child_id =
+                    self.node_to_dag(pr.child, dag, scalar_cache, key_cache, ce1_props_first);
+                let ksym = self.intern_dag_key(pr.off, pr.len, dag, key_cache);
                 dag.entries.push((ksym, child_id));
             }
+            // Reuse already-interned `Sym` from `dag.entries[pstart + idx].0` before draining.
+            let req_id = if obj.has_any_required() {
+                let rstart = dag.items.len();
+                let mut m = obj.req_mask;
+                while m != 0 {
+                    let idx = m.trailing_zeros() as usize;
+                    m &= m - 1;
+                    let ksym = dag.entries[pstart + idx].0;
+                    let kid = dag.string(ksym);
+                    dag.items.push(kid);
+                }
+                for &idx in &obj.req_wide {
+                    let ksym = dag.entries[pstart + idx as usize].0;
+                    let kid = dag.string(ksym);
+                    dag.items.push(kid);
+                }
+                dag.sort_string_items(rstart);
+                Some(dag.array_from(rstart))
+            } else {
+                None
+            };
             let props_id = dag.object_from(pstart);
             dag.entries.push((kw::PROPERTIES, props_id));
-        }
-        if obj.has_any_required() {
-            let rstart = dag.items.len();
-            let mut m = obj.req_mask;
-            while m != 0 {
-                let idx = m.trailing_zeros() as usize;
-                m &= m - 1;
-                let pr = obj.props[idx];
-                let key_str = std::str::from_utf8(self.slab.slice(pr.off, pr.len))
-                    .expect("valid UTF-8 key");
-                let ksym = dag.sym(key_str);
-                let kid = dag.string(ksym);
-                dag.items.push(kid);
+            if let Some(req_id) = req_id {
+                dag.entries.push((kw::REQUIRED, req_id));
             }
-            for &idx in &obj.req_wide {
-                let pr = obj.props[idx as usize];
-                let key_str = std::str::from_utf8(self.slab.slice(pr.off, pr.len))
-                    .expect("valid UTF-8 key");
-                let ksym = dag.sym(key_str);
-                let kid = dag.string(ksym);
-                dag.items.push(kid);
-            }
-            dag.sort_string_items(rstart);
-            let req_id = dag.array_from(rstart);
-            dag.entries.push((kw::REQUIRED, req_id));
         }
         if ce1_props_first {
             dag.entries.push((kw::TYPE, object_sym));
@@ -387,9 +448,11 @@ impl DirectSlotArena {
         items_nid: NodeId,
         dag: &mut Dag,
         scalar_cache: &[Id; 32],
+        key_cache: &mut [DagKeySlot],
         ce1_props_first: bool,
     ) -> Id {
-        let items_id = self.node_to_dag(items_nid, dag, scalar_cache, ce1_props_first);
+        let items_id =
+            self.node_to_dag(items_nid, dag, scalar_cache, key_cache, ce1_props_first);
         let arr_sym = dag.string(kw::ARRAY);
         dag.object(&[(kw::TYPE, arr_sym), (kw::ITEMS, items_id)])
     }
@@ -399,6 +462,7 @@ impl DirectSlotArena {
         nid: NodeId,
         dag: &mut Dag,
         scalar_cache: &[Id; 32],
+        key_cache: &mut [DagKeySlot],
         ce1_props_first: bool,
     ) -> Id {
         if nid < FIRST_DYNAMIC_NODE {
@@ -412,10 +476,10 @@ impl DirectSlotArena {
 
         // Fast path: single strategy (99%+ of nodes)
         if non_empty_obj && !has_arr && !has_scalars_or_bare {
-            return self.obj_to_dag(n.obj, dag, scalar_cache, ce1_props_first);
+            return self.obj_to_dag(n.obj, dag, scalar_cache, key_cache, ce1_props_first);
         }
         if has_arr && !non_empty_obj && !has_scalars_or_bare {
-            return self.arr_to_dag(n.arr, dag, scalar_cache, ce1_props_first);
+            return self.arr_to_dag(n.arr, dag, scalar_cache, key_cache, ce1_props_first);
         }
         if !non_empty_obj && !has_arr {
             return emit_scalars_to_dag(n.scalars, bare_obj, dag);
@@ -427,33 +491,39 @@ impl DirectSlotArena {
         match n.pure_ord() {
             ORD_OBJ => {
                 if non_empty_obj {
-                    items[count] = self.obj_to_dag(n.obj, dag, scalar_cache, ce1_props_first);
+                    items[count] =
+                        self.obj_to_dag(n.obj, dag, scalar_cache, key_cache, ce1_props_first);
                     count += 1;
                 }
             }
             ORD_ARR => {
                 if has_arr {
-                    items[count] = self.arr_to_dag(n.arr, dag, scalar_cache, ce1_props_first);
+                    items[count] =
+                        self.arr_to_dag(n.arr, dag, scalar_cache, key_cache, ce1_props_first);
                     count += 1;
                 }
             }
             ORD_OBJ_ARR => {
                 if non_empty_obj {
-                    items[count] = self.obj_to_dag(n.obj, dag, scalar_cache, ce1_props_first);
+                    items[count] =
+                        self.obj_to_dag(n.obj, dag, scalar_cache, key_cache, ce1_props_first);
                     count += 1;
                 }
                 if has_arr {
-                    items[count] = self.arr_to_dag(n.arr, dag, scalar_cache, ce1_props_first);
+                    items[count] =
+                        self.arr_to_dag(n.arr, dag, scalar_cache, key_cache, ce1_props_first);
                     count += 1;
                 }
             }
             ORD_ARR_OBJ | ORD_ARR_OBJ_BARE_SAME_ROW => {
                 if has_arr {
-                    items[count] = self.arr_to_dag(n.arr, dag, scalar_cache, ce1_props_first);
+                    items[count] =
+                        self.arr_to_dag(n.arr, dag, scalar_cache, key_cache, ce1_props_first);
                     count += 1;
                 }
                 if non_empty_obj {
-                    items[count] = self.obj_to_dag(n.obj, dag, scalar_cache, ce1_props_first);
+                    items[count] =
+                        self.obj_to_dag(n.obj, dag, scalar_cache, key_cache, ce1_props_first);
                     count += 1;
                 }
             }
@@ -1026,14 +1096,27 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
                     tm.rows_ms = t_rows.elapsed().as_secs_f64() * 1000.0;
                     tm.blocks = blocks.len();
                     let t_merge = std::time::Instant::now();
-                    let mut iter = blocks.drain(..).filter(|a| a.rows_seen > 0);
-                    let mut acc = iter.next()?;
-                    crate::phase::merge(|| {
-                        for other in iter {
-                            acc.merge_from(&other);
+                    let first_idx = blocks.iter().position(|a| a.rows_seen > 0)?;
+                    let (left, right) = blocks.split_at_mut(first_idx + 1);
+                    let acc = &mut left[first_idx];
+                    let merge_ok = crate::phase::merge(|| {
+                        for other in right.iter() {
+                            if other.rows_seen == 0 {
+                                continue;
+                            }
+                            acc.merge_from(other);
+                            if acc.has_copy_explosion() {
+                                return false;
+                            }
                         }
+                        true
                     });
-                    drop(blocks);
+                    if !merge_ok {
+                        if par_blocks {
+                            rayon::spawn(move || drop(blocks));
+                        }
+                        return None;
+                    }
                     tm.merge_ms = t_merge.elapsed().as_secs_f64() * 1000.0;
                     tm.arena_nodes = acc.nodes.len();
                     tm.arena_objs = acc.objs.len();
@@ -1044,7 +1127,7 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
                     let id = crate::phase::write_schema(|| acc.to_dag(dag, uri, ce1_props_first));
                     tm.write_schema_ms = t_ws.elapsed().as_secs_f64() * 1000.0;
                     if par_blocks {
-                        rayon::spawn(move || drop(acc));
+                        rayon::spawn(move || drop(blocks));
                     }
                     Some((id, total))
                 })

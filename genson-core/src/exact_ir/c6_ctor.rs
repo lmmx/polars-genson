@@ -2406,74 +2406,150 @@ impl C6cObj {
     }
 }
 
-struct C6cObjFrame {
-    node_id: NodeId,
-    obj_id: ObjId,
-    was_initialized: bool,
-    track_req: bool,
-    has_wide_req: bool,
-    in_order: bool,
-    try_slot: bool,
-    had_slot_hit: bool,
-    row_mask: u64,
-    wide_start: usize,
-    max_wide_idx: usize,
-    member_pos: usize,
-    resolved_child: NodeId,
-    found_idx: usize,
-    pending_hash: u64,
-    pending_slot: Option<usize>,
-    key_start: u32,
-    key_end: u32,
-    key_escaped: bool,
+/// Dynamic container/mixed node for `DirectSlotArena`, adding O(1) same-row object/list
+/// stamps for exact `LONG_LIST` mixed detection without subtree walks.
+/// Pure-scalar leaves (`0..FIRST_DYNAMIC_NODE`) remain zero-allocation canonical singletons.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct DirectNode {
+    pub(crate) scalars: u8,
+    pub(crate) ord: u8,
+    pub(crate) obj: ObjId,
+    pub(crate) arr: NodeId,
+    pub(crate) object_row: u32,
+    pub(crate) list_row: u32,
 }
 
-enum C6cFrame {
-    Obj(C6cObjFrame),
-    List { parent_node: NodeId, items_node: NodeId },
+impl DirectNode {
+    #[inline]
+    pub(crate) const fn empty() -> Self {
+        Self {
+            scalars: 0,
+            ord: ORD_NONE,
+            obj: NONE,
+            arr: NONE,
+            object_row: 0,
+            list_row: 0,
+        }
+    }
+
+    #[inline]
+    pub(crate) const fn from_scalars(scalars: u8) -> Self {
+        Self {
+            scalars,
+            ord: ORD_NONE,
+            obj: NONE,
+            arr: NONE,
+            object_row: 0,
+            list_row: 0,
+        }
+    }
+
+    #[inline]
+    pub(crate) fn pure_ord(self) -> u8 {
+        self.ord & ORD_MASK
+    }
+
+    #[inline]
+    pub(crate) fn record_obj(&mut self) {
+        let base = self.ord & ORD_MASK;
+        let next = match base {
+            ORD_NONE => ORD_OBJ,
+            ORD_ARR => ORD_ARR_OBJ,
+            other => other,
+        };
+        self.ord = (self.ord & FLAG_SHARED) | next;
+    }
+
+    #[inline]
+    pub(crate) fn record_arr(&mut self) {
+        let base = self.ord & ORD_MASK;
+        let next = match base {
+            ORD_NONE => ORD_ARR,
+            ORD_OBJ => ORD_OBJ_ARR,
+            other => other,
+        };
+        self.ord = (self.ord & FLAG_SHARED) | next;
+    }
 }
+
+/// Frozen cheap copy-explosion guard constants (see `PR336-QUALIFICATION-FREEZE.md`).
+const GUARD_SMALL_EQUIV: usize = 4096;
+const GUARD_COPIES: usize = 8;
+
+/// Stack-resident open object frame for `DirectSlotSink` (zero heap `Vec` push/pop).
+struct DirectOpenObj {
+    node_id: NodeId,
+    obj_id: ObjId,
+    member_pos: u32,
+    wide_start: u32,
+    max_wide_idx: u32,
+    flags: u8, // bit0=was_init, bit1=track_req, bit2=has_wide_req, bit3=in_order, bit4=try_slot, bit5=had_slot_hit
+    row_mask: u64,
+}
+
+const OF_WAS_INIT: u8 = 1 << 0;
+const OF_TRACK_REQ: u8 = 1 << 1;
+const OF_HAS_WIDE_REQ: u8 = 1 << 2;
+const OF_IN_ORDER: u8 = 1 << 3;
+const OF_TRY_SLOT: u8 = 1 << 4;
+const OF_HAD_SLOT_HIT: u8 = 1 << 5;
+
+/// Stack-resident open list frame for `DirectSlotSink`.
+struct DirectOpenList {
+    parent_node: NodeId,
+    mixed: u32,
+}
+
+const TARGET_PROP: u8 = 0;
+const TARGET_LIST: u8 = 1;
+const TARGET_ROOT: u8 = 2;
 
 pub(crate) struct DirectSlotArena {
     pub(crate) slab: KeySlab,
-    pub(crate) nodes: Vec<C6Node>,
+    pub(crate) nodes: Vec<DirectNode>,
     pub(crate) objs: Vec<C6cObj>,
     pub(crate) root: NodeId,
     pub(crate) rows_seen: usize,
+    pub(crate) equiv_nodes: usize,
+    looked_at_equiv: usize,
+    looked_at_node: usize,
     cur_row_id: u32,
     epoch: u32,
     epoch_stamps: Vec<u32>,
     wide_hits: Vec<u32>,
     esc_buf: String,
-    stack: Vec<C6cFrame>,
 }
 
 impl DirectSlotArena {
     pub(crate) fn new() -> Self {
         let mut nodes = Vec::with_capacity(64);
         for mask in 0..FIRST_DYNAMIC_NODE {
-            nodes.push(C6Node::from_scalars(mask as u8));
+            nodes.push(DirectNode::from_scalars(mask as u8));
         }
         let root = nodes.len() as NodeId;
-        nodes.push(C6Node::empty());
+        nodes.push(DirectNode::empty());
         Self {
             slab: KeySlab::new(),
             nodes,
             objs: Vec::with_capacity(32),
             root,
             rows_seen: 0,
+            equiv_nodes: 1,
+            looked_at_equiv: 0,
+            looked_at_node: FIRST_DYNAMIC_NODE as usize,
             cur_row_id: 0,
             epoch: 0,
             epoch_stamps: Vec::new(),
             wide_hits: Vec::new(),
             esc_buf: String::new(),
-            stack: Vec::with_capacity(16),
         }
     }
 
     #[inline]
     pub(crate) fn alloc_node_with_scalars(&mut self, scalars: u8) -> NodeId {
         let id = self.nodes.len() as NodeId;
-        self.nodes.push(C6Node::from_scalars(scalars));
+        self.nodes.push(DirectNode::from_scalars(scalars));
+        self.equiv_nodes += 1;
         id
     }
 
@@ -2517,9 +2593,12 @@ impl DirectSlotArena {
     fn on_first_prop_inserted(&mut self, nid: NodeId, oid: ObjId) {
         if self.cur_row_id != 0
             && self.nodes[nid as usize].pure_ord() == ORD_ARR_OBJ_BARE_SAME_ROW
-            && self.objs[oid as usize].first_row == self.cur_row_id
         {
-            self.nodes[nid as usize].ord = ORD_OBJ_ARR;
+            self.nodes[nid as usize].ord = if self.objs[oid as usize].first_row == self.cur_row_id {
+                ORD_OBJ_ARR
+            } else {
+                ORD_ARR_OBJ
+            };
         }
     }
 
@@ -2536,25 +2615,86 @@ impl DirectSlotArena {
         self.epoch
     }
 
-    fn node_is_mixed(&self, nid: NodeId) -> bool {
-        if nid < FIRST_DYNAMIC_NODE {
+    /// Frozen cheap copy-explosion guard (`PR336-QUALIFICATION-FREEZE.md` §2.4):
+    /// fires only at doubling checkpoints (`equiv_nodes >= max(4096, looked_at_equiv * 2)`)
+    /// and hashes ONLY newly added dynamic container nodes (3x-29x fewer iterations than
+    /// full-node hashing because scalar leaves are canonical `0..32`).
+    #[inline]
+    pub(crate) fn has_copy_explosion(&mut self) -> bool {
+        if self.equiv_nodes < GUARD_SMALL_EQUIV.max(self.looked_at_equiv * 2) {
             return false;
         }
-        let n = self.nodes[nid as usize];
-        if n.obj != NONE && n.arr != NONE {
-            return true;
+        self.check_copy_explosion_cold()
+    }
+
+    #[cold]
+    fn check_copy_explosion_cold(&mut self) -> bool {
+        use rustc_hash::{FxHashSet, FxHasher};
+        use std::hash::{Hash, Hasher};
+
+        let from = self.looked_at_node;
+        let end = self.nodes.len();
+        self.looked_at_equiv = self.equiv_nodes;
+        self.looked_at_node = end;
+        if end <= from {
+            return false;
         }
-        if n.obj != NONE {
-            for pr in &self.objs[n.obj as usize].props {
-                if self.node_is_mixed(pr.child) {
-                    return true;
+        let n_added = end - from;
+        let mut shapes = vec![0u64; n_added];
+        let mut distinct: FxHashSet<u64> = FxHashSet::default();
+        let mut total_equiv = 0usize;
+        let mut distinct_size = 0usize;
+        let mut inside_dyn = 0usize;
+
+        for at in (0..n_added).rev() {
+            let nid = from + at;
+            let node = self.nodes[nid];
+            let mut h = FxHasher::default();
+            node.scalars.hash(&mut h);
+            node.pure_ord().hash(&mut h);
+            let mut parts = 0usize;
+            let mut self_equiv = 1usize;
+
+            if node.arr != NONE {
+                parts += 1;
+                let arr = node.arr as usize;
+                if node.arr < FIRST_DYNAMIC_NODE {
+                    self_equiv += 1;
+                    (1u8, node.arr).hash(&mut h);
+                } else if arr >= from && arr < end {
+                    inside_dyn += 1;
+                    (2u8, shapes[arr - from]).hash(&mut h);
+                } else {
+                    (3u8, node.arr).hash(&mut h);
                 }
             }
+            if node.obj != NONE {
+                let obj = &self.objs[node.obj as usize];
+                for pr in &obj.props {
+                    parts += 1;
+                    self.slab.slice(pr.off, pr.len).hash(&mut h);
+                    let ch = pr.child as usize;
+                    if pr.child < FIRST_DYNAMIC_NODE {
+                        self_equiv += 1;
+                        (4u8, pr.child).hash(&mut h);
+                    } else if ch >= from && ch < end {
+                        inside_dyn += 1;
+                        (5u8, shapes[ch - from]).hash(&mut h);
+                    } else {
+                        (6u8, pr.child).hash(&mut h);
+                    }
+                }
+            }
+            total_equiv += self_equiv;
+            let sig = h.finish();
+            shapes[at] = sig;
+            if distinct.insert(sig) {
+                distinct_size += 1 + parts;
+            }
         }
-        if n.arr != NONE && self.node_is_mixed(n.arr) {
-            return true;
-        }
-        false
+        let outside_roots = n_added.saturating_sub(inside_dyn);
+        distinct_size += outside_roots;
+        total_equiv > distinct_size * GUARD_COPIES
     }
 
     #[inline]
@@ -2578,18 +2718,26 @@ impl DirectSlotArena {
         } else {
             self.cur_row_id = 0;
         }
-        let mut stack = std::mem::take(&mut self.stack);
-        stack.clear();
         self.wide_hits.clear();
         let mut sink = DirectSlotSink::<COUNT> {
             arena: self,
             p,
             text,
-            stack,
-            root_target: target_node,
+            mixed: 0,
+            target_child: target_node,
+            target_kind: TARGET_ROOT,
+            parent_id: target_node,
+            prop_idx: 0,
+            pending_node_id: 0,
+            pending_obj_id: 0,
+            pending_was_init: false,
+            pending_hash: 0,
+            pending_slot: None,
+            pending_key_start: 0,
+            pending_key_end: 0,
+            pending_key_escaped: false,
         };
         let res = read(text, &mut sink);
-        self.stack = sink.stack;
         if res.is_ok() {
             self.rows_seen += 1;
         }
@@ -2601,36 +2749,65 @@ struct DirectSlotSink<'a, 't, const COUNT: bool> {
     arena: &'a mut DirectSlotArena,
     p: &'a mut CtorPrimitives,
     text: &'t str,
-    stack: Vec<C6cFrame>,
-    root_target: NodeId,
+    mixed: u32,
+    // Register-resident value target (zero heap stack indexing on hits)
+    target_child: NodeId,
+    target_kind: u8,
+    parent_id: u32,
+    prop_idx: u32,
+    // Cold pending new-property state (only written on key miss -> Err)
+    pending_node_id: NodeId,
+    pending_obj_id: ObjId,
+    pending_was_init: bool,
+    pending_hash: u64,
+    pending_slot: Option<usize>,
+    pending_key_start: u32,
+    pending_key_end: u32,
+    pending_key_escaped: bool,
 }
 
 impl<const COUNT: bool> DirectSlotSink<'_, '_, COUNT> {
     #[cold]
+    fn write_back_scalar(&mut self, next: NodeId) {
+        self.target_child = next;
+        match self.target_kind {
+            TARGET_PROP => {
+                self.arena.objs[self.parent_id as usize].props[self.prop_idx as usize].child =
+                    next;
+            }
+            TARGET_LIST => {
+                self.arena.nodes[self.parent_id as usize].arr = next;
+            }
+            _ => {
+                self.arena.nodes[self.parent_id as usize].scalars |= next as u8;
+            }
+        }
+    }
+
+    #[cold]
     fn insert_new_scalar(&mut self, bit: u8) {
-        let Some(C6cFrame::Obj(o)) = self.stack.last_mut() else {
-            unreachable!()
-        };
         if COUNT {
             self.p.proto_share_hits += 1;
         }
-        let kb: &[u8] = if o.key_escaped {
+        let kb: &[u8] = if self.pending_key_escaped {
             self.arena.esc_buf.as_bytes()
         } else {
-            &self.text.as_bytes()[o.key_start as usize..o.key_end as usize]
+            &self.text.as_bytes()[self.pending_key_start as usize..self.pending_key_end as usize]
         };
-        let idx = self.arena.objs[o.obj_id as usize].insert_new(
+        let oid = self.pending_obj_id;
+        let idx = self.arena.objs[oid as usize].insert_new(
             &mut self.arena.slab,
             kb,
-            o.pending_hash,
-            o.pending_slot,
+            self.pending_hash,
+            self.pending_slot,
             bit as NodeId,
         );
+        self.arena.equiv_nodes += 1;
         if idx == 0 {
-            self.arena.on_first_prop_inserted(o.node_id, o.obj_id);
+            self.arena.on_first_prop_inserted(self.pending_node_id, oid);
         }
-        if !o.was_initialized {
-            let obj = &mut self.arena.objs[o.obj_id as usize];
+        if !self.pending_was_init {
+            let obj = &mut self.arena.objs[oid as usize];
             if idx < 64 {
                 obj.req_mask |= 1u64 << idx;
             } else {
@@ -2641,126 +2818,77 @@ impl<const COUNT: bool> DirectSlotSink<'_, '_, COUNT> {
 
     #[inline]
     fn record_scalar(&mut self, bit: u8) {
-        match self.stack.last_mut() {
-            Some(C6cFrame::Obj(o)) => {
-                let child = o.resolved_child;
-                if child < FIRST_DYNAMIC_NODE {
-                    let next = child | (bit as NodeId);
-                    if next != child {
-                        o.resolved_child = next;
-                        self.arena.objs[o.obj_id as usize].props[o.found_idx].child = next;
-                    }
-                    return;
-                }
-                if child != NONE {
-                    let node = &mut self.arena.nodes[child as usize];
-                    if (node.scalars & bit) == 0 {
-                        node.scalars |= bit;
-                    }
-                    return;
-                }
-                self.insert_new_scalar(bit);
+        let child = self.target_child;
+        if child < FIRST_DYNAMIC_NODE {
+            let next = child | (bit as NodeId);
+            if next != child {
+                self.write_back_scalar(next);
             }
-            Some(C6cFrame::List {
-                parent_node,
-                items_node,
-            }) => {
-                let it = *items_node;
-                if it < FIRST_DYNAMIC_NODE {
-                    let next = it | (bit as NodeId);
-                    if next != it {
-                        *items_node = next;
-                        self.arena.nodes[*parent_node as usize].arr = next;
-                    }
-                } else {
-                    let node = &mut self.arena.nodes[it as usize];
-                    if (node.scalars & bit) == 0 {
-                        node.scalars |= bit;
-                    }
-                }
-            }
-            None => {
-                self.arena.nodes[self.root_target as usize].scalars |= bit;
-            }
+            return;
         }
+        if child != NONE {
+            let node = &mut self.arena.nodes[child as usize];
+            if (node.scalars & bit) == 0 {
+                node.scalars |= bit;
+            }
+            return;
+        }
+        self.insert_new_scalar(bit);
     }
 
     #[cold]
     fn insert_new_container(&mut self) -> NodeId {
-        let Some(C6cFrame::Obj(o)) = self.stack.last_mut() else {
-            unreachable!()
-        };
         let dyn_id = self.arena.alloc_node_with_scalars(0);
-        let kb: &[u8] = if o.key_escaped {
+        let kb: &[u8] = if self.pending_key_escaped {
             self.arena.esc_buf.as_bytes()
         } else {
-            &self.text.as_bytes()[o.key_start as usize..o.key_end as usize]
+            &self.text.as_bytes()[self.pending_key_start as usize..self.pending_key_end as usize]
         };
-        let idx = self.arena.objs[o.obj_id as usize].insert_new(
+        let oid = self.pending_obj_id;
+        let idx = self.arena.objs[oid as usize].insert_new(
             &mut self.arena.slab,
             kb,
-            o.pending_hash,
-            o.pending_slot,
+            self.pending_hash,
+            self.pending_slot,
             dyn_id,
         );
         if idx == 0 {
-            self.arena.on_first_prop_inserted(o.node_id, o.obj_id);
+            self.arena.on_first_prop_inserted(self.pending_node_id, oid);
         }
-        if !o.was_initialized {
-            let obj = &mut self.arena.objs[o.obj_id as usize];
+        if !self.pending_was_init {
+            let obj = &mut self.arena.objs[oid as usize];
             if idx < 64 {
                 obj.req_mask |= 1u64 << idx;
             } else {
                 obj.req_wide.push(idx as u32);
             }
         }
-        o.resolved_child = dyn_id;
-        o.found_idx = idx;
+        self.target_child = dyn_id;
         dyn_id
     }
 
     #[inline]
     fn target_dynamic_node(&mut self) -> NodeId {
-        match self.stack.last_mut() {
-            Some(C6cFrame::Obj(o)) => {
-                let child = o.resolved_child;
-                if child >= FIRST_DYNAMIC_NODE && child != NONE {
-                    return child;
-                }
-                if child < FIRST_DYNAMIC_NODE {
-                    let dyn_id = self.arena.alloc_node_with_scalars(child as u8);
-                    o.resolved_child = dyn_id;
-                    self.arena.objs[o.obj_id as usize].props[o.found_idx].child = dyn_id;
-                    return dyn_id;
-                }
-                self.insert_new_container()
-            }
-            Some(C6cFrame::List {
-                parent_node,
-                items_node,
-            }) => {
-                let it = *items_node;
-                if it < FIRST_DYNAMIC_NODE {
-                    let dyn_id = self.arena.alloc_node_with_scalars(it as u8);
-                    *items_node = dyn_id;
-                    self.arena.nodes[*parent_node as usize].arr = dyn_id;
-                    dyn_id
-                } else {
-                    it
-                }
-            }
-            None => self.root_target,
+        let child = self.target_child;
+        if child >= FIRST_DYNAMIC_NODE && child != NONE {
+            return child;
         }
+        if child < FIRST_DYNAMIC_NODE {
+            let dyn_id = self.arena.alloc_node_with_scalars(child as u8);
+            self.target_child = dyn_id;
+            if self.target_kind == TARGET_PROP {
+                self.arena.objs[self.parent_id as usize].props[self.prop_idx as usize].child =
+                    dyn_id;
+            } else {
+                self.arena.nodes[self.parent_id as usize].arr = dyn_id;
+            }
+            return dyn_id;
+        }
+        self.insert_new_container()
     }
 
     #[cold]
-    fn key_miss(&mut self, hint: usize, s: u32, e: u32, escaped: bool) {
-        let Some(C6cFrame::Obj(o)) = self.stack.last_mut() else {
-            unreachable!()
-        };
-        o.key_start = s;
-        o.key_end = e;
-        o.key_escaped = escaped;
+    fn key_miss(&mut self, o: &mut DirectOpenObj, hint: usize, s: u32, e: u32, escaped: bool) {
         let kb: &[u8] = if escaped {
             self.arena.esc_buf = unescape(&self.text[s as usize..e as usize]);
             self.arena.esc_buf.as_bytes()
@@ -2768,44 +2896,52 @@ impl<const COUNT: bool> DirectSlotSink<'_, '_, COUNT> {
             &self.text.as_bytes()[s as usize..e as usize]
         };
         let obj = &self.arena.objs[o.obj_id as usize];
-        let skip_hint = if !escaped && o.try_slot {
+        let skip_hint = if !escaped && (o.flags & OF_TRY_SLOT) != 0 {
             hint
         } else {
             usize::MAX
         };
         if obj.wide_table.is_some() {
-            o.try_slot = false;
+            o.flags &= !OF_TRY_SLOT;
         }
         match obj.find_miss::<COUNT>(&self.arena.slab, kb, skip_hint, self.p) {
             Ok(idx) => {
-                o.found_idx = idx;
-                o.resolved_child = obj.props[idx].child;
-                if o.track_req {
-                    if o.in_order {
+                self.target_child = obj.props[idx].child;
+                self.target_kind = TARGET_PROP;
+                self.parent_id = o.obj_id;
+                self.prop_idx = idx as u32;
+                if (o.flags & OF_TRACK_REQ) != 0 {
+                    if (o.flags & OF_IN_ORDER) != 0 {
                         if idx == hint && hint < 64 {
                             return;
                         }
-                        o.in_order = false;
+                        o.flags &= !OF_IN_ORDER;
                         o.row_mask = full_mask_for_len(hint);
                     }
                     if idx < 64 {
                         o.row_mask |= 1u64 << idx;
-                    } else if o.has_wide_req {
-                        let wi = idx - 64;
+                    } else if (o.flags & OF_HAS_WIDE_REQ) != 0 {
+                        let wi = (idx - 64) as u32;
                         if wi > o.max_wide_idx {
                             o.max_wide_idx = wi;
                         }
                         self.arena.wide_hits.push(idx as u32);
                     }
                 }
+                o.member_pos = (idx + 1) as u32;
             }
             Err((h, slot)) => {
-                o.resolved_child = NONE;
-                o.found_idx = usize::MAX;
-                o.pending_hash = h;
-                o.pending_slot = slot;
-                if o.in_order {
-                    o.in_order = false;
+                self.target_child = NONE;
+                self.pending_node_id = o.node_id;
+                self.pending_obj_id = o.obj_id;
+                self.pending_was_init = (o.flags & OF_WAS_INIT) != 0;
+                self.pending_hash = h;
+                self.pending_slot = slot;
+                self.pending_key_start = s;
+                self.pending_key_end = e;
+                self.pending_key_escaped = escaped;
+                if (o.flags & OF_IN_ORDER) != 0 {
+                    o.flags &= !OF_IN_ORDER;
                     o.row_mask = full_mask_for_len(hint);
                 }
             }
@@ -2815,8 +2951,8 @@ impl<const COUNT: bool> DirectSlotSink<'_, '_, COUNT> {
 
 impl<const COUNT: bool> Sink for DirectSlotSink<'_, '_, COUNT> {
     type Value = ();
-    type List = ();
-    type Object = ();
+    type List = DirectOpenList;
+    type Object = DirectOpenObj;
 
     #[inline]
     fn null(&mut self) {
@@ -2845,76 +2981,87 @@ impl<const COUNT: bool> Sink for DirectSlotSink<'_, '_, COUNT> {
         Ok(())
     }
     #[inline]
-    fn open_list(&mut self) {
+    fn open_list(&mut self) -> DirectOpenList {
         let nid = self.target_dynamic_node();
+        let saved_mixed = self.mixed;
+        let row = self.arena.cur_row_id;
+        if row != 0 {
+            let n = &mut self.arena.nodes[nid as usize];
+            n.list_row = row;
+            self.mixed += u32::from(n.object_row == row);
+        }
         let items = self.arena.ensure_arr(nid);
-        self.stack.push(C6cFrame::List {
+        self.target_child = items;
+        self.target_kind = TARGET_LIST;
+        self.parent_id = nid;
+        DirectOpenList {
             parent_node: nid,
-            items_node: items,
-        });
+            mixed: saved_mixed,
+        }
     }
     #[inline]
-    fn item(&mut self, _: &mut (), _: ()) {}
+    fn item(&mut self, list: &mut DirectOpenList, _: ()) {
+        self.target_child = self.arena.nodes[list.parent_node as usize].arr;
+        self.target_kind = TARGET_LIST;
+        self.parent_id = list.parent_node;
+    }
     #[inline]
-    fn close_list(&mut self, _: (), len: u32) -> Result<(), Invalid> {
-        let Some(C6cFrame::List { items_node, .. }) = self.stack.pop() else {
-            unreachable!()
-        };
-        if len as usize >= LONG_LIST && self.arena.node_is_mixed(items_node) {
+    fn close_list(&mut self, list: DirectOpenList, len: u32) -> Result<(), Invalid> {
+        if len as usize >= LONG_LIST && self.mixed != list.mixed {
             return Err(Invalid);
         }
         Ok(())
     }
     #[inline]
-    fn open_object(&mut self) {
+    fn open_object(&mut self) -> DirectOpenObj {
         let nid = self.target_dynamic_node();
         let oid = self.arena.ensure_obj(nid);
+        let row = self.arena.cur_row_id;
+        if row != 0 {
+            let n = &mut self.arena.nodes[nid as usize];
+            n.object_row = row;
+            self.mixed += u32::from(n.list_row == row);
+        }
         let obj = &mut self.arena.objs[oid as usize];
-        let was_initialized = obj.initialized;
-        let track_req = was_initialized && obj.has_any_required();
-        let has_wide_req = track_req && !obj.req_wide.is_empty();
-        let try_slot = if !was_initialized {
-            false
-        } else if obj.wide_table.is_some() {
-            let tick = obj.wide_probe_tick;
-            obj.wide_probe_tick = tick.wrapping_add(1);
-            obj.wide_miss_streak < 4 || (tick & 31) == 0
-        } else {
-            true
-        };
-        self.stack.push(C6cFrame::Obj(C6cObjFrame {
+        let mut flags = 0u8;
+        if obj.initialized {
+            flags |= OF_WAS_INIT;
+            if obj.has_any_required() {
+                flags |= OF_TRACK_REQ;
+                if !obj.req_wide.is_empty() {
+                    flags |= OF_HAS_WIDE_REQ;
+                } else {
+                    flags |= OF_IN_ORDER;
+                }
+            }
+            if obj.wide_table.is_some() {
+                let tick = obj.wide_probe_tick;
+                obj.wide_probe_tick = tick.wrapping_add(1);
+                if obj.wide_miss_streak < 4 || (tick & 31) == 0 {
+                    flags |= OF_TRY_SLOT;
+                }
+            } else {
+                flags |= OF_TRY_SLOT;
+            }
+        }
+        DirectOpenObj {
             node_id: nid,
             obj_id: oid,
-            was_initialized,
-            track_req,
-            has_wide_req,
-            in_order: track_req && !has_wide_req,
-            try_slot,
-            had_slot_hit: false,
-            row_mask: 0,
-            wide_start: self.arena.wide_hits.len(),
-            max_wide_idx: 0,
             member_pos: 0,
-            resolved_child: NONE,
-            found_idx: usize::MAX,
-            pending_hash: 0,
-            pending_slot: None,
-            key_start: 0,
-            key_end: 0,
-            key_escaped: false,
-        }));
+            wide_start: self.arena.wide_hits.len() as u32,
+            max_wide_idx: 0,
+            flags,
+            row_mask: 0,
+        }
     }
     #[inline]
-    fn key(&mut self, _: &mut (), s: u32, e: u32, escaped: bool) {
+    fn key(&mut self, o: &mut DirectOpenObj, s: u32, e: u32, escaped: bool) {
         if COUNT {
             self.p.total_keys += 1;
         }
-        let Some(C6cFrame::Obj(o)) = self.stack.last_mut() else {
-            unreachable!()
-        };
-        let hint = o.member_pos;
-        o.member_pos = hint + 1;
-        if !escaped && o.try_slot {
+        let hint = o.member_pos as usize;
+        o.member_pos = (hint + 1) as u32;
+        if !escaped && (o.flags & OF_TRY_SLOT) != 0 {
             let obj = &self.arena.objs[o.obj_id as usize];
             if hint < obj.props.len() {
                 let pr = obj.props[hint];
@@ -2923,14 +3070,16 @@ impl<const COUNT: bool> Sink for DirectSlotSink<'_, '_, COUNT> {
                     if COUNT {
                         self.p.local_slot_hits += 1;
                     }
-                    o.resolved_child = pr.child;
-                    o.found_idx = hint;
-                    o.had_slot_hit = true;
-                    if !o.in_order && o.track_req {
+                    self.target_child = pr.child;
+                    self.target_kind = TARGET_PROP;
+                    self.parent_id = o.obj_id;
+                    self.prop_idx = hint as u32;
+                    o.flags |= OF_HAD_SLOT_HIT;
+                    if (o.flags & (OF_IN_ORDER | OF_TRACK_REQ)) == OF_TRACK_REQ {
                         if hint < 64 {
                             o.row_mask |= 1u64 << hint;
-                        } else if o.has_wide_req {
-                            let wi = hint - 64;
+                        } else if (o.flags & OF_HAS_WIDE_REQ) != 0 {
+                            let wi = (hint - 64) as u32;
                             if wi > o.max_wide_idx {
                                 o.max_wide_idx = wi;
                             }
@@ -2941,48 +3090,46 @@ impl<const COUNT: bool> Sink for DirectSlotSink<'_, '_, COUNT> {
                 }
             }
         }
-        self.key_miss(hint, s, e, escaped);
+        self.key_miss(o, hint, s, e, escaped);
     }
     #[inline]
-    fn member(&mut self, _: &mut (), _: ()) {}
+    fn member(&mut self, _: &mut DirectOpenObj, _: ()) {}
     #[inline]
-    fn close_object(&mut self, _: (), _: u32, _: bool) {
-        let Some(C6cFrame::Obj(o)) = self.stack.pop() else {
-            unreachable!()
-        };
+    fn close_object(&mut self, o: DirectOpenObj, _: u32, _: bool) {
         let obj = &mut self.arena.objs[o.obj_id as usize];
-        if !o.was_initialized {
+        if (o.flags & OF_WAS_INIT) == 0 {
             obj.initialized = true;
             return;
         }
         if obj.wide_table.is_some() {
-            if o.had_slot_hit {
+            if (o.flags & OF_HAD_SLOT_HIT) != 0 {
                 obj.wide_miss_streak = 0;
             } else if o.member_pos > 0 && obj.wide_miss_streak < 4 {
                 obj.wide_miss_streak += 1;
             }
         }
-        if !o.track_req {
+        if (o.flags & OF_TRACK_REQ) == 0 {
             return;
         }
-        let mask = if o.in_order {
+        let mask = if (o.flags & OF_IN_ORDER) != 0 {
             if COUNT {
                 self.p.template_obj_hits += 1;
             }
-            full_mask_for_len(o.member_pos)
+            full_mask_for_len(o.member_pos as usize)
         } else {
             o.row_mask
         };
         if (obj.req_mask & !mask) != 0 {
             obj.req_mask &= mask;
         }
-        if o.has_wide_req {
-            let hit_count = self.arena.wide_hits.len() - o.wide_start;
+        if (o.flags & OF_HAS_WIDE_REQ) != 0 {
+            let ws = o.wide_start as usize;
+            let hit_count = self.arena.wide_hits.len() - ws;
             if hit_count == 0 {
                 obj.req_wide.clear();
             } else {
-                let epoch = self.arena.next_epoch(o.max_wide_idx);
-                for &idx in &self.arena.wide_hits[o.wide_start..] {
+                let epoch = self.arena.next_epoch(o.max_wide_idx as usize);
+                for &idx in &self.arena.wide_hits[ws..] {
                     self.arena.epoch_stamps[(idx - 64) as usize] = epoch;
                 }
                 let stamps = &self.arena.epoch_stamps;
@@ -2990,7 +3137,7 @@ impl<const COUNT: bool> Sink for DirectSlotSink<'_, '_, COUNT> {
                     .req_wide
                     .retain(|&idx| stamps.get((idx - 64) as usize) == Some(&epoch));
             }
-            self.arena.wide_hits.truncate(o.wide_start);
+            self.arena.wide_hits.truncate(ws);
         }
     }
 }
