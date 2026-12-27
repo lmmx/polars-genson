@@ -504,5 +504,83 @@
       "avro_hash": "0000000000000000",
       "arrow_hash": "0000000000000000"
     }
+  },
+  "cold_pipe:c0_labels_forced": {
+    "baseline": {
+      "Ir": 4363195278,
+      "D1mr": 23061022,
+      "DLmr": 239295,
+      "raw_summary": {
+        "Ir": 4363195278,
+        "Dr": 1040374800,
+        "Dw": 701066414,
+        "I1mr": 10535919,
+        "D1mr": 23061022,
+        "D1mw": 16748154,
+        "ILmr": 3899,
+        "DLmr": 239295,
+        "DLmw": 1087035
+      },
+      "schema_hash": "b70f902b216c073e",
+      "avro_hash": "b70f902b216c073e",
+      "arrow_hash": "c12193829920cdd7"
+    },
+    "m1_early_allow_empty": {
+      "Ir": 703023566,
+      "D1mr": 907880,
+      "DLmr": 12612,
+      "raw_summary": {
+        "Ir": 703023566,
+        "Dr": 170062118,
+        "Dw": 106173142,
+        "I1mr": 4590,
+        "D1mr": 907880,
+        "D1mw": 774929,
+        "ILmr": 3146,
+        "DLmr": 12612,
+        "DLmw": 531096
+      },
+      "schema_hash": "b70f902b216c073e",
+      "avro_hash": "b70f902b216c073e",
+      "arrow_hash": "c12193829920cdd7"
+    },
+    "m1_forced_dag": {
+      "Ir": 1324470556,
+      "D1mr": 3496040,
+      "DLmr": 38971,
+      "raw_summary": {
+        "Ir": 1324470556,
+        "Dr": 320869755,
+        "Dw": 174775415,
+        "I1mr": 79325,
+        "D1mr": 3496040,
+        "D1mw": 2881790,
+        "ILmr": 3584,
+        "DLmr": 38971,
+        "DLmw": 797689
+      },
+      "schema_hash": "b70f902b216c073e",
+      "avro_hash": "b70f902b216c073e",
+      "arrow_hash": "c12193829920cdd7"
+    },
+    "m1_both_allow_empty": {
+      "Ir": 703025129,
+      "D1mr": 893107,
+      "DLmr": 12444,
+      "raw_summary": {
+        "Ir": 703025129,
+        "Dr": 170062277,
+        "Dw": 106173232,
+        "I1mr": 4552,
+        "D1mr": 893107,
+        "D1mw": 761343,
+        "ILmr": 3144,
+        "DLmr": 12444,
+        "DLmw": 531102
+      },
+      "schema_hash": "b70f902b216c073e",
+      "avro_hash": "b70f902b216c073e",
+      "arrow_hash": "c12193829920cdd7"
+    }
   }
 }
