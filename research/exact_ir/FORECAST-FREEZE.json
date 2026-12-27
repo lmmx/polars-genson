@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0.0",
+  "frozen_before_constructor_builds": true,
+  "lean_foundation_pin": "research/genson-lean-distillation@bb1e73ff94d2167e7a775127c5092fa1895000bc",
+  "in_place_merge_checkpoint_ref": "research/perf-swarm-5-cost-model@9feb432866ccf3574c4369d9d9d2efd5cf88ff2e",
+  "m1_crossover_checkpoint_ref": "research/m1-crossover-experiment@cbdf61ca6140508ce0bb91fa153dde0552e00668",
+  "master_baseline_ref": "43621a2fa0c7e0b51bb7ded814b5a585ff2416c5",
+  "cfar_wall_time_caveat": "Do not trust v2.1.0-cfar absolute wall-time forecasts unconditionally (blind 1T P50 error 45.19%). Gate strictly on measured primitive op counts, deterministic Callgrind Ir/D1m/DLm, allocation counts/MB, and matched multi-round 1T/4T wall/user timing.",
+  "stop_gate_criteria": {
+    "constructor_first": "STOP any candidate whose isolated constructor fails to reduce Callgrind Ir by >=10% vs L2_s1_in_place_ctor on at least one major target family, OR regresses >+10% Ir on non-pathological corpora, OR whose constructor overhead exceeds deleted work.",
+    "consumer_build_rule": "Build end-to-end consumers (merge + to_dag + Layer-2 OnDag + Avro + Arrow) ONLY for constructors that survive the constructor-first gate."
+  },
+  "candidates": {
+    "C1_SlotGuardIR": {
+      "family": "Context-sensitive local-slot direct-byte key verification + absorbed-template short-circuit",
+      "lean_theorems": [
+        "Genson.ExactIR.absorbed_of_left_regular",
+        "Genson.ExactIR.absorbed_obj_sufficient",
+        "Genson.ExactIR.slotVerifiedFold_eq_fold",
+        "Genson.ExactIR.slotVerifiedFold_preserves_finalizeFull"
+      ],
+      "separating_witness": "Genson.ExactIR.ce_shape_subset_without_req_check",
+      "deleted_39op_targets": ["internKey", "keyLookup", "mergeReqIntersect", "mergeScalars"],
+      "predicted_ctor_Ir_delta_vs_L2": {
+        "wd_c0_claims": "-22% to -38% (predicted to beat L1_lex_key_intern)",
+        "wd_s30_claims": "-28% to -42% (predicted to beat L1_lex_key_intern)",
+        "wd_c0_sitelinks": "-20% to -35%",
+        "wd_c0_labels": "-2% to +4%",
+        "adv_shuffled_key_order": "0% to +8% (with adaptive miss hysteresis)"
+      },
+      "pre_registered_verdict": "EXPECTED_GO"
+    },
+    "C2_FreqCountIR": {
+      "family": "Frequency-aware monotone-count required homomorphism (obj_count, pres_count) + per-object dup-key epoch guard",
+      "lean_theorems": [
+        "Genson.ExactIR.FreqObj.toReqKeys_merge_mem_iff",
+        "Genson.ExactIR.FreqObj.empty_vs_emptyObj_separated"
+      ],
+      "separating_witnesses": [
+        "Genson.ExactIR.FreqObj.ce_freq_unguarded_dup_key",
+        "Genson.ExactIR.FreqObj.ce_freq_total_rows_vs_obj_rows"
+      ],
+      "deleted_39op_targets": ["mergeReqIntersect (wide objects >64 keys and cross-block merge)"],
+      "predicted_ctor_Ir_delta_vs_L2": {
+        "wd_c0_claims": "+3% to +15% (per-key epoch+count memory writes on 98.7% narrow objects)",
+        "wd_c0_labels": "0% to +8% (99.5% of visits already have empty req)",
+        "syn_wide": "-5% to +5%"
+      },
+      "pre_registered_verdict": "EXPECTED_STOP"
+    },
+    "C3_DedupSkelIR": {
+      "family": "Order-preserving left-regular-band stream quotient (DedupFirst on value-blind row skeleton hash)",
+      "lean_theorems": [
+        "Genson.ExactIR.ofVal_eraseScalarValues_eq",
+        "Genson.ExactIR.dedupFirstBy_eraseScalarValues_exact",
+        "Genson.ExactIR.dedupFirstBy_eraseScalarValues_preserves_finalizeFull"
+      ],
+      "separating_witness": "Genson.ExactIR.ce_skel_int64_overflow_boundary",
+      "deleted_39op_targets": ["mergeObjProps", "mergeListItems", "mergeReqIntersect", "treeMergeStep (only when rowU << 1)"],
+      "predicted_ctor_Ir_delta_vs_L2": {
+        "wd_c0_claims": "+15% to +40% (census rowU = 0.969)",
+        "wd_c0_labels": "+10% to +30% (census rowU = 0.991)",
+        "wd_c0_sitelinks": "+15% to +35% (census rowU = 0.972)",
+        "syn_narrow": "-15% to +5% (census rowU = 0.000, still lex-bound)"
+      },
+      "pre_registered_verdict": "EXPECTED_STOP"
+    },
+    "C4_DirectWideIR": {
+      "family": "Single-probe direct-byte wide-object hash table + monotone empty-req absorption + uniform-scalar sibling compression",
+      "lean_theorems": [
+        "Genson.ExactIR.UniformObj.decodeProps_keys",
+        "Genson.ExactIR.UniformObj.update_new_key_exact",
+        "Genson.ExactIR.UniformObj.update_existing_absorbed_exact"
+      ],
+      "deleted_39op_targets": ["internKey + keyLookup (2nd probe eliminated on wide objects)", "singletonObj/SumNode allocs for scalar siblings"],
+      "predicted_ctor_Ir_delta_vs_L2": {
+        "wd_c0_labels": "-20% to -38% (fuses 2 probes into 1 + 0 child writes)",
+        "wd_c0_descriptions": "-18% to -35%",
+        "wd_c0_aliases": "-12% to -25%",
+        "syn_wide": "-15% to -30%",
+        "wd_c0_claims": "-5% to -14%"
+      },
+      "pre_registered_verdict": "EXPECTED_GO"
+    },
+    "C5_CowFactoredIR": {
+      "family": "Copy-on-Write shared-subtree prototype DAG IR factoring repeated substructures across sibling properties",
+      "lean_theorems": [
+        "Genson.ExactIR.factored_share_exact",
+        "Genson.ExactIR.factored_memo_combine_exact",
+        "Genson.ExactIR.rewriteObjectsFullAux_field_independent",
+        "Genson.ExactIR.rewriteObjectsFull_sibling_share"
+      ],
+      "separating_witnesses": [
+        "Genson.ExactIR.ce_l2_field_dependent_promo",
+        "Genson.ExactIR.ce_l2_dedup_values_breaks_ce7",
+        "Genson.ExactIR.ce_l2_dedup_values_breaks_halves"
+      ],
+      "deleted_39op_targets": ["singletonObj", "singletonArr", "internKey (inside matched sibling prototypes)", "mergeObjProps (memoized)", "emitBaseSchema (DAG memoized)", "Layer-2 rewrite_objects (83-98% field-independent duplicates)"],
+      "predicted_ctor_Ir_delta_vs_L2": {
+        "wd_c0_claims": "-18% to -35% Ir; -70% to -92% ctor allocs",
+        "wd_pp_claims_30": "-20% to -40% Ir; -80% to -95% ctor allocs",
+        "wd_c0_sitelinks": "-25% to -45% Ir; -95% ctor allocs",
+        "adv_unique_keys_per_row": "-30% to -55% Ir; -99.9% node/obj allocs",
+        "ho_adversarial_map_churn": "-25% to -45% Ir; -99% node/obj allocs"
+      },
+      "pre_registered_verdict": "EXPECTED_GO"
+    },
+    "C6_ComposedIR": {
+      "family": "Composed Exact Quotient IR combining ONLY verified surviving primitives from C1/C4/C5 + proved Layer-2 Field-Independent Quotient",
+      "conditional_build_rule": "Built ONLY after isolated ladder verifies which of C1..C5 survive, and compared against every surviving standalone arm, S1 (9feb4328), M1 (cbdf61ca), and master (43621a2).",
+      "predicted_end_to_end_vs_S1": {
+        "wd_c0_claims": "-25% to -45% Ir; -50% to -85% total allocs (cutting both rows/merge AND Layer-2 rewrite_allocs)",
+        "wd_pp_claims_30": "-35% to -60% Ir; -70% to -90% Layer-2 rewrite work (378,140/386,645 field-independent duplicates)",
+        "wd_c0_labels": "-20% to -40% Ir vs S1",
+        "wd_c0_sitelinks_non_forced": "-30% to -50% Ir vs S1",
+        "adv_unique_keys_per_row": "-35% to -60% Ir; -95% allocs vs S1"
+      }
+    }
+  }
+}

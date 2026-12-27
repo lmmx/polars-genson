@@ -31,6 +31,8 @@ simd-json.workspace = true
 alloc-stats = []
 avro = ["avrotize"]
 default = []
+# Opt-in research laboratory for exact intermediate representations (zero default impact)
+exact-ir = []
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 
