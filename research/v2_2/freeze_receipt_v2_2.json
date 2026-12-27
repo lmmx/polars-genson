@@ -1,0 +1,21 @@
+{
+  "version": "2.2.0-cfar-freeze",
+  "calibration_commit": "c74cb8df10237c4df4aff3e4a59b2e285449c96f",
+  "split_sha256": "f9844546d0cd4b7f582ec71d93ce580d1b92de1521c247ebad5e79bbceee68b0",
+  "val_v2_2_opened": false,
+  "n_frozen_files": 12,
+  "hashes": {
+    "research/v2_2/split_v2_2.json": "f9844546d0cd4b7f582ec71d93ce580d1b92de1521c247ebad5e79bbceee68b0",
+    "research/v2_2/model_v2_2.json": "d53ee6ffa7ba66a8860e60d02631334776d94ccaf9b2295932bf0bd96311ce99",
+    "research/v2_2/pipeline.py": "2f6a63dda8faa9cf8d153dba8125b9dd7aad329ada6321d087c184cee18dbcb0",
+    "research/v2_2/stratified_sample.py": "385060558c994c278f281688991cd54b6074bf356e5cdb7c30553c4a51472612",
+    "research/v2_2/core_audit_v2_2.py": "480df242c8f9833c290ef81d1eea93ea1d88f44c4ffa5d7f551bedaa5fe8bd56",
+    "research/v2_2/cache_mem_model.py": "cb48bc02bf090a364493a2786df86c284684e42808e878123586ec3689741229",
+    "research/v2_2/compose_v2_2.py": "caaa436ea92e98ede66b29c35c79d9afe6ac5c6640c4c221f6fa95b1fc541df1",
+    "research/v2_2/mechanism_pricing_v2_2.py": "10cad5e8a27735fe182e9ab62475de01a9f47400a687f4e51909a255bd9635da",
+    "research/v2_2/audit_v2_2.py": "759e4d55bb5ad4558b2a620a45d8f236f03f8f52518967f4814ab32715291a17",
+    "research/projectors/src/branch.rs": "63fa40439ce8c2654e23d956d4777bb0b4e917abc91fb4b4b033a3785373d6ee",
+    "research/projectors/src/cache.rs": "df9983a156a272b8cc150e7295dc78e1a8dbe1924de131bf4423cccf0a9f013a",
+    "research/distillate/src/branch_trace.rs": "bf215d763e906210a278e431ece2f14fb760ab299ba8a64bcdd2612b6dac8a74"
+  }
+}

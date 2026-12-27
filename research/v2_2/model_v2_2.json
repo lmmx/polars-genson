@@ -1,0 +1,143 @@
+{
+  "version": "2.2.0-cfar",
+  "frozen_after_commit": "c74cb8df10237c4df4aff3e4a59b2e285449c96f",
+  "split_file": "research/v2_2/split_v2_2.json",
+  "split_sha256": "f9844546d0cd4b7f582ec71d93ce580d1b92de1521c247ebad5e79bbceee68b0",
+  "calibration_corpus_only": true,
+  "zero_wall_time_regression_fits": true,
+  "frozen_laws": {
+    "predictor": "hsw",
+    "fe_law": "dsb_plateau",
+    "overlap_law": "roofline",
+    "spill_mode": "active_chunk_cap",
+    "par_contention": "smt_alloc_l3",
+    "imbalance_law": "rayon_ws",
+    "serial_merge_linear_alpha_threshold": 0.7,
+    "parquet_parallel_min_bytes": 256000,
+    "extract_parallel_min_rows": 17,
+    "active_ws_formula": "peak_live_mb * (threads / 16.0)",
+    "m1_early_map_admission_replay": "T_base + f_scan(th) * T_admit_full(th) via check_m1_early_map_admission()",
+    "s_dist_ir_budget": 15000000,
+    "f_4k_default": 0.0
+  },
+  "measurement_protocol": {
+    "runs": 9,
+    "warm_slice": "runs[2:]",
+    "estimator": "median",
+    "quiet_cpu_serial_only": true,
+    "purge_off_env": "MIMALLOC_PURGE_DELAY=-1",
+    "purge_default_env": "MIMALLOC_PURGE_DELAY unset (mimalloc v2.2.4 default 10 ms)",
+    "compaction_spike_threshold_sys_ms": 50.0
+  },
+  "uncertainty_and_abstention_policy": {
+    "workload_rel_sigma_formula": "sqrt(0.084^2 + 0.06^2 + (0.10 * mem_total_ms / work_ms)^2)",
+    "purge_rel_sigma": 0.22,
+    "paired_delta_rel_sigma_formula": "sqrt((0.08 * changed_share)^2 + 0.015^2)",
+    "noise_band_pct": 5.0,
+    "go_rule": "pred_delta_pct < -noise_band_pct and ci95_hi_pct < 0.0",
+    "stop_rule": "pred_delta_pct > noise_band_pct and ci95_lo_pct > 0.0",
+    "abstain_rule": "otherwise -> INCONCLUSIVE: MEASURE"
+  },
+  "physics_constants": {
+    "eff_ghz": 2.5081,
+    "core": {
+      "arch_issue_width": 4.0,
+      "c_taken_dsb_cyc": 2.0174,
+      "b_taken_4w_cyc": 0.4817,
+      "hsw_cond_mispredict_cyc": 26.046,
+      "tage_cond_mispredict_cyc": 28.092,
+      "ittage_ind_mispredict_cyc": 32.017
+    },
+    "cache": {
+      "l1_cyc": 4.86,
+      "l2_cyc_1t": 13.69,
+      "l3_eff_capacity_mb": 10.0,
+      "l3_cyc_1t": 67.78,
+      "l3_mva_l0_ns": 23.21,
+      "l3_mva_s_ns": 4.25,
+      "dram_cyc_1t": 305.59,
+      "dram_cyc_2t": 297.38,
+      "dram_cyc_4t": 308.93,
+      "stlb_ept_walk_cyc_1t": 39.51,
+      "mlp_kernel": 3.38,
+      "mlp_hw_dram_10": 9.906
+    },
+    "faults": {
+      "page_4k_us_per_flt_1t": 3.128,
+      "page_4k_us_per_flt_4t": 1.177,
+      "thp_2m_us_per_flt_1t": 437.437,
+      "thp_2m_us_per_flt_4t": 178.671,
+      "page_4k_us_per_mb_1t": 800.78,
+      "thp_2m_us_per_mb_1t": 218.72
+    },
+    "alloc_purge": {
+      "mimalloc_default_purge_delay_ms": 10.0,
+      "purge_xthread_us_per_mb": {
+        "1": 258.89,
+        "2": 194.99,
+        "4": 101.19
+      },
+      "alloc_ns_1t": 17.55,
+      "alloc_ns_4t": 19.24
+    },
+    "parallel": {
+      "smt_eff": {
+        "1": 1.0,
+        "2": 1.002,
+        "4": 0.9781
+      },
+      "rayon_barrier_us": {
+        "1": 25.399,
+        "2": 28.077,
+        "4": 49.118
+      }
+    }
+  },
+  "constant_provenance": {
+    "eff_ghz_cache_faults_purge_rayon": "research/v2_2/probes/mem_alloc_summary.json",
+    "fe_dsb_constants": "research/v2_2/probes/fe_block_probe.json",
+    "branch_mispredict_penalties": "research/v2_2/probes/core_branch_projector_validation_v2.json",
+    "mlp_kernel_smt_alloc_contention": "research/interface/frozen_physics.json (read-only v2.1.0-cfar artifact)"
+  },
+  "predeclared_gates": {
+    "gate_1_fidelity": {
+      "exact_hash": true,
+      "live_marks": true,
+      "branch_slide_ready": true,
+      "I_max_abs_err_pct": 0.5,
+      "nontrivial_d1m_dlm_max_abs_err_pct": 2.5,
+      "stratified_b_per_row_max_skew_pct": 5.0
+    },
+    "gate_2_components": {
+      "core_branch_median_abs_err_pct_le": 10.0,
+      "sampling_ir_scale_median_abs_err_pct_le": 10.0,
+      "cache_alloc_purge_median_abs_err_pct_le": 15.0
+    },
+    "gate_3_unseen_composed": {
+      "unseen_1t_median_abs_pct_le": 15.0,
+      "unseen_4t_median_abs_pct_le": 15.0,
+      "unseen_2t_scale_median_abs_pct_le": 10.0,
+      "unseen_4t_scale_median_abs_pct_le": 10.0
+    },
+    "gate_4_paired_deltas": {
+      "outside_noise_band_ordering_acc_pct": 100.0,
+      "known_losers_never_go_pct": 100.0,
+      "known_loser_ids": [
+        "pair_04_m1_early_strict_fallback_r10_desc_infer",
+        "pair_05_m1_early_late_incompat_fallback_infer",
+        "pair_07_m5_stream_fallback_r10_claims_pipe"
+      ],
+      "noise_band_pct": 5.0
+    }
+  },
+  "calibration_receipts": {
+    "composition_json": "research/v2_2/probes/cal_composition_comparison.json",
+    "composition_med_1t_pct": 11.44,
+    "composition_med_4t_pct": 7.12,
+    "composition_med_2t_scale_pct": 4.71,
+    "composition_med_4t_scale_pct": 9.67,
+    "mechanisms_json": "research/v2_2/probes/cal_mechanisms_v2_2.json",
+    "mechanisms_n_controls": 7,
+    "mechanisms_all_hash_eq": true
+  }
+}
