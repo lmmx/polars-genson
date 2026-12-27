@@ -1,0 +1,26 @@
+# parallel-alloc: recorded 4T -> projected 4T
+stage	span_us	task_sum_us	workers	tasks	imbalance	barrier_us	proj_us	allocs	alloc_MB	peak_MB
+rows	17743.4	61856.7	4	16	1.122	0.0	15789.4	5117	6.32	16.19
+merge	133.0	0.0	1	0	1.000	0.0	133.0	128	0.01	17.72
+write_schema	16.1	0.0	1	0	1.000	0.0	16.1	107	0.01	13.07
+rewrite	17.6	0.0	1	0	1.000	0.0	17.6	20	0.00	13.07
+materialise	5.4	0.0	1	0	1.000	0.0	5.4	74	0.00	13.07
+reorder	1.2	0.0	1	0	1.000	0.0	1.2	0	0.00	13.07
+avro	0.0	0.0	0	0	1.000	0.0	0.0	0	0.00	0.00
+normalise	0.0	0.0	0	0	1.000	0.0	0.0	0	0.00	0.00
+parquet_read	0.0	0.0	0	0	1.000	0.0	0.0	0	0.00	0.00
+extract	0.0	0.0	0	0	1.000	0.0	0.0	0	0.00	0.00
+decode	0.0	0.0	0	0	1.000	0.0	0.0	0	0.00	0.00
+conform	0.0	0.0	0	0	1.000	0.0	0.0	0	0.00	0.00
+drop	0.0	0.0	0	0	1.000	0.0	0.0	0	0.00	0.00
+--- critical path breakdown (us) ---
+serial_stages_us	173.2
+parallel_makespan_us	15789.4
+dispatch_barrier_us	0.0
+dealloc_drop_us	0.0
+page_fault_us	0.0
+allocator_purge_us	0.0
+total_alloc_MB	6.35
+peak_live_MB	17.72
+actual_stage_sum_us	17916.6
+projected_total_us	15962.7

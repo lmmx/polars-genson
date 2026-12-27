@@ -1,0 +1,215 @@
+{
+  "marks_spec": "rows:0x55f7507d2e60,merge:0x55f7507d2e68,write_schema:0x55f7507d2e70,rewrite:0x55f7507d2e78,materialise:0x55f7507d2e80,reorder:0x55f7507d2e88,avro:0x55f7507d2e90,normalise:0x55f7507d2e98,parquet_read:0x55f7507d2ea0,extract:0x55f7507d2ea8,decode:0x55f7507d2eb0,conform:0x55f7507d2eb8,drop:0x55f7507d2ec0,_stage_exit:0x55f7507d2ec8,_win_enter:0x55f7507d2ed0,_win_exit:0x55f7507d2ed8",
+  "anchors": [
+    {
+      "id": "c0_claims_pipe",
+      "lackey_limit": 3,
+      "full_limit": 10000,
+      "exact_hash": true,
+      "hash_note": "arrow_4t=0e0ac09555286941 arrow_1t=0ef859dfad7b6d22",
+      "live_marks": true,
+      "cg": {
+        "Ir": 68182148,
+        "Dr": 22054215,
+        "Dw": 16950632,
+        "I1mr": 6927,
+        "D1mr": 415569,
+        "D1mw": 286161,
+        "ILmr": 6163,
+        "DLmr": 288294,
+        "DLmw": 240083,
+        "Bc": 17720751,
+        "Bcm": 498613,
+        "Bi": 367382,
+        "Bim": 108994
+      },
+      "lackey": {
+        "out": "/tmp/genson-cfar-logs/lackey.c0_claims_pipe.dstl",
+        "live_marks": true,
+        "total_insns": 68213171,
+        "stage_insns": "before 0 glue 2902 rows 0 merge 0 write_schema 0 rewrite 0 materialise 0 reorder 0 avro 0 normalise 0 parquet_read 6925760 extract 2591395 decode 56984559 conform 1567426 drop 141129 after 0"
+      },
+      "i_err_pct": 0.046,
+      "proj_cg_cache": {
+        "loads": 22219126,
+        "stores": 16944390,
+        "d1_miss": 691458,
+        "ll_miss": 520775,
+        "line_acc": 39415291,
+        "line_l1_miss": 694090,
+        "line_l2_miss": 521137
+      },
+      "wall_4t_ms": {
+        "base": 1386.378,
+        "drv": 1161.464,
+        "sched": 1053.885,
+        "sched_oh_vs_drv_pct": -9.26,
+        "sched_oh_vs_base_pct": -23.98,
+        "alloc": 1268.089,
+        "alloc_oh_vs_base_pct": -8.53
+      }
+    },
+    {
+      "id": "c0_claims_infer",
+      "lackey_limit": 3,
+      "full_limit": 10000,
+      "exact_hash": true,
+      "hash_note": "schema=b5a67609505f009e",
+      "live_marks": true,
+      "cg": {
+        "Ir": 148057544,
+        "Dr": 36726526,
+        "Dw": 25053995,
+        "I1mr": 44317,
+        "D1mr": 672914,
+        "D1mw": 500973,
+        "ILmr": 16012,
+        "DLmr": 435532,
+        "DLmw": 358806,
+        "Bc": 21529502,
+        "Bcm": 815834,
+        "Bi": 1357466,
+        "Bim": 167530
+      },
+      "lackey": {
+        "out": "/tmp/genson-cfar-logs/lackey.c0_claims_infer.dstl",
+        "live_marks": true,
+        "total_insns": 148052271,
+        "stage_insns": "before 0 glue 469957 rows 104110816 merge 0 write_schema 13968559 rewrite 27679343 materialise 170326 reorder 25824 avro 1627446 normalise 0 parquet_read 0 extract 0 decode 0 conform 0 drop 0 after 0"
+      },
+      "i_err_pct": -0.004,
+      "proj_cg_cache": {
+        "loads": 37339367,
+        "stores": 25003602,
+        "d1_miss": 1168680,
+        "ll_miss": 789858,
+        "line_acc": 63427583,
+        "line_l1_miss": 1184556,
+        "line_l2_miss": 801032
+      },
+      "wall_4t_ms": {
+        "base": 838.684,
+        "drv": 790.946,
+        "sched": 814.559,
+        "sched_oh_vs_drv_pct": 2.99,
+        "sched_oh_vs_base_pct": -2.88,
+        "alloc": 1147.164,
+        "alloc_oh_vs_base_pct": 36.78
+      }
+    },
+    {
+      "id": "c0_sitelinks_infer",
+      "lackey_limit": 20,
+      "full_limit": 10000,
+      "exact_hash": true,
+      "hash_note": "schema=5bd902b59046a264",
+      "live_marks": true,
+      "cg": {
+        "Ir": 167037562,
+        "Dr": 36539403,
+        "Dw": 27899061,
+        "I1mr": 124466,
+        "D1mr": 1059820,
+        "D1mw": 486484,
+        "ILmr": 44535,
+        "DLmr": 740016,
+        "DLmw": 417996,
+        "Bc": 17909468,
+        "Bcm": 574734,
+        "Bi": 1558697,
+        "Bim": 199142
+      },
+      "lackey": {
+        "out": "/tmp/genson-cfar-logs/lackey.c0_sitelinks_infer.dstl",
+        "live_marks": true,
+        "total_insns": 166994454,
+        "stage_insns": "before 0 glue 182551 rows 12755969 merge 153879762 write_schema 28480 rewrite 18109 materialise 13129 reorder 2432 avro 114022 normalise 0 parquet_read 0 extract 0 decode 0 conform 0 drop 0 after 0"
+      },
+      "i_err_pct": -0.026,
+      "proj_cg_cache": {
+        "loads": 37772685,
+        "stores": 27830925,
+        "d1_miss": 1546506,
+        "ll_miss": 1146544,
+        "line_acc": 66647329,
+        "line_l1_miss": 1561645,
+        "line_l2_miss": 1148694
+      },
+      "wall_4t_ms": {
+        "base": 817.582,
+        "drv": 791.937,
+        "sched": 792.267,
+        "sched_oh_vs_drv_pct": 0.04,
+        "sched_oh_vs_base_pct": -3.1,
+        "alloc": 5821.598,
+        "alloc_oh_vs_base_pct": 612.05
+      }
+    },
+    {
+      "id": "syn_narrow_infer",
+      "lackey_limit": 200,
+      "full_limit": 100000,
+      "exact_hash": true,
+      "hash_note": "schema=b10787abf11dee86",
+      "live_marks": true,
+      "cg": {
+        "Ir": 1335115,
+        "Dr": 306589,
+        "Dw": 165753,
+        "I1mr": 2958,
+        "D1mr": 1929,
+        "D1mw": 2038,
+        "ILmr": 1664,
+        "DLmr": 1429,
+        "DLmw": 1833,
+        "Bc": 193158,
+        "Bcm": 13628,
+        "Bi": 9171,
+        "Bim": 1438
+      },
+      "lackey": {
+        "out": "/tmp/genson-cfar-logs/lackey.syn_narrow_infer.dstl",
+        "live_marks": true,
+        "total_insns": 1336954,
+        "total_accesses": 476907,
+        "stage_insns": [
+          "before=0",
+          "glue=93922",
+          "rows=1115303",
+          "merge=62023",
+          "write_schema=29593",
+          "rewrite=14089",
+          "materialise=19220",
+          "reorder=2804",
+          "avro=0",
+          "normalise=0",
+          "parquet_read=0",
+          "extract=0",
+          "decode=0",
+          "conform=0",
+          "drop=0",
+          "after=0"
+        ]
+      },
+      "i_err_pct": 0.138,
+      "proj_cg_cache": {
+        "loads": 311119,
+        "stores": 165788,
+        "d1_miss": 4078,
+        "ll_miss": 3531,
+        "line_acc": 479637,
+        "line_l1_miss": 4081,
+        "line_l2_miss": 3533
+      },
+      "wall_4t_ms": {
+        "base": 19.371,
+        "drv": 18.296,
+        "sched": 20.477,
+        "sched_oh_vs_drv_pct": 11.92,
+        "sched_oh_vs_base_pct": 5.71,
+        "alloc": 23.226,
+        "alloc_oh_vs_base_pct": 19.9
+      }
+    }
+  ]
+}

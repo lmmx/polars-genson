@@ -1,0 +1,17 @@
+[package]
+name = "distillate"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Standalone execution distillate tools (VM hardware probe, Lackey->dstl 1 converter) for genson-core CFAR performance interface."
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+mimalloc = "0.1"
+rayon = "1.10"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = 1

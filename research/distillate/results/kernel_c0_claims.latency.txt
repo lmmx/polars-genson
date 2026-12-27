@@ -1,0 +1,11 @@
+# machine genson-vm (Haswell Xeon): L1 4.3 L2 12 L3 37.1 cycles, DRAM 383.3 cycles, 2.222 GHz, DRAM exposed 1
+## log 0: /tmp/genson-cfar-logs/kernel.c0_claims.dstl
+# latency: 2686172 records; 1876858 loads; fill buffers 10, load buffer 72, store buffer 42, 2 loads + 1 stores a cycle; resolution 8.5%
+work	1876858 loads
+span	4 loads, 767 cycles (0.3 us)
+estimate	17339639 cycles (7803.6 us at 2.222 GHz)
+mean L1 misses in flight while any	3.38
+stage	loads	stores	L1	L2	L3	DRAM	span_loads	span_us	active_us
+lex	828200	479337	759611	0	0	68589	2	0.3	7255.1
+decode_walk	855027	0	673404	48611	132626	386	4	0.2	6855.6
+arrow_append	193631	329977	160048	2535	31048	0	2	0.0	6855.5
