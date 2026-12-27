@@ -185,6 +185,10 @@ impl Summary {
             let mut merged = blocks.next()?;
             for block in blocks {
                 merged.absorb(&block);
+                // Many threads' blocks can each be too small to have been looked at
+                if merged.repeats() {
+                    return None;
+                }
             }
             Some(merged)
         })

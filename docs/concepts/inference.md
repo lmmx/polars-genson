@@ -61,8 +61,9 @@ time. Some rows it gives up on part-way, and reads again the usual way: rows wit
 10 or more items that puts both an object and a list at one place, and rows
 with many keys that each hold the same wide record (a map from ids, say). Most of those took up
 to 1.2 times as long, and one 1.4 times. Small records (up to 7 fields) under keys that no other row has are not
-given up on, and took up to 1.8 times as long, with a little over twice the memory; nor, on
-32 threads or more, are wide ones where each thread has few rows, at up to 5 times. It is not used with a
+given up on, and took up to 1.8 times as long, with a little over twice the memory. Wide ones
+are given up on late where each thread has few rows, at up to 2.3 times on inputs that
+take up to 30 ms. It is not used with a
 field forced to be a map, with `debug`, or through `genson-cli` and
 `infer_json_schema_from_strings` in Rust, whose `processed_count` needs a tree for each
 string: `infer_json_schema_only` returns the schema without that count.

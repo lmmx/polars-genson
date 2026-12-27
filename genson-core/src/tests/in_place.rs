@@ -276,7 +276,10 @@ fn test_map_churn() {
         ] {
             assert_eq!(infer_in_place(&rows, &config), None, "{:.80}", rows[0]);
         }
-        assert_same(&maps(50, own, 12, 20, "1", ""), &config);
+        // Blocks each too small to be looked at, whose merged tree is not
+        let small = maps(160, own, 12, 20, "1", "");
+        assert_eq!(both(&small, &config, 16).0, None);
+        assert_same(&maps(15, own, 12, 20, "1", ""), &config);
         assert_same(&maps(2000, own, 12, 3, "1", &shared), &config);
         assert_same(&maps(1000, 100, 12, 20, "1", ""), &config);
     }

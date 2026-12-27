@@ -1,0 +1,12 @@
+c0 sitelinks forced 1T same base 1128ms S1 1125ms M1 113ms M1+S1 114ms
+c0 sitelinks forced 4T same base 424ms S1 455ms M1 56ms M1+S1 56ms
+c0 labels forced 1T same base 314ms S1 315ms M1 13ms M1+S1 13ms
+c0 labels forced 4T same base 114ms S1 97ms M1 4ms M1+S1 5ms
+c0 descriptions forced 1T same base 191ms S1 190ms M1 9ms M1+S1 9ms
+c0 descriptions forced 4T same base 73ms S1 90ms M1 3ms M1+S1 3ms
+c0 claims claims 1T same base 936ms S1 609ms M1 943ms M1+S1 618ms
+c0 claims claims 4T same base 409ms S1 256ms M1 366ms M1+S1 251ms
+s30 claims claims 1T same base 319ms S1 222ms M1 322ms M1+S1 222ms
+s30 claims claims 4T same base 101ms S1 81ms M1 98ms M1+S1 82ms
+c0 labels map 1T same base 91ms S1 25ms M1 91ms M1+S1 25ms
+c0 labels map 4T same base 49ms S1 8ms M1 44ms M1+S1 8ms

@@ -77,10 +77,13 @@ What it costs still:
 |---|---|---|
 | Given up on | up to 1.2x; 1.4x at worst in one run (`late_churn`) | the same |
 | Records of up to 7 fields under new keys (kept) | up to 1.8x | up to 2.3x the growth |
-| Wide records under new keys, 32 threads or more, few rows each | up to 5.2x (34 to 178 ms) | 2.5x |
+| Wide records under new keys, few rows for each thread (given up on late, or not at all under 4,096 nodes) | up to 2.3x (2 to 5 ms), and 2.1x on 64 threads (28 to 60 ms) | not measured |
 
-The last is because a block is first looked at when it has 4,096 nodes, and there are 4 blocks
-for each thread. It was run with more threads than cores.
+The last is because a tree is first looked at when it has 4,096 nodes, and there are 4 blocks
+for each thread, so many threads' blocks can each be under that. The merged tree is looked at too
+as each block is added, which took 64 threads from 4.8x to 2.1x (`results/threads.txt`; run with
+more threads than cores). The DirectSlot qualification against this branch
+(`2026-12-27-directslot-pr336-qualification.md`) pointed that out.
 
 ## Python, and wikidata-pq's claims
 
