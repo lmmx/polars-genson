@@ -10,6 +10,10 @@ mod typed;
 #[cfg(feature = "parquet")]
 pub use typed::ArrowPlan;
 #[cfg(feature = "parquet")]
+mod stream;
+#[cfg(feature = "parquet")]
+pub use stream::{StreamPlan, StreamStats, TypedPlan};
+#[cfg(feature = "parquet")]
 mod json;
 #[cfg(feature = "parquet")]
 pub use json::normalise_to_json;
