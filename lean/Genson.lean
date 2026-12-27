@@ -9,3 +9,4 @@ public import Genson.CostVocab
 public import Genson.LowerBounds
 public import Genson.Counterexamples
 public import Genson.Layer2
+public import Genson.Avro

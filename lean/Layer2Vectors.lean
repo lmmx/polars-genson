@@ -350,11 +350,45 @@ def renderCase (c : L2VectorCase) : String :=
     ("full_schema", jsonQuote finalized.toJson)
   ]
 
+structure AvroPrepVectorCase where
+  id : String
+  input : JSchema
+
+def avroCases : List AvroPrepVectorCase := [
+  { id := "avro_v1_non_nullable_empty_array"
+    input := .array false (.some .empty) (defaultArrayKwOrder true) },
+  { id := "avro_v2_nullable_empty_array_core_rs_289_bug"
+    input := .array true (.some .empty) (defaultArrayKwOrder true) },
+  { id := "avro_v3_empty_object"
+    input := .typeOnly [.object] },
+  { id := "avro_v4_nullable_empty_object"
+    input := .typeOnly [.null, .object] },
+  { id := "avro_v5_anyof_scalar_typed_empty_array"
+    input := .anyOf (.cons (.array false (.some .empty) (defaultArrayKwOrder true))
+      (.cons (.typeOnly [.string]) .nil)) },
+  { id := "avro_v6_passes_non_commutative"
+    input := .anyOf (.cons (.array false (.some .empty) (defaultArrayKwOrder true))
+      (.cons (.typeOnly [.object, .string]) .nil)) }
+]
+
+def renderAvroCase (c : AvroPrepVectorCase) : String :=
+  let f1 := Genson.Avro.typeEmptyArrayItemsAsNull c.input
+  let f1f2 := Genson.Avro.keepEmptyObjectsAsRecords f1
+  let f2 := Genson.Avro.keepEmptyObjectsAsRecords c.input
+  let f2f1 := Genson.Avro.typeEmptyArrayItemsAsNull f2
+  jsonObj [
+    ("id", jsonQuote c.id),
+    ("input", jsonQuote c.input.toJson),
+    ("f2_of_f1", jsonQuote f1f2.toJson),
+    ("f1_of_f2", jsonQuote f2f1.toJson)
+  ]
+
 def exportJson : String :=
   let all := d2Cases ++ d3Cases ++ d4Cases
   jsonObj [
     ("schema_version", "1"),
-    ("vectors", jsonArr (all.map renderCase))
+    ("vectors", jsonArr (all.map renderCase)),
+    ("avro_vectors", jsonArr (avroCases.map renderAvroCase))
   ]
 
 end GensonLayer2Vectors

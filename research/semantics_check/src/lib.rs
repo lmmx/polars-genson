@@ -1,3 +1,4 @@
+pub mod avro_check;
 pub mod cost_vocab;
 pub mod counterexamples;
 pub mod exhaustive;
