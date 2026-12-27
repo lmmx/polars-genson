@@ -16,6 +16,12 @@ fn err(e: impl std::fmt::Display) -> PyErr {
     pyo3::exceptions::PyValueError::new_err(e.to_string())
 }
 
+/// Whether the typed decoder streams rows into Arrow rather than reading each into a token
+/// tape first (`GENSON_STREAM_DECODE=1`; off by default). The output is the same.
+pub(crate) fn stream_decode() -> bool {
+    std::env::var("GENSON_STREAM_DECODE").is_ok_and(|v| v == "1")
+}
+
 /// The column normalised and decoded into a struct Series, with the Avro schema it was
 /// normalised against (for the caller to give it the Polars dtypes that schema converts to).
 /// `None` where the typed decoder does not apply (the root is not a record, or the map
@@ -62,7 +68,7 @@ pub fn normalise_json_typed(
         wrap_root: kwargs.wrap_root.clone(),
     };
     let plan = NormalisePlan::new(&schema, &cfg, &HashSet::new());
-    let arrow_plan = plan.to_arrow(&fields);
+    let arrow_plan = plan.to_typed(&fields, false, stream_decode());
     // As `normalise_from_parquet`'s typed output: batches straight from the rows' text
     // where the decoder can do that exactly, else by way of `Value`s
     let batch_rows = rows.len().div_ceil(rayon::current_num_threads() * 4).max(1);

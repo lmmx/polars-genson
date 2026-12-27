@@ -9,7 +9,7 @@ use crate::extract::scan::{plain_prefix, HEX};
 use serde_json::Value;
 
 /// The `Value` path's recursion limit: `serde_json` rejects a 128th level of nesting.
-const MAX_DEPTH: usize = 127;
+pub(crate) const MAX_DEPTH: usize = 127;
 
 /// A token of a row's text. A container is followed by its contents (an object by each
 /// member's key and value in turn), and knows the index of the token after its contents.
