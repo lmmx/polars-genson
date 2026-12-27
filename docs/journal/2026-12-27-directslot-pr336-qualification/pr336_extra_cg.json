@@ -1,0 +1,23 @@
+{
+  "note": "Targeted follow-up 1T Callgrind slices verifying deterministic Ir/D1m on blind_pr336_mixed, blind_s50_claims, and >=10-row wd_pp_claims_10 (where pr336_summary does not fall back).",
+  "slices": [
+    {
+      "slice": "pr336_mixed_500",
+      "baseline_master": {"Ir": 20060186},
+      "pr336_summary": {"Ir": 7987102},
+      "DirectSlot_L1_only": {"Ir": 7336963, "dIr_vs_pr336_pct": -8.1, "dIr_vs_base_pct": -63.4, "dD1m_vs_pr336_pct": -4.6}
+    },
+    {
+      "slice": "blind_s50_claims_500",
+      "baseline_master": {"Ir": 156783728},
+      "pr336_summary": {"Ir": 128361221},
+      "DirectSlot_L1_only": {"Ir": 125308459, "dIr_vs_pr336_pct": -2.4, "dIr_vs_base_pct": -20.1, "dD1m_vs_pr336_pct": -19.2}
+    },
+    {
+      "slice": "wd_pp_claims_10",
+      "baseline_master": {"Ir": 1817470352},
+      "pr336_summary": {"Ir": 1424171219},
+      "DirectSlot_L1_only": {"Ir": 1302458202, "dIr_vs_pr336_pct": -8.5, "dIr_vs_base_pct": -28.3, "dD1m_vs_pr336_pct": -19.6}
+    }
+  ]
+}
