@@ -97,12 +97,29 @@ def run_callgrind(arm: str, path: str, col: str, wrap: str, limit: int) -> tuple
 
 
 def main() -> None:
+    import sys
+
+    arms = list(ARMS)
+    out_prefix = "ctor_ladder"
+    args = sys.argv[1:]
+    i = 0
+    while i < len(args):
+        if args[i] == "--arms":
+            i += 1
+            arms = args[i].split(",")
+        elif args[i] == "--out":
+            i += 1
+            out_prefix = args[i]
+        else:
+            raise SystemExit(f"unknown arg: {args[i]}")
+        i += 1
+
     out_dir = Path("research/exact_ir/data")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     results: list[dict[str, Any]] = []
     header = (
-        f"{'workload':<19} {'arm':<21} {'cg_Ir':>12} {'dIr_L2%':>8} {'cg_D1m':>9} "
+        f"{'workload':<19} {'arm':<24} {'cg_Ir':>12} {'dIr_L2%':>8} {'cg_D1m':>9} "
         f"{'allocs':>9} {'allocMB':>8} {'1T_ms':>8} {'4T_ms':>8} {'hashes':>9} {'slotH':>9} {'nodes':>8}"
     )
     print(header)
@@ -112,7 +129,7 @@ def main() -> None:
         w_rows: list[dict[str, Any]] = []
         l2_ir = None
         l2_1t = None
-        for arm in ARMS:
+        for arm in arms:
             ir, d1m, dlm = run_callgrind(arm, cg_path, col, wrap, cg_lim)
             r_alloc = run_json([BIN_ALLOC, arm, path, col, wrap, "--threads", "1", "--runs", "1"])
             r_cnt = run_json([BIN_REL, arm, path, col, wrap, "--threads", "1", "--runs", "1", "--count"])
@@ -149,7 +166,7 @@ def main() -> None:
             rec["delta_1t_vs_L2_pct"] = round(d_1t, 2)
             pr = rec["primitives"]
             print(
-                f"{rec['workload']:<19} {rec['arm']:<21} {rec['cg_Ir']:>12,} {d_ir:>+7.1f}% "
+                f"{rec['workload']:<19} {rec['arm']:<24} {rec['cg_Ir']:>12,} {d_ir:>+7.1f}% "
                 f"{rec['cg_D1m']:>9,} {rec['allocs_1t']:>9,} {rec['alloc_mb_1t']:>8.2f} "
                 f"{rec['wall_1t_ms']:>8.2f} {rec['wall_4t_ms']:>8.2f} "
                 f"{pr['key_hashes']:>9,} {pr['local_slot_hits']:>9,} {pr['nodes_allocated']:>8,}",
@@ -157,7 +174,7 @@ def main() -> None:
             )
             results.append(rec)
 
-    (out_dir / "ctor_ladder.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    (out_dir / f"{out_prefix}.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     tsv_lines = [
         "\t".join([
             "workload", "arm", "cg_limit", "rows", "cg_Ir", "delta_Ir_vs_L2_pct",
@@ -176,8 +193,8 @@ def main() -> None:
             pr["wide_table_probes"], pr["local_slot_hits"], pr["template_obj_hits"], pr["template_bailouts"],
             pr["proto_share_hits"], pr["cow_clones"], pr["skel_dedup_skips"], pr["nodes_allocated"], pr["objs_allocated"],
         ]))
-    (out_dir / "ctor_ladder.tsv").write_text("\n".join(tsv_lines) + "\n", encoding="utf-8")
-    print(f"\nSaved {len(results)} constructor measurements to {out_dir}/ctor_ladder.{{json,tsv}}")
+    (out_dir / f"{out_prefix}.tsv").write_text("\n".join(tsv_lines) + "\n", encoding="utf-8")
+    print(f"\nSaved {len(results)} constructor measurements to {out_dir}/{out_prefix}.{{json,tsv}}")
 
 
 if __name__ == "__main__":

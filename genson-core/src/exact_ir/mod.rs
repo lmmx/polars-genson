@@ -4,6 +4,7 @@
 //! Strictly gated behind `--features exact-ir`; zero impact on default builds
 //! or shipped code paths.
 
+pub mod c6_ctor;
 pub mod census;
 pub mod constructors;
 

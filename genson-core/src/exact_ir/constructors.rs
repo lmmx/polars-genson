@@ -273,6 +273,14 @@ impl SumNode {
 }
 
 #[inline]
+pub(crate) fn prep_row_pub<'a>(
+    row: &'a str,
+    ndjson: bool,
+    wrap_root: Option<&str>,
+) -> Option<Option<&'a str>> {
+    prep_row(row, ndjson, wrap_root)
+}
+
 fn prep_row<'a>(row: &'a str, ndjson: bool, wrap_root: Option<&str>) -> Option<Option<&'a str>> {
     if row.trim().is_empty() {
         return Some(None);
@@ -3757,6 +3765,9 @@ pub fn run_isolated_ctor(
                 "C3_dedup_skel" => run_c3_block::<true>(chunk, ndjson, wrap),
                 "C4_direct_wide" => run_c4_block::<true>(chunk, ndjson, wrap),
                 "C5_cow_factored" => run_c5_block::<true>(chunk, ndjson, wrap),
+                "C6a_direct_template" => crate::exact_ir::c6_ctor::run_c6a_block::<true>(chunk, ndjson, wrap),
+                "C6b_direct_template_cow" => crate::exact_ir::c6_ctor::run_c6b_block::<true>(chunk, ndjson, wrap),
+                "C6c_direct_slot" => crate::exact_ir::c6_ctor::run_c6c_block::<true>(chunk, ndjson, wrap),
                 other => panic!("unknown ctor arm: {other}"),
             }
         } else {
@@ -3770,6 +3781,9 @@ pub fn run_isolated_ctor(
                 "C3_dedup_skel" => run_c3_block::<false>(chunk, ndjson, wrap),
                 "C4_direct_wide" => run_c4_block::<false>(chunk, ndjson, wrap),
                 "C5_cow_factored" => run_c5_block::<false>(chunk, ndjson, wrap),
+                "C6a_direct_template" => crate::exact_ir::c6_ctor::run_c6a_block::<false>(chunk, ndjson, wrap),
+                "C6b_direct_template_cow" => crate::exact_ir::c6_ctor::run_c6b_block::<false>(chunk, ndjson, wrap),
+                "C6c_direct_slot" => crate::exact_ir::c6_ctor::run_c6c_block::<false>(chunk, ndjson, wrap),
                 other => panic!("unknown ctor arm: {other}"),
             }
         }

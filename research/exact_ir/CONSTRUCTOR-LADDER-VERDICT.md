@@ -79,3 +79,31 @@ Before building ANY end-to-end consumer, we synthesize ONLY the verified survivi
    - **Frozen prediction vs `L2_s1`:** within `1–2%` of `C6a` on claims/labels, **`-10% to -20% Ir` + `>99%` node reduction on `wd_c0_sitelinks`** (`4,137 → ~8` nodes), **`-30% to -40% Ir` + `-99.9%` allocs on `adv_unique_keys`** (`180,001 → 2` nodes), and **`5–30×` fewer Layer-1 arena nodes** on `wd_c0_claims` / `wd_pp_claims_30`!
 
 Only the winning constructor (`C6a` or `C6b`, plus clean ablation of Layer-1 IR alone vs Layer-1 IR + proved Layer-2 `OnDag` field-independent quotient) will proceed to Step 6 (end-to-end exact consumer) and Step 7 (blind parity, adversarial, and end-to-end costing).
+
+---
+
+## 4. Composed Constructor Synthesis Results (`C6a`, `C6b`, `C6c`) & Frozen Winner
+
+Raw evidence: [`data/c6_ctor_ladder.tsv`](data/c6_ctor_ladder.tsv) and [`data/c6c_ctor_ladder.tsv`](data/c6c_ctor_ladder.tsv) (matched Callgrind `Ir`/`D1m`/`DLm`, `alloc-stats`, primitive counts, 1T/4T wall time).
+
+| Workload | `L1` intern (`Ir` Δ vs `L2`) | `L2` S1 (`Ir`, nodes) | `C6a` (`Ir` Δ) | `C6b` CoW (`Ir` Δ, nodes) | **`C6c` DirectSlot (`Ir` Δ, nodes, hashes Δ)** |
+|---|---:|---:|---:|---:|---:|
+| `wd_c0_claims` | `-21.8%` | `126.72M`, `290,717` | `-12.1%` | `-7.9%`, `87,392` | **`-19.8%`**, `88,902`, **`-95.2%`** (`736k` vs `15.45M`) |
+| `wd_s30_claims` | `-19.4%` | `18.07M`, `2,305` | `-10.6%` | `-6.3%`, `721` | **`-21.2%` (beats `L1`!)**, `726`, **`-98.9%`** (`81k` vs `7.43M`) |
+| `wd_pp_claims_30` | `-21.4%` | `107.85M`, `389,972` | `-7.9%` | `-5.9%`, `13,318` | **`-9.0%`**, **`13,318`** (`-96.6%`), `-74.0%` (`-16.8%` D1m) |
+| `wd_c0_sitelinks` | `-23.9%` | `58.32M`, `4,137` | `-1.8%` | `+3.6%`, `1,598` | **`-11.2%`**, `1,656` (`-60.0%`), `-15.0%` D1m |
+| `wd_c0_labels` | `-17.2%` | `19.03M`, `566` | `-16.3%` | `-13.4%`, `2` | **`-15.7%`**, **`2`** (`-99.6%`), `-17.1%` D1m |
+| `wd_c0_aliases` | `-21.2%` | `5.38M`, `980` | `-11.0%` | `-5.0%`, `10` | **`-10.8%`**, `491` (`-49.9%`), `-9.4%` D1m |
+| `syn_wide` | `-26.9%` | `14.04M`, `121` | `-14.6%` | `-11.8%`, `1` | **`-15.6%`**, **`1`** (`-99.2%`), 1T `6.67ms` (beats `L1`) |
+| `adv_unique_keys` | `-45.3%` | `13.35M`, `180,001` | `-6.3%` | **`-30.3%`**, **`9`** | **`-1.1%`**, `60,001` (`-66.7%`), `-12.9%` D1m |
+| `adv_shuffled_order` | `-21.5%` | `11.87M`, `41` | `-15.8%` | `-12.2%`, `2` | **`-19.9%`**, `9` (`-78.0%`), 1T `13.94ms` (beats `L1`) |
+
+### Verdict on Synthesis Arms
+- **`C6b_direct_template_cow` — STOP (No Consumer Built):** Although recursive CoW sibling factoring delivered a striking `-30.3% Ir` and `-99.92%` allocs (`50` vs `60,104`) on synthetic `adv_unique_keys`, checking `match_stack` and `shared_ro` on every token regressed `+3.6% Ir` over `L2_s1` on `wd_c0_sitelinks` and added `+2.0% to +5.4% Ir` overhead over `C6a` on 8 of 9 workloads while factoring only `1.7%` of `wd_c0_claims` nodes. Its constructor overhead exceeds its deleted work on real Wikidata workloads.
+- **`C6c_direct_slot` (`DirectSlotIR`) — FROZEN EXACT WINNER (GO to Consumer Build):**
+  1. Diagnosed and eliminated both `C6a` bottlenecks: (a) caching `resolved_child: NodeId` directly on `ObjFrame` enabled a 6-instruction zero-dereference canonical scalar fast path (`child < 32`), and (b) periodic re-probing (`wide_miss_streak < 4 || (tick & 31) == 0`) eliminated permanent lockoff on `wd_pp_claims_30` (restoring `1.53M` local slot hits), while packing `TagWideTable` into 8-byte `(hash_hi32, idx)` slots doubled L1 hash-table density.
+  2. Beats `L2_s1_in_place` on **9/9 workloads (`0` regressions)**, beats the supposed `L1_lex_key_intern` constructor lower bound on `wd_s30_claims` (`14.24M` vs `14.57M Ir`, `277ms` vs `296ms` 1T) and on 1T wall time for `syn_wide` and `adv_shuffled_order`, and stays within `1.8%–2.5%` of `L1` on `wd_c0_claims` (`-19.8%` vs `L2`) and `wd_c0_labels` (`-15.7%` vs `L2`).
+  3. **Proceeding to Step 6 & Step 7:** Build the complete exact end-to-end consumer ONLY for frozen `DirectSlotIR` (`C6c`), ablated cleanly into:
+     - `DirectSlot_L1_only`: `DirectSlotIR` block-local constructor + exact cross-block merge + exact `to_dag` + unmodified shipped Layer-2 `OnDag` + `reorder` + `Avro`/`Arrow` (isolating pure Layer-1 IR constructor & merge gains).
+     - `DirectSlot_L1_L2Q`: `DirectSlotIR` + our machine-checked Layer-2 Field-Independent Quotient (`Genson.ExactIR.rewriteObjectsFullAux_field_independent`, `rewriteObjectsFullAux_path_irrel`) in opt-in `OnDag` (measuring full end-to-end exact IR + Layer-2 quotient gains, strictly distinct from `S1` and `M1`).
+
