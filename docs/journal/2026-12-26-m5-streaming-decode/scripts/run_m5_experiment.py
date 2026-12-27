@@ -360,8 +360,12 @@ def abba_pair(cmd_a: list[str], cmd_b: list[str], env: dict[str, str], runs: int
     }
 
 
-def phase_abba() -> None:
-    results: dict = {"pipe": {}, "decode": {}, "control_ladder_1t": {}}
+def phase_abba(part: str = "all") -> None:
+    out_path = DATA_DIR / "abba_timings.json"
+    if out_path.exists() and part != "all":
+        results: dict = json.loads(out_path.read_text())
+    else:
+        results = {"pipe": {}, "decode": {}, "control_ladder_1t": {}}
     configs = [
         ("1t_default", {"RAYON_NUM_THREADS": "1"}),
         ("4t_default", {"RAYON_NUM_THREADS": "4"}),
@@ -369,43 +373,49 @@ def phase_abba() -> None:
         ("4t_nopurge", {"RAYON_NUM_THREADS": "4", "MIMALLOC_PURGE_DELAY": "-1"}),
     ]
     for ds_name, pq in [("c0_full", C0_FULL), ("s30_full", S30_FULL)]:
-        results["pipe"][ds_name] = {}
-        results["decode"][ds_name] = {}
-        for cfg_name, extra_env in configs:
-            env = dict(os.environ, **extra_env)
-            print(f"[abba] pipe.{ds_name}.{cfg_name}", file=sys.stderr, flush=True)
-            results["pipe"][ds_name][cfg_name] = abba_pair(
-                ["pipe", pq, "claims", "stock_strict", CLAIMS_AVSC],
-                ["pipe", pq, "claims", "m5_stream_strict", CLAIMS_AVSC],
-                env,
-                runs=4,
-                cycles=2,
-            )
-            print(f"[abba] decode.{ds_name}.{cfg_name}", file=sys.stderr, flush=True)
-            results["decode"][ds_name][cfg_name] = abba_pair(
-                ["decode", pq, "claims", "stock_strict", CLAIMS_AVSC],
-                ["decode", pq, "claims", "m5_stream_strict", CLAIMS_AVSC],
-                env,
-                runs=4,
-                cycles=2,
-            )
+        short = "c0" if ds_name == "c0_full" else "s30"
+        if part in ("all", f"{short}_abba"):
+            results["pipe"][ds_name] = {}
+            results["decode"][ds_name] = {}
+            for cfg_name, extra_env in configs:
+                env = dict(os.environ, **extra_env)
+                print(f"[abba] pipe.{ds_name}.{cfg_name}", file=sys.stderr, flush=True)
+                results["pipe"][ds_name][cfg_name] = abba_pair(
+                    ["pipe", pq, "claims", "stock_strict", CLAIMS_AVSC],
+                    ["pipe", pq, "claims", "m5_stream_strict", CLAIMS_AVSC],
+                    env,
+                    runs=4,
+                    cycles=2,
+                )
+                print(f"[abba] decode.{ds_name}.{cfg_name}", file=sys.stderr, flush=True)
+                results["decode"][ds_name][cfg_name] = abba_pair(
+                    ["decode", pq, "claims", "stock_strict", CLAIMS_AVSC],
+                    ["decode", pq, "claims", "m5_stream_strict", CLAIMS_AVSC],
+                    env,
+                    runs=4,
+                    cycles=2,
+                )
+            out_path.write_text(json.dumps(results, indent=2) + "\n")
+            print(f"Checkpointed {out_path} ({short}_abba)", file=sys.stderr, flush=True)
 
-        # Full 8-way control ladder at 1T (default + nopurge for C4/C6 covered above)
-        env1 = dict(os.environ, RAYON_NUM_THREADS="1")
-        ladder = {}
-        order = CONTROLS + list(reversed(CONTROLS))
-        raw: dict[str, list[dict]] = {c: [] for c in CONTROLS}
-        for c in order:
-            print(f"[ladder_1t] {ds_name}.{c}", file=sys.stderr, flush=True)
-            res = run_json([str(BIN_RELEASE), "decode", pq, "claims", c, CLAIMS_AVSC, "--runs", "4"], env1)
-            raw[c].extend(res["runs"][1:])
-        for c in CONTROLS:
-            ladder[c] = summarize_runs(raw[c], ["wall", "user", "sys", "minflt", "maxrss_kb"])
-            ladder[c]["raw"] = raw[c]
-        results["control_ladder_1t"][ds_name] = ladder
+        if part in ("all", f"{short}_ladder"):
+            # Full 8-way control ladder at 1T (default + nopurge for C4/C6 covered above)
+            env1 = dict(os.environ, RAYON_NUM_THREADS="1")
+            ladder = {}
+            order = CONTROLS + list(reversed(CONTROLS))
+            raw: dict[str, list[dict]] = {c: [] for c in CONTROLS}
+            for c in order:
+                print(f"[ladder_1t] {ds_name}.{c}", file=sys.stderr, flush=True)
+                res = run_json([str(BIN_RELEASE), "decode", pq, "claims", c, CLAIMS_AVSC, "--runs", "4"], env1)
+                raw[c].extend(res["runs"][1:])
+            for c in CONTROLS:
+                ladder[c] = summarize_runs(raw[c], ["wall", "user", "sys", "minflt", "maxrss_kb"])
+                ladder[c]["raw"] = raw[c]
+            results["control_ladder_1t"][ds_name] = ladder
+            out_path.write_text(json.dumps(results, indent=2) + "\n")
+            print(f"Checkpointed {out_path} ({short}_ladder)", file=sys.stderr, flush=True)
 
-    (DATA_DIR / "abba_timings.json").write_text(json.dumps(results, indent=2) + "\n")
-    print(f"Wrote {DATA_DIR / 'abba_timings.json'}", file=sys.stderr)
+    print(f"Wrote {out_path}", file=sys.stderr)
 
 
 def phase_rss() -> None:
@@ -492,6 +502,7 @@ def phase_ctor_fallback() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["parity", "callgrind", "allocs", "abba", "rss", "ctor_fallback", "all"], required=True)
+    ap.add_argument("--abba-part", choices=["all", "c0_abba", "c0_ladder", "s30_abba", "s30_ladder"], default="all")
     args = ap.parse_args()
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     hashes = verify_binaries()
@@ -503,7 +514,7 @@ def main() -> None:
     if args.phase in ("allocs", "all"):
         phase_allocs()
     if args.phase in ("abba", "all"):
-        phase_abba()
+        phase_abba(args.abba_part)
     if args.phase in ("rss", "all"):
         phase_rss()
     if args.phase in ("ctor_fallback", "all"):

@@ -1,0 +1,1330 @@
+{
+  "controls": {
+    "c0_200": {
+      "lex_noop_sink": {
+        "cmd": "decode",
+        "variant": "lex_noop_sink",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 2500989,
+        "runs": [
+          {
+            "wall": 0.057542,
+            "user": 0.042163,
+            "sys": 0.013333,
+            "minflt": 7,
+            "maxrss_kb": 79628,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 0,
+            "bytes": 0,
+            "peak_live": 26698164
+          }
+        ]
+      },
+      "lex_vec_tape": {
+        "cmd": "decode",
+        "variant": "lex_vec_tape",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 2500989,
+        "runs": [
+          {
+            "wall": 0.106024,
+            "user": 0.047702,
+            "sys": 0.056021,
+            "minflt": 342,
+            "maxrss_kb": 89620,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 61,
+            "bytes": 10223424,
+            "peak_live": 29843891
+          }
+        ]
+      },
+      "stream_schema_noop_builder": {
+        "cmd": "decode",
+        "variant": "stream_schema_noop_builder",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 5347165186335314621,
+        "runs": [
+          {
+            "wall": 0.073352,
+            "user": 0.070312,
+            "sys": 6.3e-05,
+            "minflt": 8,
+            "maxrss_kb": 81984,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 224,
+            "bytes": 155664,
+            "peak_live": 26751905
+          }
+        ]
+      },
+      "stock_nonstrict": {
+        "cmd": "decode",
+        "variant": "stock_nonstrict",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.432095,
+            "user": 0.193796,
+            "sys": 0.224262,
+            "minflt": 2097,
+            "maxrss_kb": 132588,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 6632,
+            "bytes": 94018980,
+            "peak_live": 66057610
+          }
+        ]
+      },
+      "stock_strict": {
+        "cmd": "decode",
+        "variant": "stock_strict",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.226382,
+            "user": 0.201766,
+            "sys": 0.02307,
+            "minflt": 880,
+            "maxrss_kb": 133960,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 6632,
+            "bytes": 94018980,
+            "peak_live": 66057607
+          }
+        ]
+      },
+      "m5_stream_strict_reparse": {
+        "cmd": "decode",
+        "variant": "m5_stream_strict_reparse",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.136754,
+            "user": 0.113339,
+            "sys": 0.023195,
+            "minflt": 39,
+            "maxrss_kb": 133224,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 6472,
+            "bytes": 73244384,
+            "peak_live": 65183847
+          }
+        ]
+      },
+      "m5_stream_strict": {
+        "cmd": "decode",
+        "variant": "m5_stream_strict",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.136384,
+            "user": 0.111838,
+            "sys": 0.020351,
+            "minflt": 38,
+            "maxrss_kb": 133236,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 6472,
+            "bytes": 73244384,
+            "peak_live": 65183839
+          }
+        ]
+      },
+      "m5_stream_nonstrict": {
+        "cmd": "decode",
+        "variant": "m5_stream_nonstrict",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.283365,
+            "user": 0.107389,
+            "sys": 0.173419,
+            "minflt": 541,
+            "maxrss_kb": 133940,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 6472,
+            "bytes": 73244384,
+            "peak_live": 65183842
+          }
+        ]
+      }
+    },
+    "s30_200": {
+      "lex_noop_sink": {
+        "cmd": "decode",
+        "variant": "lex_noop_sink",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 588701,
+        "runs": [
+          {
+            "wall": 0.009984,
+            "user": 0.010041,
+            "sys": 0.0,
+            "minflt": 8,
+            "maxrss_kb": 30672,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 0,
+            "bytes": 0,
+            "peak_live": 6392018
+          }
+        ]
+      },
+      "lex_vec_tape": {
+        "cmd": "decode",
+        "variant": "lex_vec_tape",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 588701,
+        "runs": [
+          {
+            "wall": 0.014177,
+            "user": 0.006112,
+            "sys": 0.006841,
+            "minflt": 9,
+            "maxrss_kb": 32732,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 52,
+            "bytes": 1769280,
+            "peak_live": 6785233
+          }
+        ]
+      },
+      "stream_schema_noop_builder": {
+        "cmd": "decode",
+        "variant": "stream_schema_noop_builder",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 15889877913561895498,
+        "runs": [
+          {
+            "wall": 0.016956,
+            "user": 0.01595,
+            "sys": 0.001035,
+            "minflt": 8,
+            "maxrss_kb": 30816,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 208,
+            "bytes": 59408,
+            "peak_live": 6427759
+          }
+        ]
+      },
+      "stock_nonstrict": {
+        "cmd": "decode",
+        "variant": "stock_nonstrict",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.043338,
+            "user": 0.037539,
+            "sys": 0.005847,
+            "minflt": 20,
+            "maxrss_kb": 45100,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 4599,
+            "bytes": 18651168,
+            "peak_live": 16229528
+          }
+        ]
+      },
+      "stock_strict": {
+        "cmd": "decode",
+        "variant": "stock_strict",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.054473,
+            "user": 0.047245,
+            "sys": 0.001166,
+            "minflt": 19,
+            "maxrss_kb": 45336,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 4599,
+            "bytes": 18651168,
+            "peak_live": 16229525
+          }
+        ]
+      },
+      "m5_stream_strict_reparse": {
+        "cmd": "decode",
+        "variant": "m5_stream_strict_reparse",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.029594,
+            "user": 0.022858,
+            "sys": 0.006511,
+            "minflt": 19,
+            "maxrss_kb": 45016,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 4479,
+            "bytes": 15489792,
+            "peak_live": 15538709
+          }
+        ]
+      },
+      "m5_stream_strict": {
+        "cmd": "decode",
+        "variant": "m5_stream_strict",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.026837,
+            "user": 0.026602,
+            "sys": 0.000286,
+            "minflt": 20,
+            "maxrss_kb": 45160,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 4479,
+            "bytes": 15489792,
+            "peak_live": 15538701
+          }
+        ]
+      },
+      "m5_stream_nonstrict": {
+        "cmd": "decode",
+        "variant": "m5_stream_nonstrict",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.028732,
+            "user": 0.02021,
+            "sys": 0.008455,
+            "minflt": 19,
+            "maxrss_kb": 45172,
+            "out": 200
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 4479,
+            "bytes": 15489792,
+            "peak_live": 15538704
+          }
+        ]
+      }
+    },
+    "c0_full": {
+      "lex_noop_sink": {
+        "cmd": "decode",
+        "variant": "lex_noop_sink",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 35864521,
+        "runs": [
+          {
+            "wall": 0.66078,
+            "user": 0.615474,
+            "sys": 0.013442,
+            "minflt": 8,
+            "maxrss_kb": 900876,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 0,
+            "bytes": 0,
+            "peak_live": 375463615
+          }
+        ]
+      },
+      "lex_vec_tape": {
+        "cmd": "decode",
+        "variant": "lex_vec_tape",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 35864521,
+        "runs": [
+          {
+            "wall": 0.74226,
+            "user": 0.693393,
+            "sys": 0.048543,
+            "minflt": 906,
+            "maxrss_kb": 905600,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 62,
+            "bytes": 11796288,
+            "peak_live": 378609342
+          }
+        ]
+      },
+      "stream_schema_noop_builder": {
+        "cmd": "decode",
+        "variant": "stream_schema_noop_builder",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 59790629499586278,
+        "runs": [
+          {
+            "wall": 1.02612,
+            "user": 1.008271,
+            "sys": 0.013398,
+            "minflt": 8,
+            "maxrss_kb": 901184,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 226,
+            "bytes": 206896,
+            "peak_live": 375536556
+          }
+        ]
+      },
+      "stock_nonstrict": {
+        "cmd": "decode",
+        "variant": "stock_nonstrict",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 6.23443,
+            "user": 2.624153,
+            "sys": 3.538477,
+            "minflt": 63398,
+            "maxrss_kb": 1465052,
+            "out": 10000
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 9643,
+            "bytes": 1079253276,
+            "peak_live": 923535041
+          }
+        ]
+      },
+      "stock_strict": {
+        "cmd": "decode",
+        "variant": "stock_strict",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 4.988339,
+            "user": 2.864498,
+            "sys": 2.066713,
+            "minflt": 49277,
+            "maxrss_kb": 1470416,
+            "out": 10000
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 9643,
+            "bytes": 1079253276,
+            "peak_live": 923535038
+          }
+        ]
+      },
+      "m5_stream_strict_reparse": {
+        "cmd": "decode",
+        "variant": "m5_stream_strict_reparse",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 3.210989,
+            "user": 1.713385,
+            "sys": 1.415554,
+            "minflt": 35212,
+            "maxrss_kb": 1476888,
+            "out": 10000
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 9480,
+            "bytes": 1055936992,
+            "peak_live": 920432798
+          }
+        ]
+      },
+      "m5_stream_strict": {
+        "cmd": "decode",
+        "variant": "m5_stream_strict",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 3.176558,
+            "user": 1.725982,
+            "sys": 1.427917,
+            "minflt": 35246,
+            "maxrss_kb": 1483028,
+            "out": 10000
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 9480,
+            "bytes": 1055936992,
+            "peak_live": 920432790
+          }
+        ]
+      },
+      "m5_stream_nonstrict": {
+        "cmd": "decode",
+        "variant": "m5_stream_nonstrict",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 3.049113,
+            "user": 1.681316,
+            "sys": 1.336131,
+            "minflt": 32524,
+            "maxrss_kb": 1491456,
+            "out": 10000
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 9480,
+            "bytes": 1055936992,
+            "peak_live": 920432793
+          }
+        ]
+      }
+    },
+    "s30_full": {
+      "lex_noop_sink": {
+        "cmd": "decode",
+        "variant": "lex_noop_sink",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 20523317,
+        "runs": [
+          {
+            "wall": 0.334263,
+            "user": 0.331465,
+            "sys": 0.000881,
+            "minflt": 8,
+            "maxrss_kb": 487200,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 0,
+            "bytes": 0,
+            "peak_live": 212986684
+          }
+        ]
+      },
+      "lex_vec_tape": {
+        "cmd": "decode",
+        "variant": "lex_vec_tape",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 20523317,
+        "runs": [
+          {
+            "wall": 0.40701,
+            "user": 0.393176,
+            "sys": 0.003525,
+            "minflt": 351,
+            "maxrss_kb": 489376,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 55,
+            "bytes": 2752320,
+            "peak_live": 213379899
+          }
+        ]
+      },
+      "stream_schema_noop_builder": {
+        "cmd": "decode",
+        "variant": "stream_schema_noop_builder",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 1591426011728148604,
+        "runs": [
+          {
+            "wall": 0.552642,
+            "user": 0.540424,
+            "sys": 0.001866,
+            "minflt": 8,
+            "maxrss_kb": 487320,
+            "out": 0
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 208,
+            "bytes": 59408,
+            "peak_live": 213022425
+          }
+        ]
+      },
+      "stock_nonstrict": {
+        "cmd": "decode",
+        "variant": "stock_nonstrict",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 1.58649,
+            "user": 1.469303,
+            "sys": 0.091058,
+            "minflt": 10032,
+            "maxrss_kb": 827316,
+            "out": 7301
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 7520,
+            "bytes": 563837140,
+            "peak_live": 517555978
+          }
+        ]
+      },
+      "stock_strict": {
+        "cmd": "decode",
+        "variant": "stock_strict",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 2.477808,
+            "user": 1.617235,
+            "sys": 0.838415,
+            "minflt": 17387,
+            "maxrss_kb": 814476,
+            "out": 7301
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 7520,
+            "bytes": 563837140,
+            "peak_live": 517555975
+          }
+        ]
+      },
+      "m5_stream_strict_reparse": {
+        "cmd": "decode",
+        "variant": "m5_stream_strict_reparse",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 2.280471,
+            "user": 0.91284,
+            "sys": 1.347229,
+            "minflt": 21087,
+            "maxrss_kb": 811648,
+            "out": 7301
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 7388,
+            "bytes": 558347832,
+            "peak_live": 516737287
+          }
+        ]
+      },
+      "m5_stream_strict": {
+        "cmd": "decode",
+        "variant": "m5_stream_strict",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 0.985376,
+            "user": 0.870956,
+            "sys": 0.097613,
+            "minflt": 6891,
+            "maxrss_kb": 831036,
+            "out": 7301
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 7388,
+            "bytes": 558347832,
+            "peak_live": 516737279
+          }
+        ]
+      },
+      "m5_stream_nonstrict": {
+        "cmd": "decode",
+        "variant": "m5_stream_nonstrict",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "acc": 0,
+        "runs": [
+          {
+            "wall": 2.266354,
+            "user": 0.929722,
+            "sys": 1.307851,
+            "minflt": 20355,
+            "maxrss_kb": 812188,
+            "out": 7301
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_decode",
+            "allocations": 7388,
+            "bytes": 558347832,
+            "peak_live": 516737282
+          }
+        ]
+      }
+    }
+  },
+  "pipe": {
+    "c0_200": {
+      "stock_strict": {
+        "cmd": "pipe",
+        "variant": "stock_strict",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "runs": [
+          {
+            "wall": 0.25365,
+            "pq_read": 0.021728,
+            "extract": 0.018592,
+            "decode_wall": 0.2061,
+            "decode_user": 0.188819,
+            "decode_sys": 0.016965,
+            "decode_minflt": 220,
+            "conform": 0.006128,
+            "user": 0.218652,
+            "sys": 0.033602,
+            "minflt": 415,
+            "maxrss_kb": 136804
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_parquet_read",
+            "allocations": 406,
+            "bytes": 100475845,
+            "peak_live": 41289996
+          },
+          {
+            "stage": "stage_extract",
+            "allocations": 237,
+            "bytes": 26486493,
+            "peak_live": 65706137
+          },
+          {
+            "stage": "stage_decode",
+            "allocations": 6818,
+            "bytes": 94035420,
+            "peak_live": 105063885
+          },
+          {
+            "stage": "stage_conform",
+            "allocations": 2345,
+            "bytes": 18801912,
+            "peak_live": 112138189
+          }
+        ]
+      },
+      "m5_stream_strict": {
+        "cmd": "pipe",
+        "variant": "m5_stream_strict",
+        "rows": 200,
+        "bytes": 26459935,
+        "threads": 1,
+        "fallback_batches": 0,
+        "runs": [
+          {
+            "wall": 0.16462,
+            "pq_read": 0.022493,
+            "extract": 0.016675,
+            "decode_wall": 0.118211,
+            "decode_user": 0.109359,
+            "decode_sys": 0.008436,
+            "decode_minflt": 24,
+            "conform": 0.006161,
+            "user": 0.136136,
+            "sys": 0.028108,
+            "minflt": 133,
+            "maxrss_kb": 137508
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_parquet_read",
+            "allocations": 406,
+            "bytes": 100475845,
+            "peak_live": 41290000
+          },
+          {
+            "stage": "stage_extract",
+            "allocations": 237,
+            "bytes": 26486493,
+            "peak_live": 65706141
+          },
+          {
+            "stage": "stage_decode",
+            "allocations": 6767,
+            "bytes": 73275584,
+            "peak_live": 104190117
+          },
+          {
+            "stage": "stage_conform",
+            "allocations": 2345,
+            "bytes": 18801912,
+            "peak_live": 112138193
+          }
+        ]
+      }
+    },
+    "s30_200": {
+      "stock_strict": {
+        "cmd": "pipe",
+        "variant": "stock_strict",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "runs": [
+          {
+            "wall": 0.057998,
+            "pq_read": 0.006073,
+            "extract": 0.002883,
+            "decode_wall": 0.04626,
+            "decode_user": 0.043849,
+            "decode_sys": 0.002413,
+            "decode_minflt": 6,
+            "conform": 0.001844,
+            "user": 0.043849,
+            "sys": 0.014205,
+            "minflt": 88,
+            "maxrss_kb": 41656
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_parquet_read",
+            "allocations": 313,
+            "bytes": 25107123,
+            "peak_live": 11835897
+          },
+          {
+            "stage": "stage_extract",
+            "allocations": 237,
+            "bytes": 6180346,
+            "peak_live": 16414249
+          },
+          {
+            "stage": "stage_decode",
+            "allocations": 4785,
+            "bytes": 18667608,
+            "peak_live": 26250061
+          },
+          {
+            "stage": "stage_conform",
+            "allocations": 2345,
+            "bytes": 4610152,
+            "peak_live": 27842161
+          }
+        ]
+      },
+      "m5_stream_strict": {
+        "cmd": "pipe",
+        "variant": "m5_stream_strict",
+        "rows": 200,
+        "bytes": 6153788,
+        "threads": 1,
+        "fallback_batches": 0,
+        "runs": [
+          {
+            "wall": 0.036798,
+            "pq_read": 0.00612,
+            "extract": 0.002913,
+            "decode_wall": 0.025233,
+            "decode_user": 0.024426,
+            "decode_sys": 0.000812,
+            "decode_minflt": 6,
+            "conform": 0.00178,
+            "user": 0.029233,
+            "sys": 0.007646,
+            "minflt": 87,
+            "maxrss_kb": 41716
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_parquet_read",
+            "allocations": 313,
+            "bytes": 25107123,
+            "peak_live": 11835901
+          },
+          {
+            "stage": "stage_extract",
+            "allocations": 237,
+            "bytes": 6180346,
+            "peak_live": 16414253
+          },
+          {
+            "stage": "stage_decode",
+            "allocations": 4774,
+            "bytes": 15520992,
+            "peak_live": 25559237
+          },
+          {
+            "stage": "stage_conform",
+            "allocations": 2345,
+            "bytes": 4610152,
+            "peak_live": 27842165
+          }
+        ]
+      }
+    },
+    "c0_full": {
+      "stock_strict": {
+        "cmd": "pipe",
+        "variant": "stock_strict",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "runs": [
+          {
+            "wall": 5.790378,
+            "pq_read": 0.529979,
+            "extract": 0.266947,
+            "decode_wall": 4.153733,
+            "decode_user": 2.861772,
+            "decode_sys": 1.212415,
+            "decode_minflt": 41133,
+            "conform": 0.834442,
+            "user": 3.491707,
+            "sys": 2.17932,
+            "minflt": 47959,
+            "maxrss_kb": 1612104
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_parquet_read",
+            "allocations": 2355,
+            "bytes": 1498546223,
+            "peak_live": 556443856
+          },
+          {
+            "stage": "stage_extract",
+            "allocations": 10061,
+            "bytes": 376280888,
+            "peak_live": 928898128
+          },
+          {
+            "stage": "stage_decode",
+            "allocations": 9829,
+            "bytes": 1079269716,
+            "peak_live": 1476889456
+          },
+          {
+            "stage": "stage_conform",
+            "allocations": 2345,
+            "bytes": 269012232,
+            "peak_live": 1604719312
+          }
+        ]
+      },
+      "m5_stream_strict": {
+        "cmd": "pipe",
+        "variant": "m5_stream_strict",
+        "rows": 10000,
+        "bytes": 374833386,
+        "threads": 1,
+        "fallback_batches": 0,
+        "runs": [
+          {
+            "wall": 4.526136,
+            "pq_read": 0.531754,
+            "extract": 0.268025,
+            "decode_wall": 3.017998,
+            "decode_user": 1.649383,
+            "decode_sys": 1.323926,
+            "decode_minflt": 36585,
+            "conform": 0.704205,
+            "user": 2.229526,
+            "sys": 2.200793,
+            "minflt": 44662,
+            "maxrss_kb": 1605352
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_parquet_read",
+            "allocations": 2355,
+            "bytes": 1498546223,
+            "peak_live": 556443860
+          },
+          {
+            "stage": "stage_extract",
+            "allocations": 10061,
+            "bytes": 376280888,
+            "peak_live": 928898132
+          },
+          {
+            "stage": "stage_decode",
+            "allocations": 9775,
+            "bytes": 1055968192,
+            "peak_live": 1473787208
+          },
+          {
+            "stage": "stage_conform",
+            "allocations": 2345,
+            "bytes": 269012232,
+            "peak_live": 1604719316
+          }
+        ]
+      }
+    },
+    "s30_full": {
+      "stock_strict": {
+        "cmd": "pipe",
+        "variant": "stock_strict",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "runs": [
+          {
+            "wall": 4.54805,
+            "pq_read": 0.55955,
+            "extract": 0.132236,
+            "decode_wall": 3.363187,
+            "decode_user": 1.624191,
+            "decode_sys": 1.716586,
+            "decode_minflt": 26310,
+            "conform": 0.489,
+            "user": 1.932952,
+            "sys": 2.573946,
+            "minflt": 32071,
+            "maxrss_kb": 887328
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_parquet_read",
+            "allocations": 1434,
+            "bytes": 763224576,
+            "peak_live": 277850995
+          },
+          {
+            "stage": "stage_extract",
+            "allocations": 7358,
+            "bytes": 213340692,
+            "peak_live": 488105373
+          },
+          {
+            "stage": "stage_decode",
+            "allocations": 7706,
+            "bytes": 563853580,
+            "peak_live": 792616089
+          },
+          {
+            "stage": "stage_conform",
+            "allocations": 2345,
+            "bytes": 156033608,
+            "peak_live": 870485233
+          }
+        ]
+      },
+      "m5_stream_strict": {
+        "cmd": "pipe",
+        "variant": "m5_stream_strict",
+        "rows": 7301,
+        "bytes": 212464414,
+        "threads": 1,
+        "fallback_batches": 0,
+        "runs": [
+          {
+            "wall": 1.599073,
+            "pq_read": 0.222923,
+            "extract": 0.129923,
+            "decode_wall": 0.951747,
+            "decode_user": 0.871928,
+            "decode_sys": 0.079618,
+            "decode_minflt": 5458,
+            "conform": 0.291789,
+            "user": 1.138567,
+            "sys": 0.459575,
+            "minflt": 7532,
+            "maxrss_kb": 900992
+          }
+        ],
+        "alloc_stages": [
+          {
+            "stage": "stage_parquet_read",
+            "allocations": 1434,
+            "bytes": 763224576,
+            "peak_live": 277850999
+          },
+          {
+            "stage": "stage_extract",
+            "allocations": 7358,
+            "bytes": 213340692,
+            "peak_live": 488105377
+          },
+          {
+            "stage": "stage_decode",
+            "allocations": 7683,
+            "bytes": 558379032,
+            "peak_live": 791797393
+          },
+          {
+            "stage": "stage_conform",
+            "allocations": 2345,
+            "bytes": 156033608,
+            "peak_live": 870485237
+          }
+        ]
+      }
+    }
+  },
+  "ctor": {
+    "stock": {
+      "cmd": "ctor",
+      "variant": "stock",
+      "iters": 100,
+      "runs": [
+        {
+          "wall": 0.002502,
+          "user": 0.002556,
+          "sys": 0.0,
+          "out": 0
+        }
+      ],
+      "alloc_stages": [
+        {
+          "stage": "stage_ctor",
+          "allocations": 18800,
+          "bytes": 1704800,
+          "peak_live": 234992
+        }
+      ]
+    },
+    "m5": {
+      "cmd": "ctor",
+      "variant": "m5",
+      "iters": 100,
+      "runs": [
+        {
+          "wall": 0.004082,
+          "user": 0.003885,
+          "sys": 0.000251,
+          "out": 0
+        }
+      ],
+      "alloc_stages": [
+        {
+          "stage": "stage_ctor",
+          "allocations": 29600,
+          "bytes": 3139200,
+          "peak_live": 246577
+        }
+      ]
+    }
+  }
+}
