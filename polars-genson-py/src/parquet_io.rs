@@ -10,13 +10,28 @@ use genson_core::parquet::{
     values_to_struct_array, write_arrow_batches, write_string_column_with, write_struct_columns,
     StructLayout,
 };
-use genson_core::{infer_json_schema_from_strings, DebugVerbosity, SchemaInferenceConfig};
+use genson_core::{
+    infer_json_schema_from_strings, infer_json_schema_only, DebugVerbosity, SchemaInferenceConfig,
+};
 use pyo3::prelude::*;
 use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
 
 fn value_err(e: impl std::fmt::Display) -> PyErr {
     pyo3::exceptions::PyValueError::new_err(e.to_string())
+}
+
+/// The schema of the strings; when debugging, with a note of how many were merged.
+fn infer_schema(
+    json_strings: &[&str],
+    config: SchemaInferenceConfig,
+) -> Result<serde_json::Value, String> {
+    if !config.debug {
+        return infer_json_schema_only(json_strings, config);
+    }
+    let result = infer_json_schema_from_strings(json_strings, config)?;
+    anstream::eprintln!("Processed {} JSON object(s)", result.processed_count);
+    Ok(result.schema)
 }
 
 #[pyfunction]
@@ -114,18 +129,14 @@ pub fn infer_from_parquet(
     };
 
     // Infer schema
-    let result = infer_json_schema_from_strings(&json_strings, config).map_err(|e| {
+    let schema = infer_schema(&json_strings, config).map_err(|e| {
         pyo3::exceptions::PyRuntimeError::new_err(format!("Schema inference failed: {}", e))
     })?;
 
     // Serialize schema
-    let schema_json = serde_json::to_string_pretty(&result.schema).map_err(|e| {
+    let schema_json = serde_json::to_string_pretty(&schema).map_err(|e| {
         pyo3::exceptions::PyValueError::new_err(format!("JSON serialization failed: {}", e))
     })?;
-
-    if debug {
-        anstream::eprintln!("Processed {} JSON object(s)", result.processed_count);
-    }
 
     // Write to file or return
     if let Some(out_path) = output_path {
@@ -444,15 +455,12 @@ pub fn normalise_from_parquet(
         (Some(known), Some(_)) => known.clone(),
         _ => {
             let present: Vec<&str> = json_strings.iter().flatten().copied().collect();
-            let result = infer_json_schema_from_strings(&present, config).map_err(|e| {
+            let schema = infer_schema(&present, config).map_err(|e| {
                 pyo3::exceptions::PyRuntimeError::new_err(format!("Schema inference failed: {}", e))
             })?;
             drop(present);
-            if debug {
-                anstream::eprintln!("Processed {} JSON object(s)", result.processed_count);
-            }
             tick("infer", &mut t0);
-            result.schema
+            schema
         }
     };
     // Rows are normalised against that schema (prune names are matched against its

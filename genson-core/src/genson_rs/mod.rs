@@ -3,6 +3,7 @@ mod builder;
 pub(crate) mod interned;
 mod node;
 mod strategy;
+pub(crate) mod summary;
 
 use crate::value::object;
 #[cfg(not(feature = "alloc-stats"))]
