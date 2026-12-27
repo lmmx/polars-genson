@@ -582,5 +582,102 @@
       "avro_hash": "b70f902b216c073e",
       "arrow_hash": "c12193829920cdd7"
     }
+  },
+  "cold_pipe:c0_sitelinks_forced": {
+    "baseline": {
+      "Ir": 16087394089,
+      "D1mr": 110567559,
+      "DLmr": 844102,
+      "raw_summary": {
+        "Ir": 16087394089,
+        "Dr": 3572490468,
+        "Dw": 2662314505,
+        "I1mr": 14348177,
+        "D1mr": 110567559,
+        "D1mw": 52543828,
+        "ILmr": 5120,
+        "DLmr": 844102,
+        "DLmw": 775760
+      },
+      "schema_hash": "5bd902b59046a264",
+      "avro_hash": "5bd902b59046a264",
+      "arrow_hash": "555c5bb4fddf0c0c"
+    },
+    "m1_early_allow_empty": {
+      "Ir": 16101769588,
+      "D1mr": 110660648,
+      "DLmr": 844686,
+      "raw_summary": {
+        "Ir": 16101769588,
+        "Dr": 3576353973,
+        "Dw": 2663694227,
+        "I1mr": 17650886,
+        "D1mr": 110660648,
+        "D1mw": 52682843,
+        "ILmr": 5248,
+        "DLmr": 844686,
+        "DLmw": 768653
+      },
+      "schema_hash": "5bd902b59046a264",
+      "avro_hash": "5bd902b59046a264",
+      "arrow_hash": "555c5bb4fddf0c0c"
+    },
+    "m1_forced_dag": {
+      "Ir": 3136667628,
+      "D1mr": 6684748,
+      "DLmr": 808793,
+      "raw_summary": {
+        "Ir": 3136667628,
+        "Dr": 805509561,
+        "Dw": 436374158,
+        "I1mr": 650025,
+        "D1mr": 6684748,
+        "D1mw": 4701140,
+        "ILmr": 4762,
+        "DLmr": 808793,
+        "DLmw": 736921
+      },
+      "schema_hash": "5bd902b59046a264",
+      "avro_hash": "5bd902b59046a264",
+      "arrow_hash": "555c5bb4fddf0c0c"
+    },
+    "m1_both_allow_empty": {
+      "Ir": 3136879024,
+      "D1mr": 6725961,
+      "DLmr": 815624,
+      "raw_summary": {
+        "Ir": 3136879024,
+        "Dr": 805583323,
+        "Dw": 436405366,
+        "I1mr": 840904,
+        "D1mr": 6725961,
+        "D1mw": 4680037,
+        "ILmr": 4887,
+        "DLmr": 815624,
+        "DLmw": 722464
+      },
+      "schema_hash": "5bd902b59046a264",
+      "avro_hash": "5bd902b59046a264",
+      "arrow_hash": "555c5bb4fddf0c0c"
+    },
+    "m1_sem_corr": {
+      "Ir": 2491632919,
+      "D1mr": 6084158,
+      "DLmr": 843516,
+      "raw_summary": {
+        "Ir": 2491632919,
+        "Dr": 652528159,
+        "Dw": 350756128,
+        "I1mr": 77311,
+        "D1mr": 6084158,
+        "D1mw": 3676512,
+        "ILmr": 4131,
+        "DLmr": 843516,
+        "DLmw": 838132
+      },
+      "schema_hash": "5bd902b59046a264",
+      "avro_hash": "5bd902b59046a264",
+      "arrow_hash": "555c5bb4fddf0c0c"
+    }
   }
 }
