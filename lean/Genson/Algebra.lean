@@ -11,7 +11,8 @@ Defines a pure, order-separating summary algebra `(Summary, empty, combine, toBa
 finalize)` with zero `Typeless` node, zero `extraKeywords` pollution, and canonical strictly
 sorted `required` sets.
 
-All theorems are proved in pure core Lean 4 (zero `sorry`, zero `admit`, standard axioms only):
+All theorems are proved using Lean 4 / Mathlib `v4.37.1` algebraic and list infrastructure
+(via `Genson.OrderBand`; zero `sorry`, zero `admit`, standard axioms only):
 1. **Invariant preservation:** `Summary.wf_empty`, `Summary.wf_ofVal_all`, `Summary.wf_combine`, `Summary.wf_fold`.
 2. **Exact Left-Regular Band with Identity** (including exact property & compound order):
    `Summary.combine_empty_left`, `Summary.combine_empty_right`, `Summary.combine_assoc`,
@@ -1014,6 +1015,13 @@ theorem WFSummary.combine_left_regular (a b : WFSummary) :
     WFSummary.combine (WFSummary.combine a b) a = WFSummary.combine a b :=
   Subtype.ext (Summary.combine_left_regular a.2 b.2)
 
+instance : Monoid WFSummary where
+  one := WFSummary.empty
+  mul := WFSummary.combine
+  one_mul := WFSummary.combine_empty_left
+  mul_one := WFSummary.combine_empty_right
+  mul_assoc := WFSummary.combine_assoc
+
 private theorem wf_foldl_val (xs : List JVal) (acc : WFSummary) :
     ((xs.map WFSummary.ofVal).foldl WFSummary.combine acc).1 =
     xs.foldl (fun a v => Summary.combine a (Summary.ofVal v)) acc.1 := by
@@ -1021,72 +1029,52 @@ private theorem wf_foldl_val (xs : List JVal) (acc : WFSummary) :
   | nil => rfl
   | cons x xs ih => exact ih (WFSummary.combine acc (WFSummary.ofVal x))
 
+/-- Well-formed fold expressed directly as a Mathlib `List.prod`. -/
+def WFSummary.fold (xs : List JVal) : WFSummary :=
+  (xs.map WFSummary.ofVal).prod
+
+theorem WFSummary.fold_val (xs : List JVal) :
+    (WFSummary.fold xs).1 = Summary.fold xs := by
+  rw [WFSummary.fold, List.prod_eq_foldl]
+  exact wf_foldl_val xs WFSummary.empty
+
 /-- **Arbitrary binary partition/reduction tree exactness!** -/
 theorem Summary.treeReduce_eq_fold (t : BinTree JVal) :
     t.reduce .empty Summary.combine Summary.ofVal = Summary.fold t.flatten := by
-  have h := BinTree.reduce_eq_foldl WFSummary.empty WFSummary.combine
-    WFSummary.combine_empty_left WFSummary.combine_empty_right WFSummary.combine_assoc
-    WFSummary.ofVal t
-  have hval := congrArg Subtype.val h
+  have hval := congrArg Subtype.val (BinTree.reduce_eq_prod WFSummary.ofVal t)
   have hred : ∀ (u : BinTree JVal),
-      (u.reduce WFSummary.empty WFSummary.combine WFSummary.ofVal).1 =
+      (u.reduce (1 : WFSummary) (· * ·) WFSummary.ofVal).1 =
       u.reduce Summary.empty Summary.combine Summary.ofVal := by
     intro u; induction u with
     | empty => rfl
     | leaf _ => rfl
-    | node l r ihl ihr => simp [BinTree.reduce, WFSummary.combine, ihl, ihr]
-  rw [hred, wf_foldl_val] at hval
-  exact hval
+    | node l r ihl ihr => exact congrArg₂ Summary.combine ihl ihr
+  rw [hred] at hval
+  exact hval.trans (WFSummary.fold_val t.flatten)
 
 theorem Summary.fold_append (xs ys : List JVal) :
     Summary.fold (xs ++ ys) = Summary.combine (Summary.fold xs) (Summary.fold ys) := by
-  have hflat : ∀ (zs : List JVal),
-      (zs.foldr (fun z acc => BinTree.node (.leaf z) acc) .empty).flatten = zs := by
-    intro zs; induction zs with | nil => rfl | cons z zs ih => simp [BinTree.flatten, ih]
-  have hred : ∀ (zs : List JVal),
-      (zs.foldr (fun z acc => BinTree.node (.leaf z) acc) .empty).reduce
-        .empty Summary.combine Summary.ofVal = Summary.fold zs := by
-    intro zs; rw [Summary.treeReduce_eq_fold, hflat]
-  have := Summary.treeReduce_eq_fold
-    (.node (xs.foldr (fun x acc => .node (.leaf x) acc) .empty)
-           (ys.foldr (fun y acc => .node (.leaf y) acc) .empty))
-  simpa [BinTree.flatten, BinTree.reduce, hflat, hred] using this.symm
+  rw [← WFSummary.fold_val (xs ++ ys), ← WFSummary.fold_val xs, ← WFSummary.fold_val ys]
+  have h : WFSummary.fold (xs ++ ys) = WFSummary.fold xs * WFSummary.fold ys := by
+    simp [WFSummary.fold, List.map_append, List.prod_append]
+  exact congrArg Subtype.val h
 
 theorem Summary.fold_partition (chunks : List (List JVal)) :
     Summary.fold chunks.flatten =
     (chunks.map Summary.fold).foldl Summary.combine .empty := by
-  have hsh : ∀ (xs : List WFSummary) (a : WFSummary),
-      xs.foldl WFSummary.combine a = WFSummary.combine a (xs.foldl WFSummary.combine .empty) := by
-    intro xs; induction xs with
-    | nil => intro a; simp [WFSummary.combine_empty_right]
-    | cons x xs ih =>
-        intro a; simp only [List.foldl_cons]
-        rw [ih, ih (WFSummary.combine .empty x), WFSummary.combine_empty_left,
-            WFSummary.combine_assoc]
-  have hwf : ∀ (ds : List (List JVal)) (acc : WFSummary),
-      (ds.flatten.map WFSummary.ofVal).foldl WFSummary.combine acc =
-      (ds.map (fun d => (d.map WFSummary.ofVal).foldl WFSummary.combine .empty)).foldl
-        WFSummary.combine acc := by
+  have hfl : ∀ (ds : List (List JVal)) (acc : WFSummary),
+      ((ds.map WFSummary.fold).foldl (· * ·) acc).1 =
+      (ds.map Summary.fold).foldl Summary.combine acc.1 := by
     intro ds; induction ds with
-    | nil => intro acc; rfl
-    | cons d ds ihd =>
-        intro acc
-        simp only [List.flatten_cons, List.map_append, List.foldl_append, List.map_cons,
-          List.foldl_cons]
-        rw [hsh (d.map WFSummary.ofVal) acc]
-        exact ihd _
-  have hfl2 : ∀ (xs : List (List JVal)) (acc : WFSummary),
-      ((xs.map (fun d => (d.map WFSummary.ofVal).foldl WFSummary.combine .empty)).foldl
-        WFSummary.combine acc).1 =
-      (xs.map Summary.fold).foldl Summary.combine acc.1 := by
-    intro xs; induction xs with
     | nil => intro acc; rfl
     | cons d ds ih =>
         intro acc; simp only [List.map_cons, List.foldl_cons]
-        rw [ih]; simp [WFSummary.combine, wf_foldl_val, Summary.fold, WFSummary.empty]
-  have hval := congrArg Subtype.val (hwf chunks .empty)
-  rw [wf_foldl_val, hfl2] at hval
-  exact hval
+        rw [ih]; simp only [← WFSummary.fold_val]; rfl
+  have h : WFSummary.fold chunks.flatten = (chunks.map WFSummary.fold).foldl (· * ·) 1 := by
+    rw [WFSummary.fold, List.map_flatten, List.prod_flatten, List.map_map, List.prod_eq_foldl]
+    rfl
+  rw [← WFSummary.fold_val, h, hfl]
+  rfl
 
 /-- **Exact row deduplication (justifies `seen_hashes` and `absorbed`):**
     keeping only the first occurrence of each distinct summary preserves the exact fold! -/
@@ -1536,50 +1524,58 @@ theorem Summary.combine_congr_semEq {s1 s1' s2 s2' : Summary}
     ((Summary.semEq_iff_aux d s1 s1' (by omega)).mp he1)
     ((Summary.semEq_iff_aux d s2 s2' (by omega)).mp he2)
 
+/-- Equivalence relation on well-formed summaries identifying all order-insensitive semantic facts. -/
+instance WFSummary.setoid : Setoid WFSummary where
+  r a b := a.1.SemEq b.1
+  iseqv := ⟨fun a => Summary.semEq_refl a.1,
+            fun h => Summary.semEq_symm h,
+            fun h1 h2 => Summary.semEq_trans h1 h2⟩
+
+/-- Semantic quotient of well-formed summaries: a commutative idempotent monoid. -/
+abbrev SemSummary : Type := Quotient WFSummary.setoid
+
+def SemSummary.ofWF (a : WFSummary) : SemSummary := ⟦a⟧
+def SemSummary.ofVal (v : JVal) : SemSummary := ⟦WFSummary.ofVal v⟧
+
+instance : CommMonoid SemSummary where
+  one := ⟦WFSummary.empty⟧
+  mul := Quotient.lift₂ (fun a b => ⟦a * b⟧) fun a₁ b₁ a₂ b₂ ha hb =>
+    Quotient.sound (Summary.combine_congr_semEq a₁.2 a₂.2 b₁.2 b₂.2 ha hb)
+  one_mul := Quotient.ind fun a => Quotient.sound (by
+    change Summary.SemEq (WFSummary.combine WFSummary.empty a).1 a.1
+    rw [WFSummary.combine_empty_left]; exact Summary.semEq_refl _)
+  mul_one := Quotient.ind fun a => Quotient.sound (by
+    change Summary.SemEq (WFSummary.combine a WFSummary.empty).1 a.1
+    rw [WFSummary.combine_empty_right]; exact Summary.semEq_refl _)
+  mul_assoc := Quotient.ind fun a => Quotient.ind fun b => Quotient.ind fun c => Quotient.sound (by
+    change Summary.SemEq (WFSummary.combine (WFSummary.combine a b) c).1
+                         (WFSummary.combine a (WFSummary.combine b c)).1
+    rw [WFSummary.combine_assoc]; exact Summary.semEq_refl _)
+  mul_comm := Quotient.ind fun a => Quotient.ind fun b =>
+    Quotient.sound (Summary.combine_comm_semEq a.2 b.2)
+
+theorem SemSummary.mul_self (x : SemSummary) : x * x = x :=
+  Quotient.inductionOn x fun a => Quotient.sound (by
+    change Summary.SemEq (WFSummary.combine a a).1 a.1
+    rw [WFSummary.combine_idem]; exact Summary.semEq_refl _)
+
+theorem SemSummary.ofWF_prod (xs : List WFSummary) :
+    SemSummary.ofWF xs.prod = (xs.map SemSummary.ofWF).prod := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+      simp only [List.prod_cons, List.map_cons]
+      change ⟦x * xs.prod⟧ = ⟦x⟧ * (xs.map SemSummary.ofWF).prod
+      rw [← ih]; rfl
+
 /-- **Any permutation of input documents preserves all order-insensitive semantic facts!** -/
 theorem Summary.fold_perm_semEq {xs ys : List JVal} (hp : xs.Perm ys) :
     Summary.SemEq (Summary.fold xs) (Summary.fold ys) := by
-  have hcongr_list : ∀ (ws : List JVal) (a b : Summary),
-      a.WF → b.WF → a.SemEq b →
-      (ws.foldl (fun acc v => Summary.combine acc (Summary.ofVal v)) a).SemEq
-      (ws.foldl (fun acc v => Summary.combine acc (Summary.ofVal v)) b) := by
-    intro ws; induction ws with
-    | nil => intro _ _ _ _ hab; exact hab
-    | cons w ws ihw =>
-        intro a b ha hb hab
-        have hw := Summary.wf_ofVal_all w
-        exact ihw _ _ (Summary.wf_combine ha hw) (Summary.wf_combine hb hw)
-          (Summary.combine_congr_semEq ha hb hw hw hab (Summary.semEq_refl _))
-  have hfold : ∀ (zs ws : List JVal) (acc1 acc2 : Summary),
-      acc1.WF → acc2.WF → acc1.SemEq acc2 → zs.Perm ws →
-      (zs.foldl (fun a v => Summary.combine a (Summary.ofVal v)) acc1).SemEq
-      (ws.foldl (fun a v => Summary.combine a (Summary.ofVal v)) acc2) := by
-    intro zs ws acc1 acc2 h1 h2 he hp'
-    induction hp' generalizing acc1 acc2 with
-    | nil => exact he
-    | cons x _ ih =>
-        exact ih _ _
-          (Summary.wf_combine h1 (Summary.wf_ofVal_all x))
-          (Summary.wf_combine h2 (Summary.wf_ofVal_all x))
-          (Summary.combine_congr_semEq h1 h2 (Summary.wf_ofVal_all x) (Summary.wf_ofVal_all x)
-            he (Summary.semEq_refl _))
-    | swap x y zs =>
-        simp only [List.foldl_cons]
-        have hx := Summary.wf_ofVal_all x
-        have hy := Summary.wf_ofVal_all y
-        have hstep :
-            (Summary.combine (Summary.combine acc1 (Summary.ofVal y)) (Summary.ofVal x)).SemEq
-            (Summary.combine (Summary.combine acc2 (Summary.ofVal x)) (Summary.ofVal y)) := by
-          rw [Summary.combine_assoc h1 hy hx, Summary.combine_assoc h2 hx hy]
-          exact Summary.combine_congr_semEq h1 h2
-            (Summary.wf_combine hy hx) (Summary.wf_combine hx hy)
-            he (Summary.combine_comm_semEq hy hx)
-        exact hcongr_list zs _ _
-          (Summary.wf_combine (Summary.wf_combine h1 hy) hx)
-          (Summary.wf_combine (Summary.wf_combine h2 hx) hy) hstep
-    | trans _ _ ih1 ih2 =>
-        exact Summary.semEq_trans (ih1 acc1 acc2 h1 h2 he) (ih2 acc2 acc2 h2 h2 (Summary.semEq_refl _))
-  exact hfold xs ys .empty .empty Summary.wf_empty Summary.wf_empty (Summary.semEq_refl _) hp
+  have hq : SemSummary.ofWF (WFSummary.fold xs) = SemSummary.ofWF (WFSummary.fold ys) := by
+    simp only [WFSummary.fold, SemSummary.ofWF_prod, List.map_map]
+    exact (hp.map (SemSummary.ofWF ∘ WFSummary.ofVal)).prod_eq
+  have h' : Summary.SemEq (WFSummary.fold xs).1 (WFSummary.fold ys).1 := Quotient.exact hq
+  simpa only [WFSummary.fold_val] using h'
 
 /-! ### Canonicalized Summary: strictly commutative idempotent monoid -/
 
@@ -2430,11 +2426,11 @@ theorem Summary.fold_sound (docs : List JVal) :
 
 /-- Collapsing all properties of a map-typed object into a single value summary yields the
     exact same `forcedMapValueSchema` whenever every key already shares the same non-null
-    scalar summary and none of the keys appear in `noUnify`. -/
-theorem early_map_commit_homogeneous_exact (cfg : Config) (fieldName : String)
+    scalar summary (the homogeneous branch in `Ref.mapValueSchema` returns before inspecting
+    `noUnify`, so no `noUnify` hypothesis is needed). -/
+theorem early_map_commit_homogeneous_exact' (cfg : Config) (fieldName : String)
     (k0 : String) (ks : List String) (t : TypeAtom)
-    (ht : t = .string ∨ t = .integer ∨ t = .number ∨ t = .boolean)
-    (_hnoUnify : ∀ k ∈ k0 :: ks, cfg.isNoUnify k = false) :
+    (ht : t = .string ∨ t = .integer ∨ t = .number ∨ t = .boolean) :
     let ps := SchemaProps.ofList ((k0 :: ks).map (fun k => (k, JSchema.typeOnly [t])))
     let fullObj := JSchema.record false (.some ps) none (defaultRecordKwOrder true false)
     Ref.forcedMapValueSchema cfg (some fieldName) fullObj = JSchema.typeOnly [t] := by
@@ -2462,6 +2458,16 @@ theorem early_map_commit_homogeneous_exact (cfg : Config) (fieldName : String)
     · obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx'; simp [hnotNull]
   rw [hfilt]
   simp [hnotNull, hnn]
+
+/-- Frozen compatibility statement retained as a corollary of `early_map_commit_homogeneous_exact'`. -/
+theorem early_map_commit_homogeneous_exact (cfg : Config) (fieldName : String)
+    (k0 : String) (ks : List String) (t : TypeAtom)
+    (ht : t = .string ∨ t = .integer ∨ t = .number ∨ t = .boolean)
+    (_hnoUnify : ∀ k ∈ k0 :: ks, cfg.isNoUnify k = false) :
+    let ps := SchemaProps.ofList ((k0 :: ks).map (fun k => (k, JSchema.typeOnly [t])))
+    let fullObj := JSchema.record false (.some ps) none (defaultRecordKwOrder true false)
+    Ref.forcedMapValueSchema cfg (some fieldName) fullObj = JSchema.typeOnly [t] :=
+  early_map_commit_homogeneous_exact' cfg fieldName k0 ks t ht
 
 /-! ## 12. Exact Equivalence with Shipped Sequential Builder (`Ref.shippedSeqBuild`) -/
 
@@ -3121,6 +3127,82 @@ private theorem sim_set_clean {ss : List Ref.ShippedStrat} {idx : Nat} (hidx : i
 
 /-- **Exact step simulation:** `Summary.combine s (ofVal v)` simulates
     `Ref.shippedAddObjectAux fuel node v` whenever `v.maxDepth ≤ fuel` and `s.WF`. -/
+private def SimNum (ss : List Ref.ShippedStrat) (num : Option NumKind) : Prop :=
+  match num with
+  | none => ∀ k, Ref.ShippedStrat.num k [] ∉ ss
+  | some k => Ref.ShippedStrat.num k [] ∈ ss
+
+private def SimArr (d : Nat) (ss : List Ref.ShippedStrat) (a : ArrOpt) : Prop :=
+  match a with
+  | .none => ∀ it, Ref.ShippedStrat.arr it [] ∉ ss
+  | .some it => ∃ sn, Ref.ShippedStrat.arr sn [] ∈ ss ∧ Simulates d it sn
+
+private def SimObj (d : Nat) (ss : List Ref.ShippedStrat) (o : ObjOpt) : Prop :=
+  match o with
+  | .none => ∀ ps req, Ref.ShippedStrat.obj ps req [] ∉ ss
+  | .some ps req => ∃ sp, Ref.ShippedStrat.obj sp (some req) [] ∈ ss ∧ PropsSim (Simulates d) ps sp
+
+private theorem sim_append_num {ss : List Ref.ShippedStrat} {num : Option NumKind}
+    {created : Ref.ShippedStrat} (hnum : SimNum ss num) (hneq : created.kind ≠ .num) :
+    SimNum (ss ++ [created]) num := by
+  cases num with
+  | none =>
+      intro k hk; rcases List.mem_append.mp hk with h | h
+      · exact hnum k h
+      · have := List.mem_singleton.mp h; subst this; exact hneq rfl
+  | some k => exact List.mem_append_left _ hnum
+
+private theorem sim_append_arr {d : Nat} {ss : List Ref.ShippedStrat} {a : ArrOpt}
+    {created : Ref.ShippedStrat} (harr : SimArr d ss a) (hneq : created.kind ≠ .arr) :
+    SimArr d (ss ++ [created]) a := by
+  cases a with
+  | none =>
+      intro it hi; rcases List.mem_append.mp hi with h | h
+      · exact harr it h
+      · have := List.mem_singleton.mp h; subst this; exact hneq rfl
+  | some it => obtain ⟨sn, hm, hs'⟩ := harr; exact ⟨sn, List.mem_append_left _ hm, hs'⟩
+
+private theorem sim_append_obj {d : Nat} {ss : List Ref.ShippedStrat} {o : ObjOpt}
+    {created : Ref.ShippedStrat} (hobj : SimObj d ss o) (hneq : created.kind ≠ .obj) :
+    SimObj d (ss ++ [created]) o := by
+  cases o with
+  | none =>
+      intro ps req hp; rcases List.mem_append.mp hp with h | h
+      · exact hobj ps req h
+      · have := List.mem_singleton.mp h; subst this; exact hneq rfl
+  | some ps req => obtain ⟨sp, hm, hs'⟩ := hobj; exact ⟨sp, List.mem_append_left _ hm, hs'⟩
+
+private theorem sim_set_num {ss : List Ref.ShippedStrat} {idx : Nat} {y : Ref.ShippedStrat}
+    {num : Option NumKind} (hidx : idx < ss.length) (hkind_eq : y.kind = ss[idx].kind)
+    (hnum : SimNum ss num) (hne : y.kind ≠ .num) :
+    SimNum (ss.set idx y) num := by
+  have hne' : ∀ k, (Ref.ShippedStrat.num k []).kind ≠ ss[idx].kind := fun _ h => hne (hkind_eq.trans h.symm)
+  cases num with
+  | none => intro k; rw [mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne' k)]; exact hnum k
+  | some k => exact (mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne' k)).mpr hnum
+
+private theorem sim_set_arr {d : Nat} {ss : List Ref.ShippedStrat} {idx : Nat} {y : Ref.ShippedStrat}
+    {a : ArrOpt} (hidx : idx < ss.length) (hkind_eq : y.kind = ss[idx].kind)
+    (harr : SimArr d ss a) (hne : y.kind ≠ .arr) :
+    SimArr d (ss.set idx y) a := by
+  have hne' : ∀ it, (Ref.ShippedStrat.arr it []).kind ≠ ss[idx].kind := fun _ h => hne (hkind_eq.trans h.symm)
+  cases a with
+  | none => intro it; rw [mem_set_of_ne_kind (s := .arr it []) hidx hkind_eq (hne' it)]; exact harr it
+  | some it =>
+      obtain ⟨sn, hm, hs'⟩ := harr
+      exact ⟨sn, (mem_set_of_ne_kind (s := .arr sn []) hidx hkind_eq (hne' sn)).mpr hm, hs'⟩
+
+private theorem sim_set_obj {d : Nat} {ss : List Ref.ShippedStrat} {idx : Nat} {y : Ref.ShippedStrat}
+    {o : ObjOpt} (hidx : idx < ss.length) (hkind_eq : y.kind = ss[idx].kind)
+    (hobj : SimObj d ss o) (hne : y.kind ≠ .obj) :
+    SimObj d (ss.set idx y) o := by
+  have hne' : ∀ ps req, (Ref.ShippedStrat.obj ps req []).kind ≠ ss[idx].kind := fun _ _ h => hne (hkind_eq.trans h.symm)
+  cases o with
+  | none => intro ps req; rw [mem_set_of_ne_kind (s := .obj ps req []) hidx hkind_eq (hne' ps req)]; exact hobj ps req
+  | some ps req =>
+      obtain ⟨sp, hm, hs'⟩ := hobj
+      exact ⟨sp, (mem_set_of_ne_kind (s := .obj sp (some req) []) hidx hkind_eq (hne' sp (some req))).mpr hm, hs'⟩
+
 theorem simulates_step (fuel : Nat) :
     ∀ (s : Summary) (node : Ref.ShippedNode) (v : JVal),
       s.WF → SimulatesAll s node → v.maxDepth ≤ fuel →
@@ -3161,18 +3243,12 @@ theorem simulates_step (fuel : Nat) :
                 simp only [Ref.newStratForVal, addValToStrat_null]
                 have ⟨hcl', hnd'⟩ := sim_append_clean (created := .null []) hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hnk
                 simp only [Simulates, ofList_toList_shipped]
-                refine ⟨hcl', hnd', by simp, by simp [hbool], ?_,
-                  by simp [hstr], ?_, ?_,
+                exact ⟨hcl', hnd', by simp, by simp [hbool],
+                  by exact sim_append_num hnum (by simp [Ref.ShippedStrat.kind]),
+                  by simp [hstr],
+                  by exact sim_append_arr harr (by simp [Ref.ShippedStrat.kind]),
+                  by exact sim_append_obj hobj (by simp [Ref.ShippedStrat.kind]),
                   by rw [List.filterMap_append, hcomp]; simp [Ref.ShippedStrat.kind]⟩
-                · cases num with
-                  | none => intro k hk; rcases List.mem_append.mp hk with h | h; exact hnum k h; simp at h
-                  | some k => exact List.mem_append_left _ hnum
-                · cases a with
-                  | none => intro it hi; rcases List.mem_append.mp hi with h | h; exact harr it h; simp at h
-                  | some it => obtain ⟨sn, hm, hs'⟩ := harr; exact ⟨sn, List.mem_append_left _ hm, hs'⟩
-                · cases o with
-                  | none => intro ps req hp; rcases List.mem_append.mp hp with h | h; exact hobj ps req h; simp at h
-                  | some ps req => obtain ⟨sp, hm, hs'⟩ := hobj; exact ⟨sp, List.mem_append_left _ hm, hs'⟩
           | bool bv =>
               simp only [Summary.ofVal_bool, Summary.singletonBool, Summary.combine_mk,
                 Bool.or_true, Bool.or_false, optNumJoin_none_right, ArrOpt.combine_none_right,
@@ -3190,18 +3266,12 @@ theorem simulates_step (fuel : Nat) :
                 simp only [Ref.newStratForVal, addValToStrat_bool]
                 have ⟨hcl', hnd'⟩ := sim_append_clean (created := .bool []) hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hnk
                 simp only [Simulates, ofList_toList_shipped]
-                refine ⟨hcl', hnd', by simp [hnull], by simp, ?_,
-                  by simp [hstr], ?_, ?_,
+                exact ⟨hcl', hnd', by simp [hnull], by simp,
+                  by exact sim_append_num hnum (by simp [Ref.ShippedStrat.kind]),
+                  by simp [hstr],
+                  by exact sim_append_arr harr (by simp [Ref.ShippedStrat.kind]),
+                  by exact sim_append_obj hobj (by simp [Ref.ShippedStrat.kind]),
                   by rw [List.filterMap_append, hcomp]; simp [Ref.ShippedStrat.kind]⟩
-                · cases num with
-                  | none => intro k hk; rcases List.mem_append.mp hk with h | h; exact hnum k h; simp at h
-                  | some k => exact List.mem_append_left _ hnum
-                · cases a with
-                  | none => intro it hi; rcases List.mem_append.mp hi with h | h; exact harr it h; simp at h
-                  | some it => obtain ⟨sn, hm, hs'⟩ := harr; exact ⟨sn, List.mem_append_left _ hm, hs'⟩
-                · cases o with
-                  | none => intro ps req hp; rcases List.mem_append.mp hp with h | h; exact hobj ps req h; simp at h
-                  | some ps req => obtain ⟨sp, hm, hs'⟩ := hobj; exact ⟨sp, List.mem_append_left _ hm, hs'⟩
           | str sv =>
               simp only [Summary.ofVal_str, Summary.singletonStr, Summary.combine_mk,
                 Bool.or_true, Bool.or_false, optNumJoin_none_right, ArrOpt.combine_none_right,
@@ -3219,18 +3289,12 @@ theorem simulates_step (fuel : Nat) :
                 simp only [Ref.newStratForVal, addValToStrat_str]
                 have ⟨hcl', hnd'⟩ := sim_append_clean (created := .str []) hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hnk
                 simp only [Simulates, ofList_toList_shipped]
-                refine ⟨hcl', hnd', by simp [hnull],
-                  by simp [hbool], ?_, by simp, ?_, ?_,
+                exact ⟨hcl', hnd', by simp [hnull], by simp [hbool],
+                  by exact sim_append_num hnum (by simp [Ref.ShippedStrat.kind]),
+                  by simp,
+                  by exact sim_append_arr harr (by simp [Ref.ShippedStrat.kind]),
+                  by exact sim_append_obj hobj (by simp [Ref.ShippedStrat.kind]),
                   by rw [List.filterMap_append, hcomp]; simp [Ref.ShippedStrat.kind]⟩
-                · cases num with
-                  | none => intro k hk; rcases List.mem_append.mp hk with h | h; exact hnum k h; simp at h
-                  | some k => exact List.mem_append_left _ hnum
-                · cases a with
-                  | none => intro it hi; rcases List.mem_append.mp hi with h | h; exact harr it h; simp at h
-                  | some it => obtain ⟨sn, hm, hs'⟩ := harr; exact ⟨sn, List.mem_append_left _ hm, hs'⟩
-                · cases o with
-                  | none => intro ps req hp; rcases List.mem_append.mp hp with h | h; exact hobj ps req h; simp at h
-                  | some ps req => obtain ⟨sp, hm, hs'⟩ := hobj; exact ⟨sp, List.mem_append_left _ hm, hs'⟩
           | int nv =>
               simp only [Summary.ofVal_int, Summary.singletonNum, Summary.combine_mk,
                 Bool.or_false, ArrOpt.combine_none_right, ObjOpt.combine_none_right, mergeKeys_nil_right]
@@ -3243,16 +3307,10 @@ theorem simulates_step (fuel : Nat) :
                   simp only [Ref.newStratForVal, addValToStrat_num_int]
                   have ⟨hcl', hnd'⟩ := sim_append_clean (created := .num .int []) hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hnk
                   simp only [optNumJoin_none_left, Simulates, ofList_toList_shipped]
-                  refine ⟨hcl', hnd', by simp [hnull],
-                    by simp [hbool], by simp,
-                    by simp [hstr], ?_, ?_,
+                  exact ⟨hcl', hnd', by simp [hnull], by simp [hbool], by simp, by simp [hstr],
+                    by exact sim_append_arr harr (by simp [Ref.ShippedStrat.kind]),
+                    by exact sim_append_obj hobj (by simp [Ref.ShippedStrat.kind]),
                     by rw [List.filterMap_append, hcomp]; simp [Ref.ShippedStrat.kind]⟩
-                  · cases a with
-                    | none => intro it hi; rcases List.mem_append.mp hi with h | h; exact harr it h; simp at h
-                    | some it => obtain ⟨sn, hm, hs'⟩ := harr; exact ⟨sn, List.mem_append_left _ hm, hs'⟩
-                  · cases o with
-                    | none => intro ps req hp; rcases List.mem_append.mp hp with h | h; exact hobj ps req h; simp at h
-                    | some ps req => obtain ⟨sp, hm, hs'⟩ := hobj; exact ⟨sp, List.mem_append_left _ hm, hs'⟩
               | some k =>
                   obtain ⟨idx, hidx, heq, hfind, hmap⟩ := exists_unique_idx_of_nodup_kind node.strats.toList hnd _ hnum
                   rw [shippedAddObjectAux_succ_some f node (.int nv) idx (.num k []) hfind hmap,
@@ -3271,16 +3329,10 @@ theorem simulates_step (fuel : Nat) :
                   simp only [Ref.newStratForVal, addValToStrat_num_float]
                   have ⟨hcl', hnd'⟩ := sim_append_clean (created := .num .float []) hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hnk
                   simp only [optNumJoin_none_left, Simulates, ofList_toList_shipped]
-                  refine ⟨hcl', hnd', by simp [hnull],
-                    by simp [hbool], by simp,
-                    by simp [hstr], ?_, ?_,
+                  exact ⟨hcl', hnd', by simp [hnull], by simp [hbool], by simp, by simp [hstr],
+                    by exact sim_append_arr harr (by simp [Ref.ShippedStrat.kind]),
+                    by exact sim_append_obj hobj (by simp [Ref.ShippedStrat.kind]),
                     by rw [List.filterMap_append, hcomp]; simp [Ref.ShippedStrat.kind]⟩
-                  · cases a with
-                    | none => intro it hi; rcases List.mem_append.mp hi with h | h; exact harr it h; simp at h
-                    | some it => obtain ⟨sn, hm, hs'⟩ := harr; exact ⟨sn, List.mem_append_left _ hm, hs'⟩
-                  · cases o with
-                    | none => intro ps req hp; rcases List.mem_append.mp hp with h | h; exact hobj ps req h; simp at h
-                    | some ps req => obtain ⟨sp, hm, hs'⟩ := hobj; exact ⟨sp, List.mem_append_left _ hm, hs'⟩
               | some k =>
                   obtain ⟨idx, hidx, heq, hfind, hmap⟩ := exists_unique_idx_of_nodup_kind node.strats.toList hnd _ hnum
                   have hkind_eq : (Ref.ShippedStrat.num .float []).kind = node.strats.toList[idx].kind := by rw [heq]; rfl
@@ -3290,23 +3342,14 @@ theorem simulates_step (fuel : Nat) :
                   simp only [addValToStrat_num_float]
                   have ⟨hcl', hnd'⟩ := sim_set_clean (y := .num .float []) hidx hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hkind_eq
                   simp only [optNumJoin, NumKind.join, Simulates, ofList_toList_shipped]
-                  refine ⟨hcl', hnd',
+                  exact ⟨hcl', hnd',
                     by rw [mem_set_of_ne_kind (s := .null []) hidx hkind_eq (hne_kind (.null []) (by simp [Ref.ShippedStrat.kind]))]; exact hnull,
                     by rw [mem_set_of_ne_kind (s := .bool []) hidx hkind_eq (hne_kind (.bool []) (by simp [Ref.ShippedStrat.kind]))]; exact hbool,
                     (mem_set_iff _ idx hidx _ _).mpr (Or.inl rfl),
                     by rw [mem_set_of_ne_kind (s := .str []) hidx hkind_eq (hne_kind (.str []) (by simp [Ref.ShippedStrat.kind]))]; exact hstr,
-                    ?_, ?_,
-                    by exact (filterMap_compound_set hidx _ hkind_eq).trans hcomp⟩
-                  · cases a with
-                    | none => intro it; rw [mem_set_of_ne_kind (s := .arr it []) hidx hkind_eq (hne_kind (.arr it []) (by simp [Ref.ShippedStrat.kind]))]; exact harr it
-                    | some it =>
-                        obtain ⟨sn, hm, hsim'⟩ := harr
-                        exact ⟨sn, (mem_set_of_ne_kind (s := .arr sn []) hidx hkind_eq (hne_kind (.arr sn []) (by simp [Ref.ShippedStrat.kind]))).mpr hm, hsim'⟩
-                  · cases o with
-                    | none => intro ps req; rw [mem_set_of_ne_kind (s := .obj ps req []) hidx hkind_eq (hne_kind (.obj ps req []) (by simp [Ref.ShippedStrat.kind]))]; exact hobj ps req
-                    | some ps req =>
-                        obtain ⟨sp, hm, hsim'⟩ := hobj
-                        exact ⟨sp, (mem_set_of_ne_kind (s := .obj sp (some req) []) hidx hkind_eq (hne_kind (.obj sp (some req) []) (by simp [Ref.ShippedStrat.kind]))).mpr hm, hsim'⟩
+                    by exact sim_set_arr hidx hkind_eq harr (by simp [Ref.ShippedStrat.kind]),
+                    by exact sim_set_obj hidx hkind_eq hobj (by simp [Ref.ShippedStrat.kind]),
+                    (filterMap_compound_set hidx _ hkind_eq).trans hcomp⟩
           | arr vs =>
               simp only [JVal.maxDepth_arr] at hv
               have hvs : vs.maxDepth ≤ f := by omega
@@ -3325,20 +3368,12 @@ theorem simulates_step (fuel : Nat) :
                   simp only [Ref.newStratForVal, addValToStrat_arr]
                   have ⟨hcl', hnd'⟩ := sim_append_clean (created := .arr (Ref.addItemsToNode vs (Ref.shippedAddObjectAux f) .empty) []) hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hnk
                   simp only [ArrOpt.combine_none_left, Simulates, ofList_toList_shipped]
-                  refine ⟨hcl', hnd',
-                    by simp [hnull],
-                    by simp [hbool],
-                    ?_,
+                  exact ⟨hcl', hnd', by simp [hnull], by simp [hbool],
+                    by exact sim_append_num hnum (by simp [Ref.ShippedStrat.kind]),
                     by simp [hstr],
                     ⟨_, by simp, hitems_sim d⟩,
-                    ?_,
+                    by exact sim_append_obj hobj (by simp [Ref.ShippedStrat.kind]),
                     by rw [List.filterMap_append, hcomp]; simp [Ref.ShippedStrat.kind, mergeKeys, hc_not]⟩
-                  · cases num with
-                    | none => intro k hk; rcases List.mem_append.mp hk with h | h; exact hnum k h; simp at h
-                    | some k => exact List.mem_append_left _ hnum
-                  · cases o with
-                    | none => intro ps req hp; rcases List.mem_append.mp hp with h | h; exact hobj ps req h; simp at h
-                    | some ps req => obtain ⟨sp, hm, hs'⟩ := hobj; exact ⟨sp, List.mem_append_left _ hm, hs'⟩
               | some it =>
                   obtain ⟨sn, hm, hsn_all⟩ := simulatesAll_of_arr_exists hsim
                   have hitems_sim := addItemsToNode_sim f ih vs hvs it sn hs.2.2.2.1 hsn_all
@@ -3352,24 +3387,14 @@ theorem simulates_step (fuel : Nat) :
                   simp only [addValToStrat_arr]
                   have ⟨hcl', hnd'⟩ := sim_set_clean (y := .arr sn' []) hidx hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hkind_eq
                   simp only [ArrOpt.combine_some, Simulates, ofList_toList_shipped]
-                  refine ⟨hcl', hnd',
+                  exact ⟨hcl', hnd',
                     by rw [mem_set_of_ne_kind (s := .null []) hidx hkind_eq (hne_kind (.null []) (by simp [Ref.ShippedStrat.kind]))]; exact hnull,
                     by rw [mem_set_of_ne_kind (s := .bool []) hidx hkind_eq (hne_kind (.bool []) (by simp [Ref.ShippedStrat.kind]))]; exact hbool,
-                    ?_,
+                    by exact sim_set_num hidx hkind_eq hnum (by simp [Ref.ShippedStrat.kind]),
                     by rw [mem_set_of_ne_kind (s := .str []) hidx hkind_eq (hne_kind (.str []) (by simp [Ref.ShippedStrat.kind]))]; exact hstr,
                     ⟨sn', (mem_set_iff _ idx hidx _ _).mpr (Or.inl rfl), hitems_sim d⟩,
-                    ?_,
-                    by
-                      refine (filterMap_compound_set hidx _ hkind_eq).trans (hcomp.trans ?_)
-                      simp [mergeKeys, hc_in]⟩
-                  · cases num with
-                    | none => intro k; rw [mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne_kind (.num k []) (by simp [Ref.ShippedStrat.kind]))]; exact hnum k
-                    | some k => exact (mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne_kind (.num k []) (by simp [Ref.ShippedStrat.kind]))).mpr hnum
-                  · cases o with
-                    | none => intro ps req; rw [mem_set_of_ne_kind (s := .obj ps req []) hidx hkind_eq (hne_kind (.obj ps req []) (by simp [Ref.ShippedStrat.kind]))]; exact hobj ps req
-                    | some ps req =>
-                        obtain ⟨sp, hm', hs'⟩ := hobj
-                        exact ⟨sp, (mem_set_of_ne_kind (s := .obj sp (some req) []) hidx hkind_eq (hne_kind (.obj sp (some req) []) (by simp [Ref.ShippedStrat.kind]))).mpr hm', hs'⟩
+                    by exact sim_set_obj hidx hkind_eq hobj (by simp [Ref.ShippedStrat.kind]),
+                    (filterMap_compound_set hidx _ hkind_eq).trans (hcomp.trans (by simp [mergeKeys, hc_in]))⟩
           | obj fs =>
               simp only [JVal.maxDepth_obj] at hv
               have hfs : fs.maxDepth ≤ f := by omega
@@ -3387,20 +3412,12 @@ theorem simulates_step (fuel : Nat) :
                   simp only [Ref.newStratForVal, addValToStrat_obj]
                   have ⟨hcl', hnd'⟩ := sim_append_clean (created := .obj (Ref.addFieldsToProps fs (Ref.shippedAddObjectAux f) .nil) (some (sortStrings fs.keys)) []) hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hnk
                   simp only [ObjOpt.combine_none_left, Simulates, ofList_toList_shipped]
-                  refine ⟨hcl', hnd',
-                    by simp [hnull],
-                    by simp [hbool],
-                    ?_,
+                  exact ⟨hcl', hnd', by simp [hnull], by simp [hbool],
+                    by exact sim_append_num hnum (by simp [Ref.ShippedStrat.kind]),
                     by simp [hstr],
-                    ?_,
+                    by exact sim_append_arr harr (by simp [Ref.ShippedStrat.kind]),
                     ⟨_, by simp, propsSim_mono (fun _ _ h => h d) hps_sim⟩,
                     by rw [List.filterMap_append, hcomp]; simp [Ref.ShippedStrat.kind, mergeKeys, hc_not]⟩
-                  · cases num with
-                    | none => intro k hk; rcases List.mem_append.mp hk with h | h; exact hnum k h; simp at h
-                    | some k => exact List.mem_append_left _ hnum
-                  · cases a with
-                    | none => intro it hi; rcases List.mem_append.mp hi with h | h; exact harr it h; simp at h
-                    | some it => obtain ⟨sn, hm, hs'⟩ := harr; exact ⟨sn, List.mem_append_left _ hm, hs'⟩
               | some ps req =>
                   obtain ⟨sp, hm, hsp_all⟩ := simulatesAll_of_obj_exists hsim
                   have hps_sim := addFieldsToProps_sim f ih fs hfs ps sp hs.2.2.2.2.1 hsp_all
@@ -3416,34 +3433,17 @@ theorem simulates_step (fuel : Nat) :
                   simp only [addValToStrat_obj]
                   have ⟨hcl', hnd'⟩ := sim_set_clean (y := .obj sp' (some req') []) hidx hclean hnd ⟨rfl, by simp [Ref.ShippedStrat.kind]⟩ hkind_eq
                   simp only [ObjOpt.combine_some, Simulates, ofList_toList_shipped]
-                  refine ⟨hcl', hnd',
+                  exact ⟨hcl', hnd',
                     by rw [mem_set_of_ne_kind (s := .null []) hidx hkind_eq (hne_kind (.null []) (by simp [Ref.ShippedStrat.kind]))]; exact hnull,
                     by rw [mem_set_of_ne_kind (s := .bool []) hidx hkind_eq (hne_kind (.bool []) (by simp [Ref.ShippedStrat.kind]))]; exact hbool,
-                    ?_,
+                    by exact sim_set_num hidx hkind_eq hnum (by simp [Ref.ShippedStrat.kind]),
                     by rw [mem_set_of_ne_kind (s := .str []) hidx hkind_eq (hne_kind (.str []) (by simp [Ref.ShippedStrat.kind]))]; exact hstr,
-                    ?_,
+                    by exact sim_set_arr hidx hkind_eq harr (by simp [Ref.ShippedStrat.kind]),
                     ⟨sp', (mem_set_iff _ idx hidx _ _).mpr (Or.inl rfl),
                       propsSim_mono (fun _ _ h => h d) hps_sim⟩,
-                    by
-                      refine (filterMap_compound_set hidx _ hkind_eq).trans (hcomp.trans ?_)
-                      simp [mergeKeys, hc_in]⟩
-                  · cases num with
-                    | none => intro k; rw [mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne_kind (.num k []) (by simp [Ref.ShippedStrat.kind]))]; exact hnum k
-                    | some k => exact (mem_set_of_ne_kind (s := .num k []) hidx hkind_eq (hne_kind (.num k []) (by simp [Ref.ShippedStrat.kind]))).mpr hnum
-                  · cases a with
-                    | none => intro it; rw [mem_set_of_ne_kind (s := .arr it []) hidx hkind_eq (hne_kind (.arr it []) (by simp [Ref.ShippedStrat.kind]))]; exact harr it
-                    | some it =>
-                        obtain ⟨sn, hm', hs'⟩ := harr
-                        exact ⟨sn, (mem_set_of_ne_kind (s := .arr sn []) hidx hkind_eq (hne_kind (.arr sn []) (by simp [Ref.ShippedStrat.kind]))).mpr hm', hs'⟩
+                    (filterMap_compound_set hidx _ hkind_eq).trans (hcomp.trans (by simp [mergeKeys, hc_in]))⟩
 
 /-! ### `splitBare` and `sortTypeAtomsByName` agreement -/
-
-private theorem list_map_inj {α β : Type} {f : α → β} (hf : Function.Injective f) :
-    ∀ {xs ys : List α}, xs.map f = ys.map f → xs = ys
-  | [], [], _ => rfl
-  | x :: xs, y :: ys, h => by
-      simp only [List.map_cons, List.cons.injEq] at h
-      rw [hf h.1, list_map_inj hf h.2]
 
 private theorem list_filterMap_congr {α β : Type} {f g : α → Option β} :
     ∀ {xs : List α}, (∀ x ∈ xs, f x = g x) → xs.filterMap f = xs.filterMap g
@@ -3657,7 +3657,7 @@ private theorem sortTypeAtomsByName_eq_of_mem {a b : List TypeAtom}
     intro s; simp only [List.mem_map]
     exact ⟨fun ⟨z, hz, e⟩ => ⟨z, (hmem z).mp ((hmem_s z).mp hz), e⟩,
            fun ⟨z, hz, e⟩ => ⟨z, (hmem_s z).mpr ((hmem z).mpr hz), e⟩⟩
-  exact list_map_inj typeAtom_name_injective hmap
+  exact typeAtom_name_injective.list_map hmap
 
 private theorem sortedLT_sublist {xs : List String} :
     ∀ {ys : List String}, ys.Sublist xs → SortedLT xs → SortedLT ys :=
