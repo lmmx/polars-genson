@@ -688,6 +688,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#decode-rows-in-one-pass-genson_stream_decode1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Decode rows in one pass: GENSON_STREAM_DECODE=1
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-where-the-time-goes-profiletrue" class="md-nav__link">
     <span class="md-ellipsis">
       See where the time goes: profile=True
@@ -1131,6 +1140,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#decode-rows-in-one-pass-genson_stream_decode1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Decode rows in one pass: GENSON_STREAM_DECODE=1
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-where-the-time-goes-profiletrue" class="md-nav__link">
     <span class="md-ellipsis">
       See where the time goes: profile=True
@@ -1186,6 +1204,17 @@ chunk's schemas are merged before the next chunk starts. With 1,000,000 rows and
 <p><code>max_builders</code> is accepted by <code>infer_json_schema</code>, <code>infer_polars_schema</code>,
 <code>normalise_json</code>, <code>infer_from_parquet</code> and <code>normalise_from_parquet</code>. Smaller values lower
 peak memory at some cost in speed.</p>
+<h2 id="decode-rows-in-one-pass-genson_stream_decode1">Decode rows in one pass: <code>GENSON_STREAM_DECODE=1</code><a class="headerlink" href="#decode-rows-in-one-pass-genson_stream_decode1" title="Permanent link">&para;</a></h2>
+<p>Typed output (<code>typed=True</code>, or <code>normalise_json(decode=True)</code>) reads each row into a list of
+tokens and then builds the columns from it. With the environment variable
+<code>GENSON_STREAM_DECODE=1</code> it builds them as it reads the row's text. The output, the pruned
+values and the errors are the same, and the decoding step takes less CPU time (about 40%
+less on Wikidata's claims; less is saved on short flat maps, and none of the other steps
+change).</p>
+<p>Some rows can't be decoded in one pass: those with a pruned value, a repeated key, a value
+of another type than its column, or invalid JSON. Each is started again the usual way, and
+where they are common most rows go straight to it. <code>profile=True</code> prints how many bytes
+were decoded each way. It is off by default.</p>
 <h2 id="see-where-the-time-goes-profiletrue">See where the time goes: <code>profile=True</code><a class="headerlink" href="#see-where-the-time-goes-profiletrue" title="Permanent link">&para;</a></h2>
 <p>Pass <code>profile=True</code> to print how long each step takes (reading, inference,
 normalisation, writing) to standard error. It's the quickest way to tell which of the
