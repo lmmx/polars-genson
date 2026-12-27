@@ -399,6 +399,31 @@ pub fn record_stage<R>(stage: &'static str, f: impl FnOnce() -> R) -> R {
             })""",
         "schema.rs interned task hook",
     )
+    patch_file(
+        WT / "genson-core/src/schema.rs",
+        """        let mut forced: Vec<(Option<SchemaBuilder>, u64)> =
+            distinct[new.clone()].par_iter().map(force).collect();""",
+        """        let mut forced: Vec<(Option<SchemaBuilder>, u64)> = distinct[new.clone()]
+            .par_iter()
+            .enumerate()
+            .map(|(ti, item)| {
+                let sa = crate::distill_hook::sched_active();
+                let t0 = if sa { crate::distill_hook::now_ns() } else { 0 };
+                let res = force(item);
+                if sa {
+                    crate::distill_hook::record_task(
+                        "merge",
+                        (new.start + ti) as u32,
+                        t0,
+                        crate::distill_hook::now_ns(),
+                        1,
+                    );
+                }
+                res
+            })
+            .collect();""",
+        "schema.rs merge_forced_rows task hook",
+    )
 
     # 5. Patch parquet.rs to record per-range Rayon tasks in read_string_column_parts
     patch_file(

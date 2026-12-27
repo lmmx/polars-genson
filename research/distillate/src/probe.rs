@@ -277,3 +277,110 @@ pub fn run_probe_all(out_tsv: &std::path::Path, out_json: &std::path::Path) {
     std::fs::write(out_json, j).unwrap();
     eprintln!("[probe] wrote {} and {}", out_tsv.display(), out_json.display());
 }
+
+/// Standalone SMT compute scaling + MiMalloc small-allocation cost probe (ZERO genson-core dependency).
+pub fn run_smt_alloc_probe(out_json: &std::path::Path) {
+    // 1. SMT compute scaling probe: pure register/L1 compute (4 independent xorshift/mul chains)
+    let iters_per_thread: u64 = 50_000_000;
+    let mut smt_walls_ns = [0.0f64; 3];
+    for (idx, &th) in [1usize, 2, 4].iter().enumerate() {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(th).build().unwrap();
+        // Warm pool
+        pool.install(|| (0..th).into_par_iter().for_each(|i| { black_box(i); }));
+        let mut samples = Vec::new();
+        for _ in 0..5 {
+            let t0 = Instant::now();
+            let sum: u64 = pool.install(|| {
+                (0..th)
+                    .into_par_iter()
+                    .map(|tid| {
+                        let mut a: u64 = 0x9e37_79b9_7f4a_7c15 ^ (tid as u64 + 1);
+                        let mut b: u64 = 0xbf58_476d_1ce4_e5b9 ^ (tid as u64 + 3);
+                        let mut c: u64 = 0x94d0_49bb_1331_11eb ^ (tid as u64 + 7);
+                        let mut d: u64 = 0xd6e8_feb8_6659_fd93 ^ (tid as u64 + 11);
+                        for _ in 0..iters_per_thread {
+                            a = a.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                            b ^= b << 13; b ^= b >> 7; b ^= b << 17;
+                            c = c.wrapping_mul(2862933555777941757).wrapping_add(3037000493);
+                            d ^= d << 11; d ^= d >> 9; d ^= d << 19;
+                        }
+                        black_box(a ^ b ^ c ^ d)
+                    })
+                    .sum()
+            });
+            black_box(sum);
+            samples.push(t0.elapsed().as_nanos() as f64);
+        }
+        smt_walls_ns[idx] = median(samples);
+    }
+    let smt_eff_2t = smt_walls_ns[0] / smt_walls_ns[1].max(1.0);
+    let smt_eff_4t = smt_walls_ns[0] / smt_walls_ns[2].max(1.0);
+    eprintln!(
+        "[smt-alloc] compute: 1T={:.2}ms 2T={:.2}ms (eff={smt_eff_2t:.3}) 4T={:.2}ms (eff={smt_eff_4t:.3})",
+        smt_walls_ns[0] / 1e6,
+        smt_walls_ns[1] / 1e6,
+        smt_walls_ns[2] / 1e6,
+    );
+
+    // 2. Standalone MiMalloc small-alloc churn probe (64B and 256B, 500k alloc+touch+drop per thread)
+    let allocs_per_thread: usize = 500_000;
+    let measure_alloc = |th: usize, sz: usize| -> f64 {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(th).build().unwrap();
+        pool.install(|| (0..th).into_par_iter().for_each(|i| { black_box(i); }));
+        let mut samples = Vec::new();
+        // Warm allocator pages
+        for run in 0..6 {
+            let t0 = Instant::now();
+            pool.install(|| {
+                (0..th).into_par_iter().for_each(|tid| {
+                    let mut live: Vec<Vec<u8>> = Vec::with_capacity(64);
+                    let mut acc = 0u64;
+                    for i in 0..allocs_per_thread {
+                        let mut v = Vec::<u8>::with_capacity(sz);
+                        unsafe { v.set_len(sz); }
+                        v[0] = (i ^ tid) as u8;
+                        v[sz - 1] = i as u8;
+                        live.push(v);
+                        if live.len() == 64 {
+                            for b in live.drain(..) {
+                                acc = acc.wrapping_add(b[0] as u64);
+                            }
+                        }
+                    }
+                    for b in live.drain(..) {
+                        acc = acc.wrapping_add(b[0] as u64);
+                    }
+                    black_box(acc);
+                });
+            });
+            let dt = t0.elapsed().as_nanos() as f64;
+            if run > 0 {
+                // Wall ns per allocation *per thread* (measures amortized parallel contention cost)
+                samples.push(dt / allocs_per_thread as f64);
+            }
+        }
+        median(samples)
+    };
+
+    let ns_1t_64 = measure_alloc(1, 64);
+    let ns_4t_64 = measure_alloc(4, 64);
+    let ns_1t_256 = measure_alloc(1, 256);
+    let ns_4t_256 = measure_alloc(4, 256);
+    eprintln!(
+        "[smt-alloc] mimalloc: 64B 1T={ns_1t_64:.1}ns 4T={ns_4t_64:.1}ns | 256B 1T={ns_1t_256:.1}ns 4T={ns_4t_256:.1}ns"
+    );
+
+    if let Some(p) = out_json.parent() {
+        std::fs::create_dir_all(p).unwrap();
+    }
+    let j = format!(
+        "{{\n  \"iters_per_thread\": {iters_per_thread},\n  \"allocs_per_thread\": {allocs_per_thread},\n  \"smt\": {{\n    \"wall_1t_ns\": {:.1},\n    \"wall_2t_ns\": {:.1},\n    \"wall_4t_ns\": {:.1},\n    \"smt_eff_2t\": {smt_eff_2t:.4},\n    \"smt_eff_4t\": {smt_eff_4t:.4}\n  }},\n  \"alloc\": {{\n    \"ns_per_alloc_1t_64b\": {ns_1t_64:.2},\n    \"ns_per_alloc_4t_64b\": {ns_4t_64:.2},\n    \"ns_per_alloc_1t_256b\": {ns_1t_256:.2},\n    \"ns_per_alloc_4t_256b\": {ns_4t_256:.2},\n    \"ns_per_alloc_1t_mean\": {:.2},\n    \"ns_per_alloc_4t_mean\": {:.2}\n  }}\n}}\n",
+        smt_walls_ns[0],
+        smt_walls_ns[1],
+        smt_walls_ns[2],
+        0.5 * (ns_1t_64 + ns_1t_256),
+        0.5 * (ns_4t_64 + ns_4t_256),
+    );
+    std::fs::write(out_json, j).unwrap();
+    eprintln!("[smt-alloc] wrote {}", out_json.display());
+}

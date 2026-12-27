@@ -1,0 +1,23 @@
+# family=pipe
+function	loop	header	body_insns	insns_per_iter	mca_cycles	mca_alias_cycles	recurrence	interval	uica	branch_cycles	estimate	bottleneck	func_rsp_refs	loop_rsp_loads	loop_rsp_stores	loop_calls	partial_forwards	reloads_cross	reloads_same	possible_partial	heat	loop_cycles	calls
+<genson_core::normalise::typed::Decoder>::put	0	c1f9fb	181	20.8	5.58	5.58	5.00	10.96	-	5.76	10.96	branch mispredicts and their resolution (0.35/iter; +5.8 cycles/iter)	258	2	1	0	0	0	0	0	98829	1.0833e6	3
+<genson_core::normalise::typed::Decoder>::put	1	c1fa66	5	5.0	5.01	5.01	5.00	6.11	-	1.11	6.11	branch mispredicts and their resolution (0.29/iter; +1.1 cycles/iter)	258	0	0	0	0	0	0	0	138790	8.4792e5	3
+<genson_core::normalise::typed::Decoder>::slots_of	0	c21f7e	229	77.1	46.77	121.14	7.66	30.95	-	11.52	46.77	dependency chain (llvm-mca, registers)	63	30	5	4	0	2	3	0	45282	2.1179e6	12149
+<genson_core::normalise::typed::Decoder>::slots_of	1	c22214	24	24.0	15.41	15.41	3.00	11.23	-	5.23	15.41	dependency chain (llvm-mca, registers)	63	7	0	1	0	0	0	0	6708	1.0339e5	12149
+<genson_core::tape::Lexer<genson_core::tape::Tape>>::value	0	c266aa	8	8.0	2.01	6.01	1.00	5.14	-	3.14	5.14	branch mispredicts and their resolution (0.18/iter; +3.1 cycles/iter)	34	0	0	0	0	0	0	0	12505	6.4284e4	3
+<genson_core::tape::Lexer<genson_core::tape::Tape>>::value	1	c268d0	11	11.0	2.76	6.01	1.00	2.75	-	0.00	2.76	front end / dispatch width	34	0	0	0	0	0	0	0	7672	2.1182e4	3
+<genson_core::tape::Lexer<genson_core::tape::Tape>>::value	2	c26930	9	9.0	2.26	6.01	1.00	6.44	-	4.19	6.44	branch mispredicts and their resolution (0.26/iter; +4.2 cycles/iter)	34	0	0	0	0	0	0	0	7672	4.9388e4	3
+<genson_core::tape::Lexer<genson_core::tape::Tape>>::string	0	c26a50	18	18.0	4.52	4.52	1.00	10.26	-	5.76	10.26	branch mispredicts and their resolution (0.36/iter; +5.8 cycles/iter)	15	0	0	0	0	0	0	0	154806	1.5880e6	83106
+
+# family=infer
+function	loop	header	body_insns	insns_per_iter	mca_cycles	mca_alias_cycles	recurrence	interval	uica	branch_cycles	estimate	bottleneck	func_rsp_refs	loop_rsp_loads	loop_rsp_stores	loop_calls	partial_forwards	reloads_cross	reloads_same	possible_partial	heat	loop_cycles	calls
+<genson_core::genson_rs::node::SchemaNode>::to_schema	0	c16b75	59	29.8	21.37	21.87	6.56	7.50	-	-	21.37	dependency chain (llvm-mca, registers)	196	18	3	4	0	2	0	0	0	0.0000e0	0
+<genson_core::genson_rs::node::SchemaNode>::to_schema	1	c16dd0	32	15.8	9.48	9.48	1.00	3.95	-	-	9.48	dependency chain (llvm-mca, registers)	196	1	0	1	0	0	0	0	0	0.0000e0	0
+<genson_core::genson_rs::node::SchemaNode>::to_schema	2	c16fd0	6	6.0	4.99	4.99	1.00	1.50	-	-	4.99	dependency chain (llvm-mca, registers)	196	0	0	1	0	0	0	0	0	0.0000e0	0
+<genson_core::genson_rs::node::SchemaNode>::to_schema	3	c170c0	6	6.0	4.99	4.99	1.00	1.50	-	-	4.99	dependency chain (llvm-mca, registers)	196	0	0	1	0	0	0	0	0	0.0000e0	0
+<genson_core::genson_rs::node::SchemaNode>::to_schema	4	c171a3	14	10.0	5.85	5.85	1.00	2.52	-	-	5.85	dependency chain (llvm-mca, registers)	196	0	0	1	0	0	0	0	0	0.0000e0	0
+<genson_core::genson_rs::node::SchemaNode>::to_schema	5	c171f5	19	13.9	8.32	11.33	0.97	3.51	-	-	8.32	dependency chain (llvm-mca, registers)	196	1	0	1	0	2	0	0	0	0.0000e0	0
+<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value	0	c270ad	8	8.0	2.01	6.01	1.00	2.00	-	-	2.01	front end / dispatch width	105	0	0	0	0	0	0	0	0	0.0000e0	0
+<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value	1	c270f7	7	7.0	1.76	1.76	1.00	1.75	-	-	1.76	front end / dispatch width	105	0	0	0	0	0	0	0	0	0.0000e0	0
+<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value	2	c27170	8	8.0	2.01	6.01	1.00	2.00	-	-	2.01	front end / dispatch width	105	0	0	0	0	0	0	0	0	0.0000e0	0
+genson_core::schema::prepare_json_bytes	0	c34620	18	18.0	4.52	4.52	1.00	4.50	-	0.00	4.52	front end / dispatch width	192	0	0	0	0	0	0	0	69625	3.1462e5	3

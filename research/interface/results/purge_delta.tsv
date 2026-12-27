@@ -1,0 +1,6 @@
+id	wall_4t_purge_off_ms	wall_4t_purge_default_ms	purge_delta_ms	purge_delta_pct
+cal_c0_claims_pipe	1142.587	1490.101	347.514	30.41
+cal_c0_claims_nonstrict	1003.408	1447.742	444.333	44.28
+cal_c0_claims_infer	871.149	877.666	6.518	0.75
+cal_c0_sitelinks_infer	823.228	921.72	98.492	11.96
+cal_c0_labels_infer	151.199	88.297	-62.902	-41.6

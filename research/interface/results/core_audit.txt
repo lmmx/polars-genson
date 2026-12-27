@@ -1,0 +1,411 @@
+=== PIPE SYMBOLS (bp.pipe.txt) ===
+# core: cpu haswell, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+# branch probabilities: 1529 from a profile, the rest static
+
+function <genson_core::normalise::typed::Decoder>::field_input
+  79 insns, frame 0 B, rsp refs 2 (2 loads, 0 stores), calls 4, loops reported 0
+
+function <genson_core::normalise::typed::Decoder>::put
+  1541 insns, frame 296 B, rsp refs 258 (154 loads, 86 stores), calls 99, loops reported 2
+  predicted cycles in its loops (profile trips x estimate): 1.9312e6, 6.4373e5 a call over 3 calls
+
+  loop 0 header c1f9fb [c1f9fb..c1fd3f], 181 body insns, 7 paths (-0% of trips on paths with calls)
+    estimate 11.0 cycles/iter = max(llvm-mca 5.6 [alias 5.6], interval 11.0); recurrence 5.0, of which mispredicts 5.8 (0.345/iter); 20.8 insns/iter, IPC 3.73, Block RThroughput 175.5/32 trips
+    bottleneck: branch mispredicts and their resolution (0.35/iter; +5.8 cycles/iter)
+    profile: 98829 trips, so 1.083e6 cycles in this loop
+    llvm-mca pressure: resources 0.0%, data dependencies 0.0% (registers 0.0%, memory 0.0%); top resource HWPort0
+    spills: 2 rsp loads [c1fa4f c1fa94], 1 rsp stores [c1fa29]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c1fd00  load            + 5.0  mov rcx,QWORD PTR [rsi]
+        c1fd03  reg             + 1.0  cmp rcx,0x7
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	0.562	22	0	6.2	6.2	6.0	9
+    1	0.188	21	0	5.4	5.4	5.3	7
+    2	0.188	18	0	5.2	5.2	4.5	7
+    3	0.062	18	0	5.2	5.2	4.5	7
+    4	0.000	31	0	9.2	16.2	8.5	10
+    5	0.000	30	0	8.2	15.2	7.8	9
+    6	0.000	23	0	6.3	15.2	6.0	6
+
+  loop 1 header c1fa66 [c1fa66..c1fa73], 5 body insns, 1 paths (-0% of trips on paths with calls)
+    estimate 6.1 cycles/iter = max(llvm-mca 5.0 [alias 5.0], interval 6.1); recurrence 5.0, of which mispredicts 1.1 (0.289/iter); 5.0 insns/iter, IPC 1.00, Block RThroughput 40.0/32 trips
+    bottleneck: branch mispredicts and their resolution (0.29/iter; +1.1 cycles/iter)
+    profile: 138790 trips, so 8.479e5 cycles in this loop
+    llvm-mca pressure: resources 0.0%, data dependencies 97.5% (registers 97.5%, memory 0.0%); top resource HWPort0
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c1fa66  load            + 5.0  mov rcx,QWORD PTR [rax]
+        c1fa69  reg             + 1.0  cmp rcx,0x7
+    llvm-mca critical sequence (indices into the mixed region): 3:REGISTER dependency:  rax; 8:REGISTER dependency:  rax; 13:REGISTER dependency:  rax; 18:REGISTER dependency:  rax; 23:REGISTER dependency:  rax; 28:REGISTER dependency:  rax; 33:REGISTER dependency:  rax; 38:REGISTER dependency:  rax
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	5	0	5.1	5.1	1.3	2
+
+function <genson_core::normalise::typed::Decoder>::slots_of
+  385 insns, frame 216 B, rsp refs 63 (41 loads, 21 stores), calls 14, loops reported 2
+  predicted cycles in its loops (profile trips x estimate): 2.2212e6, 1.8283e2 a call over 12149 calls
+
+  loop 0 header c21f7e [c21f68..c22374], 229 body insns, 32 paths (100% of trips on paths with calls)
+    estimate 46.8 cycles/iter = max(llvm-mca 46.8 [alias 121.1], interval 31.0); recurrence 7.7, of which mispredicts 11.5 (0.667/iter); 77.1 insns/iter, IPC 1.65, Block RThroughput 730.0/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+    profile: 45282 trips, so 2.118e6 cycles in this loop
+    llvm-mca pressure: resources 3.1%, data dependencies 26.6% (registers 26.6%, memory 0.0%); top resource HWPort5
+    spills: 30 rsp loads [c21f73 c21fb6 c21fc4 c21fd1 c21fd6 c22000 c22005 c2200a c2200f c2206e c22127 c2212c c221d6 c221db c2221b c22242 c22247 c2228e c222b0 c222be c222d4 c222d9 c222e4 c222e9 c222fb c2231f c2232e c22340 c22354 c2236c], 5 rsp stores [c21f95 c221fa c22203 c2220b c22309]
+    calls in loop: c21fb1 genson_core::normalise::typed::Decoder>::str_of; c21fec QWORD PTR [rip+0x473c16]; c2223c QWORD PTR [rip+0x4739c6]; c22366 QWORD PTR [rip+0x4732d4]
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: 5
+      store c21f95 (8B) -> load c2200a (8B), same iteration, stack x121
+      store c21f95 (8B) -> load c22127 (8B), same iteration, stack x71
+      store c21f95 (8B) -> load c22247 (8B), same iteration, stack x73
+      store c22309 (8B) -> load c21fb6 (8B), next iteration, stack x191
+      store c22309 (8B) -> load c2212c (8B), next iteration, stack x70
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c22324  load            + 5.0  movzx ecx,BYTE PTR [rdx+rax*4]
+        c22328  reg             + 1.0  and cl,0x6
+        c2232b  reg             + 1.0  cmp cl,0x4
+    llvm-mca critical sequence (indices into the mixed region): 2187:REGISTER dependency:  rax; 2188:REGISTER dependency:  rax; 2191:REGISTER dependency:  rax; 2200:REGISTER dependency:  r14; 2203:REGISTER dependency:  eax; 2208:REGISTER dependency:  eax; 2212:REGISTER dependency:  rdx; 2232:RESOURCE interference:  HWPort1 [ probability: 95% ]
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	0.393	60	1	37.2	117.2	17.8	12
+    1	0.086	42	1	27.4	27.4	12.5	12
+    2	0.076	106	1	60.4	154.2	31.0	21
+    3	0.070	62	1	38.2	124.1	18.3	13
+    4	0.065	115	1	72.2	164.2	34.3	22
+    5	0.049	129	1	76.7	164.3	38.5	24
+    6	0.030	108	1	60.9	154.2	31.5	22
+    7	0.029	41	1	27.1	27.2	12.3	11
+    8	0.018	117	1	71.8	158.2	33.8	23
+    9	0.018	67	1	43.7	208.2	20.5	13
+    10	0.016	135	1	78.8	174.3	40.5	24
+    11	0.015	44	1	27.9	31.0	13.0	13
+    12	0.014	108	1	60.8	161.1	31.5	22
+    13	0.012	117	1	72.8	171.1	34.8	23
+    14	0.012	47	1	28.6	28.6	13.8	12
+    15	0.010	111	1	61.8	155.2	32.3	21
+    16	0.010	84	1	42.6	50.4	23.5	19
+    17	0.009	131	1	76.8	171.1	39.0	25
+    18	0.009	120	1	73.8	164.3	35.5	22
+    19	0.008	93	1	54.6	60.2	26.8	20
+    20	0.006	134	1	77.5	166.2	39.8	24
+    21	0.006	107	1	59.4	60.3	31.0	22
+    22	0.006	105	1	60.3	142.3	30.8	21
+    23	0.005	110	1	61.3	161.1	32.0	23
+    24	0.005	43	1	27.6	27.7	12.8	12
+    25	0.004	113	1	62.4	155.2	32.8	22
+    26	0.004	49	1	32.6	114.2	15.3	13
+    27	0.004	46	1	28.3	28.4	13.5	11
+    28	0.004	86	1	51.6	51.6	24.0	20
+    29	0.003	113	1	71.7	245.2	33.8	22
+    30	0.003	119	1	72.5	165.1	34.3	24
+    31	0.003	83	1	42.3	42.4	23.3	18
+
+  loop 1 header c22214 [c22214..c2227b], 24 body insns, 2 paths (100% of trips on paths with calls)
+    estimate 15.4 cycles/iter = max(llvm-mca 15.4 [alias 15.4], interval 11.2); recurrence 3.0, of which mispredicts 5.2 (0.337/iter); 24.0 insns/iter, IPC 1.56, Block RThroughput 240.0/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+    profile: 6708 trips, so 1.034e5 cycles in this loop
+    llvm-mca pressure: resources 1.0%, data dependencies 19.6% (registers 19.6%, memory 0.0%); top resource HWPort2
+    spills: 7 rsp loads [c2221b c22242 c22247 c2225c c22261 c2226a c22272], 0 rsp stores [-]
+    calls in loop: c2223c QWORD PTR [rip+0x4739c6]
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c22232  load            + 5.0  mov rsi,QWORD PTR [r14-0x18]
+    llvm-mca critical sequence (indices into the mixed region): 243:REGISTER dependency:  rax; 244:REGISTER dependency:  rax; 245:REGISTER dependency:  rax; 246:REGISTER dependency:  flags
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	0.998	24	1	17.1	17.1	7.5	3
+    1	0.002	15	0	4.7	4.7	4.3	2
+
+function <genson_core::tape::Lexer<genson_core::tape::Tape>>::value
+  543 insns, frame 136 B, rsp refs 34 (17 loads, 10 stores), calls 18, loops reported 3
+  predicted cycles in its loops (profile trips x estimate): 1.3485e5, 4.4951e4 a call over 3 calls
+
+  loop 0 header c266aa [c266aa..c266c5], 8 body insns, 1 paths (-0% of trips on paths with calls)
+    estimate 5.1 cycles/iter = max(llvm-mca 2.0 [alias 6.0], interval 5.1); recurrence 1.0, of which mispredicts 3.1 (0.182/iter); 8.0 insns/iter, IPC 3.97, Block RThroughput 64.0/32 trips
+    bottleneck: branch mispredicts and their resolution (0.18/iter; +3.1 cycles/iter)
+    profile: 12505 trips, so 6.428e4 cycles in this loop
+    llvm-mca pressure: resources 0.0%, data dependencies 0.0% (registers 0.0%, memory 0.0%); top resource HWPort0
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c266aa  load            + 5.0  movzx edx,BYTE PTR [rbp+rcx*1+0x0]
+        c266af  reg             + 1.0  add dl,0xd0
+        c266b2  reg             + 1.0  cmp dl,0x9
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	8	0	2.2	6.1	2.0	2
+
+  loop 1 header c268d0 [c268d0..c268f3], 11 body insns, 1 paths (-0% of trips on paths with calls)
+    estimate 2.8 cycles/iter = max(llvm-mca 2.8 [alias 6.0], interval 2.8); recurrence 1.0, of which mispredicts 0.0 (0.000/iter); 11.0 insns/iter, IPC 3.98, Block RThroughput 88.0/32 trips
+    bottleneck: front end / dispatch width
+    profile: 7672 trips, so 2.118e4 cycles in this loop
+    llvm-mca pressure: resources 0.0%, data dependencies 0.0% (registers 0.0%, memory 0.0%); top resource HWPort0
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c268d0  load            + 5.0  movzx edx,BYTE PTR [rax+rbx*1-0x1]
+        c268db  reg             + 1.0  bt rcx,rdx
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	11	0	2.9	6.1	2.8	3
+
+  loop 2 header c26930 [c26930..c2694b], 9 body insns, 1 paths (-0% of trips on paths with calls)
+    estimate 6.4 cycles/iter = max(llvm-mca 2.3 [alias 6.0], interval 6.4); recurrence 1.0, of which mispredicts 4.2 (0.260/iter); 9.0 insns/iter, IPC 3.98, Block RThroughput 72.0/32 trips
+    bottleneck: branch mispredicts and their resolution (0.26/iter; +4.2 cycles/iter)
+    profile: 7672 trips, so 4.939e4 cycles in this loop
+    llvm-mca pressure: resources 0.0%, data dependencies 0.0% (registers 0.0%, memory 0.0%); top resource HWPort0
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c26930  load            + 5.0  movzx r8d,BYTE PTR [rcx+rbx*1]
+        c2693b  reg             + 1.0  bt rdx,r8
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	9	0	2.4	6.1	2.3	3
+
+function <genson_core::tape::Lexer<genson_core::tape::Tape>>::string
+  281 insns, frame 40 B, rsp refs 15 (10 loads, 5 stores), calls 1, loops reported 1
+  predicted cycles in its loops (profile trips x estimate): 1.5880e6, 1.9108e1 a call over 83106 calls
+
+  loop 0 header c26a50 [c26a50..c26a85], 18 body insns, 1 paths (-0% of trips on paths with calls)
+    estimate 10.3 cycles/iter = max(llvm-mca 4.5 [alias 4.5], interval 10.3); recurrence 1.0, of which mispredicts 5.8 (0.364/iter); 18.0 insns/iter, IPC 3.98, Block RThroughput 144.0/32 trips
+    bottleneck: branch mispredicts and their resolution (0.36/iter; +5.8 cycles/iter)
+    profile: 154806 trips, so 1.588e6 cycles in this loop
+    llvm-mca pressure: resources 0.0%, data dependencies 0.0% (registers 0.0%, memory 0.0%); top resource HWPort6
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c26a55  load            + 5.0  mov r14,QWORD PTR [rbx+r8*1-0x8]
+        c26a6c  reg             + 1.0  mov rcx,r14
+        c26a6f  reg             + 1.0  xor rcx,r13
+        c26a72  reg             + 1.0  add rcx,r10
+        c26a78  reg             + 1.0  or r14,rcx
+        c26a7b  reg             + 1.0  or r14,rsi
+        c26a82  reg             + 1.0  and r14,r15
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	18	0	4.7	4.7	4.5	2
+
+=== INFER SYMBOLS (bp.infer.txt) ===
+# core: cpu haswell, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+# branch probabilities: 1851 from a profile, the rest static
+
+function <genson_core::dag::Dag>::term
+  78 insns, frame 0 B, rsp refs 0 (0 loads, 0 stores), calls 3, loops reported 0
+
+function <genson_core::genson_rs::node::SchemaNode>::add_object
+  308 insns, frame 136 B, rsp refs 48 (17 loads, 23 stores), calls 22, loops reported 0
+
+function <genson_core::genson_rs::node::SchemaNode>::to_schema
+  657 insns, frame 536 B, rsp refs 196 (100 loads, 67 stores), calls 60, loops reported 6
+
+  loop 0 header c16b75 [c16b0f..c16c47], 59 body insns, 6 paths (100% of trips on paths with calls)
+    estimate 21.4 cycles/iter = max(llvm-mca 21.4 [alias 21.9], interval 7.5); recurrence 6.6, mispredicts not modelled (no profile); 29.8 insns/iter, IPC 1.39, Block RThroughput 326.8/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+    llvm-mca pressure: resources 10.1%, data dependencies 21.4% (registers 21.4%, memory 0.0%); top resource HWPort4
+    spills: 18 rsp loads [c16b10 c16b19 c16b26 c16b2e c16b36 c16b3e c16b86 c16b95 c16bbe c16bc3 c16bd1 c16bda c16be7 c16bef c16bf7 c16bff c16c30 c16c35], 3 rsp stores [c16b5c c16b75 c16c1d]
+    calls in loop: c16b83 r13; c16bb3 indexmap::map::IndexMap<alloc::string::String, serde_json::value::Value>>::get_index_of::<str; c16bcf rbp; c16c45 rbp
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: 2
+      store c16b5c (8B) -> load c16c30 (8B), next iteration, stack x78
+      store c16c1d (8B) -> load c16bbe (8B), next iteration, stack x8
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c16c30  store-forward   + 5.0  mov r12,QWORD PTR [rsp+0x18]
+        c16b59  reg             + 1.0  inc r12
+        c16b5c  reg             + 1.0  mov QWORD PTR [rsp+0x18],r12
+        c16c30  store-forward   + 5.0  mov r12,QWORD PTR [rsp+0x18]
+        c16b59  reg             + 1.0  inc r12
+        c16b5c  reg             + 1.0  mov QWORD PTR [rsp+0x18],r12
+    llvm-mca critical sequence (indices into the mixed region): 587:RESOURCE interference:  HWPort2 [ probability: 95% ]; 588:REGISTER dependency:  xmm3
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	0.640	28	1	21.3	22.5	9.5	5
+    1	0.160	31	1	25.0	25.0	11.0	6
+    2	0.120	34	1	25.7	25.7	11.8	6
+    3	0.040	35	1	27.0	26.9	12.0	6
+    4	0.030	37	1	29.2	29.3	13.3	7
+    5	0.010	37	1	29.3	29.4	13.3	7
+
+  loop 1 header c16dd0 [c16dd0..c16e4a], 32 body insns, 6 paths (20% of trips on paths with calls)
+    estimate 9.5 cycles/iter = max(llvm-mca 9.5 [alias 9.5], interval 3.9); recurrence 1.0, mispredicts not modelled (no profile); 15.8 insns/iter, IPC 1.64, Block RThroughput 161.3/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+    llvm-mca pressure: resources 0.0%, data dependencies 25.5% (registers 25.5%, memory 0.0%); top resource HWPort0
+    spills: 1 rsp loads [c16e46], 0 rsp stores [-]
+    calls in loop: c16de2 indexmap::map::IndexMap<alloc::string::String, serde_json::value::Value>>::get_index_of::<str
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c16dd0  load            + 6.0  cmp QWORD PTR [r12],0x0
+    llvm-mca critical sequence (indices into the mixed region): 182:REGISTER dependency:  rcx; 183:REGISTER dependency:  rax; 187:REGISTER dependency:  rax; 203:RESOURCE interference:  HWPort3 [ probability: 50% ]; 204:REGISTER dependency:  xmm0
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	0.600	14	0	5.2	8.2	4.5	4
+    1	0.200	15	0	5.2	8.2	4.8	5
+    2	0.113	20	1	16.4	16.4	6.8	5
+    3	0.038	27	1	19.3	19.3	8.5	7
+    4	0.038	21	1	16.5	16.5	7.0	6
+    5	0.013	27	1	19.2	19.2	8.5	7
+
+  loop 2 header c16fd0 [c16fd0..c16fe3], 6 body insns, 1 paths (100% of trips on paths with calls)
+    estimate 5.0 cycles/iter = max(llvm-mca 5.0 [alias 5.0], interval 1.5); recurrence 1.0, mispredicts not modelled (no profile); 6.0 insns/iter, IPC 1.20, Block RThroughput 72.0/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+    llvm-mca pressure: resources 0.0%, data dependencies 14.3% (registers 14.3%, memory 0.0%); top resource HWPort0
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: c16fd3 core::ptr::drop_glue::<serde_json::value::Value
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c16fdc  reg             + 1.0  inc r12
+        c16fdc  reg             + 1.0  inc r12
+        c16fdf  reg             + 1.0  cmp r12,0x1
+    llvm-mca critical sequence (indices into the mixed region): 4:REGISTER dependency:  r12; 5:REGISTER dependency:  flags
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	6	1	6.6	6.6	2.3	1
+
+  loop 3 header c170c0 [c170c0..c170d3], 6 body insns, 1 paths (100% of trips on paths with calls)
+    estimate 5.0 cycles/iter = max(llvm-mca 5.0 [alias 5.0], interval 1.5); recurrence 1.0, mispredicts not modelled (no profile); 6.0 insns/iter, IPC 1.20, Block RThroughput 72.0/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+    llvm-mca pressure: resources 0.0%, data dependencies 14.3% (registers 14.3%, memory 0.0%); top resource HWPort0
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: c170c3 core::ptr::drop_glue::<serde_json::value::Value
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c170cc  reg             + 1.0  inc r12
+        c170cc  reg             + 1.0  inc r12
+        c170cf  reg             + 1.0  cmp r12,0x1
+    llvm-mca critical sequence (indices into the mixed region): 4:REGISTER dependency:  r12; 5:REGISTER dependency:  flags
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	6	1	6.6	6.6	2.3	1
+
+  loop 4 header c171a3 [c1718f..c171ba], 14 body insns, 2 paths (20% of trips on paths with calls)
+    estimate 5.8 cycles/iter = max(llvm-mca 5.8 [alias 5.8], interval 2.5); recurrence 1.0, mispredicts not modelled (no profile); 10.0 insns/iter, IPC 1.70, Block RThroughput 92.0/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+    llvm-mca pressure: resources 5.0%, data dependencies 17.0% (registers 17.0%, memory 0.0%); top resource HWPort6
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: c171b5 r12
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c171a3  load            + 5.0  mov rdx,QWORD PTR [rbx-0x8]
+        c171a7  reg             + 1.0  cmp rdx,QWORD PTR [rbx-0x18]
+    llvm-mca critical sequence (indices into the mixed region): 20:REGISTER dependency:  flags
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	0.800	9	0	2.7	2.7	2.5	2
+    1	0.200	14	1	10.9	10.9	4.5	3
+
+  loop 5 header c171f5 [c171e1..c1721e], 19 body insns, 3 paths (20% of trips on paths with calls)
+    estimate 8.3 cycles/iter = max(llvm-mca 8.3 [alias 11.3], interval 3.5); recurrence 1.0, mispredicts not modelled (no profile); 13.9 insns/iter, IPC 1.68, Block RThroughput 132.5/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+    llvm-mca pressure: resources 0.4%, data dependencies 19.4% (registers 19.4%, memory 0.0%); top resource HWPort0
+    spills: 1 rsp loads [c171fc], 0 rsp stores [-]
+    calls in loop: c17217 r12
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: 2
+      store c171e4 (16B) -> load c17209 (8B), next iteration x57
+      store c171e4 (16B) -> load c17210 (8B), next iteration x16
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c171e1  load            + 6.0  movups xmm0,XMMWORD PTR [rbx]
+        c171e4  reg             + 1.0  movups XMMWORD PTR [r13+0x0],xmm0
+        c17209  store-forward   + 6.0  cmp rdx,QWORD PTR [rcx+rax*1-0x8]
+    llvm-mca critical sequence (indices into the mixed region): 96:REGISTER dependency:  r14; 97:REGISTER dependency:  rax; 101:REGISTER dependency:  rax; 102:REGISTER dependency:  flags; 125:RESOURCE interference:  HWPort0 [ probability: 60% ]; 126:REGISTER dependency:  rax; 130:REGISTER dependency:  rax; 131:REGISTER dependency:  flags
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	0.800	13	0	4.2	12.1	3.8	3
+    1	0.150	18	1	13.5	13.5	5.8	4
+    2	0.050	16	1	11.6	11.6	5.0	4
+
+function <genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value
+  963 insns, frame 200 B, rsp refs 105 (61 loads, 34 stores), calls 34, loops reported 3
+
+  loop 0 header c270ad [c270ad..c270c6], 8 body insns, 1 paths (-0% of trips on paths with calls)
+    estimate 2.0 cycles/iter = max(llvm-mca 2.0 [alias 6.0], interval 2.0); recurrence 1.0, mispredicts not modelled (no profile); 8.0 insns/iter, IPC 3.97, Block RThroughput 64.0/32 trips
+    bottleneck: front end / dispatch width
+    llvm-mca pressure: resources 0.0%, data dependencies 0.0% (registers 0.0%, memory 0.0%); top resource HWPort0
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c270ad  load            + 5.0  movzx edi,BYTE PTR [r8+rdx*1]
+        c270b2  reg             + 1.0  add dil,0xd0
+        c270b6  reg             + 1.0  cmp dil,0xa
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	8	0	2.2	6.1	2.0	2
+
+  loop 1 header c270f7 [c270f7..c2710c], 7 body insns, 1 paths (-0% of trips on paths with calls)
+    estimate 1.8 cycles/iter = max(llvm-mca 1.8 [alias 1.8], interval 1.8); recurrence 1.0, mispredicts not modelled (no profile); 7.0 insns/iter, IPC 3.97, Block RThroughput 56.0/32 trips
+    bottleneck: front end / dispatch width
+    llvm-mca pressure: resources 0.0%, data dependencies 0.0% (registers 0.0%, memory 0.0%); top resource HWPort6
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c270f7  load            + 5.0  movzx edi,BYTE PTR [r8+rcx*1]
+        c270fc  reg             + 1.0  add dil,0xd0
+        c27100  reg             + 1.0  cmp dil,0xa
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	7	0	1.9	1.9	1.8	2
+
+  loop 2 header c27170 [c27170..c27189], 8 body insns, 1 paths (-0% of trips on paths with calls)
+    estimate 2.0 cycles/iter = max(llvm-mca 2.0 [alias 6.0], interval 2.0); recurrence 1.0, mispredicts not modelled (no profile); 8.0 insns/iter, IPC 3.97, Block RThroughput 64.0/32 trips
+    bottleneck: front end / dispatch width
+    llvm-mca pressure: resources 0.0%, data dependencies 0.0% (registers 0.0%, memory 0.0%); top resource HWPort0
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c27170  load            + 5.0  movzx edi,BYTE PTR [r8+rcx*1]
+        c27175  reg             + 1.0  add dil,0xd0
+        c27179  reg             + 1.0  cmp dil,0xa
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	8	0	2.2	6.1	2.0	2
+
+function genson_core::schema::prepare_json_bytes
+  718 insns, frame 344 B, rsp refs 192 (81 loads, 80 stores), calls 53, loops reported 1
+  predicted cycles in its loops (profile trips x estimate): 3.1462e5, 1.0487e5 a call over 3 calls
+
+  loop 0 header c34620 [c34620..c34656], 18 body insns, 1 paths (-0% of trips on paths with calls)
+    estimate 4.5 cycles/iter = max(llvm-mca 4.5 [alias 4.5], interval 4.5); recurrence 1.0, of which mispredicts 0.0 (0.000/iter); 18.0 insns/iter, IPC 3.98, Block RThroughput 144.0/32 trips
+    bottleneck: front end / dispatch width
+    profile: 69625 trips, so 3.146e5 cycles in this loop
+    llvm-mca pressure: resources 0.0%, data dependencies 0.0% (registers 0.0%, memory 0.0%); top resource HWPort0
+    spills: 0 rsp loads [-], 0 rsp stores [-]
+    calls in loop: -
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: none
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+        c34620  load            + 5.0  mov r9,QWORD PTR [r8+rsi*1-0x8]
+        c34625  reg             + 1.0  mov r10,r9
+        c34628  reg             + 1.0  xor r10,r12
+        c3462e  reg             + 1.0  sub r11,r10
+        c34631  reg             + 1.0  or r11,r9
+        c34644  reg             + 1.0  and r11,rbx
+        c34647  reg             + 1.0  and r11,r10
+        c3464a  reg             + 1.0  cmp r11,rbx
+    path	prob	insns	call	mca_cyc	alias_cyc	rthru	blocks
+    0	1.000	18	0	4.7	4.7	4.5	2

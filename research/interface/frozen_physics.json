@@ -1,0 +1,87 @@
+{
+  "version": "2.1.0-cfar",
+  "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+  "note": "ZERO wall-time regression fits or corpus-dependent coefficients. Updated before opening unseen validation set with quiet-CPU probe, composite llvm-mca-18 + 4-wide dispatch IPC, stage-aware Callgrind scaling, OoO roofline max(core+branch, cache)+fault, and interned cg_limit>=10.",
+  "constants": {
+    "ghz": {
+      "value": 2.4587,
+      "source": "research/distillate/results/probe-vm.json:eff_ghz (quiet CPU)"
+    },
+    "l1_cyc": {
+      "value": 4.91,
+      "source": "research/distillate/results/probe-vm.json:chase.4-32KiB.1T"
+    },
+    "l2_cyc": {
+      "value": 14.56,
+      "source": "research/distillate/results/probe-vm.json:chase.64-256KiB.1T"
+    },
+    "l3_cyc": {
+      "value": 18.69,
+      "source": "research/distillate/results/probe-vm.json:chase.512KiB.1T"
+    },
+    "dram_cyc": {
+      "value": 286.6,
+      "source": "research/distillate/results/probe-vm.json:chase.64MiB.1T"
+    },
+    "branch_mispredict_cyc": {
+      "value": 16.0,
+      "source": "Haswell architectural constant (research/projectors/src/core_model.rs)"
+    },
+    "mlp_kernel": {
+      "value": 3.38,
+      "source": "research/distillate/results/kernel_c0_claims.latency.txt:mean_L1_misses_in_flight"
+    },
+    "rayon_barrier_us": {
+      "value": 16.0,
+      "source": "research/distillate/results/probe-vm.tsv:rayon.S=0MB"
+    },
+    "smt_eff_2t": {
+      "value": 1.002,
+      "source": "research/distillate/results/probe-smt-alloc.json:smt.smt_eff_2t"
+    },
+    "smt_eff_4t": {
+      "value": 0.9781,
+      "source": "research/distillate/results/probe-smt-alloc.json:smt.smt_eff_4t"
+    },
+    "alloc_ns_1t": {
+      "value": 17.55,
+      "source": "research/distillate/results/probe-smt-alloc.json:alloc.ns_per_alloc_1t_mean"
+    },
+    "alloc_ns_4t": {
+      "value": 19.24,
+      "source": "research/distillate/results/probe-smt-alloc.json:alloc.ns_per_alloc_4t_mean"
+    },
+    "drop_ns_per_mb": {
+      "value": 118.2,
+      "source": "research/distillate/results/probe-vm.tsv:alloc_fault.64MB.drop_ns_per_mb"
+    },
+    "minflt_us": {
+      "value": 182.43,
+      "source": "research/distillate/results/probe-vm.json:alloc_fault.64MB.sys_ns_per_flt"
+    },
+    "ipc_comp_pipe": {
+      "value": 3.2097,
+      "source": "research/interface/results/core_audit.json:ipc_comp_pipe (llvm-mca-18 + 4-wide dispatch)"
+    },
+    "ipc_comp_infer": {
+      "value": 3.8113,
+      "source": "research/interface/results/core_audit.json:ipc_comp_infer (llvm-mca-18 + 4-wide dispatch)"
+    },
+    "ipc_mca_pipe_ref": {
+      "value": 2.2314,
+      "source": "research/interface/results/core_audit.json:ipc_mca_pipe"
+    },
+    "ipc_mca_infer_ref": {
+      "value": 1.876,
+      "source": "research/interface/results/core_audit.json:ipc_mca_infer"
+    },
+    "f_audit_pipe_ref": {
+      "value": 0.3107,
+      "source": "research/interface/results/core_audit.json:f_audit_pipe"
+    },
+    "f_audit_infer_ref": {
+      "value": 0.0437,
+      "source": "research/interface/results/core_audit.json:f_audit_infer"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "iters_per_thread": 50000000,
+  "allocs_per_thread": 500000,
+  "smt": {
+    "wall_1t_ns": 150011830.0,
+    "wall_2t_ns": 149716901.0,
+    "wall_4t_ns": 153365031.0,
+    "smt_eff_2t": 1.0020,
+    "smt_eff_4t": 0.9781
+  },
+  "alloc": {
+    "ns_per_alloc_1t_64b": 16.33,
+    "ns_per_alloc_4t_64b": 19.00,
+    "ns_per_alloc_1t_256b": 18.77,
+    "ns_per_alloc_4t_256b": 19.48,
+    "ns_per_alloc_1t_mean": 17.55,
+    "ns_per_alloc_4t_mean": 19.24
+  }
+}

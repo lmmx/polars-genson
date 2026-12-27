@@ -1,0 +1,321 @@
+{
+  "cpu": "haswell",
+  "binary": "/tmp/perf-swarm-5-target-base/release/examples/cost_bench",
+  "commit": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+  "method": "Composite whole-binary IPC = 1 / (f_audit / ipc_mca + (1 - f_audit) / 4.0). Audited loop IPC comes strictly from llvm-mca-18 (no branch penalty -> no double-count with Callgrind t_branch); non-audited Ir uses Haswell 4-wide dispatch ceiling (matching projectors compute). ZERO wall-time fitting.",
+  "ipc_dispatch": 4.0,
+  "f_audit_pipe": 0.3107,
+  "f_audit_infer": 0.0437,
+  "ipc_mca_pipe": 2.2314,
+  "ipc_mca_infer": 1.876,
+  "ipc_comp_pipe": 3.2097,
+  "ipc_comp_infer": 3.8113,
+  "ipc_est_pipe": 1.607,
+  "ipc_est_infer": 1.876,
+  "pipe": {
+    "ipc_mca_heat": 2.2314,
+    "ipc_est_heat": 1.607,
+    "ipc_mca_equal": 2.0505,
+    "ipc_est_equal": 1.6649,
+    "heat_weighted_used": true,
+    "loops": [
+      {
+        "function": "<genson_core::normalise::typed::Decoder>::put",
+        "loop": "0",
+        "insns_per_iter": 20.8,
+        "mca_cycles": 5.58,
+        "estimate": 10.96,
+        "ipc_mca": 3.728,
+        "ipc_est": 1.898,
+        "heat": 98829.0,
+        "spills_ld": 2,
+        "spills_st": 1,
+        "bottleneck": "branch mispredicts and their resolution (0.35/iter; +5.8 cycles/iter)"
+      },
+      {
+        "function": "<genson_core::normalise::typed::Decoder>::put",
+        "loop": "1",
+        "insns_per_iter": 5.0,
+        "mca_cycles": 5.01,
+        "estimate": 6.11,
+        "ipc_mca": 0.998,
+        "ipc_est": 0.818,
+        "heat": 138790.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "branch mispredicts and their resolution (0.29/iter; +1.1 cycles/iter)"
+      },
+      {
+        "function": "<genson_core::normalise::typed::Decoder>::slots_of",
+        "loop": "0",
+        "insns_per_iter": 77.1,
+        "mca_cycles": 46.77,
+        "estimate": 46.77,
+        "ipc_mca": 1.648,
+        "ipc_est": 1.648,
+        "heat": 45282.0,
+        "spills_ld": 30,
+        "spills_st": 5,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "function": "<genson_core::normalise::typed::Decoder>::slots_of",
+        "loop": "1",
+        "insns_per_iter": 24.0,
+        "mca_cycles": 15.41,
+        "estimate": 15.41,
+        "ipc_mca": 1.557,
+        "ipc_est": 1.557,
+        "heat": 6708.0,
+        "spills_ld": 7,
+        "spills_st": 0,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "function": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::value",
+        "loop": "0",
+        "insns_per_iter": 8.0,
+        "mca_cycles": 2.01,
+        "estimate": 5.14,
+        "ipc_mca": 3.98,
+        "ipc_est": 1.556,
+        "heat": 12505.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "branch mispredicts and their resolution (0.18/iter; +3.1 cycles/iter)"
+      },
+      {
+        "function": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::value",
+        "loop": "1",
+        "insns_per_iter": 11.0,
+        "mca_cycles": 2.76,
+        "estimate": 2.76,
+        "ipc_mca": 3.986,
+        "ipc_est": 3.986,
+        "heat": 7672.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "function": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::value",
+        "loop": "2",
+        "insns_per_iter": 9.0,
+        "mca_cycles": 2.26,
+        "estimate": 6.44,
+        "ipc_mca": 3.982,
+        "ipc_est": 1.398,
+        "heat": 7672.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "branch mispredicts and their resolution (0.26/iter; +4.2 cycles/iter)"
+      },
+      {
+        "function": "<genson_core::tape::Lexer<genson_core::tape::Tape>>::string",
+        "loop": "0",
+        "insns_per_iter": 18.0,
+        "mca_cycles": 4.52,
+        "estimate": 10.26,
+        "ipc_mca": 3.982,
+        "ipc_est": 1.754,
+        "heat": 154806.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "branch mispredicts and their resolution (0.36/iter; +5.8 cycles/iter)"
+      }
+    ]
+  },
+  "infer": {
+    "ipc_mca_heat": 3.9823,
+    "ipc_est_heat": 3.9823,
+    "ipc_mca_equal": 1.876,
+    "ipc_est_equal": 1.876,
+    "heat_weighted_used": true,
+    "loops": [
+      {
+        "function": "<genson_core::genson_rs::node::SchemaNode>::to_schema",
+        "loop": "0",
+        "insns_per_iter": 29.8,
+        "mca_cycles": 21.37,
+        "estimate": 21.37,
+        "ipc_mca": 1.394,
+        "ipc_est": 1.394,
+        "heat": 0.0,
+        "spills_ld": 18,
+        "spills_st": 3,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "function": "<genson_core::genson_rs::node::SchemaNode>::to_schema",
+        "loop": "1",
+        "insns_per_iter": 15.8,
+        "mca_cycles": 9.48,
+        "estimate": 9.48,
+        "ipc_mca": 1.667,
+        "ipc_est": 1.667,
+        "heat": 0.0,
+        "spills_ld": 1,
+        "spills_st": 0,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "function": "<genson_core::genson_rs::node::SchemaNode>::to_schema",
+        "loop": "2",
+        "insns_per_iter": 6.0,
+        "mca_cycles": 4.99,
+        "estimate": 4.99,
+        "ipc_mca": 1.202,
+        "ipc_est": 1.202,
+        "heat": 0.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "function": "<genson_core::genson_rs::node::SchemaNode>::to_schema",
+        "loop": "3",
+        "insns_per_iter": 6.0,
+        "mca_cycles": 4.99,
+        "estimate": 4.99,
+        "ipc_mca": 1.202,
+        "ipc_est": 1.202,
+        "heat": 0.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "function": "<genson_core::genson_rs::node::SchemaNode>::to_schema",
+        "loop": "4",
+        "insns_per_iter": 10.0,
+        "mca_cycles": 5.85,
+        "estimate": 5.85,
+        "ipc_mca": 1.709,
+        "ipc_est": 1.709,
+        "heat": 0.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "function": "<genson_core::genson_rs::node::SchemaNode>::to_schema",
+        "loop": "5",
+        "insns_per_iter": 13.9,
+        "mca_cycles": 8.32,
+        "estimate": 8.32,
+        "ipc_mca": 1.671,
+        "ipc_est": 1.671,
+        "heat": 0.0,
+        "spills_ld": 1,
+        "spills_st": 0,
+        "bottleneck": "dependency chain (llvm-mca, registers)"
+      },
+      {
+        "function": "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value",
+        "loop": "0",
+        "insns_per_iter": 8.0,
+        "mca_cycles": 2.01,
+        "estimate": 2.01,
+        "ipc_mca": 3.98,
+        "ipc_est": 3.98,
+        "heat": 0.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "function": "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value",
+        "loop": "1",
+        "insns_per_iter": 7.0,
+        "mca_cycles": 1.76,
+        "estimate": 1.76,
+        "ipc_mca": 3.977,
+        "ipc_est": 3.977,
+        "heat": 0.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "function": "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value",
+        "loop": "2",
+        "insns_per_iter": 8.0,
+        "mca_cycles": 2.01,
+        "estimate": 2.01,
+        "ipc_mca": 3.98,
+        "ipc_est": 3.98,
+        "heat": 0.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "front end / dispatch width"
+      },
+      {
+        "function": "genson_core::schema::prepare_json_bytes",
+        "loop": "0",
+        "insns_per_iter": 18.0,
+        "mca_cycles": 4.52,
+        "estimate": 4.52,
+        "ipc_mca": 3.982,
+        "ipc_est": 3.982,
+        "heat": 69625.0,
+        "spills_ld": 0,
+        "spills_st": 0,
+        "bottleneck": "front end / dispatch width"
+      }
+    ]
+  },
+  "pipe_cg_stats": {
+    "<genson_core::normalise::typed::Decoder>::put": {
+      "Ir": 12166299,
+      "Bcm": 118118,
+      "Bim": 90806
+    },
+    "<genson_core::normalise::typed::Decoder>::field_input": {
+      "Ir": 3753606,
+      "Bcm": 20618,
+      "Bim": 0
+    },
+    "<genson_core::normalise::typed::Decoder>::slots_of": {
+      "Ir": 1885649,
+      "Bcm": 16956,
+      "Bim": 0
+    },
+    "<genson_core::tape::Lexer<genson_core::tape::Tape>>::string": {
+      "Ir": 3989528,
+      "Bcm": 62,
+      "Bim": 1
+    },
+    "<genson_core::tape::Lexer<genson_core::tape::Tape>>::value": {
+      "Ir": 3140820,
+      "Bcm": 47800,
+      "Bim": 9638
+    }
+  },
+  "infer_cg_stats": {
+    "<genson_core::tape::Lexer<genson_core::genson_rs::interned::States>>::value": {
+      "Ir": 7239521,
+      "Bcm": 0,
+      "Bim": 0
+    },
+    "<genson_core::dag::Dag>::term": {
+      "Ir": 7573589,
+      "Bcm": 0,
+      "Bim": 0
+    },
+    "<genson_core::genson_rs::node::SchemaNode>::add_object": {
+      "Ir": 0,
+      "Bcm": 0,
+      "Bim": 0
+    },
+    "<genson_core::genson_rs::node::SchemaNode>::to_schema": {
+      "Ir": 0,
+      "Bcm": 0,
+      "Bim": 0
+    },
+    "genson_core::schema::prepare_json_bytes": {
+      "Ir": 0,
+      "Bcm": 0,
+      "Bim": 0
+    }
+  }
+}

@@ -18,6 +18,10 @@ fn main() {
             let out_json = args.get(3).map_or("results/probe-vm.json", String::as_str);
             probe::run_probe_all(Path::new(out_tsv), Path::new(out_json));
         }
+        Some("smt-alloc-probe") => {
+            let out_json = args.get(2).map_or("results/probe-smt-alloc.json", String::as_str);
+            probe::run_smt_alloc_probe(Path::new(out_json));
+        }
         Some("purge-probe") => {
             // Standalone mimalloc alloc+touch+drop timing (run with MIMALLOC_PURGE_DELAY=0 vs -1)
             let mb: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(64);

@@ -97,26 +97,25 @@ impl Machine {
             dram_exposed: 1.0,
         }
     }
-    /// The polars-genson research VM: Intel Xeon @ 2.30 GHz (Haswell KVM guest, 4 logical vCPU,
-    /// AVX2). `lscpu -e` reports 2 SMT pairs sharing private caches (CPUs 0+1 share L1d/L1i/L2
-    /// instance 0; CPUs 2+3 share instance 1; all 4 share L3 instance 0). Sizes/associativity
-    /// from `/sys/devices/system/cpu/cpu0/cache/`: 32 KiB 8-way L1d, 256 KiB 8-way L2, 45 MiB
-    /// 20-way shared inclusive L3 (64-byte lines). Latencies measured via `distillate probe`
-    /// (`research/distillate/results/probe-vm.tsv`): clock 2.222 GHz (serial add chain);
-    /// random 4 KiB-page pointer chase: L1d 1.93 ns (4.3 cyc, 4–32 KiB), L2 5.40 ns (12.0 cyc,
-    /// 64–128 KiB), L3 16.69 ns (37.1 cyc, 512 KiB unloaded), 64 MiB chase 172.5 ns (383 cyc;
-    /// note KVM EPT/STLB walks inflate random 4 KiB-page chase >1 MiB and 2–4 busy cores raise
-    /// 16–64 MiB latency to 231–320 ns).
+    /// The polars-genson research VM: Intel Xeon @ 2.30 GHz nominal (Haswell KVM guest, 4 logical
+    /// vCPU, AVX2). `lscpu -e` reports shared private-cache pairs (CPUs 0+1 share L1d/L1i/L2
+    /// instance 0; CPUs 2+3 share instance 1; all 4 share L3 instance 0), while `distillate
+    /// smt-alloc-probe` shows pure ALU compute scales 3.91x at 4T (`smt_eff_4t = 0.9781`, so
+    /// contention is in the cache/memory hierarchy). Sizes/associativity from sysfs: 32 KiB 8-way
+    /// L1d, 256 KiB 8-way L2, 45 MiB 20-way shared inclusive L3 (64B lines). Quiet-CPU latencies
+    /// from `distillate probe` (`research/distillate/results/probe-vm.tsv`): clock 2.459 GHz
+    /// (serial add chain); L1d 1.95 ns (4.8 cyc, 4–32 KiB), L2 5.60 ns (13.8 cyc, 64–256 KiB),
+    /// L3 7.60 ns (18.7 cyc, 512 KiB), 64 MiB random chase 116.6 ns (286.6 cyc).
     pub fn genson_vm() -> Machine {
-        let ghz = 2.222;
+        let ghz = 2.4587;
         Machine {
             name: "genson-vm (Haswell Xeon)",
-            l1: Level { bytes: 32 << 10, ways: 8, latency: 4.3 },
-            l2: Level { bytes: 256 << 10, ways: 8, latency: 12.0 },
-            l3: Level { bytes: 45 << 20, ways: 20, latency: 37.1 },
+            l1: Level { bytes: 32 << 10, ways: 8, latency: 4.8 },
+            l2: Level { bytes: 256 << 10, ways: 8, latency: 13.8 },
+            l3: Level { bytes: 45 << 20, ways: 20, latency: 18.7 },
             inclusive_l3: true,
             writeback_alloc: true,
-            dram_latency: 172.5 * ghz,
+            dram_latency: 116.6 * ghz,
             ghz,
             fill_buffers: 10,
             load_buffer: 72,

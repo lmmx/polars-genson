@@ -1,0 +1,9 @@
+{
+  "version": "2.1.0-cfar",
+  "frozen_before_unseen_validation": true,
+  "manifest_sha256": "e0a3c1fa1cc72ec3e482bdfe457f531f82de9a13c362d140f2c9e169ff71780a",
+  "frozen_physics_sha256": "6f5fdbb7fcb0ec390a9f33d2047adf2528aff1804dabc43bf850c6146336514f",
+  "core_audit_sha256": "29add7fcb88427f4a0226ac41daab4a4e5b216161cdc42ebfa10bf62d9a558ed",
+  "probe_vm_sha256": "976ba7b4e89cafd48a36ea19a36e21f5e24297e070695f1f4941013554f46d4e",
+  "probe_smt_alloc_sha256": "39a2a6be90a3f0dcd6801e1446d7dd6411575e2503f1bf8b1ffb125140f2b390"
+}
