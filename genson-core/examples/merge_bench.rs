@@ -3,15 +3,14 @@
 //! Strictly opt-in (`--features merge-research,avro,parquet`). Zero `unsafe`.
 //!
 //! Usage:
-//!   merge_bench ctor <arm> <path> <col> <mode> [--limit N] [--threads T] [--runs R]
-//!
-//! Arms for `ctor`:
-//!   L0_lex_noop | L1_lex_key_intern | L2_ctor_in_place_summary
-//!   L3_ctor_flat_rowstates | L4_ctor_shipped_rowstates
+//!   merge_bench ctor  <arm> <path> <col> <mode> [--limit N] [--threads T] [--runs R]
+//!   merge_bench infer <arm> <path> <col> <mode> [--limit N] [--threads T] [--runs R] [--no-avro] [--hash]
 
-use genson_core::genson_rs::merge_research::run_ctor_arm;
+use genson_core::genson_rs::merge_research::{run_ctor_arm, run_infer_arm};
 use genson_core::parquet::read_string_column_arrays;
+use genson_core::SchemaInferenceConfig;
 use serde_json::json;
+use std::collections::HashSet;
 use std::io::BufRead;
 use std::time::Instant;
 
@@ -80,6 +79,51 @@ fn mode_params(mode: &str) -> (bool, Option<&'static str>) {
     }
 }
 
+fn config_for(mode: &str, avro: bool) -> SchemaInferenceConfig {
+    let set = |xs: &[&str]| -> HashSet<String> { xs.iter().map(|s| s.to_string()).collect() };
+    let mut cfg = SchemaInferenceConfig::default();
+    cfg.avro = avro;
+    match mode {
+        "claims_infer" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.map_threshold = 0;
+            cfg.unify_maps = true;
+            cfg.force_field_types = [("mainsnak".into(), "record".into())].into();
+            cfg.force_scalar_promotion =
+                set(&["mainsnak", "datavalue", "precision", "latitude", "longitude"]);
+            cfg.no_unify = set(&["qualifiers"]);
+            cfg.wrap_root = Some("claims".into());
+            cfg.max_builders = Some(100);
+        }
+        "map_labels" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.map_threshold = 0;
+            cfg.wrap_root = Some("labels".into());
+        }
+        "map_descriptions" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.map_threshold = 0;
+            cfg.wrap_root = Some("descriptions".into());
+        }
+        "map_aliases" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.map_threshold = 0;
+            cfg.wrap_root = Some("aliases".into());
+        }
+        "sitelinks_forced" => {
+            cfg.delimiter = Some(b'\n');
+            cfg.wrap_root = Some("sitelinks".into());
+            cfg.force_field_types = [("sitelinks".into(), "map".into())].into();
+            cfg.max_builders = Some(100);
+        }
+        "default_ndjson" => {
+            cfg.delimiter = Some(b'\n');
+        }
+        other => panic!("unknown mode: {other}"),
+    }
+    cfg
+}
+
 fn median(mut xs: Vec<f64>) -> f64 {
     xs.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let n = xs.len();
@@ -108,10 +152,20 @@ fn ctor_window(
     run_ctor_arm(arm, rows, ndjson, wrap_root, threads)
 }
 
+#[inline(never)]
+fn infer_window(
+    arm: &str,
+    rows: &[String],
+    cfg: SchemaInferenceConfig,
+    threads: usize,
+) -> Result<genson_core::SchemaInferenceResult, String> {
+    run_infer_arm(arm, rows, cfg, threads)
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 6 {
-        eprintln!("usage: merge_bench ctor <arm> <path> <col> <mode> [--limit N] [--threads T] [--runs R]");
+        eprintln!("usage: merge_bench <ctor|infer> <arm> <path> <col> <mode> [--limit N] [--threads T] [--runs R] [--no-avro] [--hash]");
         std::process::exit(2);
     }
     let cmd = args[1].as_str();
@@ -122,6 +176,8 @@ fn main() {
     let mut limit: Option<usize> = None;
     let mut threads: usize = 1;
     let mut runs: usize = 1;
+    let mut avro = true;
+    let mut want_hash = false;
     let mut i = 6;
     while i < args.len() {
         match args[i].as_str() {
@@ -137,16 +193,29 @@ fn main() {
                 runs = args[i + 1].parse().expect("runs");
                 i += 2;
             }
+            "--no-avro" => {
+                avro = false;
+                i += 1;
+            }
+            "--hash" => {
+                want_hash = true;
+                i += 1;
+            }
             other => panic!("unknown arg: {other}"),
         }
     }
 
+    if cmd == "infer" {
+        let _ = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads.max(1))
+            .build_global();
+    }
     let rows = load_rows(path, col, limit);
     let total_bytes: u64 = rows.iter().map(|s| s.len() as u64).sum();
-    let (ndjson, wrap_root) = mode_params(mode);
 
     match cmd {
         "ctor" => {
+            let (ndjson, wrap_root) = mode_params(mode);
             let mut wall_runs = Vec::with_capacity(runs);
             let mut user_runs = Vec::with_capacity(runs);
             let mut last = (0usize, 0usize, 0u64);
@@ -171,6 +240,7 @@ fn main() {
                 }
             }
             let (_, hwm_kb) = read_user_ms_and_rss_kb();
+            #[allow(unused_mut)]
             let mut obj = json!({
                 "cmd": "ctor",
                 "arm": arm,
@@ -195,6 +265,99 @@ fn main() {
                 obj["allocs"] = json!(last_alloc.0);
                 obj["alloc_bytes"] = json!(last_alloc.1);
                 obj["peak_live"] = json!(last_alloc.2);
+            }
+            println!("{obj}");
+        }
+        "infer" => {
+            let cfg = config_for(mode, avro);
+            let mut wall_runs = Vec::with_capacity(runs);
+            let mut user_runs = Vec::with_capacity(runs);
+            let mut schema_hash = String::new();
+            let mut schema_len = 0usize;
+            let mut processed_count = 0usize;
+            #[cfg(feature = "alloc-stats")]
+            let mut stage_stats_json = serde_json::Value::Null;
+
+            for r in 0..runs {
+                #[cfg(feature = "alloc-stats")]
+                let _ = genson_core::phase::take_stats();
+                let (u0, _) = read_user_ms_and_rss_kb();
+                let t0 = Instant::now();
+                let res = infer_window(arm, &rows, cfg.clone(), threads).expect("infer ok");
+                let wall_ms = t0.elapsed().as_secs_f64() * 1000.0;
+                let (u1, _) = read_user_ms_and_rss_kb();
+                wall_runs.push((wall_ms * 1000.0).round() / 1000.0);
+                user_runs.push(((u1 - u0) * 1000.0).round() / 1000.0);
+                processed_count = res.processed_count;
+                if want_hash && r == runs - 1 {
+                    let s = serde_json::to_string(&res.schema).expect("serialize schema");
+                    schema_len = s.len();
+                    schema_hash = format!("{:016x}", xxhash_rust::xxh64::xxh64(s.as_bytes(), 0));
+                }
+                #[cfg(feature = "alloc-stats")]
+                if r == runs - 1 {
+                    let st = genson_core::phase::take_stats();
+                    let arr: Vec<serde_json::Value> = st
+                        .iter()
+                        .map(|s| {
+                            json!({
+                                "stage": s.stage,
+                                "allocs": s.allocations,
+                                "bytes": s.bytes,
+                                "peak_live": s.peak_live,
+                            })
+                        })
+                        .collect();
+                    stage_stats_json = json!(arr);
+                }
+            }
+            let (_, hwm_kb) = read_user_ms_and_rss_kb();
+            #[allow(unused_mut)]
+            let mut obj = json!({
+                "cmd": "infer",
+                "arm": arm,
+                "path": path,
+                "col": col,
+                "mode": mode,
+                "avro": avro,
+                "rows": rows.len(),
+                "bytes": total_bytes,
+                "threads": threads,
+                "runs": runs,
+                "processed_count": processed_count,
+                "wall_ms_runs": wall_runs,
+                "wall_ms_median": (median(wall_runs.clone()) * 1000.0).round() / 1000.0,
+                "user_ms_runs": user_runs,
+                "user_ms_median": (median(user_runs.clone()) * 1000.0).round() / 1000.0,
+                "vm_hwm_kb": hwm_kb,
+            });
+            if want_hash {
+                obj["schema_hash"] = json!(schema_hash);
+                obj["schema_bytes"] = json!(schema_len);
+            }
+            #[cfg(feature = "alloc-stats")]
+            {
+                let total_allocs: u64 = stage_stats_json
+                    .as_array()
+                    .map(|xs| xs.iter().map(|x| x["allocs"].as_u64().unwrap_or(0)).sum())
+                    .unwrap_or(0);
+                let total_bytes: u64 = stage_stats_json
+                    .as_array()
+                    .map(|xs| xs.iter().map(|x| x["bytes"].as_u64().unwrap_or(0)).sum())
+                    .unwrap_or(0);
+                let peak_live: u64 = stage_stats_json
+                    .as_array()
+                    .map(|xs| {
+                        xs.iter()
+                            .map(|x| x["peak_live"].as_u64().unwrap_or(0))
+                            .max()
+                            .unwrap_or(0)
+                    })
+                    .unwrap_or(0);
+                obj["total_allocs"] = json!(total_allocs);
+                obj["total_alloc_bytes"] = json!(total_bytes);
+                obj["peak_live_bytes"] = json!(peak_live);
+                obj["stages"] = stage_stats_json;
             }
             println!("{obj}");
         }

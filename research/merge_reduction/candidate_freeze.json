@@ -1,0 +1,549 @@
+{
+  "checkpoint": "M-C2",
+  "frozen_before_heldout_evaluation": true,
+  "parent_checkpoint": "fccab89188f81618d55ee9e5fcd64c7dfd1b7ab3",
+  "cfar_interface_preserved": "v2.1.0-cfar",
+  "selected_mechanism": "S1_in_place_summary",
+  "parallel_merge": false,
+  "cargo_feature": "in-place-summary",
+  "default_behavior_changed": false,
+  "unsafe_blocks_added": 0,
+  "new_external_dependencies": 0,
+  "source_sha256": {
+    "genson-core/src/genson_rs/summary.rs": "e9a4284ec9ba99324cf443b01eda4f0f8bb7cedf65374e7ed75d159911441f69",
+    "genson-core/src/schema.rs": "495be8430999bf4c74ffb08a5c97e1440bb8c7e6a865b424688979e3448d01de",
+    "genson-core/Cargo.toml": "55afe74d7a120b3b04ee8c47ba7728114607ed75fcbc3664e182e0eda837a00c",
+    "genson-core/src/genson_rs/merge_research.rs": "2ec4eb4ae031e42a483362b05804855b943f37afd5159e7f0a37b228a06f4b01",
+    "genson-core/tests/in_place_summary_parity.rs": "082257aa21909e81f2e54bbc675c50259958395858c35dd9abd26a24eeded09c",
+    "research/merge_reduction/lean/InPlaceMerge.lean": "4cd90280778e8157bc4f1247b875681fc742ebbb4595842cd41f2987b1a9f12c"
+  },
+  "binary_sha256": {
+    "/tmp/merge-bench-rel": "ad5fd81415fb9c48095ff38a19b97c151ac5ec300803ac621dd90bac96e98f60",
+    "/tmp/merge-bench-alloc": "673f76e7adc08ed8fb3a6c96a25df4680ecd53272a69c24ce5674578a5f7d1de",
+    "/tmp/merge-bench-cg": "9500010bf9b830826660f240b169f53ed56eab1cfefae5abf682b306223c06af"
+  },
+  "test_verification": {
+    "default_lib_tests": "PASS",
+    "in_place_summary_avro_lib_tests": "PASS",
+    "in_place_summary_parity_11_tests_incl_600_fuzz": "PASS (11/11)",
+    "training_ablation_parity_mismatches": 0,
+    "training_ablation_total_runs": 42
+  },
+  "falsification_verdicts": {
+    "S1_in_place_summary": "SELECTED \u2014 wins 7/7 training workloads on total allocs (-79.5% to -99.5%), alloc MB (-58.7% to -99.1%), peak live MB, and 4T wall time (1.17x to 4.56x); 0/7 parity mismatches.",
+    "S1P_in_place_par_merge": "REJECTED \u2014 on the largest training workload (cal_c0_claims_infer, 10k rows), parallel tree merge performs 3.41x more merge allocations (114,997 vs 33,697), +32.7 MB churn, and is slower on both 1T (1960.63 vs 1880.88 ms) and 4T (636.99 vs 619.37 ms). Marginal 4T differences on small synthetic corpora do not justify concurrent subtree copying.",
+    "S2_flat_rowstates_merge": "FALSIFIED \u2014 increases cal_c0_claims_infer allocs to 6,444,992 (+40.8% vs baseline) and regresses 4T wall to 1252.00 ms (+49.7% slower) due to re-materializing flat row-state graphs into SummaryArena during merge.",
+    "S3_surgical_alloc_fix": "FALSIFIED \u2014 increases cal_c0_claims_infer allocs to 20,235,874 (4.42x baseline) and regresses 4T wall to 1470.31 ms (+75.8% slower) because bridging shipped RowStates into SummaryArena preserves hash-consing overhead and adds remap allocation churn.",
+    "S4a_per_row_tree_merge": "FALSIFIED (negative control matching Lean per_row_tree_merge_more_work_than_block_fold) \u2014 cal_c0_claims_infer churns 1680.32 MB (3.88x baseline, 1295.3 MB HWM) and cal_syn_narrow_infer explodes to 1,321,598 allocs (230.8x baseline, 777.9 MB HWM, 4.76x slower 4T)."
+  },
+  "pre_registered_heldout_expectations": {
+    "dominant_gain_regime": "Non-forced Wikidata claims/labels/descriptions and wide/heterogeneous NDJSON should show large alloc reductions (-70% to -99%) and 1.2x-4.5x 4T wall speedups.",
+    "small_n_vs_large_n_note": "On cal_c0_claims_infer head-20 (4 blocks of 5 rows), Callgrind shows S1 at 80.83M Ir (+0.8% vs baseline 80.18M Ir, D1m -22.1%, DLm +34.3%; S1P 77.76M Ir, -3.0%) because OnDag::rewrite_objects + to_value + avro dominate 20-row claims and row-level dedup amortizes slightly differently at N=20 vs N=10,000. At N=10,000, S1 wins cleanly on both 1T (1.43x) and 4T (1.35x). Expect tight Ir/wall margins on val_pp_claims_infer (30 rows total).",
+    "potential_crossover_risks": [
+      "ho_adversarial_map_churn: high distinct-key cardinality where FlatKeys interning + wide_index dominate; could narrow wall speedup or increase key-table traffic.",
+      "val_b1_nested_infer: lexer-bound compact rows (analogous to cal_syn_narrow_infer, where S1 was -69.6% Ir / -87.3% allocs / 1T neutral / 4T 1.17x).",
+      "Remaining bottleneck on claims: OnDag::rewrite_objects accounts for 448,910 / 936,927 (47.9%) of S1's remaining allocations on cal_c0_claims_infer."
+    ],
+    "m1_non_interference_control": "cal_c0_sitelinks_infer (force_field_types = map) MUST decline in-place-summary and match baseline exactly (schema hash, processed_count, allocs/timing within noise).",
+    "processed_count_semantics": "in-place-summary reports non_empty_rows (matching sequential genson-core semantics) rather than RowStates hash-deduplicated row count."
+  },
+  "training_summary": {
+    "cal_c0_claims_infer": {
+      "baseline": {
+        "cg_Ir": 80176617,
+        "cg_D1m": 470200,
+        "cg_DLm": 29566,
+        "total_allocs_4t": 4578297,
+        "total_alloc_MB_4t": 433.242,
+        "peak_live_MB_4t": 512.929,
+        "rows_allocs": 3031992,
+        "merge_allocs": 1019827,
+        "write_schema_allocs": 72266,
+        "rewrite_allocs": 448932,
+        "wall_1t_ms": 2697.49,
+        "wall_4t_ms": 836.403,
+        "vm_hwm_MB_4t": 978.52
+      },
+      "S1_in_place_summary": {
+        "cg_Ir": 80833650,
+        "delta_Ir_pct": 0.82,
+        "cg_D1m": 366503,
+        "cg_DLm": 39714,
+        "total_allocs_4t": 936927,
+        "delta_allocs_pct": -79.54,
+        "total_alloc_MB_4t": 179.084,
+        "peak_live_MB_4t": 421.43,
+        "rows_allocs": 403518,
+        "merge_allocs": 33697,
+        "write_schema_allocs": 45522,
+        "rewrite_allocs": 448910,
+        "wall_1t_ms": 1880.883,
+        "delta_1t_pct": -30.27,
+        "wall_4t_ms": 619.368,
+        "delta_4t_pct": -25.95,
+        "vm_hwm_MB_4t": 981.96,
+        "delta_hwm_pct": 0.35,
+        "speedup_1t": 1.43,
+        "speedup_4t": 1.35
+      },
+      "competing_arms_4t": {
+        "S1P_in_place_par_merge": {
+          "allocs": 1018227,
+          "merge_allocs": 114997,
+          "MB": 211.743,
+          "wall_1t_ms": 1960.635,
+          "wall_4t_ms": 636.987,
+          "cg_Ir": 77762939
+        },
+        "S2_flat_rowstates_merge": {
+          "allocs": 6444992,
+          "MB": 324.035,
+          "wall_1t_ms": 2652.466,
+          "wall_4t_ms": 1252.003,
+          "cg_Ir": 106299674
+        },
+        "S3_surgical_alloc_fix": {
+          "allocs": 20235874,
+          "MB": 526.812,
+          "wall_1t_ms": 2932.806,
+          "wall_4t_ms": 1470.306,
+          "cg_Ir": 114418928
+        },
+        "S4a_per_row_tree_merge": {
+          "allocs": 5494909,
+          "MB": 1680.317,
+          "wall_1t_ms": 3112.332,
+          "wall_4t_ms": 853.158,
+          "vm_hwm_MB_4t": 1295.27,
+          "cg_Ir": 77763551
+        }
+      }
+    },
+    "cal_c0_labels_infer": {
+      "baseline": {
+        "cg_Ir": 3032274,
+        "cg_D1m": 39460,
+        "cg_DLm": 3196,
+        "total_allocs_4t": 434538,
+        "total_alloc_MB_4t": 125.122,
+        "peak_live_MB_4t": 49.316,
+        "rows_allocs": 407991,
+        "merge_allocs": 25220,
+        "write_schema_allocs": 1205,
+        "rewrite_allocs": 21,
+        "wall_1t_ms": 199.423,
+        "wall_4t_ms": 93.35,
+        "vm_hwm_MB_4t": 90.88
+      },
+      "S1_in_place_summary": {
+        "cg_Ir": 992345,
+        "delta_Ir_pct": -67.27,
+        "cg_D1m": 6135,
+        "cg_DLm": 877,
+        "total_allocs_4t": 2104,
+        "delta_allocs_pct": -99.52,
+        "total_alloc_MB_4t": 1.17,
+        "peak_live_MB_4t": 13.573,
+        "rows_allocs": 766,
+        "merge_allocs": 19,
+        "write_schema_allocs": 1202,
+        "rewrite_allocs": 16,
+        "wall_1t_ms": 62.69,
+        "delta_1t_pct": -68.56,
+        "wall_4t_ms": 20.445,
+        "delta_4t_pct": -78.1,
+        "vm_hwm_MB_4t": 58.69,
+        "delta_hwm_pct": -35.42,
+        "speedup_1t": 3.18,
+        "speedup_4t": 4.57
+      },
+      "competing_arms_4t": {
+        "S1P_in_place_par_merge": {
+          "allocs": 2118,
+          "merge_allocs": 33,
+          "MB": 1.272,
+          "wall_1t_ms": 60.716,
+          "wall_4t_ms": 16.6,
+          "cg_Ir": 737926
+        },
+        "S2_flat_rowstates_merge": {
+          "allocs": 102647,
+          "MB": 37.126,
+          "wall_1t_ms": 103.702,
+          "wall_4t_ms": 52.83,
+          "cg_Ir": 2488545
+        },
+        "S3_surgical_alloc_fix": {
+          "allocs": 1025583,
+          "MB": 109.135,
+          "wall_1t_ms": 189.51,
+          "wall_4t_ms": 81.218,
+          "cg_Ir": 3164572
+        },
+        "S4a_per_row_tree_merge": {
+          "allocs": 243222,
+          "MB": 119.207,
+          "wall_1t_ms": 131.346,
+          "wall_4t_ms": 42.025,
+          "vm_hwm_MB_4t": 153.1,
+          "cg_Ir": 741484
+        }
+      }
+    },
+    "cal_c0_aliases_infer": {
+      "baseline": {
+        "cg_Ir": 1124802,
+        "cg_D1m": 11437,
+        "cg_DLm": 2449,
+        "total_allocs_4t": 312139,
+        "total_alloc_MB_4t": 29.93,
+        "peak_live_MB_4t": 14.03,
+        "rows_allocs": 294334,
+        "merge_allocs": 16603,
+        "write_schema_allocs": 1057,
+        "rewrite_allocs": 26,
+        "wall_1t_ms": 46.535,
+        "wall_4t_ms": 26.471,
+        "vm_hwm_MB_4t": 50.84
+      },
+      "S1_in_place_summary": {
+        "cg_Ir": 628700,
+        "delta_Ir_pct": -44.11,
+        "cg_D1m": 3839,
+        "cg_DLm": 1225,
+        "total_allocs_4t": 1895,
+        "delta_allocs_pct": -99.39,
+        "total_alloc_MB_4t": 0.998,
+        "peak_live_MB_4t": 4.947,
+        "rows_allocs": 684,
+        "merge_allocs": 17,
+        "write_schema_allocs": 1054,
+        "rewrite_allocs": 21,
+        "wall_1t_ms": 16.79,
+        "delta_1t_pct": -63.92,
+        "wall_4t_ms": 7.354,
+        "delta_4t_pct": -72.22,
+        "vm_hwm_MB_4t": 36.01,
+        "delta_hwm_pct": -29.17,
+        "speedup_1t": 2.77,
+        "speedup_4t": 3.6
+      },
+      "competing_arms_4t": {
+        "S1P_in_place_par_merge": {
+          "allocs": 1915,
+          "merge_allocs": 36,
+          "MB": 1.077,
+          "wall_1t_ms": 18.645,
+          "wall_4t_ms": 6.92,
+          "cg_Ir": 552354
+        },
+        "S2_flat_rowstates_merge": {
+          "allocs": 74585,
+          "MB": 12.487,
+          "wall_1t_ms": 31.752,
+          "wall_4t_ms": 17.353,
+          "cg_Ir": 1123079
+        },
+        "S3_surgical_alloc_fix": {
+          "allocs": 508585,
+          "MB": 27.52,
+          "wall_1t_ms": 47.528,
+          "wall_4t_ms": 28.231,
+          "cg_Ir": 1424162
+        },
+        "S4a_per_row_tree_merge": {
+          "allocs": 139131,
+          "MB": 72.241,
+          "wall_1t_ms": 48.506,
+          "wall_4t_ms": 66.844,
+          "vm_hwm_MB_4t": 116.43,
+          "cg_Ir": 554169
+        }
+      }
+    },
+    "cal_syn_wide_infer": {
+      "baseline": {
+        "cg_Ir": 9397594,
+        "cg_D1m": 106598,
+        "cg_DLm": 14265,
+        "total_allocs_4t": 63414,
+        "total_alloc_MB_4t": 46.039,
+        "peak_live_MB_4t": 15.139,
+        "rows_allocs": 53827,
+        "merge_allocs": 5606,
+        "write_schema_allocs": 325,
+        "rewrite_allocs": 133,
+        "wall_1t_ms": 53.795,
+        "wall_4t_ms": 33.991,
+        "vm_hwm_MB_4t": 42.96
+      },
+      "S1_in_place_summary": {
+        "cg_Ir": 1739595,
+        "delta_Ir_pct": -81.49,
+        "cg_D1m": 12745,
+        "cg_DLm": 3186,
+        "total_allocs_4t": 4693,
+        "delta_allocs_pct": -92.6,
+        "total_alloc_MB_4t": 0.625,
+        "peak_live_MB_4t": 4.343,
+        "rows_allocs": 703,
+        "merge_allocs": 15,
+        "write_schema_allocs": 323,
+        "rewrite_allocs": 129,
+        "wall_1t_ms": 22.596,
+        "delta_1t_pct": -58.0,
+        "wall_4t_ms": 9.262,
+        "delta_4t_pct": -72.75,
+        "vm_hwm_MB_4t": 20.7,
+        "delta_hwm_pct": -51.82,
+        "speedup_1t": 2.38,
+        "speedup_4t": 3.67
+      },
+      "competing_arms_4t": {
+        "S1P_in_place_par_merge": {
+          "allocs": 4693,
+          "merge_allocs": 15,
+          "MB": 0.625,
+          "wall_1t_ms": 23.221,
+          "wall_4t_ms": 6.736,
+          "cg_Ir": 1667367
+        },
+        "S2_flat_rowstates_merge": {
+          "allocs": 15442,
+          "MB": 10.075,
+          "wall_1t_ms": 36.366,
+          "wall_4t_ms": 19.696,
+          "cg_Ir": 8581817
+        },
+        "S3_surgical_alloc_fix": {
+          "allocs": 269058,
+          "MB": 38.261,
+          "wall_1t_ms": 52.191,
+          "wall_4t_ms": 24.06,
+          "cg_Ir": 10284013
+        },
+        "S4a_per_row_tree_merge": {
+          "allocs": 73559,
+          "MB": 34.467,
+          "wall_1t_ms": 46.508,
+          "wall_4t_ms": 13.501,
+          "vm_hwm_MB_4t": 49.62,
+          "cg_Ir": 1676561
+        }
+      }
+    },
+    "cal_syn_narrow_infer": {
+      "baseline": {
+        "cg_Ir": 753759,
+        "cg_D1m": 2746,
+        "cg_DLm": 485,
+        "total_allocs_4t": 5726,
+        "total_alloc_MB_4t": 6.367,
+        "peak_live_MB_4t": 17.692,
+        "rows_allocs": 5121,
+        "merge_allocs": 128,
+        "write_schema_allocs": 107,
+        "rewrite_allocs": 20,
+        "wall_1t_ms": 64.128,
+        "wall_4t_ms": 27.836,
+        "vm_hwm_MB_4t": 44.01
+      },
+      "S1_in_place_summary": {
+        "cg_Ir": 229484,
+        "delta_Ir_pct": -69.55,
+        "cg_D1m": 1288,
+        "cg_DLm": 418,
+        "total_allocs_4t": 726,
+        "delta_allocs_pct": -87.32,
+        "total_alloc_MB_4t": 0.135,
+        "peak_live_MB_4t": 13.165,
+        "rows_allocs": 241,
+        "merge_allocs": 15,
+        "write_schema_allocs": 104,
+        "rewrite_allocs": 16,
+        "wall_1t_ms": 64.404,
+        "delta_1t_pct": 0.43,
+        "wall_4t_ms": 23.863,
+        "delta_4t_pct": -14.27,
+        "vm_hwm_MB_4t": 28.65,
+        "delta_hwm_pct": -34.9,
+        "speedup_1t": 1.0,
+        "speedup_4t": 1.17
+      },
+      "competing_arms_4t": {
+        "S1P_in_place_par_merge": {
+          "allocs": 726,
+          "merge_allocs": 15,
+          "MB": 0.135,
+          "wall_1t_ms": 61.455,
+          "wall_4t_ms": 16.108,
+          "cg_Ir": 222437
+        },
+        "S2_flat_rowstates_merge": {
+          "allocs": 1600,
+          "MB": 1.827,
+          "wall_1t_ms": 66.483,
+          "wall_4t_ms": 21.539,
+          "cg_Ir": 367296
+        },
+        "S3_surgical_alloc_fix": {
+          "allocs": 5712,
+          "MB": 6.356,
+          "wall_1t_ms": 60.295,
+          "wall_4t_ms": 17.503,
+          "cg_Ir": 402658
+        },
+        "S4a_per_row_tree_merge": {
+          "allocs": 1321598,
+          "MB": 633.178,
+          "wall_1t_ms": 282.587,
+          "wall_4t_ms": 132.431,
+          "vm_hwm_MB_4t": 777.89,
+          "cg_Ir": 801581
+        }
+      }
+    },
+    "cal_syn_hetero_unions": {
+      "baseline": {
+        "cg_Ir": 1184584,
+        "cg_D1m": 6268,
+        "cg_DLm": 1304,
+        "total_allocs_4t": 30949,
+        "total_alloc_MB_4t": 2.511,
+        "peak_live_MB_4t": 1.445,
+        "rows_allocs": 29305,
+        "merge_allocs": 354,
+        "write_schema_allocs": 164,
+        "rewrite_allocs": 277,
+        "wall_1t_ms": 4.517,
+        "wall_4t_ms": 2.683,
+        "vm_hwm_MB_4t": 21.21
+      },
+      "S1_in_place_summary": {
+        "cg_Ir": 532778,
+        "delta_Ir_pct": -55.02,
+        "cg_D1m": 2770,
+        "cg_DLm": 987,
+        "total_allocs_4t": 1549,
+        "delta_allocs_pct": -94.99,
+        "total_alloc_MB_4t": 0.185,
+        "peak_live_MB_4t": 0.701,
+        "rows_allocs": 273,
+        "merge_allocs": 15,
+        "write_schema_allocs": 135,
+        "rewrite_allocs": 277,
+        "wall_1t_ms": 3.023,
+        "delta_1t_pct": -33.08,
+        "wall_4t_ms": 1.501,
+        "delta_4t_pct": -44.06,
+        "vm_hwm_MB_4t": 16.74,
+        "delta_hwm_pct": -21.07,
+        "speedup_1t": 1.49,
+        "speedup_4t": 1.79
+      },
+      "competing_arms_4t": {
+        "S1P_in_place_par_merge": {
+          "allocs": 1549,
+          "merge_allocs": 15,
+          "MB": 0.185,
+          "wall_1t_ms": 3.411,
+          "wall_4t_ms": 1.563,
+          "cg_Ir": 523713
+        },
+        "S2_flat_rowstates_merge": {
+          "allocs": 6496,
+          "MB": 0.911,
+          "wall_1t_ms": 3.368,
+          "wall_4t_ms": 1.866,
+          "cg_Ir": 873181
+        },
+        "S3_surgical_alloc_fix": {
+          "allocs": 31535,
+          "MB": 2.47,
+          "wall_1t_ms": 3.617,
+          "wall_4t_ms": 2.502,
+          "cg_Ir": 1047406
+        },
+        "S4a_per_row_tree_merge": {
+          "allocs": 63095,
+          "MB": 32.212,
+          "wall_1t_ms": 13.989,
+          "wall_4t_ms": 24.962,
+          "vm_hwm_MB_4t": 57.14,
+          "cg_Ir": 672124
+        }
+      }
+    },
+    "cal_syn_deep_escaped": {
+      "baseline": {
+        "cg_Ir": 1582775,
+        "cg_D1m": 12317,
+        "cg_DLm": 2180,
+        "total_allocs_4t": 45428,
+        "total_alloc_MB_4t": 2.398,
+        "peak_live_MB_4t": 1.67,
+        "rows_allocs": 42837,
+        "merge_allocs": 533,
+        "write_schema_allocs": 224,
+        "rewrite_allocs": 190,
+        "wall_1t_ms": 5.694,
+        "wall_4t_ms": 3.568,
+        "vm_hwm_MB_4t": 25.32
+      },
+      "S1_in_place_summary": {
+        "cg_Ir": 982202,
+        "delta_Ir_pct": -37.94,
+        "cg_D1m": 8474,
+        "cg_DLm": 2108,
+        "total_allocs_4t": 2984,
+        "delta_allocs_pct": -93.43,
+        "total_alloc_MB_4t": 0.272,
+        "peak_live_MB_4t": 0.905,
+        "rows_allocs": 933,
+        "merge_allocs": 15,
+        "write_schema_allocs": 206,
+        "rewrite_allocs": 186,
+        "wall_1t_ms": 5.082,
+        "delta_1t_pct": -10.75,
+        "wall_4t_ms": 2.582,
+        "delta_4t_pct": -27.63,
+        "vm_hwm_MB_4t": 16.8,
+        "delta_hwm_pct": -33.65,
+        "speedup_1t": 1.12,
+        "speedup_4t": 1.38
+      },
+      "competing_arms_4t": {
+        "S1P_in_place_par_merge": {
+          "allocs": 2984,
+          "merge_allocs": 15,
+          "MB": 0.272,
+          "wall_1t_ms": 4.762,
+          "wall_4t_ms": 2.363,
+          "cg_Ir": 957197
+        },
+        "S2_flat_rowstates_merge": {
+          "allocs": 16804,
+          "MB": 1.479,
+          "wall_1t_ms": 6.205,
+          "wall_4t_ms": 3.016,
+          "cg_Ir": 1291712
+        },
+        "S3_surgical_alloc_fix": {
+          "allocs": 45416,
+          "MB": 2.343,
+          "wall_1t_ms": 5.9,
+          "wall_4t_ms": 2.546,
+          "cg_Ir": 1577605
+        },
+        "S4a_per_row_tree_merge": {
+          "allocs": 51171,
+          "MB": 16.245,
+          "wall_1t_ms": 12.454,
+          "wall_4t_ms": 5.717,
+          "vm_hwm_MB_4t": 35.41,
+          "cg_Ir": 1106128
+        }
+      }
+    }
+  }
+}

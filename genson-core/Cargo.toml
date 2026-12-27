@@ -64,3 +64,7 @@ ignored = ["crustrace", "tracing"]
 [[bench]]
 harness = false
 name = "schema_inference"
+
+[[example]]
+name = "merge_bench"
+required-features = ["merge-research", "avro", "parquet"]

@@ -80,11 +80,6 @@ impl FlatKeys {
     }
 
     #[inline]
-    pub(crate) fn is_empty(&self) -> bool {
-        self.hashes.is_empty()
-    }
-
-    #[inline]
     pub(crate) fn key_bytes(&self, id: KeyId) -> &[u8] {
         let i = id as usize;
         let s = self.offs[i] as usize;
@@ -462,6 +457,10 @@ impl SummaryArena {
         if other.non_empty_rows == 0 {
             return;
         }
+        if self.non_empty_rows == 0 {
+            *self = other;
+            return;
+        }
         let mut remap: Vec<KeyId> = Vec::with_capacity(other.keys.len());
         for i in 0..other.keys.len() as KeyId {
             let kb = other.keys.key_bytes(i);
@@ -610,35 +609,8 @@ impl SummaryArena {
         for i in 0..self.keys.len() as KeyId {
             key_to_sym.push(dag.sym(self.keys.key_str(i)));
         }
-        let root_id = self.node_to_dag(self.root, dag, &key_to_sym, &mut None);
-        match schema_uri {
-            None => root_id,
-            Some(uri) => {
-                let uri_id = dag.str(uri);
-                let start = dag.entries.len();
-                dag.entries.push((kw::SCHEMA, uri_id));
-                let entries: Vec<(Sym, Id)> = dag
-                    .as_object(root_id)
-                    .expect("root schema must be an object")
-                    .to_vec();
-                for (k, v) in entries {
-                    if k != kw::SCHEMA {
-                        dag.entries.push((k, v));
-                    }
-                }
-                dag.object_from(start)
-            }
-        }
-    }
-
-    /// `to_dag` with optional structural subtree memoization (used to ablate `S1+M`).
-    pub(crate) fn to_dag_memo(&self, dag: &mut Dag, schema_uri: Option<&str>) -> Id {
-        let mut key_to_sym: Vec<Sym> = Vec::with_capacity(self.keys.len());
-        for i in 0..self.keys.len() as KeyId {
-            key_to_sym.push(dag.sym(self.keys.key_str(i)));
-        }
-        let mut memo: Option<FxHashMap<ObjId, Id>> = Some(FxHashMap::default());
-        let root_id = self.node_to_dag(self.root, dag, &key_to_sym, &mut memo);
+        let mut props_scratch: Vec<(Sym, Id)> = Vec::new();
+        let root_id = self.node_to_dag(self.root, dag, &key_to_sym, &mut props_scratch);
         match schema_uri {
             None => root_id,
             Some(uri) => {
@@ -664,7 +636,7 @@ impl SummaryArena {
         node_id: NodeId,
         dag: &mut Dag,
         key_to_sym: &[Sym],
-        _memo: &mut Option<FxHashMap<ObjId, Id>>,
+        props_scratch: &mut Vec<(Sym, Id)>,
     ) -> Id {
         let n = self.nodes[node_id as usize];
         let mut non_bare_0: Id = NONE;
@@ -681,26 +653,20 @@ impl SummaryArena {
             *cnt += 1;
         };
 
-        let emit_obj = |oid: ObjId, dag: &mut Dag, memo: &mut Option<FxHashMap<ObjId, Id>>| -> Option<Id> {
+        let emit_obj = |oid: ObjId, dag: &mut Dag, props_scratch: &mut Vec<(Sym, Id)>| -> Option<Id> {
             let obj = &self.objs[oid as usize];
             if obj.props.is_empty() {
                 return None;
             }
-            if let Some(m) = memo.as_ref() {
-                if let Some(&cached) = m.get(&oid) {
-                    return Some(cached);
-                }
+            let base = props_scratch.len();
+            for &(kid, child) in &obj.props {
+                let cid = self.node_to_dag(child, dag, key_to_sym, props_scratch);
+                props_scratch.push((key_to_sym[kid as usize], cid));
             }
             let props_start = dag.entries.len();
-            let mut props_buf: Vec<(Sym, Id)> = Vec::with_capacity(obj.props.len());
-            for &(kid, child) in &obj.props {
-                let cid = self.node_to_dag(child, dag, key_to_sym, memo);
-                props_buf.push((key_to_sym[kid as usize], cid));
-            }
-            let props_id = {
-                dag.entries.extend_from_slice(&props_buf);
-                dag.object_from(props_start)
-            };
+            dag.entries.extend_from_slice(&props_scratch[base..]);
+            props_scratch.truncate(base);
+            let props_id = dag.object_from(props_start);
             let req_id = if obj.has_any_required() {
                 let start = dag.items.len();
                 let mut mask = obj.req_mask;
@@ -729,15 +695,11 @@ impl SummaryArena {
                 dag.entries.push((kw::REQUIRED, rid));
             }
             dag.entries.push((kw::TYPE, obj_sym));
-            let res = dag.object_from(s);
-            if let Some(m) = memo.as_mut() {
-                m.insert(oid, res);
-            }
-            Some(res)
+            Some(dag.object_from(s))
         };
 
-        let emit_arr = |arr_child: NodeId, dag: &mut Dag, memo: &mut Option<FxHashMap<ObjId, Id>>| -> Id {
-            let items_id = self.node_to_dag(arr_child, dag, key_to_sym, memo);
+        let emit_arr = |arr_child: NodeId, dag: &mut Dag, props_scratch: &mut Vec<(Sym, Id)>| -> Id {
+            let items_id = self.node_to_dag(arr_child, dag, key_to_sym, props_scratch);
             let arr_sym = dag.string(kw::ARRAY);
             let s = dag.entries.len();
             dag.entries.push((kw::TYPE, arr_sym));
@@ -746,26 +708,26 @@ impl SummaryArena {
         };
 
         match n.compound_order {
-            ORD_OBJ => match emit_obj(n.obj, dag, _memo) {
+            ORD_OBJ => match emit_obj(n.obj, dag, props_scratch) {
                 Some(id) => push_nb(id, &mut non_bare_0, &mut non_bare_1, &mut n_non_bare),
                 None => bare_obj = true,
             },
             ORD_ARR => {
-                let id = emit_arr(n.arr, dag, _memo);
+                let id = emit_arr(n.arr, dag, props_scratch);
                 push_nb(id, &mut non_bare_0, &mut non_bare_1, &mut n_non_bare);
             }
             ORD_OBJ_ARR => {
-                match emit_obj(n.obj, dag, _memo) {
+                match emit_obj(n.obj, dag, props_scratch) {
                     Some(id) => push_nb(id, &mut non_bare_0, &mut non_bare_1, &mut n_non_bare),
                     None => bare_obj = true,
                 }
-                let id = emit_arr(n.arr, dag, _memo);
+                let id = emit_arr(n.arr, dag, props_scratch);
                 push_nb(id, &mut non_bare_0, &mut non_bare_1, &mut n_non_bare);
             }
             ORD_ARR_OBJ => {
-                let id = emit_arr(n.arr, dag, _memo);
+                let id = emit_arr(n.arr, dag, props_scratch);
                 push_nb(id, &mut non_bare_0, &mut non_bare_1, &mut n_non_bare);
-                match emit_obj(n.obj, dag, _memo) {
+                match emit_obj(n.obj, dag, props_scratch) {
                     Some(id) => push_nb(id, &mut non_bare_0, &mut non_bare_1, &mut n_non_bare),
                     None => bare_obj = true,
                 }
@@ -1093,10 +1055,12 @@ pub(crate) fn infer_summary_to_dag(
     wrap_root: Option<&str>,
     schema_uri: Option<&str>,
     dag: &mut Dag,
-    memo_to_dag: bool,
     parallel_merge: bool,
 ) -> Option<(Id, usize)> {
     use rayon::prelude::*;
+    if !ndjson && wrap_root.is_some_and(|f| f.contains(['{', '}'])) {
+        return None;
+    }
     let block_len = json_strings
         .len()
         .div_ceil(rayon::current_num_threads() * 4)
@@ -1132,13 +1096,145 @@ pub(crate) fn infer_summary_to_dag(
             acc
         }
     });
+    if merged.non_empty_rows == 0 {
+        return None;
+    }
     let non_empty = merged.non_empty_rows;
-    let id = crate::phase::write_schema(|| {
-        if memo_to_dag {
-            merged.to_dag_memo(dag, schema_uri)
-        } else {
-            merged.to_dag(dag, schema_uri)
+    let id = crate::phase::write_schema(|| merged.to_dag(dag, schema_uri));
+    Some((id, non_empty))
+}
+
+#[cfg(feature = "merge-research")]
+impl SummaryArena {
+    /// Ensure a `SumNode` is populated with a scalar bit, object, or array while merging from
+    /// an external state graph (`S2` / `S3` competing arms).
+    pub(crate) fn merge_scalar_bits(&mut self, nid: NodeId, bits: u8) {
+        self.nodes[nid as usize].merge_scalars(bits);
+    }
+
+    pub(crate) fn ensure_obj_pub(&mut self, nid: NodeId) -> ObjId {
+        self.ensure_obj(nid).0
+    }
+
+    pub(crate) fn ensure_arr_pub(&mut self, nid: NodeId) -> NodeId {
+        self.ensure_arr(nid)
+    }
+
+    /// Merge an object described by an iterator of `(dst_key_id, is_required)` pairs in exact
+    /// first-seen order into `dst_oid`, returning the child `NodeId` for each property.
+    pub(crate) fn merge_external_obj_props(
+        &mut self,
+        dst_oid: ObjId,
+        props: &[(KeyId, bool)],
+    ) -> Vec<NodeId> {
+        let was_init = self.objs[dst_oid as usize].initialized;
+        let mut children = Vec::with_capacity(props.len());
+        if !was_init {
+            for (i, &(dk, is_req)) in props.iter().enumerate() {
+                let dn = self.alloc_node();
+                let obj = &mut self.objs[dst_oid as usize];
+                obj.insert_prop(dk, dn);
+                if is_req {
+                    if i < 64 {
+                        obj.req_mask |= 1u64 << i;
+                    } else {
+                        obj.req_wide.push(i as u32);
+                    }
+                }
+                children.push(dn);
+            }
+            self.objs[dst_oid as usize].initialized = true;
+            return children;
         }
+
+        let track_req = self.objs[dst_oid as usize].has_any_required();
+        let has_dst_wide_req = !self.objs[dst_oid as usize].req_wide.is_empty();
+        let wide_start = self.wide_hits.len();
+        let mut max_wide_idx: usize = 0;
+        let mut row_mask: u64 = 0;
+
+        for (src_idx, &(dk, src_is_req)) in props.iter().enumerate() {
+            let existing = self.objs[dst_oid as usize].find_prop(dk, src_idx);
+            let dn = match existing {
+                Some(dst_idx) => {
+                    if track_req && src_is_req {
+                        if dst_idx < 64 {
+                            row_mask |= 1u64 << dst_idx;
+                        } else if has_dst_wide_req {
+                            let wi = dst_idx - 64;
+                            if wi > max_wide_idx {
+                                max_wide_idx = wi;
+                            }
+                            self.wide_hits.push(dst_idx as u32);
+                        }
+                    }
+                    self.objs[dst_oid as usize].props[dst_idx].1
+                }
+                None => {
+                    let dn = self.alloc_node();
+                    self.objs[dst_oid as usize].insert_prop(dk, dn);
+                    dn
+                }
+            };
+            children.push(dn);
+        }
+
+        if track_req {
+            if has_dst_wide_req {
+                let epoch = self.next_epoch(max_wide_idx);
+                for &idx in &self.wide_hits[wide_start..] {
+                    self.epoch_stamps[(idx - 64) as usize] = epoch;
+                }
+                self.wide_hits.truncate(wide_start);
+                let stamps = &self.epoch_stamps;
+                self.objs[dst_oid as usize]
+                    .req_wide
+                    .retain(|&idx| ((idx - 64) as usize) < stamps.len() && stamps[(idx - 64) as usize] == epoch);
+            }
+            self.objs[dst_oid as usize].req_mask &= row_mask;
+        }
+        children
+    }
+}
+
+/// Negative control `S4a`: construct one `SummaryArena` per row and reduce via balanced
+/// binary tree merge (empirically testing `per_row_tree_merge_more_work_than_block_fold`).
+#[cfg(feature = "merge-research")]
+pub(crate) fn infer_per_row_tree_to_dag(
+    json_strings: &[impl AsRef<str> + Sync],
+    ndjson: bool,
+    wrap_root: Option<&str>,
+    schema_uri: Option<&str>,
+    dag: &mut Dag,
+) -> Option<(Id, usize)> {
+    use rayon::prelude::*;
+    if !ndjson && wrap_root.is_some_and(|f| f.contains(['{', '}'])) {
+        return None;
+    }
+    let leaves: Vec<SummaryArena> = crate::phase::rows(|| {
+        json_strings
+            .par_iter()
+            .map(|r| {
+                let mut arena = SummaryArena::new();
+                let wrap_child = wrap_root.map(|f| arena.init_wrap_root(f));
+                arena.add_row(r.as_ref(), ndjson, wrap_child).ok()?;
+                Some(arena)
+            })
+            .collect::<Option<Vec<_>>>()
+    })?;
+    let merged = crate::phase::merge(|| {
+        leaves
+            .into_par_iter()
+            .reduce_with(|mut a, b| {
+                a.merge_from(b);
+                a
+            })
+            .unwrap_or_else(SummaryArena::new)
     });
+    if merged.non_empty_rows == 0 {
+        return None;
+    }
+    let non_empty = merged.non_empty_rows;
+    let id = crate::phase::write_schema(|| merged.to_dag(dag, schema_uri));
     Some((id, non_empty))
 }

@@ -841,6 +841,147 @@ fn rewrite_merged(builder: SchemaBuilder, config: &SchemaInferenceConfig, way: R
     }
 }
 
+#[cfg(feature = "in-place-summary")]
+pub(crate) fn finish_from_dag(
+    mut on: OnDag<'_>,
+    schema_id: crate::dag::Id,
+    processed_count: usize,
+    config: &SchemaInferenceConfig,
+    way: Rewrite,
+) -> SchemaInferenceResult {
+    let forced_maps = config.force_field_types.values().any(|t| t == "map");
+    let mut final_schema = match way {
+        Rewrite::Values => {
+            let mut schema = crate::phase::materialise(|| on.dag.to_value(schema_id));
+            crate::phase::rewrite(|| {
+                profile!(
+                    config,
+                    "Applying force field types ({})",
+                    current_time_hms()
+                );
+                if forced_maps {
+                    preprocess_force_field_types(&mut schema, config);
+                }
+                profile!(config, "Rewriting objects ({})", current_time_hms());
+                rewrite_objects(&mut schema, None, config, true);
+            });
+            schema
+        }
+        Rewrite::Dag => {
+            let schema = crate::phase::rewrite(|| {
+                let schema_id = if forced_maps {
+                    on.preprocess_force_field_types(schema_id)
+                } else {
+                    schema_id
+                };
+                on.rewrite_objects(schema_id, None, true)
+            });
+            crate::phase::materialise(|| on.dag.to_value(schema))
+        }
+    };
+    profile!(config, "Reordering unions ({})", current_time_hms());
+    crate::phase::reorder(|| reorder_unions(&mut final_schema));
+
+    #[cfg(feature = "avro")]
+    if config.avro {
+        let avro_schema = crate::phase::avro(|| {
+            SchemaInferenceResult {
+                schema: final_schema,
+                processed_count,
+            }
+            .to_avro_schema("genson", Some(""), Some(""), false)
+        });
+        return SchemaInferenceResult {
+            schema: avro_schema,
+            processed_count,
+        };
+    }
+
+    SchemaInferenceResult {
+        schema: final_schema,
+        processed_count,
+    }
+}
+
+/// Research helper: run unmodified shipped `process_json_strings_interned` / parallel / sequential
+/// baseline even when `in-place-summary` feature is compiled in.
+#[cfg(feature = "merge-research")]
+pub fn infer_baseline_bypass<S: AsRef<str> + Sync>(
+    json_strings: &[S],
+    config: SchemaInferenceConfig,
+) -> Result<SchemaInferenceResult, String> {
+    if json_strings.is_empty() {
+        return Err("No JSON strings provided".to_string());
+    }
+    let result = panic::catch_unwind(AssertUnwindSafe(
+        || -> Result<SchemaInferenceResult, String> {
+            let mut builder = get_builder(config.schema_uri.as_deref());
+            let use_parallel = std::env::var("GENSON_PARALLEL")
+                .map(|v| v == "1" || v.to_lowercase() == "true")
+                .unwrap_or_else(|_| json_strings.len() >= PARALLEL_THRESHOLD);
+            let processed_count = if use_parallel {
+                match process_json_strings_interned(json_strings, &config, &mut builder) {
+                    Some(processed_count) => processed_count,
+                    None => crate::phase::rows(|| {
+                        process_json_strings_parallel(json_strings, &config, &mut builder)
+                    })?,
+                }
+            } else {
+                crate::phase::rows(|| {
+                    process_json_strings_sequential(json_strings, &config, &mut builder)
+                })?
+            };
+            let way = if config.debug {
+                Rewrite::Values
+            } else {
+                Rewrite::Dag
+            };
+            let mut final_schema = rewrite_merged(builder, &config, way);
+            crate::phase::reorder(|| reorder_unions(&mut final_schema));
+            #[cfg(feature = "avro")]
+            if config.avro {
+                let avro_schema = crate::phase::avro(|| {
+                    SchemaInferenceResult {
+                        schema: final_schema,
+                        processed_count,
+                    }
+                    .to_avro_schema("genson", Some(""), Some(""), false)
+                });
+                return Ok(SchemaInferenceResult {
+                    schema: avro_schema,
+                    processed_count,
+                });
+            }
+            Ok(SchemaInferenceResult {
+                schema: final_schema,
+                processed_count,
+            })
+        },
+    ));
+    match result {
+        Ok(Ok(schema_result)) => Ok(schema_result),
+        Ok(Err(e)) => Err(e),
+        Err(_panic) => Err("JSON schema inference failed due to invalid JSON input".to_string()),
+    }
+}
+
+/// Research helper: run a custom `SummaryArena` / `Dag` builder closure through the exact same
+/// `OnDag::rewrite_objects` + `to_value` + `reorder_unions` + `to_avro_schema` finalizer.
+#[cfg(feature = "merge-research")]
+pub(crate) fn finalize_research_dag(
+    config: &SchemaInferenceConfig,
+    build: impl FnOnce(&mut crate::dag::Dag, Option<&str>) -> Option<(crate::dag::Id, usize)>,
+) -> Option<SchemaInferenceResult> {
+    let schema_uri = match config.schema_uri.as_deref() {
+        Some("AUTO") => Some("http://json-schema.org/schema#"),
+        Some("NULL") | None => None,
+        Some(u) => Some(u),
+    };
+    let mut on = OnDag::new(crate::dag::Dag::new(), config);
+    build(&mut on.dag, schema_uri)
+        .map(|(id, processed_count)| finish_from_dag(on, id, processed_count, config, Rewrite::Dag))
+}
+
 /// Infer JSON schema from a collection of JSON strings
 pub fn infer_json_schema_from_strings<S: AsRef<str> + Sync>(
     json_strings: &[S],
@@ -882,6 +1023,34 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
             let use_parallel = std::env::var("GENSON_PARALLEL")
                 .map(|v| v == "1" || v.to_lowercase() == "true")
                 .unwrap_or_else(|_| json_strings.len() >= PARALLEL_THRESHOLD);
+
+            #[cfg(feature = "in-place-summary")]
+            if use_parallel && !config.force_field_types.values().any(|t| t == "map") {
+                if let Some(ndjson) = match config.delimiter {
+                    Some(b'\n') => Some(true),
+                    None => Some(false),
+                    Some(_) => None,
+                } {
+                    let schema_uri = match config.schema_uri.as_deref() {
+                        Some("AUTO") => Some("http://json-schema.org/schema#"),
+                        Some("NULL") | None => None,
+                        Some(u) => Some(u),
+                    };
+                    let mut on = OnDag::new(crate::dag::Dag::new(), &config);
+                    if let Some((schema_id, processed_count)) =
+                        crate::genson_rs::summary::infer_summary_to_dag(
+                            json_strings,
+                            ndjson,
+                            config.wrap_root.as_deref(),
+                            schema_uri,
+                            &mut on.dag,
+                            false,
+                        )
+                    {
+                        return Ok(finish_from_dag(on, schema_id, processed_count, &config, way));
+                    }
+                }
+            }
 
             let processed_count = if use_parallel {
                 match process_json_strings_interned(json_strings, &config, &mut builder) {
