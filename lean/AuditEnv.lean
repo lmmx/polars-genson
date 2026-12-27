@@ -58,7 +58,7 @@ private def kindOf (ci : ConstantInfo) : String :=
 
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := `Genson }] {}
+  let env ← importModules #[{ module := `Genson, importAll := true }] {}
   let mode := args.headD "json"
   let modNames := env.allImportedModuleNames
   let mut pubThms : Array (Name × String × List Name) := #[]
@@ -76,9 +76,12 @@ def main (args : List String) : IO Unit := do
   let mut importedMods : Array String := #[]
   let mut mathlibMods : Array String := #[]
   let mut firstPartyModSet : NameSet := {}
-  for m in modNames do
+  let mut firstPartyIdxs : Array (Nat × String) := #[]
+  for idx in [0:modNames.size] do
+    let m := modNames[idx]!
     if isFirstParty m then
       firstPartyModSet := firstPartyModSet.insert m
+      firstPartyIdxs := firstPartyIdxs.push (idx, m.toString)
     else
       let ms := m.toString
       importedMods := importedMods.push ms
@@ -90,42 +93,38 @@ def main (args : List String) : IO Unit := do
   let mut depMap : Std.HashMap Name (List Name) := {}
   let mut infoList : Array (Name × String × String × Bool) := #[]
 
-  for (n, ci) in env.constants.map₂.toList do
-    if isGensonConst n then
-      firstPartyNames := firstPartyNames.insert n
-
-  for (n, ci) in env.constants.toList do
-    match env.getModuleIdxFor? n with
-    | some idx =>
-        let m := modNames[idx.toNat]!
-        if isFirstParty m then
-          totalFP := totalFP + 1
-          let isPriv := isPrivateName n
-          let k := kindOf ci
-          firstPartyNames := firstPartyNames.insert n
-          depMap := depMap.insert n (collectDirectDeps ci)
-          infoList := infoList.push (n, m.toString, k, isPriv)
-          match ci with
-          | .thmInfo _ =>
-              if isPriv then privThmCount := privThmCount + 1
-              else
-                pubThmCount := pubThmCount + 1
-                let (axs, _) ← (Lean.collectAxioms n : CoreM (Array Name)).toIO { fileName := "<audit>", fileMap := default } { env := env }
-                let axs := axs.toList
-                pubThms := pubThms.push (n, m.toString, axs)
-                let bad := axs.filter (fun a => !stdAxioms.contains a)
-                if !bad.isEmpty then
-                  nonStdAxioms := nonStdAxioms.push (n.toString, bad.map Name.toString)
-          | .defnInfo _ =>
-              if isPriv then privDefCount := privDefCount + 1
-              else pubDefCount := pubDefCount + 1
-          | .inductInfo _ => inductCount := inductCount + 1
-          | .ctorInfo _ => ctorCount := ctorCount + 1
-          | .recInfo _ => recCount := recCount + 1
-          | .axiomInfo _ => axiomCount := axiomCount + 1
-          | .opaqueInfo _ => opaqueCount := opaqueCount + 1
-          | .quotInfo _ => pure ()
-    | none => pure ()
+  for (idx, mStr) in firstPartyIdxs do
+    if h : idx < env.header.moduleData.size then
+      let md := env.header.moduleData[idx]
+      for i in [0:md.constNames.size] do
+        let n := md.constNames[i]!
+        let ci := md.constants[i]!
+        totalFP := totalFP + 1
+        let isPriv := isPrivateName n
+        let k := kindOf ci
+        firstPartyNames := firstPartyNames.insert n
+        depMap := depMap.insert n (collectDirectDeps ci)
+        infoList := infoList.push (n, mStr, k, isPriv)
+        match ci with
+        | .thmInfo _ =>
+            if isPriv then privThmCount := privThmCount + 1
+            else
+              pubThmCount := pubThmCount + 1
+              let (axs, _) ← (Lean.collectAxioms n : CoreM (Array Name)).toIO { fileName := "<audit>", fileMap := default } { env := env }
+              let axs := axs.toList
+              pubThms := pubThms.push (n, mStr, axs)
+              let bad := axs.filter (fun a => !stdAxioms.contains a)
+              if !bad.isEmpty then
+                nonStdAxioms := nonStdAxioms.push (n.toString, bad.map Name.toString)
+        | .defnInfo _ =>
+            if isPriv then privDefCount := privDefCount + 1
+            else pubDefCount := pubDefCount + 1
+        | .inductInfo _ => inductCount := inductCount + 1
+        | .ctorInfo _ => ctorCount := ctorCount + 1
+        | .recInfo _ => recCount := recCount + 1
+        | .axiomInfo _ => axiomCount := axiomCount + 1
+        | .opaqueInfo _ => opaqueCount := opaqueCount + 1
+        | .quotInfo _ => pure ()
 
   if mode == "axioms" then
     let sorted := pubThms.qsort (fun a b => a.1.toString < b.1.toString)

@@ -18,7 +18,7 @@ THM_RE = re.compile(
 DEF_RE = re.compile(
     r"^(?:@\[[^\]]*\]\s*)*(?:private\s+|protected\s+)?(?:noncomputable\s+|partial\s+)?(def|abbrev|structure|inductive|class|instance)\b"
 )
-IMPORT_RE = re.compile(r"^import\s+([A-Za-z0-9_.]+)")
+IMPORT_RE = re.compile(r"^(?:public\s+|meta\s+)*import\s+([A-Za-z0-9_.]+)")
 
 
 def scan_module(path: Path) -> dict:
