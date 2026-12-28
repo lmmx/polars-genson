@@ -1,0 +1,5149 @@
+{
+  "predictions": "84b7b71e17afb751c701d5cb7deea4f1b8d6992bdd7213f5d9ec2bf1d78153f3",
+  "workloads": {
+    "s10_claims": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.183394,
+            "user": 0.182174,
+            "sys": 0.0,
+            "minflt": 27,
+            "maxrss_kb": 226316
+          },
+          {
+            "wall": 0.182212,
+            "user": 0.182202,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 226316
+          },
+          {
+            "wall": 0.188899,
+            "user": 0.188096,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 226316
+          },
+          {
+            "wall": 0.184849,
+            "user": 0.183223,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 226316
+          },
+          {
+            "wall": 0.189014,
+            "user": 0.186324,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 226316
+          },
+          {
+            "wall": 0.190106,
+            "user": 0.191974,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 226316
+          },
+          {
+            "wall": 0.194726,
+            "user": 0.194492,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 226316
+          },
+          {
+            "wall": 0.19127,
+            "user": 0.189793,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 226316
+          },
+          {
+            "wall": 0.185251,
+            "user": 0.186606,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 226316
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 77401673,
+          "schema_hash": "be969a6fd776539d"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 77401673,
+          "schema_hash": "be969a6fd776539d"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.145851,
+            "user": 0.27797,
+            "sys": 0.0,
+            "minflt": 42,
+            "maxrss_kb": 259192
+          },
+          {
+            "wall": 0.135809,
+            "user": 0.255894,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 259192
+          },
+          {
+            "wall": 0.101383,
+            "user": 0.180913,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 259192
+          },
+          {
+            "wall": 0.11215,
+            "user": 0.197136,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 259192
+          },
+          {
+            "wall": 0.101674,
+            "user": 0.188639,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 259192
+          },
+          {
+            "wall": 0.112881,
+            "user": 0.205444,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 259192
+          },
+          {
+            "wall": 0.095626,
+            "user": 0.176029,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 259192
+          },
+          {
+            "wall": 0.106886,
+            "user": 0.185871,
+            "sys": 0.004162,
+            "minflt": 0,
+            "maxrss_kb": 259192
+          },
+          {
+            "wall": 0.114579,
+            "user": 0.2018,
+            "sys": 1.1e-05,
+            "minflt": 0,
+            "maxrss_kb": 259192
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 77401673,
+          "schema_hash": "be969a6fd776539d"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 77401673,
+          "schema_hash": "be969a6fd776539d"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.068047,
+            "user": 0.240312,
+            "sys": 0.002493,
+            "minflt": 48,
+            "maxrss_kb": 288112
+          },
+          {
+            "wall": 0.070415,
+            "user": 0.248852,
+            "sys": 0.000648,
+            "minflt": 2,
+            "maxrss_kb": 292256
+          },
+          {
+            "wall": 0.077226,
+            "user": 0.286673,
+            "sys": 0.002204,
+            "minflt": 0,
+            "maxrss_kb": 292256
+          },
+          {
+            "wall": 0.066339,
+            "user": 0.230412,
+            "sys": 0.000208,
+            "minflt": 0,
+            "maxrss_kb": 292256
+          },
+          {
+            "wall": 0.061736,
+            "user": 0.221666,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 292256
+          },
+          {
+            "wall": 0.055133,
+            "user": 0.195203,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 292256
+          },
+          {
+            "wall": 0.059556,
+            "user": 0.210196,
+            "sys": 0.000256,
+            "minflt": 0,
+            "maxrss_kb": 292256
+          },
+          {
+            "wall": 0.076136,
+            "user": 0.2925,
+            "sys": 0.000188,
+            "minflt": 0,
+            "maxrss_kb": 292256
+          },
+          {
+            "wall": 0.077736,
+            "user": 0.283533,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 292256
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 77401673,
+          "schema_hash": "be969a6fd776539d"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 77401673,
+          "schema_hash": "be969a6fd776539d"
+        }
+      }
+    },
+    "s10_labels": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.001678,
+            "user": 0.001694,
+            "sys": 0.0,
+            "minflt": 20,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001331,
+            "user": 0.001311,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001232,
+            "user": 0.001215,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002609,
+            "user": 2.4e-05,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001102,
+            "user": 0.001071,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001018,
+            "user": 0.001011,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003978,
+            "user": 0.003954,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001158,
+            "user": 0.002442,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001027,
+            "user": 0.001011,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.00125,
+            "user": 0.0,
+            "sys": 0.002049,
+            "minflt": 32,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000777,
+            "user": 0.0,
+            "sys": 0.001257,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000674,
+            "user": 0.0,
+            "sys": 0.001134,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001151,
+            "user": 0.001552,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000689,
+            "user": 0.00112,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000602,
+            "user": 0.001033,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000904,
+            "user": 0.001481,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00065,
+            "user": 0.00112,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00058,
+            "user": 0.001,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.001059,
+            "user": 0.002767,
+            "sys": 0.0,
+            "minflt": 38,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000607,
+            "user": 0.001696,
+            "sys": 0.0,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000559,
+            "user": 0.001658,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000555,
+            "user": 0.001572,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000626,
+            "user": 0.001834,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000597,
+            "user": 0.001565,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000572,
+            "user": 0.001622,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000631,
+            "user": 0.001764,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000526,
+            "user": 0.001489,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        }
+      }
+    },
+    "s10_descriptions": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.006472,
+            "user": 0.005144,
+            "sys": 0.001239,
+            "minflt": 27,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006065,
+            "user": 0.00602,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005927,
+            "user": 0.005906,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005845,
+            "user": 0.005837,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006964,
+            "user": 0.006914,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006937,
+            "user": 0.006579,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.0065,
+            "user": 0.006476,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006165,
+            "user": 0.006145,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006096,
+            "user": 0.00608,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 3235753,
+          "schema_hash": "af91f4bd248a8592"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 3235753,
+          "schema_hash": "af91f4bd248a8592"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.004642,
+            "user": 0.00834,
+            "sys": 0.0,
+            "minflt": 37,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003946,
+            "user": 0.006714,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004805,
+            "user": 0.008352,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004447,
+            "user": 0.007961,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004364,
+            "user": 0.007401,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005241,
+            "user": 0.009406,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005383,
+            "user": 0.009636,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005314,
+            "user": 0.009573,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005709,
+            "user": 0.009919,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 3235753,
+          "schema_hash": "af91f4bd248a8592"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 3235753,
+          "schema_hash": "af91f4bd248a8592"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.003422,
+            "user": 0.003857,
+            "sys": 0.00591,
+            "minflt": 44,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002597,
+            "user": 0.0074,
+            "sys": 0.0,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002809,
+            "user": 0.004639,
+            "sys": 0.002766,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003093,
+            "user": 0.004215,
+            "sys": 0.004338,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003247,
+            "user": 0.009183,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003232,
+            "user": 0.009684,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003345,
+            "user": 0.007847,
+            "sys": 0.001497,
+            "minflt": 3,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003135,
+            "user": 0.006911,
+            "sys": 0.001823,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003278,
+            "user": 0.006494,
+            "sys": 0.002905,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 3235753,
+          "schema_hash": "af91f4bd248a8592"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 3235753,
+          "schema_hash": "af91f4bd248a8592"
+        }
+      }
+    },
+    "s10_sites": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.001234,
+            "user": 0.001237,
+            "sys": 0.0,
+            "minflt": 21,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000551,
+            "user": 0.000528,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000501,
+            "user": 0.000494,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000479,
+            "user": 0.000477,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003449,
+            "user": 0.002879,
+            "sys": 0.000549,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000534,
+            "user": 0.000289,
+            "sys": 0.000218,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000508,
+            "user": 0.000283,
+            "sys": 0.000214,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000464,
+            "user": 0.000259,
+            "sys": 0.000196,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000608,
+            "user": 0.0003,
+            "sys": 0.000227,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 7007,
+          "schema_hash": "dba47a54ac78183d"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 7007,
+          "schema_hash": "dba47a54ac78183d"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.00111,
+            "user": 0.000599,
+            "sys": 0.001237,
+            "minflt": 32,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000683,
+            "user": 0.00031,
+            "sys": 0.000642,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000641,
+            "user": 0.0003,
+            "sys": 0.000619,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000523,
+            "user": 0.000267,
+            "sys": 0.000552,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000615,
+            "user": 0.000979,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000597,
+            "user": 0.000879,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000561,
+            "user": 0.000858,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000581,
+            "user": 0.000947,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000539,
+            "user": 0.000838,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 7007,
+          "schema_hash": "dba47a54ac78183d"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 7007,
+          "schema_hash": "dba47a54ac78183d"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.001553,
+            "user": 0.003267,
+            "sys": 0.0,
+            "minflt": 43,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000834,
+            "user": 0.0,
+            "sys": 0.00143,
+            "minflt": 3,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000551,
+            "user": 0.0,
+            "sys": 0.00122,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000476,
+            "user": 0.0,
+            "sys": 0.001139,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000525,
+            "user": 0.0,
+            "sys": 0.001195,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000472,
+            "user": 0.0,
+            "sys": 0.001129,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000425,
+            "user": 0.0,
+            "sys": 0.00097,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000509,
+            "user": 0.000267,
+            "sys": 0.000905,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000429,
+            "user": 0.000482,
+            "sys": 0.00049,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 7007,
+          "schema_hash": "dba47a54ac78183d"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 7007,
+          "schema_hash": "dba47a54ac78183d"
+        }
+      }
+    },
+    "s10_cold": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.004972,
+            "user": 0.004995,
+            "sys": 0.0,
+            "minflt": 102,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003266,
+            "user": 0.003257,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003085,
+            "user": 0.003064,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003364,
+            "user": 0.00329,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003086,
+            "user": 0.003045,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003172,
+            "user": 0.003163,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002925,
+            "user": 0.002904,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004046,
+            "user": 0.003731,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003153,
+            "user": 0.003148,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "7b4a3c4a398fced6"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "7b4a3c4a398fced6"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.004174,
+            "user": 0.00599,
+            "sys": 0.0,
+            "minflt": 106,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00256,
+            "user": 0.003512,
+            "sys": 0.0,
+            "minflt": 12,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002333,
+            "user": 0.003303,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002884,
+            "user": 0.004329,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002694,
+            "user": 0.000116,
+            "sys": 0.003668,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002305,
+            "user": 0.002752,
+            "sys": 0.000516,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002073,
+            "user": 0.003075,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00251,
+            "user": 0.003437,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002263,
+            "user": 0.003297,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "9e7d03851d47c606"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "9e7d03851d47c606"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.003713,
+            "user": 0.007434,
+            "sys": 0.0,
+            "minflt": 115,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002663,
+            "user": 0.004858,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002232,
+            "user": 0.004505,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002448,
+            "user": 0.005014,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002325,
+            "user": 0.004398,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002616,
+            "user": 0.004228,
+            "sys": 0.0,
+            "minflt": 11,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002705,
+            "user": 0.004364,
+            "sys": 0.0,
+            "minflt": 12,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002714,
+            "user": 0.004683,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002366,
+            "user": 0.004151,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "1936732351a97240"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "1936732351a97240"
+        }
+      }
+    },
+    "s10_known": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.002989,
+            "user": 0.0,
+            "sys": 0.003006,
+            "minflt": 75,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001926,
+            "user": 0.001904,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002344,
+            "user": 0.002341,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001945,
+            "user": 0.001937,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002231,
+            "user": 0.002134,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002189,
+            "user": 0.002188,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001732,
+            "user": 0.001725,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001674,
+            "user": 0.001666,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001685,
+            "user": 0.001677,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "arrow_hash": "7b4a3c4a398fced6"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "arrow_hash": "7b4a3c4a398fced6"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.003231,
+            "user": 0.0,
+            "sys": 0.004663,
+            "minflt": 86,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002189,
+            "user": 0.0,
+            "sys": 0.002759,
+            "minflt": 11,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002013,
+            "user": 0.0,
+            "sys": 0.002507,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001669,
+            "user": 0.002249,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00167,
+            "user": 0.001155,
+            "sys": 0.001084,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00128,
+            "user": 0.000558,
+            "sys": 0.001182,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001364,
+            "user": 0.00059,
+            "sys": 0.00125,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001645,
+            "user": 0.000727,
+            "sys": 0.001539,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001434,
+            "user": 0.00194,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "arrow_hash": "9e7d03851d47c606"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "arrow_hash": "9e7d03851d47c606"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.002802,
+            "user": 0.0,
+            "sys": 0.00624,
+            "minflt": 102,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002006,
+            "user": 0.00344,
+            "sys": 0.0,
+            "minflt": 11,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001751,
+            "user": 0.003181,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001403,
+            "user": 0.002564,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001399,
+            "user": 0.002612,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001329,
+            "user": 0.002805,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001405,
+            "user": 0.002652,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002454,
+            "user": 0.003801,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001433,
+            "user": 0.002832,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "arrow_hash": "1936732351a97240"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "arrow_hash": "1936732351a97240"
+        }
+      }
+    },
+    "s10_serial": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.008939,
+            "user": 0.008956,
+            "sys": 0.0,
+            "minflt": 20,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008371,
+            "user": 0.008352,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008445,
+            "user": 0.00797,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008901,
+            "user": 0.008361,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.010777,
+            "user": 0.01071,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.02105,
+            "user": 0.021094,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008727,
+            "user": 0.008699,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007854,
+            "user": 0.007841,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.019429,
+            "user": 0.019411,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.007801,
+            "user": 0.008206,
+            "sys": 0.0,
+            "minflt": 25,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007928,
+            "user": 0.007871,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.017318,
+            "user": 0.017302,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008228,
+            "user": 0.00815,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.010401,
+            "user": 0.010403,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.02659,
+            "user": 0.017246,
+            "sys": 0.002627,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.026704,
+            "user": 0.020769,
+            "sys": 0.00014,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.009913,
+            "user": 0.008631,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008553,
+            "user": 0.008575,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.008438,
+            "user": 0.00921,
+            "sys": 0.000571,
+            "minflt": 35,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00956,
+            "user": 0.009337,
+            "sys": 0.000293,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.018709,
+            "user": 0.01765,
+            "sys": 0.00117,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008051,
+            "user": 0.008191,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008307,
+            "user": 0.008402,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.009222,
+            "user": 0.009273,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008271,
+            "user": 0.008378,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008995,
+            "user": 0.009083,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00853,
+            "user": 0.008726,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3459,
+          "bytes": 722513,
+          "schema_hash": "b70f902b216c073e"
+        }
+      }
+    },
+    "s50_claims": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.076956,
+            "user": 0.073536,
+            "sys": 0.0,
+            "minflt": 29,
+            "maxrss_kb": 117764
+          },
+          {
+            "wall": 0.068996,
+            "user": 0.06849,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 117764
+          },
+          {
+            "wall": 0.071333,
+            "user": 0.067468,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 117764
+          },
+          {
+            "wall": 0.0693,
+            "user": 0.067956,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 117764
+          },
+          {
+            "wall": 0.069171,
+            "user": 0.066663,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 117764
+          },
+          {
+            "wall": 0.066278,
+            "user": 0.065451,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 117764
+          },
+          {
+            "wall": 0.073118,
+            "user": 0.071276,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 117764
+          },
+          {
+            "wall": 0.069979,
+            "user": 0.069776,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 117764
+          },
+          {
+            "wall": 0.07399,
+            "user": 0.072704,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 117764
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 31771901,
+          "schema_hash": "ba7054eb101214b9"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 31771901,
+          "schema_hash": "ba7054eb101214b9"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.045106,
+            "user": 0.069398,
+            "sys": 0.0,
+            "minflt": 40,
+            "maxrss_kb": 138292
+          },
+          {
+            "wall": 0.044855,
+            "user": 0.067402,
+            "sys": 0.0,
+            "minflt": 5,
+            "maxrss_kb": 138292
+          },
+          {
+            "wall": 0.046293,
+            "user": 0.069648,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 138292
+          },
+          {
+            "wall": 0.045533,
+            "user": 0.068934,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 138292
+          },
+          {
+            "wall": 0.044719,
+            "user": 0.067723,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 138292
+          },
+          {
+            "wall": 0.048093,
+            "user": 0.07091,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 138292
+          },
+          {
+            "wall": 0.05325,
+            "user": 0.079473,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 138292
+          },
+          {
+            "wall": 0.04582,
+            "user": 0.070213,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 138292
+          },
+          {
+            "wall": 0.04503,
+            "user": 0.069126,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 138292
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 31771901,
+          "schema_hash": "ba7054eb101214b9"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 31771901,
+          "schema_hash": "ba7054eb101214b9"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.032636,
+            "user": 0.092133,
+            "sys": 0.013134,
+            "minflt": 44,
+            "maxrss_kb": 140560
+          },
+          {
+            "wall": 0.028571,
+            "user": 0.091999,
+            "sys": 0.0,
+            "minflt": 2,
+            "maxrss_kb": 144688
+          },
+          {
+            "wall": 0.030002,
+            "user": 0.095277,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 144688
+          },
+          {
+            "wall": 0.032701,
+            "user": 0.111479,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 144688
+          },
+          {
+            "wall": 0.02389,
+            "user": 0.077833,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 144688
+          },
+          {
+            "wall": 0.024808,
+            "user": 0.085973,
+            "sys": 3.3e-05,
+            "minflt": 0,
+            "maxrss_kb": 144688
+          },
+          {
+            "wall": 0.02609,
+            "user": 0.085701,
+            "sys": 0.000117,
+            "minflt": 1,
+            "maxrss_kb": 144688
+          },
+          {
+            "wall": 0.029192,
+            "user": 0.087006,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 144688
+          },
+          {
+            "wall": 0.032166,
+            "user": 0.112255,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 144688
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 31771901,
+          "schema_hash": "ba7054eb101214b9"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 31771901,
+          "schema_hash": "ba7054eb101214b9"
+        }
+      }
+    },
+    "s50_labels": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.002141,
+            "user": 0.000575,
+            "sys": 0.001591,
+            "minflt": 19,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000913,
+            "user": 0.000237,
+            "sys": 0.000656,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000992,
+            "user": 0.000987,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000842,
+            "user": 0.000835,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000814,
+            "user": 0.000789,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000984,
+            "user": 0.000949,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000976,
+            "user": 0.001004,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000871,
+            "user": 0.000866,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000811,
+            "user": 0.000804,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.001359,
+            "user": 0.002288,
+            "sys": 0.0,
+            "minflt": 29,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000817,
+            "user": 0.001159,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000535,
+            "user": 0.000889,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000774,
+            "user": 0.001224,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001127,
+            "user": 0.00194,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000684,
+            "user": 0.001082,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000627,
+            "user": 0.000981,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000607,
+            "user": 0.001028,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000681,
+            "user": 0.001076,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.001299,
+            "user": 0.003915,
+            "sys": 0.0,
+            "minflt": 43,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000783,
+            "user": 0.000874,
+            "sys": 0.000965,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000741,
+            "user": 0.000667,
+            "sys": 0.000999,
+            "minflt": 3,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000723,
+            "user": 0.000553,
+            "sys": 0.000829,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000551,
+            "user": 0.000464,
+            "sys": 0.000695,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000684,
+            "user": 0.001232,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000421,
+            "user": 0.001034,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000592,
+            "user": 0.001649,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000823,
+            "user": 0.001751,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        }
+      }
+    },
+    "s50_descriptions": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.002388,
+            "user": 0.000711,
+            "sys": 0.001689,
+            "minflt": 21,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002014,
+            "user": 0.001992,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001816,
+            "user": 0.001806,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002033,
+            "user": 0.001992,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00216,
+            "user": 0.002138,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001976,
+            "user": 0.001964,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001883,
+            "user": 0.001873,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001993,
+            "user": 0.001986,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001793,
+            "user": 0.001784,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 1114027,
+          "schema_hash": "af91f4bd248a8592"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 1114027,
+          "schema_hash": "af91f4bd248a8592"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.002081,
+            "user": 0.003275,
+            "sys": 0.0,
+            "minflt": 31,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001953,
+            "user": 0.002518,
+            "sys": 0.0,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001317,
+            "user": 0.002035,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001311,
+            "user": 0.002184,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003324,
+            "user": 0.002142,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00148,
+            "user": 0.002266,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002706,
+            "user": 0.003594,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002838,
+            "user": 0.004935,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001239,
+            "user": 0.001933,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 1114027,
+          "schema_hash": "af91f4bd248a8592"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 1114027,
+          "schema_hash": "af91f4bd248a8592"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.00193,
+            "user": 0.003084,
+            "sys": 0.002329,
+            "minflt": 43,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00124,
+            "user": 0.001303,
+            "sys": 0.001968,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00116,
+            "user": 0.001205,
+            "sys": 0.00182,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001067,
+            "user": 0.001137,
+            "sys": 0.001718,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001053,
+            "user": 0.003066,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001164,
+            "user": 0.003057,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001362,
+            "user": 0.003666,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001367,
+            "user": 0.003855,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001188,
+            "user": 0.003145,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 1114027,
+          "schema_hash": "af91f4bd248a8592"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 1114027,
+          "schema_hash": "af91f4bd248a8592"
+        }
+      }
+    },
+    "s50_sites": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.001095,
+            "user": 0.0,
+            "sys": 0.001103,
+            "minflt": 26,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000544,
+            "user": 0.0,
+            "sys": 0.000526,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000459,
+            "user": 0.0,
+            "sys": 0.000439,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000645,
+            "user": 0.0,
+            "sys": 0.000635,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000516,
+            "user": 0.0,
+            "sys": 0.00051,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000705,
+            "user": 0.000688,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000525,
+            "user": 0.000494,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000585,
+            "user": 0.000579,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000517,
+            "user": 0.000496,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 6527,
+          "schema_hash": "dba47a54ac78183d"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 6527,
+          "schema_hash": "dba47a54ac78183d"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.001199,
+            "user": 0.00186,
+            "sys": 0.0,
+            "minflt": 30,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000915,
+            "user": 0.000955,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000553,
+            "user": 0.000774,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00062,
+            "user": 0.000593,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000395,
+            "user": 0.000558,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000339,
+            "user": 0.000479,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000437,
+            "user": 0.000585,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000358,
+            "user": 0.000522,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000607,
+            "user": 0.000801,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 6527,
+          "schema_hash": "dba47a54ac78183d"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 6527,
+          "schema_hash": "dba47a54ac78183d"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.00098,
+            "user": 0.0,
+            "sys": 0.001397,
+            "minflt": 28,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000791,
+            "user": 0.0,
+            "sys": 0.001767,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000407,
+            "user": 0.000728,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000516,
+            "user": 0.000816,
+            "sys": 0.0,
+            "minflt": 4,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000426,
+            "user": 0.000715,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000606,
+            "user": 0.001095,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000428,
+            "user": 0.000791,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000323,
+            "user": 0.000602,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000514,
+            "user": 0.000785,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 6527,
+          "schema_hash": "dba47a54ac78183d"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 6527,
+          "schema_hash": "dba47a54ac78183d"
+        }
+      }
+    },
+    "s50_cold": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.004393,
+            "user": 0.004411,
+            "sys": 0.0,
+            "minflt": 102,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003575,
+            "user": 0.0,
+            "sys": 0.00355,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002744,
+            "user": 0.002723,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002284,
+            "user": 0.001715,
+            "sys": 0.000557,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004265,
+            "user": 0.004248,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004469,
+            "user": 0.004467,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002303,
+            "user": 0.001706,
+            "sys": 0.000585,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.0024,
+            "user": 0.002392,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00213,
+            "user": 0.00212,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "5d819c7266c08203"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "5d819c7266c08203"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.015859,
+            "user": 0.0,
+            "sys": 0.017481,
+            "minflt": 114,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008189,
+            "user": 0.0,
+            "sys": 0.009326,
+            "minflt": 12,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002249,
+            "user": 0.00302,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002069,
+            "user": 9.8e-05,
+            "sys": 0.002907,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002344,
+            "user": 0.000462,
+            "sys": 0.002688,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00376,
+            "user": 0.004615,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00657,
+            "user": 0.007484,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001872,
+            "user": 0.001343,
+            "sys": 0.001338,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001673,
+            "user": 0.002492,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "22fec4b592623772"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "22fec4b592623772"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.003382,
+            "user": 0.008621,
+            "sys": 0.0,
+            "minflt": 117,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002024,
+            "user": 0.00301,
+            "sys": 0.000845,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001914,
+            "user": 0.003961,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001657,
+            "user": 0.003491,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001691,
+            "user": 0.003926,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001827,
+            "user": 0.003799,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001439,
+            "user": 0.003047,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001697,
+            "user": 0.003601,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001773,
+            "user": 0.003498,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "03ee0594c4be030c"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "03ee0594c4be030c"
+        }
+      }
+    },
+    "s50_known": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.002461,
+            "user": 0.0,
+            "sys": 0.002479,
+            "minflt": 72,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001606,
+            "user": 0.001596,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001634,
+            "user": 0.001623,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001424,
+            "user": 0.001419,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001365,
+            "user": 0.001356,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001571,
+            "user": 0.001563,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001405,
+            "user": 0.001387,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00141,
+            "user": 0.001398,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001388,
+            "user": 0.001376,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "arrow_hash": "5d819c7266c08203"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "arrow_hash": "5d819c7266c08203"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.001992,
+            "user": 0.0,
+            "sys": 0.002922,
+            "minflt": 79,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001675,
+            "user": 0.002228,
+            "sys": 0.0,
+            "minflt": 11,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001166,
+            "user": 0.001553,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001017,
+            "user": 0.001048,
+            "sys": 0.000338,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00118,
+            "user": 0.001565,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001422,
+            "user": 0.001865,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001164,
+            "user": 0.001521,
+            "sys": 7.8e-05,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001252,
+            "user": 0.001695,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001211,
+            "user": 0.001659,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "arrow_hash": "22fec4b592623772"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "arrow_hash": "22fec4b592623772"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.002214,
+            "user": 0.004827,
+            "sys": 0.0,
+            "minflt": 97,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001085,
+            "user": 0.0,
+            "sys": 0.001879,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001049,
+            "user": 0.0,
+            "sys": 0.001735,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002843,
+            "user": 0.004242,
+            "sys": 0.001358,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001397,
+            "user": 0.001923,
+            "sys": 0.000825,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001722,
+            "user": 0.001291,
+            "sys": 0.000554,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001269,
+            "user": 0.002371,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000899,
+            "user": 0.001573,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.000885,
+            "user": 0.001558,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "arrow_hash": "03ee0594c4be030c"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "arrow_hash": "03ee0594c4be030c"
+        }
+      }
+    },
+    "s50_serial": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.007446,
+            "user": 0.002036,
+            "sys": 0.005418,
+            "minflt": 19,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007289,
+            "user": 0.007263,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007096,
+            "user": 0.007067,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006885,
+            "user": 0.006873,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007096,
+            "user": 0.007099,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006765,
+            "user": 0.006748,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00705,
+            "user": 0.007035,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006736,
+            "user": 0.006703,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007065,
+            "user": 0.007012,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.008511,
+            "user": 0.009077,
+            "sys": 0.0,
+            "minflt": 26,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006818,
+            "user": 0.006825,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007979,
+            "user": 0.007991,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007936,
+            "user": 0.007963,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008502,
+            "user": 0.008526,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008806,
+            "user": 0.008797,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.010332,
+            "user": 0.008017,
+            "sys": 0.002358,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006677,
+            "user": 0.002726,
+            "sys": 0.004266,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.011718,
+            "user": 0.011539,
+            "sys": 0.00021,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.007342,
+            "user": 0.008444,
+            "sys": 0.0,
+            "minflt": 30,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007146,
+            "user": 0.007204,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00686,
+            "user": 0.007072,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006624,
+            "user": 0.00682,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007135,
+            "user": 0.007207,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.012645,
+            "user": 0.01277,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007312,
+            "user": 0.007368,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.007159,
+            "user": 0.007183,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008421,
+            "user": 0.008877,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 3000,
+          "bytes": 495517,
+          "schema_hash": "b70f902b216c073e"
+        }
+      }
+    },
+    "r30_claims": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.063371,
+            "user": 0.059879,
+            "sys": 0.0,
+            "minflt": 36,
+            "maxrss_kb": 87052
+          },
+          {
+            "wall": 0.063034,
+            "user": 0.064028,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 87052
+          },
+          {
+            "wall": 0.062004,
+            "user": 0.064018,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 87052
+          },
+          {
+            "wall": 0.061357,
+            "user": 0.060039,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 87052
+          },
+          {
+            "wall": 0.060873,
+            "user": 0.059976,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 87052
+          },
+          {
+            "wall": 0.062088,
+            "user": 0.064027,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 87052
+          },
+          {
+            "wall": 0.06097,
+            "user": 0.06003,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 87052
+          },
+          {
+            "wall": 0.063902,
+            "user": 0.064025,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 87052
+          },
+          {
+            "wall": 0.061852,
+            "user": 0.06377,
+            "sys": 0.000247,
+            "minflt": 0,
+            "maxrss_kb": 87052
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 17398518,
+          "schema_hash": "2f3b2b1fd7b729c2"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 17398518,
+          "schema_hash": "2f3b2b1fd7b729c2"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.046858,
+            "user": 0.079897,
+            "sys": 0.003131,
+            "minflt": 48,
+            "maxrss_kb": 91260
+          },
+          {
+            "wall": 0.063714,
+            "user": 0.103722,
+            "sys": 0.007797,
+            "minflt": 1,
+            "maxrss_kb": 91260
+          },
+          {
+            "wall": 0.052625,
+            "user": 0.093409,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 91260
+          },
+          {
+            "wall": 0.053137,
+            "user": 0.092276,
+            "sys": 0.001999,
+            "minflt": 0,
+            "maxrss_kb": 91260
+          },
+          {
+            "wall": 0.051074,
+            "user": 0.091018,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 91260
+          },
+          {
+            "wall": 0.050467,
+            "user": 0.090294,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 91260
+          },
+          {
+            "wall": 0.050408,
+            "user": 0.090151,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 91260
+          },
+          {
+            "wall": 0.060876,
+            "user": 0.098599,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 91260
+          },
+          {
+            "wall": 0.039237,
+            "user": 0.065442,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 91260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 17398518,
+          "schema_hash": "2f3b2b1fd7b729c2"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 17398518,
+          "schema_hash": "2f3b2b1fd7b729c2"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.029149,
+            "user": 0.079393,
+            "sys": 0.0,
+            "minflt": 61,
+            "maxrss_kb": 101676
+          },
+          {
+            "wall": 0.028648,
+            "user": 0.0792,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 101676
+          },
+          {
+            "wall": 0.027906,
+            "user": 0.077146,
+            "sys": 0.000117,
+            "minflt": 0,
+            "maxrss_kb": 101676
+          },
+          {
+            "wall": 0.034024,
+            "user": 0.089176,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 101676
+          },
+          {
+            "wall": 0.03368,
+            "user": 0.098778,
+            "sys": 0.0001,
+            "minflt": 1,
+            "maxrss_kb": 103740
+          },
+          {
+            "wall": 0.032259,
+            "user": 0.082596,
+            "sys": 0.000182,
+            "minflt": 1,
+            "maxrss_kb": 103740
+          },
+          {
+            "wall": 0.032329,
+            "user": 0.089968,
+            "sys": 2.3e-05,
+            "minflt": 0,
+            "maxrss_kb": 103740
+          },
+          {
+            "wall": 0.031017,
+            "user": 0.084298,
+            "sys": 2.6e-05,
+            "minflt": 0,
+            "maxrss_kb": 103740
+          },
+          {
+            "wall": 0.028569,
+            "user": 0.070847,
+            "sys": 0.004402,
+            "minflt": 2,
+            "maxrss_kb": 105792
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 17398518,
+          "schema_hash": "2f3b2b1fd7b729c2"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 17398518,
+          "schema_hash": "2f3b2b1fd7b729c2"
+        }
+      }
+    },
+    "r30_labels": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.003667,
+            "user": 0.00388,
+            "sys": 0.0,
+            "minflt": 22,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00274,
+            "user": 0.002727,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002661,
+            "user": 0.002149,
+            "sys": 0.000492,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002829,
+            "user": 0.002817,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002634,
+            "user": 0.00263,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002752,
+            "user": 0.002743,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003001,
+            "user": 0.002997,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002794,
+            "user": 0.002785,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002631,
+            "user": 0.002602,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.002674,
+            "user": 0.0,
+            "sys": 0.004126,
+            "minflt": 33,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002264,
+            "user": 0.003347,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002146,
+            "user": 0.003371,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002642,
+            "user": 0.003623,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002774,
+            "user": 0.004231,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002582,
+            "user": 0.003973,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002747,
+            "user": 0.004208,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00286,
+            "user": 0.004228,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002651,
+            "user": 0.004058,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.002429,
+            "user": 0.005985,
+            "sys": 0.0,
+            "minflt": 40,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002156,
+            "user": 0.004996,
+            "sys": 0.0,
+            "minflt": 3,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001912,
+            "user": 0.004321,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001921,
+            "user": 0.003981,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002556,
+            "user": 0.004996,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001807,
+            "user": 0.004485,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001844,
+            "user": 0.004358,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001888,
+            "user": 0.004544,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001746,
+            "user": 0.003763,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        }
+      }
+    },
+    "r30_descriptions": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.006303,
+            "user": 0.006333,
+            "sys": 0.0,
+            "minflt": 23,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00494,
+            "user": 0.004719,
+            "sys": 0.00021,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004818,
+            "user": 0.004607,
+            "sys": 0.000205,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005225,
+            "user": 0.004941,
+            "sys": 0.000222,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005772,
+            "user": 0.005768,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.006141,
+            "user": 0.005983,
+            "sys": 5.6e-05,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005586,
+            "user": 0.005595,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005707,
+            "user": 0.005704,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.005383,
+            "user": 0.005268,
+            "sys": 0.000113,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 1003059,
+          "schema_hash": "af91f4bd248a8592"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 1003059,
+          "schema_hash": "af91f4bd248a8592"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.00463,
+            "user": 0.006264,
+            "sys": 0.000738,
+            "minflt": 34,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003492,
+            "user": 0.005551,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003584,
+            "user": 0.005566,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003752,
+            "user": 0.005699,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003975,
+            "user": 0.006168,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003426,
+            "user": 0.00537,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003657,
+            "user": 0.005496,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003802,
+            "user": 0.005777,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003976,
+            "user": 0.006021,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 1003059,
+          "schema_hash": "af91f4bd248a8592"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 1003059,
+          "schema_hash": "af91f4bd248a8592"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.003528,
+            "user": 0.006294,
+            "sys": 0.00354,
+            "minflt": 48,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002583,
+            "user": 0.004599,
+            "sys": 0.001385,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002742,
+            "user": 0.00317,
+            "sys": 0.00315,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002986,
+            "user": 0.001251,
+            "sys": 0.005891,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00257,
+            "user": 0.005831,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002564,
+            "user": 0.006374,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002316,
+            "user": 0.005558,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002705,
+            "user": 0.003338,
+            "sys": 0.002896,
+            "minflt": 3,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002774,
+            "user": 0.003285,
+            "sys": 0.003834,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 1003059,
+          "schema_hash": "af91f4bd248a8592"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 1003059,
+          "schema_hash": "af91f4bd248a8592"
+        }
+      }
+    },
+    "r30_sites": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.003827,
+            "user": 0.0,
+            "sys": 0.003854,
+            "minflt": 27,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003219,
+            "user": 0.0,
+            "sys": 0.003194,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.012327,
+            "user": 0.009959,
+            "sys": 0.001962,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003239,
+            "user": 0.003232,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00323,
+            "user": 0.003209,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003196,
+            "user": 0.003171,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.0032,
+            "user": 0.003143,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003715,
+            "user": 0.003714,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003328,
+            "user": 0.003322,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 77768,
+          "schema_hash": "a20fa4a0c3a8ab78"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 77768,
+          "schema_hash": "a20fa4a0c3a8ab78"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.004185,
+            "user": 0.006716,
+            "sys": 0.0,
+            "minflt": 35,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003503,
+            "user": 0.004586,
+            "sys": 0.000781,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002774,
+            "user": 0.004609,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002553,
+            "user": 0.004215,
+            "sys": 0.000138,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003723,
+            "user": 0.002138,
+            "sys": 0.003642,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002726,
+            "user": 0.00464,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002674,
+            "user": 0.001116,
+            "sys": 0.003354,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002672,
+            "user": 0.003144,
+            "sys": 0.001281,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002818,
+            "user": 0.004374,
+            "sys": 0.000144,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 77768,
+          "schema_hash": "a20fa4a0c3a8ab78"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 77768,
+          "schema_hash": "a20fa4a0c3a8ab78"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.004277,
+            "user": 0.008752,
+            "sys": 0.002837,
+            "minflt": 38,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003629,
+            "user": 0.009906,
+            "sys": 0.0,
+            "minflt": 3,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003154,
+            "user": 0.009282,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003426,
+            "user": 0.009389,
+            "sys": 0.000469,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003282,
+            "user": 0.008745,
+            "sys": 0.000513,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00331,
+            "user": 0.007734,
+            "sys": 0.001615,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003442,
+            "user": 0.00968,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003377,
+            "user": 0.007483,
+            "sys": 0.00201,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003575,
+            "user": 0.002549,
+            "sys": 0.007545,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 77768,
+          "schema_hash": "a20fa4a0c3a8ab78"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 77768,
+          "schema_hash": "a20fa4a0c3a8ab78"
+        }
+      }
+    },
+    "r30_cold": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.006262,
+            "user": 0.0,
+            "sys": 0.006283,
+            "minflt": 104,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00521,
+            "user": 0.004699,
+            "sys": 1.4e-05,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00458,
+            "user": 0.004566,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004498,
+            "user": 0.004489,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00445,
+            "user": 0.004421,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004473,
+            "user": 0.004453,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00438,
+            "user": 0.004366,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004636,
+            "user": 0.004632,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004594,
+            "user": 0.004586,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "749baeb29b1f3878"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "749baeb29b1f3878"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.006224,
+            "user": 0.008448,
+            "sys": 0.0,
+            "minflt": 120,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003974,
+            "user": 0.005812,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003867,
+            "user": 0.005786,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003487,
+            "user": 0.005416,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003696,
+            "user": 0.005658,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003707,
+            "user": 0.005402,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003773,
+            "user": 0.005403,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003419,
+            "user": 9.6e-05,
+            "sys": 0.004995,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.0037,
+            "user": 0.005243,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "42b0c164f74a0ffd"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "42b0c164f74a0ffd"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.004735,
+            "user": 0.0086,
+            "sys": 0.00087,
+            "minflt": 127,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002826,
+            "user": 0.006484,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003429,
+            "user": 0.005836,
+            "sys": 0.001451,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002878,
+            "user": 0.005583,
+            "sys": 0.001339,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00298,
+            "user": 0.006942,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.004974,
+            "user": 0.006842,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00463,
+            "user": 0.00791,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003206,
+            "user": 0.007344,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.003264,
+            "user": 0.007102,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "67b1bdec7a6cf541"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e",
+          "arrow_hash": "67b1bdec7a6cf541"
+        }
+      }
+    },
+    "r30_known": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.004764,
+            "user": 0.0,
+            "sys": 0.004779,
+            "minflt": 77,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002078,
+            "user": 0.001195,
+            "sys": 0.00086,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002094,
+            "user": 0.000772,
+            "sys": 0.001303,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00216,
+            "user": 0.002152,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002624,
+            "user": 0.002624,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002193,
+            "user": 0.00217,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002493,
+            "user": 0.002361,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002137,
+            "user": 0.002106,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.002293,
+            "user": 0.002259,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "arrow_hash": "749baeb29b1f3878"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "arrow_hash": "749baeb29b1f3878"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.003164,
+            "user": 0.001334,
+            "sys": 0.003469,
+            "minflt": 89,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001623,
+            "user": 0.001161,
+            "sys": 0.001147,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001778,
+            "user": 0.002424,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001589,
+            "user": 0.002072,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001546,
+            "user": 0.002062,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001455,
+            "user": 0.001991,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001774,
+            "user": 0.001784,
+            "sys": 0.000482,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001377,
+            "user": 0.002027,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001895,
+            "user": 0.002703,
+            "sys": 0.0,
+            "minflt": 12,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "arrow_hash": "42b0c164f74a0ffd"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "arrow_hash": "42b0c164f74a0ffd"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.00263,
+            "user": 0.0,
+            "sys": 0.00453,
+            "minflt": 78,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001749,
+            "user": 0.00325,
+            "sys": 0.0,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001385,
+            "user": 0.001215,
+            "sys": 0.001187,
+            "minflt": 12,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001268,
+            "user": 0.000732,
+            "sys": 0.001614,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001455,
+            "user": 0.002721,
+            "sys": 0.0,
+            "minflt": 2,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001297,
+            "user": 0.002183,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001287,
+            "user": 0.002534,
+            "sys": 0.0,
+            "minflt": 11,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001156,
+            "user": 0.002284,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.001184,
+            "user": 0.002292,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "arrow_hash": "67b1bdec7a6cf541"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "arrow_hash": "67b1bdec7a6cf541"
+        }
+      }
+    },
+    "r30_serial": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.010477,
+            "user": 0.0088,
+            "sys": 0.001695,
+            "minflt": 22,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.018489,
+            "user": 0.016641,
+            "sys": 0.001422,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.010213,
+            "user": 0.009655,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.01713,
+            "user": 0.017087,
+            "sys": 3e-05,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008142,
+            "user": 0.008135,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008984,
+            "user": 0.008981,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.009264,
+            "user": 0.009248,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.00868,
+            "user": 0.00868,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008907,
+            "user": 0.008898,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.01077,
+            "user": 0.011189,
+            "sys": 0.0,
+            "minflt": 21,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008766,
+            "user": 0.008789,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008785,
+            "user": 0.008817,
+            "sys": 0.0,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.011931,
+            "user": 0.011963,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.009078,
+            "user": 0.009101,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.009548,
+            "user": 0.009593,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008994,
+            "user": 0.009034,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.009546,
+            "user": 0.009576,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008755,
+            "user": 0.008786,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.010054,
+            "user": 0.006284,
+            "sys": 0.005063,
+            "minflt": 30,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.008921,
+            "user": 0.008059,
+            "sys": 0.000962,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.009951,
+            "user": 0.009259,
+            "sys": 0.000849,
+            "minflt": 3,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.010278,
+            "user": 0.010214,
+            "sys": 0.000155,
+            "minflt": 1,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.01005,
+            "user": 0.009678,
+            "sys": 0.000519,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.013991,
+            "user": 0.013678,
+            "sys": 0.000406,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.011882,
+            "user": 0.011909,
+            "sys": 0.000242,
+            "minflt": 3,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.013811,
+            "user": 0.013603,
+            "sys": 0.000465,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          },
+          {
+            "wall": 0.009257,
+            "user": 0.009368,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 61260
+          }
+        ],
+        "bare": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        },
+        "recorder": {
+          "rows": 2699,
+          "bytes": 361991,
+          "schema_hash": "b70f902b216c073e"
+        }
+      }
+    },
+    "xl": {
+      "1": {
+        "runs": [
+          {
+            "wall": 0.620657,
+            "user": 0.59839,
+            "sys": 0.018753,
+            "minflt": 104,
+            "maxrss_kb": 427716
+          },
+          {
+            "wall": 0.547209,
+            "user": 0.54763,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 427716
+          },
+          {
+            "wall": 0.722404,
+            "user": 0.691823,
+            "sys": 0.01,
+            "minflt": 0,
+            "maxrss_kb": 427716
+          },
+          {
+            "wall": 0.64729,
+            "user": 0.64662,
+            "sys": 0.001424,
+            "minflt": 0,
+            "maxrss_kb": 427716
+          },
+          {
+            "wall": 0.643053,
+            "user": 0.639738,
+            "sys": 0.001222,
+            "minflt": 0,
+            "maxrss_kb": 427716
+          },
+          {
+            "wall": 0.769744,
+            "user": 0.729104,
+            "sys": 0.021909,
+            "minflt": 0,
+            "maxrss_kb": 427716
+          },
+          {
+            "wall": 0.615016,
+            "user": 0.614554,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 427716
+          },
+          {
+            "wall": 0.585099,
+            "user": 0.584017,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 427716
+          },
+          {
+            "wall": 0.587938,
+            "user": 0.588015,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 427716
+          }
+        ],
+        "bare": {
+          "rows": 120,
+          "bytes": 148298600,
+          "schema_hash": "0b7ebfe999788977"
+        },
+        "recorder": {
+          "rows": 120,
+          "bytes": 148298600,
+          "schema_hash": "0b7ebfe999788977"
+        }
+      },
+      "2": {
+        "runs": [
+          {
+            "wall": 0.597272,
+            "user": 0.895142,
+            "sys": 0.062686,
+            "minflt": 121,
+            "maxrss_kb": 429692
+          },
+          {
+            "wall": 0.500826,
+            "user": 0.83113,
+            "sys": 0.001423,
+            "minflt": 5,
+            "maxrss_kb": 429692
+          },
+          {
+            "wall": 0.464865,
+            "user": 0.79315,
+            "sys": 0.002234,
+            "minflt": 4,
+            "maxrss_kb": 429692
+          },
+          {
+            "wall": 0.4359,
+            "user": 0.715453,
+            "sys": 0.003029,
+            "minflt": 0,
+            "maxrss_kb": 429692
+          },
+          {
+            "wall": 0.606769,
+            "user": 0.916267,
+            "sys": 0.012433,
+            "minflt": 0,
+            "maxrss_kb": 429692
+          },
+          {
+            "wall": 0.506587,
+            "user": 0.842421,
+            "sys": 0.003253,
+            "minflt": 0,
+            "maxrss_kb": 429692
+          },
+          {
+            "wall": 0.515123,
+            "user": 0.857372,
+            "sys": 0.000143,
+            "minflt": 0,
+            "maxrss_kb": 429692
+          },
+          {
+            "wall": 0.450719,
+            "user": 0.761289,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 429692
+          },
+          {
+            "wall": 0.456781,
+            "user": 0.733661,
+            "sys": 0.0034,
+            "minflt": 0,
+            "maxrss_kb": 429692
+          }
+        ],
+        "bare": {
+          "rows": 120,
+          "bytes": 148298600,
+          "schema_hash": "0b7ebfe999788977"
+        },
+        "recorder": {
+          "rows": 120,
+          "bytes": 148298600,
+          "schema_hash": "0b7ebfe999788977"
+        }
+      },
+      "4": {
+        "runs": [
+          {
+            "wall": 0.350663,
+            "user": 0.866324,
+            "sys": 0.022042,
+            "minflt": 149,
+            "maxrss_kb": 433840
+          },
+          {
+            "wall": 0.389175,
+            "user": 0.914694,
+            "sys": 0.001904,
+            "minflt": 5,
+            "maxrss_kb": 433840
+          },
+          {
+            "wall": 0.321262,
+            "user": 0.835428,
+            "sys": 0.021307,
+            "minflt": 14,
+            "maxrss_kb": 433840
+          },
+          {
+            "wall": 0.343149,
+            "user": 0.86092,
+            "sys": 0.00354,
+            "minflt": 1,
+            "maxrss_kb": 433840
+          },
+          {
+            "wall": 0.340432,
+            "user": 0.85702,
+            "sys": 0.003953,
+            "minflt": 2,
+            "maxrss_kb": 435160
+          },
+          {
+            "wall": 0.331455,
+            "user": 0.852179,
+            "sys": 0.003544,
+            "minflt": 1,
+            "maxrss_kb": 435160
+          },
+          {
+            "wall": 0.333357,
+            "user": 0.851599,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 435160
+          },
+          {
+            "wall": 0.366572,
+            "user": 0.899275,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 435160
+          },
+          {
+            "wall": 0.417652,
+            "user": 1.014168,
+            "sys": 0.0,
+            "minflt": 0,
+            "maxrss_kb": 435160
+          }
+        ],
+        "bare": {
+          "rows": 120,
+          "bytes": 148298600,
+          "schema_hash": "0b7ebfe999788977"
+        },
+        "recorder": {
+          "rows": 120,
+          "bytes": 148298600,
+          "schema_hash": "0b7ebfe999788977"
+        }
+      }
+    }
+  }
+}
