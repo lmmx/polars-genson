@@ -1,9 +1,10 @@
 """Build the same workload harness against untouched 7b97888 core sources."""
-from pathlib import Path
+
 import os
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 from build import HERE, patch
 
@@ -29,17 +30,37 @@ if __name__ == "__main__":
     target.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target) as tmp:
         wt = Path(tmp) / "release"
-        subprocess.run(["git", "worktree", "add", "--detach", wt, patch.BASE_COMMIT], cwd=HERE, check=True)
+        subprocess.run(
+            ["git", "worktree", "add", "--detach", wt, patch.BASE_COMMIT], cwd=HERE, check=True
+        )
         try:
             examples = wt / "genson-core/examples"
             shutil.copy2(patch.RECORDER_DIR / "kernel_trace.rs", examples)
             src = (patch.RECORDER_DIR / "distill_driver.rs").read_text()
-            (examples / "bare_driver.rs").write_text(src.replace("use genson_core::distill_hook as dh;", STUB))
+            (examples / "bare_driver.rs").write_text(
+                src.replace("use genson_core::distill_hook as dh;", STUB)
+            )
             # Distinct Cargo unit fingerprints even with a shared target directory.
             manifest = wt / "genson-core/Cargo.toml"
-            manifest.write_text(manifest.read_text().replace("[features]", "[features]\ncfar-bare = []"))
-            subprocess.run(["cargo", "build", "--locked", "--release", "--manifest-path",
-                            wt / "genson-core/Cargo.toml", "--example", "bare_driver",
-                            "--features", "avro,parquet,cfar-bare", "--target-dir", target], check=True)
+            manifest.write_text(
+                manifest.read_text().replace("[features]", "[features]\ncfar-bare = []")
+            )
+            subprocess.run(
+                [
+                    "cargo",
+                    "build",
+                    "--locked",
+                    "--release",
+                    "--manifest-path",
+                    wt / "genson-core/Cargo.toml",
+                    "--example",
+                    "bare_driver",
+                    "--features",
+                    "avro,parquet,cfar-bare",
+                    "--target-dir",
+                    target,
+                ],
+                check=True,
+            )
         finally:
             subprocess.run(["git", "worktree", "remove", "--force", wt], cwd=HERE, check=True)
