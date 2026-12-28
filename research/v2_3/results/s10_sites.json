@@ -1,0 +1,796 @@
+{
+  "spec": [
+    "infer",
+    "sitelinks",
+    "sitelinks_forced"
+  ],
+  "sha256": "27635182e49fbe2fba422b74d7076d51594de4c8d3c1224a72cbb43ee547e0df",
+  "driver": "dd2655b71b74ba4bba5a9a3c3364905064234030ccaffe24e437ea93c75acbc8",
+  "schema_sha256": null,
+  "rows": 3459,
+  "bytes": 7007,
+  "chunks": {
+    "1": [
+      1730,
+      1730,
+      1730,
+      1817
+    ],
+    "2": [
+      866,
+      866,
+      866,
+      866,
+      866,
+      866,
+      866,
+      945
+    ],
+    "4": [
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      434,
+      497
+    ]
+  },
+  "samples": [
+    {
+      "rows": 500,
+      "bytes": 1000,
+      "skew": -0.012701584130155541,
+      "sha256": "3399fe1d6f7aef797b10aeadd0e8eea145f482f20f72c895eca8d626408a9654",
+      "indices_sha256": "bacb9345e9153fea6ac2e4321d9b9583d85d18d825d829df3164dcbfa17c182f",
+      "counts": {
+        "glue": {
+          "Ir": 37918,
+          "Dr": 7344,
+          "Dw": 5219,
+          "I1mr": 464,
+          "D1mr": 291,
+          "D1mw": 273,
+          "ILmr": 329,
+          "DLmr": 163,
+          "DLmw": 249,
+          "Bc": 5935,
+          "Bcm": 669,
+          "Bi": 451,
+          "Bim": 97
+        },
+        "rows": {
+          "Ir": 564602,
+          "Dr": 128729,
+          "Dw": 81430,
+          "I1mr": 460,
+          "D1mr": 552,
+          "D1mw": 906,
+          "ILmr": 335,
+          "DLmr": 204,
+          "DLmw": 860,
+          "Bc": 77481,
+          "Bcm": 1629,
+          "Bi": 6122,
+          "Bim": 170
+        },
+        "merge": {
+          "Ir": 155257,
+          "Dr": 26359,
+          "Dw": 19277,
+          "I1mr": 953,
+          "D1mr": 384,
+          "D1mw": 352,
+          "ILmr": 809,
+          "DLmr": 97,
+          "DLmw": 238,
+          "Bc": 12129,
+          "Bcm": 759,
+          "Bi": 292,
+          "Bim": 179
+        },
+        "write_schema": {
+          "Ir": 11871,
+          "Dr": 2468,
+          "Dw": 1589,
+          "I1mr": 145,
+          "D1mr": 31,
+          "D1mw": 97,
+          "ILmr": 135,
+          "DLmr": 18,
+          "DLmw": 94,
+          "Bc": 1698,
+          "Bcm": 305,
+          "Bi": 105,
+          "Bim": 27
+        },
+        "rewrite": {
+          "Ir": 11150,
+          "Dr": 2445,
+          "Dw": 1628,
+          "I1mr": 300,
+          "D1mr": 27,
+          "D1mw": 18,
+          "ILmr": 198,
+          "DLmr": 11,
+          "DLmw": 4,
+          "Bc": 1493,
+          "Bcm": 309,
+          "Bi": 137,
+          "Bim": 46
+        },
+        "materialise": {
+          "Ir": 5417,
+          "Dr": 1179,
+          "Dw": 973,
+          "I1mr": 39,
+          "D1mr": 15,
+          "D1mw": 23,
+          "ILmr": 19,
+          "DLmr": 12,
+          "DLmw": 14,
+          "Bc": 532,
+          "Bcm": 76,
+          "Bi": 57,
+          "Bim": 18
+        },
+        "reorder": {
+          "Ir": 1025,
+          "Dr": 191,
+          "Dw": 144,
+          "I1mr": 17,
+          "D1mr": 3,
+          "D1mw": 0,
+          "ILmr": 10,
+          "DLmr": 1,
+          "DLmw": 0,
+          "Bc": 105,
+          "Bcm": 47,
+          "Bi": 15,
+          "Bim": 6
+        },
+        "avro": {
+          "Ir": 45594,
+          "Dr": 8761,
+          "Dw": 7074,
+          "I1mr": 838,
+          "D1mr": 72,
+          "D1mw": 89,
+          "ILmr": 728,
+          "DLmr": 63,
+          "DLmw": 33,
+          "Bc": 4567,
+          "Bcm": 1049,
+          "Bi": 402,
+          "Bim": 172
+        }
+      },
+      "visits": {
+        "glue": 9,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1,
+        "avro": 1
+      },
+      "sched": {
+        "1": {
+          "stages": {
+            "rows": {
+              "span": 67286,
+              "visits": 1,
+              "tasks": 4,
+              "work": 65474,
+              "nested": 0,
+              "workers": 1,
+              "gap": 1812,
+              "weight": 1000
+            },
+            "merge": {
+              "span": 20388,
+              "visits": 1,
+              "tasks": 1,
+              "work": 7955,
+              "nested": 0,
+              "workers": 1,
+              "gap": 12433,
+              "weight": 1
+            },
+            "write_schema": {
+              "span": 2585,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 2585,
+              "weight": 0
+            },
+            "rewrite": {
+              "span": 3717,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 3717,
+              "weight": 0
+            },
+            "materialise": {
+              "span": 852,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 852,
+              "weight": 0
+            },
+            "reorder": {
+              "span": 451,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 451,
+              "weight": 0
+            },
+            "avro": {
+              "span": 11411,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 11411,
+              "weight": 0
+            }
+          },
+          "enter": 28049,
+          "window": 114714,
+          "glue": 8024
+        },
+        "2": {
+          "stages": {
+            "rows": {
+              "span": 63138,
+              "visits": 1,
+              "tasks": 8,
+              "work": 74670,
+              "nested": 0,
+              "workers": 2,
+              "gap": 5040,
+              "weight": 1000
+            },
+            "merge": {
+              "span": 25457,
+              "visits": 1,
+              "tasks": 1,
+              "work": 11371,
+              "nested": 0,
+              "workers": 1,
+              "gap": 14086,
+              "weight": 1
+            },
+            "write_schema": {
+              "span": 3787,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 3787,
+              "weight": 0
+            },
+            "rewrite": {
+              "span": 5109,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 5109,
+              "weight": 0
+            },
+            "materialise": {
+              "span": 1733,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 1733,
+              "weight": 0
+            },
+            "reorder": {
+              "span": 521,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 521,
+              "weight": 0
+            },
+            "avro": {
+              "span": 18565,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 18565,
+              "weight": 0
+            }
+          },
+          "enter": 70094,
+          "window": 143468,
+          "glue": 25158
+        },
+        "4": {
+          "stages": {
+            "rows": {
+              "span": 68308,
+              "visits": 1,
+              "tasks": 16,
+              "work": 117779,
+              "nested": 0,
+              "workers": 4,
+              "gap": 18294,
+              "weight": 1000
+            },
+            "merge": {
+              "span": 2289763,
+              "visits": 1,
+              "tasks": 1,
+              "work": 2263985,
+              "nested": 0,
+              "workers": 1,
+              "gap": 25778,
+              "weight": 1
+            },
+            "write_schema": {
+              "span": 5541,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 5541,
+              "weight": 0
+            },
+            "rewrite": {
+              "span": 6832,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 6832,
+              "weight": 0
+            },
+            "materialise": {
+              "span": 1874,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 1874,
+              "weight": 0
+            },
+            "reorder": {
+              "span": 612,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 612,
+              "weight": 0
+            },
+            "avro": {
+              "span": 22733,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 22733,
+              "weight": 0
+            }
+          },
+          "enter": 60813,
+          "window": 2470651,
+          "glue": 74988
+        }
+      },
+      "schema_hash": "79549c22c384d0f8"
+    },
+    {
+      "rows": 1500,
+      "bytes": 3000,
+      "skew": -0.012701584130155541,
+      "sha256": "30f2aa438b9ddf96f7d0f57057071a6e55171b0ff4a803a3ff407a75feb70e7f",
+      "indices_sha256": "4aafa82ec841dacc51d5c0b94cc06dbe653d8d4f0e39210912b0f2ddd3c4bf8e",
+      "counts": {
+        "glue": {
+          "Ir": 38172,
+          "Dr": 7402,
+          "Dw": 5228,
+          "I1mr": 463,
+          "D1mr": 326,
+          "D1mw": 291,
+          "ILmr": 340,
+          "DLmr": 173,
+          "DLmw": 249,
+          "Bc": 6005,
+          "Bcm": 665,
+          "Bi": 452,
+          "Bim": 96
+        },
+        "rows": {
+          "Ir": 1586666,
+          "Dr": 366295,
+          "Dw": 229333,
+          "I1mr": 461,
+          "D1mr": 1345,
+          "D1mw": 1991,
+          "ILmr": 350,
+          "DLmr": 457,
+          "DLmw": 1832,
+          "Bc": 216998,
+          "Bcm": 2826,
+          "Bi": 17138,
+          "Bim": 170
+        },
+        "merge": {
+          "Ir": 371899,
+          "Dr": 60165,
+          "Dw": 43137,
+          "I1mr": 956,
+          "D1mr": 1178,
+          "D1mw": 629,
+          "ILmr": 825,
+          "DLmr": 107,
+          "DLmw": 496,
+          "Bc": 27909,
+          "Bcm": 804,
+          "Bi": 312,
+          "Bim": 179
+        },
+        "write_schema": {
+          "Ir": 12374,
+          "Dr": 2545,
+          "Dw": 1735,
+          "I1mr": 165,
+          "D1mr": 47,
+          "D1mw": 103,
+          "ILmr": 156,
+          "DLmr": 23,
+          "DLmw": 96,
+          "Bc": 1736,
+          "Bcm": 362,
+          "Bi": 105,
+          "Bim": 27
+        },
+        "rewrite": {
+          "Ir": 11189,
+          "Dr": 2449,
+          "Dw": 1631,
+          "I1mr": 304,
+          "D1mr": 29,
+          "D1mw": 18,
+          "ILmr": 235,
+          "DLmr": 16,
+          "DLmw": 3,
+          "Bc": 1503,
+          "Bcm": 310,
+          "Bi": 138,
+          "Bim": 47
+        },
+        "materialise": {
+          "Ir": 5417,
+          "Dr": 1179,
+          "Dw": 973,
+          "I1mr": 41,
+          "D1mr": 16,
+          "D1mw": 23,
+          "ILmr": 19,
+          "DLmr": 12,
+          "DLmw": 14,
+          "Bc": 532,
+          "Bcm": 79,
+          "Bi": 57,
+          "Bim": 18
+        },
+        "reorder": {
+          "Ir": 1025,
+          "Dr": 191,
+          "Dw": 144,
+          "I1mr": 17,
+          "D1mr": 3,
+          "D1mw": 0,
+          "ILmr": 10,
+          "DLmr": 1,
+          "DLmw": 0,
+          "Bc": 105,
+          "Bcm": 47,
+          "Bi": 15,
+          "Bim": 6
+        },
+        "avro": {
+          "Ir": 45634,
+          "Dr": 8771,
+          "Dw": 7074,
+          "I1mr": 838,
+          "D1mr": 77,
+          "D1mw": 93,
+          "ILmr": 737,
+          "DLmr": 67,
+          "DLmw": 33,
+          "Bc": 4582,
+          "Bcm": 1052,
+          "Bi": 402,
+          "Bim": 172
+        }
+      },
+      "visits": {
+        "glue": 9,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1,
+        "avro": 1
+      },
+      "sched": {
+        "1": {
+          "stages": {
+            "rows": {
+              "span": 144149,
+              "visits": 1,
+              "tasks": 4,
+              "work": 142424,
+              "nested": 0,
+              "workers": 1,
+              "gap": 1725,
+              "weight": 3000
+            },
+            "merge": {
+              "span": 36628,
+              "visits": 1,
+              "tasks": 1,
+              "work": 7814,
+              "nested": 0,
+              "workers": 1,
+              "gap": 28814,
+              "weight": 1
+            },
+            "write_schema": {
+              "span": 2425,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 2425,
+              "weight": 0
+            },
+            "rewrite": {
+              "span": 3507,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 3507,
+              "weight": 0
+            },
+            "materialise": {
+              "span": 1132,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 1132,
+              "weight": 0
+            },
+            "reorder": {
+              "span": 491,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 491,
+              "weight": 0
+            },
+            "avro": {
+              "span": 12474,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 12474,
+              "weight": 0
+            }
+          },
+          "enter": 34658,
+          "window": 209651,
+          "glue": 8845
+        },
+        "2": {
+          "stages": {
+            "rows": {
+              "span": 100618,
+              "visits": 1,
+              "tasks": 8,
+              "work": 147665,
+              "nested": 0,
+              "workers": 2,
+              "gap": 14104,
+              "weight": 3000
+            },
+            "merge": {
+              "span": 38181,
+              "visits": 1,
+              "tasks": 1,
+              "work": 9017,
+              "nested": 0,
+              "workers": 1,
+              "gap": 29164,
+              "weight": 1
+            },
+            "write_schema": {
+              "span": 2956,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 2956,
+              "weight": 0
+            },
+            "rewrite": {
+              "span": 3987,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 3987,
+              "weight": 0
+            },
+            "materialise": {
+              "span": 1152,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 1152,
+              "weight": 0
+            },
+            "reorder": {
+              "span": 411,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 411,
+              "weight": 0
+            },
+            "avro": {
+              "span": 13526,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 13526,
+              "weight": 0
+            }
+          },
+          "enter": 57558,
+          "window": 180156,
+          "glue": 19325
+        },
+        "4": {
+          "stages": {
+            "rows": {
+              "span": 173173,
+              "visits": 1,
+              "tasks": 16,
+              "work": 340865,
+              "nested": 0,
+              "workers": 3,
+              "gap": 21909,
+              "weight": 3000
+            },
+            "merge": {
+              "span": 36037,
+              "visits": 1,
+              "tasks": 1,
+              "work": 7414,
+              "nested": 0,
+              "workers": 1,
+              "gap": 28623,
+              "weight": 1
+            },
+            "write_schema": {
+              "span": 2675,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 2675,
+              "weight": 0
+            },
+            "rewrite": {
+              "span": 3947,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 3947,
+              "weight": 0
+            },
+            "materialise": {
+              "span": 842,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 842,
+              "weight": 0
+            },
+            "reorder": {
+              "span": 390,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 390,
+              "weight": 0
+            },
+            "avro": {
+              "span": 29886,
+              "visits": 1,
+              "tasks": 0,
+              "work": 0,
+              "nested": 0,
+              "workers": 0,
+              "gap": 29886,
+              "weight": 0
+            }
+          },
+          "enter": 18781,
+          "window": 259855,
+          "glue": 12905
+        }
+      },
+      "schema_hash": "79549c22c384d0f8"
+    }
+  ]
+}
