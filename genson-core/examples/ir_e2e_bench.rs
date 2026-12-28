@@ -234,6 +234,9 @@ fn main() {
             let (u0, _) = read_user_ms_and_rss_kb();
             let t0 = Instant::now();
             let (res, tm) = infer_window(arm, &rows, cfg.clone(), 0);
+            if arm == "baseline_master" && threads > 1 {
+                rayon::broadcast(|_| {});
+            }
             let dt_ms = t0.elapsed().as_secs_f64() * 1000.0;
             let (u1, _) = read_user_ms_and_rss_kb();
 
@@ -288,6 +291,16 @@ fn main() {
     });
 
     let last = phases.last().cloned().unwrap_or_default();
+    let return_ms_vec: Vec<f64> = phases
+        .iter()
+        .zip(wall_ms.iter())
+        .map(|(p, &w)| if p.total_ms > 0.0 { p.total_ms } else { w })
+        .collect();
+    let full_ms_vec: Vec<f64> = phases
+        .iter()
+        .zip(wall_ms.iter())
+        .map(|(p, &w)| if p.full_ms > 0.0 { p.full_ms } else { w })
+        .collect();
     let phase_med = json!({
         "rows_ms": r3(percentile(phases.iter().map(|p| p.rows_ms).collect(), 0.5)),
         "merge_ms": r3(percentile(phases.iter().map(|p| p.merge_ms).collect(), 0.5)),
@@ -296,6 +309,8 @@ fn main() {
         "materialise_ms": r3(percentile(phases.iter().map(|p| p.materialise_ms).collect(), 0.5)),
         "reorder_ms": r3(percentile(phases.iter().map(|p| p.reorder_ms).collect(), 0.5)),
         "avro_ms": r3(percentile(phases.iter().map(|p| p.avro_ms).collect(), 0.5)),
+        "drop_work_ms": r3(percentile(phases.iter().map(|p| p.drop_work_ms).collect(), 0.5)),
+        "drop_drain_ms": r3(percentile(phases.iter().map(|p| p.drop_drain_ms).collect(), 0.5)),
         "fell_back": last.fell_back,
         "blocks": last.blocks,
         "arena_nodes": last.arena_nodes,
@@ -313,12 +328,15 @@ fn main() {
         "bytes": total_bytes,
         "threads": threads,
         "runs": runs,
-        "median_wall_ms": r3(percentile(wall_ms.clone(), 0.5)),
-        "min_wall_ms": r3(percentile(wall_ms.clone(), 0.0)),
-        "p25_wall_ms": r3(percentile(wall_ms.clone(), 0.25)),
-        "p75_wall_ms": r3(percentile(wall_ms.clone(), 0.75)),
-        "max_wall_ms": r3(percentile(wall_ms.clone(), 1.0)),
-        "all_wall_ms": wall_ms.iter().map(|&x| r3(x)).collect::<Vec<_>>(),
+        "median_wall_ms": r3(percentile(full_ms_vec.clone(), 0.5)),
+        "return_wall_ms": r3(percentile(return_ms_vec.clone(), 0.5)),
+        "full_wall_ms": r3(percentile(full_ms_vec.clone(), 0.5)),
+        "min_wall_ms": r3(percentile(full_ms_vec.clone(), 0.0)),
+        "p25_wall_ms": r3(percentile(full_ms_vec.clone(), 0.25)),
+        "p75_wall_ms": r3(percentile(full_ms_vec.clone(), 0.75)),
+        "max_wall_ms": r3(percentile(full_ms_vec.clone(), 1.0)),
+        "all_wall_ms": full_ms_vec.iter().map(|&x| r3(x)).collect::<Vec<_>>(),
+        "all_return_ms": return_ms_vec.iter().map(|&x| r3(x)).collect::<Vec<_>>(),
         "median_user_ms": r3(percentile(user_ms, 0.5)),
         "peak_rss_mb": ((hwm_kb as f64) / 1024.0 * 100.0).round() / 100.0,
         "total_allocs": total_allocs,

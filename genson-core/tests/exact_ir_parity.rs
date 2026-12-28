@@ -822,6 +822,83 @@ fn contract_processed_count_forced_maps_and_guards() {
             serde_json::to_string(&base_late.schema).unwrap(),
         );
     }
+
+    // 8. Intra-row giant churn (numeric AND all-string with zero numbers/arrays) must bail cleanly!
+    let mut giant_num = Vec::with_capacity(12);
+    let mut giant_str = Vec::with_capacity(12);
+    for r in 0..12 {
+        let mut sn = String::from("{\"m\":{");
+        let mut ss = String::from("{\"m\":{");
+        for k in 0..220 {
+            if k > 0 {
+                sn.push(',');
+                ss.push(',');
+            }
+            sn.push_str(&format!("\"g_{r}_{k}\":{{"));
+            ss.push_str(&format!("\"g_{r}_{k}\":{{"));
+            for f in 0..30 {
+                if f > 0 {
+                    sn.push(',');
+                    ss.push(',');
+                }
+                sn.push_str(&format!("\"f{f}\":{}", f + k));
+                ss.push_str(&format!("\"f{f}\":\"val_{f}\""));
+            }
+            sn.push('}');
+            ss.push('}');
+        }
+        sn.push_str("}}");
+        ss.push_str("}}");
+        giant_num.push(sn);
+        giant_str.push(ss);
+    }
+    let base_gn = infer_json_schema_from_strings(&giant_num, churn_cfg.clone()).unwrap();
+    let base_gs = infer_json_schema_from_strings(&giant_str, churn_cfg.clone()).unwrap();
+    for &t in &[1usize, 4usize] {
+        let (gn, tgn) =
+            infer_exact_ir_timed(&giant_num, churn_cfg.clone(), "DirectSlot_L1_only", t).unwrap();
+        assert!(tgn.fell_back, "intra-row numeric giant churn must bail at {t}T");
+        assert_eq!(
+            serde_json::to_string(&gn.schema).unwrap(),
+            serde_json::to_string(&base_gn.schema).unwrap(),
+        );
+        let (gs, tgs) =
+            infer_exact_ir_timed(&giant_str, churn_cfg.clone(), "DirectSlot_L1_only", t).unwrap();
+        assert!(tgs.fell_back, "intra-row all-string giant churn must bail at {t}T");
+        assert_eq!(
+            serde_json::to_string(&gs.schema).unwrap(),
+            serde_json::to_string(&base_gs.schema).unwrap(),
+        );
+    }
+
+    // 9. OF_CLOSE_FAST_SKIP required-key boundary: trailing key dropped in-order, middle key dropped,
+    //    and empty object following complete object must shrink req_mask identically to master.
+    let req_edge_rows: Vec<String> = vec![
+        r#"{"a":1,"b":2,"c":3,"d":4}"#.into(),
+        r#"{"a":1,"b":2,"c":3,"d":4}"#.into(),
+        r#"{"a":1,"b":2,"c":3}"#.into(),          // trailing key d missing (in-order, member_pos < req_need!)
+        r#"{"a":1,"c":3}"#.into(),                // middle key b missing (out-of-order!)
+        r#"{"a":1,"b":2,"c":3,"d":4}"#.into(),
+        r#"{"a":1,"c":3,"e":5}"#.into(),          // new optional key e after in-order prefix
+        r#"{"a":1,"c":3}"#.into(),
+        r#"{"a":1,"c":3}"#.into(),
+        r#"{"a":1,"c":3}"#.into(),
+        r#"{"a":1,"c":3}"#.into(),
+        r#"{"a":1,"c":3}"#.into(),
+        r#"{"c":3}"#.into(),                      // drops a!
+    ];
+    let mut rec_cfg = cfg.clone();
+    rec_cfg.map_threshold = 200;
+    let base_re = infer_json_schema_from_strings(&req_edge_rows, rec_cfg.clone()).unwrap();
+    for &t in &[1usize, 4usize] {
+        let (got, tm) =
+            infer_exact_ir_timed(&req_edge_rows, rec_cfg.clone(), "DirectSlot_L1_only", t).unwrap();
+        assert!(!tm.fell_back);
+        assert_eq!(
+            serde_json::to_string(&got.schema).unwrap(),
+            serde_json::to_string(&base_re.schema).unwrap(),
+        );
+    }
 }
 
 fn gen_tricky_val(rng: &mut XorRng, depth: usize, out: &mut String) {

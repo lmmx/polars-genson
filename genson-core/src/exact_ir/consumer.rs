@@ -865,12 +865,54 @@ pub struct PhaseTimings {
     pub reorder_ms: f64,
     pub avro_ms: f64,
     pub total_ms: f64,
+    pub drop_work_ms: f64,
+    pub drop_drain_ms: f64,
+    pub full_ms: f64,
     pub fell_back: bool,
     pub blocks: usize,
     pub arena_nodes: usize,
     pub arena_objs: usize,
     pub arena_props: usize,
     pub arena_keys_or_slab: usize,
+}
+
+#[derive(Default)]
+struct DropTracker {
+    state: std::sync::Mutex<(usize, f64)>,
+}
+
+impl DropTracker {
+    fn spawn_drop<T: Send + 'static>(self: &std::sync::Arc<Self>, val: T) {
+        {
+            let mut st = self.state.lock().unwrap();
+            st.0 += 1;
+        }
+        let me = std::sync::Arc::clone(self);
+        rayon::spawn(move || {
+            let t0 = std::time::Instant::now();
+            drop(val);
+            let dt = t0.elapsed().as_secs_f64() * 1000.0;
+            let mut st = me.state.lock().unwrap();
+            st.0 -= 1;
+            st.1 += dt;
+        });
+    }
+
+    fn drain(&self) -> (f64, f64) {
+        let t0 = std::time::Instant::now();
+        loop {
+            {
+                let st = self.state.lock().unwrap();
+                if st.0 == 0 {
+                    return (st.1, t0.elapsed().as_secs_f64() * 1000.0);
+                }
+            }
+            // Cooperatively drive Rayon queue so 1T pools never deadlock.
+            if rayon::yield_now() == Some(rayon::Yield::Idle) {
+                std::thread::yield_now();
+            }
+        }
+    }
 }
 
 fn finalize_dag_pipeline(
@@ -961,6 +1003,7 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
             timings.fell_back = arm != "baseline_master";
             let res = infer_json_schema_from_strings(rows, config)?;
             timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+            timings.full_ms = timings.total_ms;
             return Ok((res, timings));
         }
         let ndjson = match config.delimiter {
@@ -970,6 +1013,7 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
                 timings.fell_back = true;
                 let res = infer_json_schema_from_strings(rows, config)?;
                 timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                timings.full_ms = timings.total_ms;
                 return Ok((res, timings));
             }
         };
@@ -979,28 +1023,41 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
             timings.fell_back = true;
             let res = infer_json_schema_from_strings(rows, config)?;
             timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+            timings.full_ms = timings.total_ms;
             return Ok((res, timings));
         }
         if !ndjson && wrap.is_some_and(|f| f.contains(['{', '}'])) {
             timings.fell_back = true;
             let res = infer_json_schema_from_strings(rows, config)?;
             timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+            timings.full_ms = timings.total_ms;
             return Ok((res, timings));
         }
 
         let ce1_props_first = reads_in_parallel(rows.len());
 
-        // PR #336 (`9a0a8cb`) exact contract: only runs in-place when `reads_in_parallel(rows.len())` holds.
-        if arm == "pr336_summary" {
+        let tracker = std::sync::Arc::new(DropTracker::default());
+
+        // PR #336 (`9a0a8cb` frozen comparator; plus separate `43610e9` head check):
+        // only runs in-place when `reads_in_parallel(rows.len())` holds.
+        if arm == "pr336_summary" || arm == "pr336_head_43610e9" {
+            let use_head_43610e9 = arm == "pr336_head_43610e9";
             if !ce1_props_first {
                 timings.fell_back = true;
                 let res = infer_json_schema_from_strings(rows, config)?;
                 timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                timings.full_ms = timings.total_ms;
                 return Ok((res, timings));
             }
+            let tr = std::sync::Arc::clone(&tracker);
             let res = finalize_dag_pipeline(&config, false, &mut timings, |dag, uri, tm| {
-                let (summary, st) =
-                    crate::exact_ir::pr336_summary::Summary::of_rows_timed(rows, ndjson, wrap)?;
+                let (summary, st) = if use_head_43610e9 {
+                    crate::exact_ir::pr336_summary::Summary::of_rows_timed_head_43610e9(
+                        rows, ndjson, wrap,
+                    )?
+                } else {
+                    crate::exact_ir::pr336_summary::Summary::of_rows_timed(rows, ndjson, wrap)?
+                };
                 tm.blocks = st.blocks;
                 tm.rows_ms = st.rows_ms;
                 tm.merge_ms = st.merge_ms;
@@ -1014,18 +1071,26 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
                     wrap_root_schema_uri(dag, root, uri)
                 });
                 tm.write_schema_ms = t_ws.elapsed().as_secs_f64() * 1000.0;
-                rayon::spawn(move || drop(summary));
+                tr.spawn_drop(summary);
                 Some((id, 0))
             });
             return match res {
                 Some(r) => {
                     timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                    let (dw, dd) = tracker.drain();
+                    timings.drop_work_ms = dw;
+                    timings.drop_drain_ms = dd;
+                    timings.full_ms = t_total.elapsed().as_secs_f64() * 1000.0;
                     Ok((r, timings))
                 }
                 None => {
                     timings.fell_back = true;
                     let r = infer_json_schema_from_strings(rows, config)?;
                     timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                    let (dw, dd) = tracker.drain();
+                    timings.drop_work_ms = dw;
+                    timings.drop_drain_ms = dd;
+                    timings.full_ms = t_total.elapsed().as_secs_f64() * 1000.0;
                     Ok((r, timings))
                 }
             };
@@ -1040,6 +1105,7 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
             rows.len().max(1)
         };
 
+        let tr = std::sync::Arc::clone(&tracker);
         let res = match arm {
             "S1_in_place_ref" => finalize_dag_pipeline(&config, false, &mut timings, |dag, uri, tm| {
                 let t_rows = std::time::Instant::now();
@@ -1073,7 +1139,7 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
                 let id = crate::phase::write_schema(|| acc.to_dag(dag, uri, ce1_props_first));
                 tm.write_schema_ms = t_ws.elapsed().as_secs_f64() * 1000.0;
                 if par_blocks {
-                    rayon::spawn(move || drop(acc));
+                    tr.spawn_drop(acc);
                 }
                 Some((id, total))
             }),
@@ -1081,7 +1147,7 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
                 let use_l2q = arm == "DirectSlot_L1_L2Q";
                 finalize_dag_pipeline(&config, use_l2q, &mut timings, |dag, uri, tm| {
                     let t_rows = std::time::Instant::now();
-                    let mut blocks: Vec<DirectSlotArena> = crate::phase::rows(|| {
+                    let blocks: Vec<DirectSlotArena> = crate::phase::rows(|| {
                         if par_blocks {
                             rows.par_chunks(block_len)
                                 .map(|c| {
@@ -1096,15 +1162,12 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
                     tm.rows_ms = t_rows.elapsed().as_secs_f64() * 1000.0;
                     tm.blocks = blocks.len();
                     let t_merge = std::time::Instant::now();
-                    let first_idx = blocks.iter().position(|a| a.rows_seen > 0)?;
-                    let (left, right) = blocks.split_at_mut(first_idx + 1);
-                    let acc = &mut left[first_idx];
+                    let mut iter = blocks.into_iter().filter(|a| a.rows_seen > 0);
+                    let mut acc = iter.next()?;
                     let merge_ok = crate::phase::merge(|| {
-                        for other in right.iter() {
-                            if other.rows_seen == 0 {
-                                continue;
-                            }
-                            acc.merge_from(other);
+                        for other in iter {
+                            acc.merge_from(&other);
+                            // Consumed worker block drops immediately, bounding peak live memory.
                             if acc.has_copy_explosion() {
                                 return false;
                             }
@@ -1112,9 +1175,7 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
                         true
                     });
                     if !merge_ok {
-                        if par_blocks {
-                            rayon::spawn(move || drop(blocks));
-                        }
+                        drop(acc);
                         return None;
                     }
                     tm.merge_ms = t_merge.elapsed().as_secs_f64() * 1000.0;
@@ -1126,8 +1187,12 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
                     let t_ws = std::time::Instant::now();
                     let id = crate::phase::write_schema(|| acc.to_dag(dag, uri, ce1_props_first));
                     tm.write_schema_ms = t_ws.elapsed().as_secs_f64() * 1000.0;
-                    if par_blocks {
-                        rayon::spawn(move || drop(blocks));
+                    if !par_blocks {
+                        let td = std::time::Instant::now();
+                        drop(acc);
+                        tm.drop_work_ms = td.elapsed().as_secs_f64() * 1000.0;
+                    } else {
+                        tr.spawn_drop(acc);
                     }
                     Some((id, total))
                 })
@@ -1138,12 +1203,20 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
         match res {
             Some(r) => {
                 timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                let (dw, dd) = tracker.drain();
+                timings.drop_work_ms += dw;
+                timings.drop_drain_ms = dd;
+                timings.full_ms = t_total.elapsed().as_secs_f64() * 1000.0;
                 Ok((r, timings))
             }
             None => {
                 timings.fell_back = true;
                 let r = infer_json_schema_from_strings(rows, config)?;
                 timings.total_ms = t_total.elapsed().as_secs_f64() * 1000.0;
+                let (dw, dd) = tracker.drain();
+                timings.drop_work_ms += dw;
+                timings.drop_drain_ms = dd;
+                timings.full_ms = t_total.elapsed().as_secs_f64() * 1000.0;
                 Ok((r, timings))
             }
         }
@@ -1164,7 +1237,8 @@ pub fn infer_exact_ir_timed<S: AsRef<str> + Sync>(
 /// - Never alters `infer_json_schema_from_strings`'s documented `processed_count` (distinct schemas).
 /// - Runs `arm` (`"pr336_summary"` or `"DirectSlot_L1_only"`) ONLY when `reads_in_parallel(rows.len())`
 ///   holds, `debug == false`, no forced `"map"` fields, and delimiter is `None` or `Some(b'\n')`.
-/// - Falls back cleanly to `infer_json_schema_from_strings` on any refusal, panic, or error.
+/// - Wraps the fast path in `catch_unwind` and falls back cleanly to `infer_json_schema_from_strings`
+///   on any refusal, panic, or error.
 pub fn infer_exact_ir_only<S: AsRef<str> + Sync>(
     rows: &[S],
     config: SchemaInferenceConfig,
@@ -1174,7 +1248,15 @@ pub fn infer_exact_ir_only<S: AsRef<str> + Sync>(
     if arm != "baseline_master" && !reads_in_parallel(rows.len()) {
         return infer_json_schema_from_strings(rows, config).map(|r| r.schema);
     }
-    infer_exact_ir_timed(rows, config, arm, threads).map(|(r, _)| r.schema)
+    if arm == "baseline_master" {
+        return infer_exact_ir_timed(rows, config, arm, threads).map(|(r, _)| r.schema);
+    }
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        infer_exact_ir_timed(rows, config.clone(), arm, threads)
+    })) {
+        Ok(res) => res.map(|(r, _)| r.schema),
+        Err(_) => infer_json_schema_from_strings(rows, config).map(|r| r.schema),
+    }
 }
 
 /// Existing parity & benchmark entry point (delegates to `infer_exact_ir_timed`).

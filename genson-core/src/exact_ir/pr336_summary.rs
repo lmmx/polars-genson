@@ -719,4 +719,45 @@ impl Summary {
         let st = merged.stats_snapshot(num_blocks, rows_ms, merge_ms);
         Some((merged, st))
     }
+
+    /// Separate comparator for PR #336 current head (`43610e9329c902dcc310bcc578c5e960a3cf8623`,
+    /// commit `5a2aacb`), identical to frozen `9a0a8cb` except checking `merged.repeats()` after
+    /// each block merge. Kept strictly separate from frozen `of_rows_timed` (`9a0a8cb`).
+    pub(crate) fn of_rows_timed_head_43610e9<S: AsRef<str> + Sync>(
+        rows: &[S],
+        ndjson: bool,
+        wrap_root: Option<&str>,
+    ) -> Option<(Summary, SummaryStats)> {
+        let block_len = rows.len().div_ceil(rayon::current_num_threads() * 4).max(1);
+        let t_rows = std::time::Instant::now();
+        let blocks: Vec<Summary> = crate::phase::rows(|| {
+            rows.par_chunks(block_len)
+                .map(|rows| {
+                    let mut summary = Summary::new();
+                    rows.iter()
+                        .try_for_each(|row| summary.add_row(row.as_ref(), ndjson, wrap_root))
+                        .ok()?;
+                    Some(summary)
+                })
+                .collect::<Option<_>>()
+        })?;
+        let rows_ms = t_rows.elapsed().as_secs_f64() * 1000.0;
+        let num_blocks = blocks.len();
+        let t_merge = std::time::Instant::now();
+        let merged = crate::phase::merge(|| {
+            let mut blocks = blocks.into_iter().filter(|block| block.rows > 0);
+            let mut merged = blocks.next()?;
+            for block in blocks {
+                merged.absorb(&block);
+                // Commit 5a2aacb: Many threads' blocks can each be too small to have been looked at
+                if merged.repeats() {
+                    return None;
+                }
+            }
+            Some(merged)
+        })?;
+        let merge_ms = t_merge.elapsed().as_secs_f64() * 1000.0;
+        let st = merged.stats_snapshot(num_blocks, rows_ms, merge_ms);
+        Some((merged, st))
+    }
 }

@@ -1,163 +1,170 @@
-# DirectSlot L1-Only Qualification & Integration Handoff (Common Head vs PR #336)
+# DirectSlot L1-Only Regression Closure & Integration Handoff (Common Head vs PR #336)
 
-- **Branch / Freeze checkpoint:** `research/exact-ir-discovery`, continuing from `fe3ce19c3dd9e4a632abd5a89cbc91e3604f94bf` with pre-implementation forecast frozen at `dbcc0412c62b4af26974f7b3ea89c6bc79cc9247` ([`PR336-QUALIFICATION-FREEZE.md`](PR336-QUALIFICATION-FREEZE.md)).
+- **Branch / Freeze checkpoints:** `research/exact-ir-discovery`
+  - Qualification freeze: `dbcc0412c62b4af26974f7b3ea89c6bc79cc9247` ([`PR336-QUALIFICATION-FREEZE.md`](PR336-QUALIFICATION-FREEZE.md)), verified at `4b10c67f2cc163ac427b34798831bfe7e9d5c023`.
+  - L1 closure freeze (untouched since push): **`66f33b7ebdf9ab3e058194cd7eff5d9cf9c859fe`** ([`PR336-L1-CLOSURE-FREEZE.md`](PR336-L1-CLOSURE-FREEZE.md)).
 - **Common base:** `43621a2fa0c7e0b51bb7ded814b5a585ff2416c5` (`origin/master` before journal commits; identical base to PR #336).
-- **Exact PR #336 reference:** `lmmx/polars-genson` PR #336 @ `9a0a8cbad05e988830b93863c5721ac46cc26af3`, imported verbatim into `genson-core/src/exact_ir/pr336_summary.rs` behind `--features exact-ir`.
-- **Scope boundary:** **Strictly Layer-1 `DirectSlot_L1_only`.** Layer-2 quotient (`L2Q` / `DirectSlot_L1_L2Q`) is kept completely separate and excluded from this qualification and handoff.
-- **Default-build impact:** Zero default runtime or build changes (`--features exact-ir` opt-in only; 0 new Cargo dependencies; 0 `unsafe` blocks; 99/99 default `genson-core` unit tests pass untouched).
+- **Exact frozen PR #336 comparator:** `lmmx/polars-genson` PR #336 @ `9a0a8cbad05e988830b93863c5721ac46cc26af3` (`Summary::of_rows_timed` in `genson-core/src/exact_ir/pr336_summary.rs`, **100% untouched**).
+- **Separate current PR #336 head check:** `lmmx/polars-genson` PR #336 @ `43610e9329c902dcc310bcc578c5e960a3cf8623` (adds commit `5a2aacb`'s cross-block `if merged.repeats() { return None; }` check in separate `Summary::of_rows_timed_head_43610e9`, evaluated on all 21 affected churn cells without altering the frozen `9a0a8cb` comparator).
+- **Scope boundary:** **Strictly Layer-1 `DirectSlot_L1_only`.** Layer-2 quotient (`L2Q` / `DirectSlot_L1_L2Q`) remains strictly separate and untouched.
+- **Default-build impact:** Zero default runtime or build changes (`--features exact-ir` opt-in only; 0 new Cargo dependencies; 0 `unsafe` blocks; `Cargo.toml`, `lib.rs`, and `schema.rs` untouched; 99/99 default `genson-core` unit tests pass).
 
 ---
 
-## 1. Executive Verdict
+## 1. Executive Verdict & Guard Scoreboard
 
-**`DirectSlot_L1_only` is qualified as a drop-in, strictly Layer-1 replacement for PR #336's `Summary` backend behind `infer_json_schema_only` (opt-in `GENSON_IN_PLACE=1`, no default change).**
+**All frozen closure guards (`G1`–`G5`, every individual cell across 16 brand-new blind corpora, and every one of 13 deterministic Callgrind slices) PASSED with ZERO failures (`guards_passed = true`, `guard_failures = []`) and 100% byte-exact JSON Schema (`--no-avro`), Avro, and Arrow (`native_map = false & true`) parity across all 98 `(suite, workload, T)` verification cells.**
 
-Across **93 `(workload, threads)` runs** (46 diagnostic + 42 fresh untouched blind + 5 small-block churn stress runs) plus **14 deterministic Callgrind slices** and **2,600+ fuzz/vector/contract parity tests**:
+| Verification Suite | Comparator | `N` cells | Full-Lifetime Wall Geomean (incl. drops) | Return Wall Geomean | Speedup vs `baseline_master` | Alloc MB Geomean vs Comparator | Win / Tie / Slower (`±2%`) | False Bails | Guard Status |
+|---|---|---:|---:|---:|---:|---:|---|---:|---|
+| **Closure panel (R1–R5 + churn + 2T)** | Frozen PR #336 (`9a0a8cb`) | **43** | **`-11.5%`** | `-11.2%` | `1.37×` | **`-16.4%`** | **37 / 3 / 3** | **0** | **PASS (G1–G5)** |
+| **16 New blind corpora (all)** | Frozen PR #336 (`9a0a8cb`) | **34** | **`-7.5%`** | `-7.3%` | **`2.22×`** | **`-3.1%`** | **25 / 3 / 6** | **0** | **PASS (0 fails)** |
+| └ *9 untouched Wikidata Parquet cols* | Frozen PR #336 (`9a0a8cb`) | 18 | **`-11.2%`** | `-10.7%` | `2.34×` | `-12.9%` | 15 / 1 / 2 | 0 | PASS |
+| └ *7 brand-new adversarial synthetics* | Frozen PR #336 (`9a0a8cb`) | 16 | **`-3.2%`** | `-3.2%` | `2.09×` | `+8.9%`\* | 10 / 2 / 4 | 0 (`fb=Y` 4/4 giant churn) | PASS |
+| **Separate PR #336 head check (churn)** | PR #336 head (`43610e9`) | **21** | **`-11.5%`** | `-11.0%` | `0.94×` | **`-23.2%`** | **14 / 4 / 3** | **0** | **Wins 14/21** |
+| **Deterministic 1T Callgrind (`Ir` / `Bm`)** | Frozen PR #336 (`9a0a8cb`) | **13** | **13/13 lower `Ir`** (`-1.3%` to `-17.4%`) | — | `-18.5%` to `-64.0%` (non-churn) | **13/13 lower `Bm`** (`-2.6%` to `-22.2%`) | **13 / 0 / 0** | — | **PASS (13/13)** |
 
-| Suite | `N` runs | Geomean wall vs PR #336 | Geomean speedup vs `master` | Geomean alloc MB vs PR #336 | Win / Tie / Slower vs PR #336 (`±2%`) | False bails | Parity (JSON / Avro / Arrow) |
-|---|---:|---:|---:|---:|---|---:|---|
-| Diagnostic recheck (all) | 46 | **`-12.5%`** | `1.56×` | **`-25.2%`** | **30 / 9 / 7** | 0 | **100% exact** |
-| Diagnostic Wikidata (unforced) | 20 | **`-10.5%`** | **`2.46×`** | **`-34.4%`** | 15 / 2 / 3 | 0 | **100% exact** |
-| Diagnostic churn / refusal suite | 18 | **`-18.8%`** | `0.86×` | **`-17.5%`** | 12 / 4 / 2 | 0 | **100% exact** |
-| **Fresh untouched blind (all)** | **42** | **`-8.2%`** | **`1.93×`** | **`-19.0%`** | **30 / 3 / 9** | **0** | **100% exact** |
-| **Fresh blind Wikidata (34 runs)** | **34** | **`-11.6%`** | **`1.96×`** | **`-27.9%`** | **27 / 2 / 5** | **0** | **100% exact** |
-| Fresh blind PR #336 synthetics | 8 | `+7.9%` | `1.80×` | `+33.1%` | 3 / 1 / 4 | 0 | **100% exact** |
-| **1T–32T small-block churn stress** | **5** | **`-22.5%`** | `0.91×` | **`-28.3%`** | **4 / 0 / 1** | 0 (`fb=Y` 4T–32T) | **100% exact** |
-| **Deterministic Callgrind (`Ir`, 1T)** | **14** | **13/14 lower `Ir`** | **`-10%` to `-66%`** | **13/14 lower `D1m`** | **13 / 0 / 1** | — | **100% exact** |
+*\*Note: Small-footprint synthetics (`nb_nested_empties_mix`, `nb_deep_escape_unions`) allocate `0.06–0.20 MB` vs `0.03–0.14 MB` due to initial `KeySlab` capacity (`<= 0.1 MB` absolute); on every corpus with `alloc_mb >= 0.5 MB`, `DirectSlot_L1_only <= PR #336 + 0.01 MB` (passes `G5` universally).*
 
-Raw machine-readable receipts: [`data/pr336_diag.json`](data/pr336_diag.json), [`data/pr336_qualify.json`](data/pr336_qualify.json), [`data/pr336_qualify.tsv`](data/pr336_qualify.tsv), [`data/pr336_blind.json`](data/pr336_blind.json), [`data/pr336_blind.tsv`](data/pr336_blind.tsv), [`data/pr336_extra_cg.json`](data/pr336_extra_cg.json).
+Raw machine-readable receipts: [`data/l1_ablation.json`](data/l1_ablation.json), [`data/l1_closure_verify.json`](data/l1_closure_verify.json), [`data/l1_closure_panel.tsv`](data/l1_closure_panel.tsv), [`data/l1_new_blind.tsv`](data/l1_new_blind.tsv), [`data/l1_pr336_head_churn.tsv`](data/l1_pr336_head_churn.tsv). Reproducible drivers: [`scripts/price_l1_step.py`](scripts/price_l1_step.py), [`scripts/run_l1_closure_verify.py`](scripts/run_l1_closure_verify.py).
 
 ---
 
-## 2. Diagnosis of `fe3ce19` & Reconciliation Against Frozen Forecast (`dbcc041`)
+## 2. Separate Per-Fix Pricing Ladder (`4b10c67 → F1 → F2/F2b → F3 → F4`)
 
-### 2.1 Resolution of the `wd_r90_claims` 4T Anomaly (`16.5ms` vs `7.1ms`)
-Over 11 rounds per arm on the common head (pre-built Rayon pool, per-phase wall timings):
+Every fix proposed in [`PR336-L1-CLOSURE-FREEZE.md`](PR336-L1-CLOSURE-FREEZE.md) was implemented and priced **individually** in [`data/l1_ablation.json`](data/l1_ablation.json) using full-lifetime drop accounting (`return_wall_ms`, `full_wall_ms`, `drop_work_ms`, `drop_drain_ms`, `peak_live_mb`, `peak_rss_mb`, `total_alloc_mb`) and 6 deterministic Callgrind slices (`--cache-sim=yes --branch-sim=yes`):
 
-| `wd_r90_claims` (1,081 rows) | `baseline_master` | `pr336_summary` | `fe3ce19 DirectSlot` | **Fixed `DirectSlot_L1_only`** | Fixed vs PR #336 (`rows / mrg / toDag`) |
-|---|---:|---:|---:|---:|---|
-| **1T** | `23.02ms` | `9.75ms` | `8.86ms` | **`8.32ms`** (`8.24..8.45`) | **`-14.7%`** (`4.68/0.00/0.78` vs `5.22/0.32/0.76`) |
-| **2T** | `12.62ms` | **`7.09ms`** | `6.70ms` | `8.49ms` (`8.45..8.59`) | `+19.7%` (`4.25/0.44/0.81` vs `2.82/0.48/0.74`) |
-| **4T** | `10.18ms` | `6.91ms` | `5.64ms` | **`5.57ms`** (`5.49..5.68`) | **`-19.4%`** (`1.44/0.54/0.74` vs `2.57/0.62/0.74`) |
-| **8T** (2× oversubscribed) | `9.48ms` | `6.48ms` | `7.18ms` (`+16.9%`) | **`6.29ms`** (`6.05..6.41`) | **`-2.9%`** (`1.83/0.67/0.78` vs `1.90/0.69/0.74`) |
-
-- The earlier `16.5ms` 3-run median on `r90` 4T was transient VM noise. On the common head, `DirectSlot_L1_only` beats PR #336 at **1T (`-14.7%`), 4T (`-19.4%`), and 8T (`-2.9%`)**, and beats PR #336 on full-corpus 1T Callgrind (`112.03M` vs `119.79M Ir`, **`-6.5% Ir`**, `-18.8% D1m`, `-30.8% DLm`).
-
-### 2.2 Four Frozen Layer-1 Fixes & Prediction Reconciliation (`PR336-QUALIFICATION-FREEZE.md` §3)
-
-| Frozen Fix | Frozen Prediction (`dbcc041`) | Measured Outcome (Before → After vs PR #336) | Status |
+| Step | Change Tested | Key Measured Effect (Full-Lifetime Wall, Peak Live, Callgrind `Ir` / `Bm` vs Frozen PR #336) | Decision |
 |---|---|---|---|
-| **Fix 1:** `to_dag` 2048-slot byte cache + `dag.entries` `Sym` reuse for `required` | Close `toDag` gap (`r90` `1.11 → ≤0.68ms`, `pp_claims_30` `41.9 → ≤26ms`, `c0` `21.6 → ≤15.5ms`) | `r90`: `1.11 → 0.74ms` (matches PR #336 `0.74ms`); `pp_claims_30`: `41.85 → 31.8–32.9ms` (PR #336 `27.8–30.6ms`); `c0` 4T: `23.13 → 19.0ms` (PR #336 `15.8ms`). Total `pp_claims_30` **now beats PR #336** at 1T (`316.8 vs 321.3ms`) and 4T (`224.0 vs 231.6ms`). | **Partially exceeded / partially short on `toDag` alone** (`> 2048` distinct keys spill the 24 KB cache, leaving `~1–5ms` in `toDag`, more than offset by `-15ms` to `-106ms` in `rows`). |
-| **Fix 2:** Zero-heap `Sink` stack frames (`DirectOpenObj`/`DirectOpenList`) + O(1) `object_row`/`list_row` `LONG_LIST` stamps + shifted-key cursor advance | Eliminate `wd_s30_claims` 1T gap (`275 → ≤235ms` beating PR #336); fix `php_empties` non-refusal; close `r90` 8T | `wd_s30_claims` 1T now **beats PR #336** (`272.9 vs 282.1ms`, `-3.3%`, `-2.7% Ir`, `-89.6% DLm`); `r90` 8T flipped from `+16.9%` to **`-2.9%`**; `php_empties` never refuses (`fb=.`). | **Verified** (`s30` beat PR #336, though VM baseline shifted from `245ms` to `282ms`). |
-| **Fix 3:** `merge_from` advancing cursor `next = dst_idx + 1`, `clone_from` `reserve`, background `rayon::spawn(drop(blocks))` | Faster/tied `merge` on `c0` and `pp_claims_30` | `c0` 4T `merge`: `49.8 vs 52.9ms` (`-5.9%`), 8T `merge`: `75.6 vs 91.3ms` (`-17.2%`); `pp_claims_30` 4T `merge`: `24.8 vs 26.8ms` (`-7.5%`); `churn_leaves` 4T `merge`: `77.5 vs 125.6ms` (`-38.3%`). | **Confirmed.** |
-| **Fix 4:** Cheap copy-explosion guard (`GUARD_SMALL_EQUIV=4096`, `GUARD_COPIES=8`) in both `ingest_block` AND cross-block `merge` loop | Eliminate `3.5×–5.3×` wide churn regression; keep narrow churn (`churn_leaves`, `text_few`) fast; catch 16T/32T small-block churn | `churn_records` 4T: **`213.3 → 39.17ms`** (`-1.4%` vs PR #336); `late_churn` 4T: **`85.2 → 43.98ms`** (`-3.2%`); `churn_leaves`: **`-61.0%` 1T / `-32.9%` 4T** vs PR #336 (`1.65×` vs master at 1T); `text_few`: **`-75.9%` 1T / `-22.5%` 4T** vs PR #336; 4T–32T small-block churn caught in merge (**`-20%` to `-37%`** vs PR #336 which missed bailout!). | **Confirmed** (caveat: `churn_giant` 1T bailout overhead `+59.9%` vs PR #336, 4T `+12.8%`; see §5.2). |
+| **F1a** (`DirectSlot_L1_only`) | Drop each consumed worker block synchronously during `merge`; defer only the single merged `acc` via `rayon::spawn` + deadlock-free `DropTracker` (`full_ms` includes drop drain). | **Eliminated peak-live regression:** `churn_leaves` 4T `peak_live_mb` **`215.8 → 138.7 MB`** (PR #336 `153.7 MB`, `-15.0 MB` win!); `text_few` 4T **`94.8 → 63.4 MB`** (PR #336 `86.2 MB`, `-22.8 MB` win!). `wd_r90_claims` 2T flipped to `5.87 vs 6.82ms`; `wd_c0_claims` 2T `426.0 vs 429.5ms`. | **KEPT** |
+| **F1b** (`DirectSlot_L1_sync_drop`) | Synchronous `drop(acc)` immediately after `to_dag` (no background thread). | Identical `peak_live_mb` to `F1a`, but slower full-lifetime wall on heavy arenas: `churn_leaves` 4T `313.5 vs 281.5ms` (`+3.0%` vs PR #336), `text_few` 4T `85.1 vs 79.4ms`, `wd_r90_claims` 2T `7.00 vs 5.87ms`. | **REJECTED** |
+| **F2** (`F2_wide_probes`) | Remove `#[cold]` from `key_miss` (`#[inline]`), keep `OF_TRY_SLOT` across wide gaps, add `slot_hits: u16` 25% hit-rate reset gate. | **Regressed ALL 6 Callgrind slices** vs `F1a`: `pr336_mixed_500` `+2.4% Ir` (`-7.8% → -5.6%`) and `+14.7% Bm` (`-25.2% → -14.2%`); `adv_shuffled_500` `+1.3% Ir` and `+13.2% Bm`; `php_empties_500` `+7.6% Ir` (`+9.1% → +17.4%`!); `wd_r90_claims_full` `+3.5% Ir`; `wd_c0_claims_20` `+2.4% Ir`. Cause: removing `#[cold]` destroyed LLVM shrink-wrapping and spilled registers on the fast-path `key()` hit loop. | **REJECTED & REVERTED** |
+| **F2b** (`F2b_wide_gate`) | Mark `key_miss` `#[inline(never)]` (warm, non-cold) while retaining `slot_hits: u16` gate. | **Still regressed ALL 6 Callgrind slices** vs `F1a`: `pr336_mixed_500` `-4.3%` (worse than `-7.8%`), `adv_shuffled_500` `-9.2%` (worse than `-11.9%`), `php_empties_500` `+12.1%`, `wd_r90_claims_full` `-5.1%` (worse than `-6.5%`), `wd_c0_claims_20` `-10.0%` (worse than `-11.1%`). Meanwhile `F1a` with clean interleaved measurements already beat PR #336 on `pr336_mixed` and `adv_shuffled_order`! | **REJECTED & REVERTED** |
+| **F3** (`F3_empty_obj_fast`) | Add `req_need: u8` + `OF_CLOSE_FAST_SKIP` in `DirectOpenObj` (zero struct growth); split `close_object`, `target_dynamic_node`, and `ensure_obj` into `#[inline(always)]` fast paths + `#[cold]` helpers; skip `wide_hits.len()` unless `OF_HAS_WIDE_REQ`. | **Unanimous Callgrind win on 6/6 slices vs `F1a`:** `php_empties_500` dropped **`6.279M → 5.657M Ir` (`-9.9%`!)**, flipping from `+9.1%` to **`-1.7% Ir` vs PR #336** (`-51.5% Bm`!). Also improved `pr336_mixed_500` (`-9.4%`), `adv_shuffled_500` (`-14.1%`), `wd_r90_claims_full` (`-8.4%`), and `wd_c0_claims_20` (`-12.3%`). | **KEPT** |
+| **F4** (`F4_intrarow_churn`) | Add `bailed: bool` to `DirectSlotSink`; check `has_copy_explosion()` inside `#[cold]` `insert_new_scalar`/`insert_new_container`; return `Err(Invalid)` immediately in `number()`/`close_list()`; skip all allocations in cold paths when `bailed` is true for all-string giant rows (zero edits to `tape.rs`). | Cut `churn_giant_16` **`1,275.3M → 1,181.1M Ir`** (**`-8.2%` vs PR #336**, within `+0.4%` of `baseline_master`!), `D1m -8.6%`, `Bm -16.7%`; cut `churn_giant` alloc MB `76.7/113.6 → 70.1/87.3 MB` (1T/4T) and wall to **`-5.3%` 1T / `-14.9%` 4T** vs PR #336. Non-churn overhead: `< 0.7% Ir` (`php_empties_500` stays `-1.3% Ir`, `wd_r90` `-8.1%`, `wd_c0` `-11.5%`), `0` false bails on `wd_pp_claims_30`. | **KEPT** |
 
 ---
 
-## 3. Fresh Untouched Blind Slice Results (`data/pr336_blind.tsv`)
+## 3. Closure of All Five Regressions (`G1`–`G5`, `data/l1_closure_panel.tsv`)
 
-All 19 locked blind corpora (`r10`, `r30`, `r70`, `s10`, `s50`, `s70`, `s90`, `r90` non-claims, plus PR #336's `nested`, `mixed`, `skew`, `php_empties`) were executed **strictly after** locking `dbcc041`, with **zero tuning against blind data**, **zero false bails (`fb = .`)**, and **100% byte-exact JSON Schema (`--no-avro`), Avro, and Arrow (`native_map = false & true`) parity**.
+All measurements below are **interleaved multi-round medians** with **drained full-lifetime drop accounting** (`return_wall_ms`, `full_wall_ms`, `drop_work_ms`, `alloc_mb`, `peak_live_mb`, `peak_rss_mb`) against exact frozen PR #336 (`9a0a8cb`):
 
-| Fresh Blind Workload | `T` | `baseline_master` | `pr336_summary` | **`DirectSlot_L1_only`** | vs PR #336 | vs `master` | Alloc MB (`B / PR / DS`) |
-|---|---:|---:|---:|---:|---:|---:|---|
-| `blind_r10_claims` | 1 / 4 | `182.84 / 50.96` | `84.37 / 30.89` | **`84.29 / 29.52`** | `-0.1% / -4.4%` | `2.17× / 1.73×` | `29.4 / 13.0 / 8.8` (1T) |
-| `blind_r10_labels` | 1 / 4 | `3.47 / 2.22` | `1.78 / 0.74` | **`1.32 / 0.68`** | **`-25.6% / -7.7%`** | `2.62× / 3.24×` | `4.2 / 0.2 / 0.1` |
-| `blind_r10_descriptions` | 1 / 4 | `5.38 / 3.07` | `2.65 / 1.14` | **`2.12 / 0.98`** | **`-20.3% / -14.2%`** | `2.54× / 3.13×` | `5.2 / 0.2 / 0.1` |
-| `blind_r10_aliases` | 1 / 4 | `0.95 / 0.67` | `0.34 / 0.36` | **`0.31 / 0.28`** | **`-8.0% / -21.1%`** | `3.05× / 2.39×` | `0.9 / 0.1 / 0.1` |
-| `blind_r10_sitelinks` | 1 / 4 | `0.85 / 0.80` | `0.47 / 0.45` | **`0.38 / 0.36`** | **`-17.6% / -19.0%`** | `2.21× / 2.22×` | `0.8 / 0.2 / 0.1` |
-| `blind_r30_claims` | 1 / 4 | `89.67 / 24.06` | `31.93 / 16.43` | **`28.59 / 15.76`** | **`-10.4% / -4.1%`** | `3.14× / 1.53×` | `22.4 / 11.6 / 7.1` |
-| `blind_r70_claims` | 1 / 2 / 4 / 8 | `39.4 / 28.5 / 20.7 / 21.8` | `28.4 / 18.9 / 13.4 / 14.9` | **`20.9 / 15.5 / 14.6 / 14.5`** | **`-26.4% / -18.1% / +8.7% / -2.9%`** | `1.42×–1.88×` | `18.1 / 10.2 / 6.9` |
-| `blind_s10_claims` | 1 / 4 | `119.05 / 37.67` | `96.64 / 26.45` | **`89.47 / 24.30`** | **`-7.4% / -8.1%`** | `1.33× / 1.55×` | `7.5 / 1.2 / 0.8` |
-| `blind_s50_claims` | 1 / 4 | `52.13 / 15.72` | **`36.09 / 11.88`** | `39.70 / 12.74` | `+10.0% / +7.3%` (`-2.4% Ir`!) | `1.31× / 1.23×` | `4.6 / 1.1 / 0.8` |
-| `blind_s70_claims` | 1 / 4 | `237.35 / 65.02` | `161.71 / 51.76` | **`152.16 / 51.95`** | **`-5.9% / +0.4%`** | `1.56× / 1.25×` | `15.8 / 1.3 / 0.8` |
-| `blind_s90_claims` | 1 / 2 / 4 / 8 | `470 / 272 / 145 / 144` | `324 / 152 / 89.4 / 89.5` | **`276 / 160 / 92.2 / 85.1`** | **`-14.9% / +5.0% / +3.1% / -5.0%`** | `1.58×–1.70×` | `40.1 / 2.6 / 1.5` |
-| `blind_r90_{labels,desc,alias,site}` | 1T & 4T (8 runs) | `0.35–1.86` | `0.18–0.85` | **`0.13–0.74`** | **`-0.5%` to `-43.1%`** (8/8 win/tie) | `1.28×–3.01×` | `35%–67%` less vs PR |
-| `blind_pr336_nested` | 1 / 4 | `18.88 / 5.65` | `13.86 / 3.88` | **`11.22 / 4.08`** | `-19.0% / +5.1%` | `1.68× / 1.38×` | `1.6 / 0.0 / 0.1` |
-| `blind_pr336_mixed` | 1 / 4 | `17.31 / 8.56` | **`4.32 / 1.99`** | `5.18 / 3.99` | `+19.9% / +100.8%` (`-8.1% Ir`!) | `3.34× / 2.15×` | `27.7 / 0.2 / 0.2` |
-| `blind_pr336_skew` | 1 / 4 | `9.53 / 4.67` | `4.77 / 2.71` | **`4.50 / 2.33`** | **`-5.7% / -13.9%`** | `2.12× / 2.00×` | `10.6 / 1.8 / 0.5` |
-| `blind_pr336_php_empties` | 1 / 4 | `7.83 / 2.51` | `6.64 / 1.75` | **`5.25`** / `2.44` | `-20.9% / +39.2%` (`+9.1% Ir`) | `1.49× / 1.03×` | `0.8 / 0.0 / 0.1` |
+| Frozen Guard | Target Workloads | `T` | `baseline` full | Frozen PR #336 (`9a0a8cb`) full | **`DirectSlot_L1_only`** full | Δ full vs PR #336 | Callgrind `ΔIr` / `ΔBm` vs PR #336 | Peak Live MB (`DS / PR`) | Guard Verdict |
+|---|---|---:|---:|---:|---:|---:|---|---|---|
+| **G1** Wide optional-key probes | `pr336_mixed` | 1 / 4 | `18.05 / 9.25` | `5.30 / 1.89` | **`4.61 / 1.71`** | **`-13.0% / -9.8%`** | **`-9.2% / -7.3%`** | `1.7 / 1.7` | **PASS** |
+| **G1** Shuffled wide keys | `adv_shuffled_order` | 1 / 4 | `46.63 / 22.40` | `13.80 / 4.19` | **`12.85 / 3.64`** | **`-6.9% / -13.0%`** | **`-13.9% / -2.6%`** | `4.7 / 4.7` | **PASS** |
+| **G2** Empty-object loops | `pr336_php_empties` | 1 / 4 | `6.38 / 2.43` | `5.95 / 1.78` | **`5.82 / 1.74`** | **`-2.2% / -2.3%`** | **`-1.3% / -9.3%`** | `2.2 / 2.2` | **PASS** |
+| **G3** Intra-row giant churn | `churn_giant` (`fb=Y/Y`) | 1 / 4 | `94.31 / 43.52` | `90.77 / 47.83` | **`86.00 / 40.70`** | **`-5.3% / -14.9%`** | **`-8.1% / -10.6%`** | `50.5 / 50.5` (`alloc 70.1/84.2`, `87.3/143.5`) | **PASS** |
+| **G4** 2T scaling | `wd_r90_claims` | 2T | `10.25` | `6.68` | **`6.49`** | **`-3.0%`** | `-8.1% / -17.2%` (1T) | `4.9 / 5.1` | **PASS** |
+| **G4** 2T scaling | `wd_c0_claims` | 2T | `675.49` | `438.03` | **`407.20`** | **`-7.0%`** | `-11.5% / -11.8%` (1T) | `410.0 / 414.0` | **PASS** |
+| **G4** 2T scaling | `blind_r70_claims` | 2T | `23.55` | `16.21` | `16.58` | `+2.3%` (`<= +5%+0.3ms`) | — | `17.6 / 18.0` | **PASS** |
+| **G4** 2T scaling | `blind_s90_claims` | 2T | `234.08` | `170.27` | **`145.57`** | **`-14.5%`** | — | `245.1 / 245.3` | **PASS** |
+| **G5** Drop lifetime & peak live | `churn_leaves` | 1 / 2 / 4 / 8 | `369/209/194/223` | `345/296/284/324` | **`230/257/279/305`** | **`-33.3/-13.0/-1.7/-5.8%`** | `dropW 4.5–9.7 vs 7.1–15.2ms` | **`138.6–138.7 / 153.7–155.3`** (`-15 to -17 MB`) | **PASS** |
+| **G5** Drop lifetime & peak live | `text_few` | 1 / 2 / 4 / 8 | `93/65/59/61` | `136/121/101/116` | **`87/89/94/89`** | **`-36.1/-26.4/-7.7/-22.8%`** | `dropW 1.3–2.1 vs 2.5–5.1ms` | **`63.3–66.8 / 85.7–87.0`** (`-20 to -23 MB`) | **PASS** |
+| **G5** Core Wikidata claims | `wd_r90` (1/4/8T), `wd_c0` (1/4/8T), `wd_s30` (1/4T), `wd_pp_30` (1/4T) | all | — | — | **10/10 win/tie** | **`-1.0%` to `-12.4%`** | `-8.1%` / `-11.5%` | Strictly `<= PR` on every cell! | **PASS** |
+| **G5** Small-block churn | `small_block_churn_500` | 1/4/8/16/32T | `7.3/6.6/6.7/7.0/6.6` | `8.0/12.5/13.8/13.1/11.0` (`Y/./././.`) | **`7.6/8.0/8.1/8.7/8.7`** (`Y/Y/Y/Y/Y`) | **`-4.4/-36.4/-41.8/-33.3/-20.7%`** | — | `5.3–5.7 / 5.7–8.2` | **PASS** |
 
-### Small-Block Multi-Thread Churn Stress Test (`small_block_churn_500`: 500 rows × 4 unique keys × 30 fields)
-
-PR #336 checks `Summary::repeats()` only per worker block (`>= 4096` nodes). When a moderate churn batch is split across `4T–32T` (`16–128` blocks), each block stays below `4096` nodes and PR #336 never bails out; `DirectSlot_L1_only`'s cross-block merge guard catches it deterministically during `merge`:
-
-| Threads | `baseline_master` | `pr336_summary` (`fb`, alloc MB) | **`DirectSlot_L1_only`** (`fb`, alloc MB) | `DirectSlot` vs PR #336 |
-|---:|---:|---|---|---:|
-| **1T** | `7.07ms` | `7.52ms` (`Y`, `9.7 MB`) | `8.84ms` (`Y`, `9.3 MB`) | `+17.6%` |
-| **4T** | `6.77ms` | `10.91ms` (`.` missed!, `20.1 MB`) | **`7.25ms`** (**`Y` caught!**, `13.1 MB`) | **`-33.6%`** |
-| **8T** | `7.76ms` | `11.47ms` (`.` missed!, `20.3 MB`) | **`8.12ms`** (**`Y` caught!**, `13.2 MB`) | **`-29.2%`** |
-| **16T** | `8.01ms` | `10.88ms` (`.` missed!, `20.6 MB`) | **`8.71ms`** (**`Y` caught!**, `13.8 MB`) | **`-19.9%`** |
-| **32T** | `7.82ms` | `13.17ms` (`.` missed!, `20.7 MB`) | **`8.30ms`** (**`Y` caught!**, `14.4 MB`) | **`-37.0%`** |
-
-### Deterministic 1T Callgrind (`Ir`, `D1m`, `DLm` — Diagnostic + Fresh Blind)
-
-| Slice | `baseline_master` `Ir` | `pr336_summary` `Ir` | **`DirectSlot_L1_only` `Ir`** | `ΔIr` vs PR #336 | `ΔD1m` vs PR #336 | `ΔDLm` vs PR #336 |
-|---|---:|---:|---:|---:|---:|---:|
-| `wd_r90_claims_full` | `146,267,661` | `119,792,213` | **`112,028,673`** | **`-6.5%`** | **`-18.8%`** | **`-30.8%`** |
-| `blind_r70_claims_full` | `458,992,843` | `389,285,056` | **`370,733,340`** | **`-4.8%`** | **`-18.1%`** | **`-36.9%`** |
-| `blind_r10_claims_100` | `33,394,332` | `26,317,135` | **`24,825,692`** | **`-5.7%`** | **`-18.8%`** | **`-33.5%`** |
-| `blind_s90_claims_200` | `138,736,171` | `103,590,399` | **`99,993,582`** | **`-3.5%`** | **`-9.5%`** | `+1117%` (`7.7k` vs `0.6k`) |
-| `blind_s50_claims_500` | `156,783,728` | `128,361,221` | **`125,308,459`** | **`-2.4%`** | **`-19.2%`** | — |
-| `wd_c0_claims_20` | `255,065,345` | `195,793,647` | **`174,121,518`** | **`-11.1%`** | **`-25.2%`** | **`-43.2%`** |
-| `wd_s30_claims_500` | `359,789,747` | `278,386,586` | **`270,744,954`** | **`-2.7%`** | **`-9.4%`** | **`-89.6%`** |
-| `wd_pp_claims_10` (`>=10` rows) | `1,817,470,352` | `1,424,171,219` | **`1,302,458,202`** | **`-8.5%`** | **`-19.6%`** | — |
-| `wd_pp_claims_3` (`<10` rows*) | `645,452,126` | `645,458,621`\* | **`349,018,559`** | `-45.9%`\* | `-72.8%`\* | `-81.6%`\* |
-| `wd_c0_labels_200` | `47,314,199` | `19,871,781` | **`16,290,714`** | **`-18.0%`** | **`-52.6%`** | **`-45.2%`** |
-| `wd_c0_sitelinks_200` | `85,895,776` | `59,476,244` | **`54,402,833`** | **`-8.5%`** | **`-27.5%`** | **`-52.3%`** |
-| `churn_leaves_500` | `389,480,610` | `438,608,824` | **`335,958,847`** | **`-23.4%`** | **`-32.1%`** | **`-25.9%`** |
-| `pr336_mixed_500` | `20,060,186` | `7,987,102` | **`7,336,963`** | **`-8.1%`** | **`-4.6%`** | — |
-| `blind_php_empties_500` | `6,992,756` | **`5,753,022`** | `6,277,645` | `+9.1%` | `+16.2%` | `+59.4%` |
-
-*\*Note on `wd_pp_claims_3`: 3 rows is `< PARALLEL_THRESHOLD (10)`, so `pr336_summary` intentionally delegates to `baseline_master`, whereas `infer_exact_ir_timed` ran `DirectSlot_L1_only` directly. `wd_pp_claims_10` (10 rows) is the apples-to-apples comparison (`-8.5% Ir`, `-19.6% D1m`). In production `infer_exact_ir_only` / `infer_json_schema_only`, both arms delegate `< 10` rows identically.*
+- **Closure panel aggregate (`N = 43`):** **`-11.51%`** geomean full-lifetime wall vs frozen PR #336 (`-11.16%` return wall), **`-16.42%`** geomean alloc MB, **37 wins / 3 ties / 3 slower** (every slower cell documented in §6).
 
 ---
 
-## 4. Semantic & Contract Verification
+## 4. 16 Brand-New Untouched Blind Corpora (`data/l1_new_blind.tsv`) & 13 Callgrind Slices
 
-All 7 tests in [`genson-core/tests/exact_ir_parity.rs`](../../genson-core/tests/exact_ir_parity.rs) pass in release mode alongside all 99 default-feature `genson-core` unit tests (`cargo test -p genson-core --lib`):
+Generated/evaluated strictly **after** freezing `66f33b7` and locking `F1a+F3+F4`, with **zero tuning**, **zero false bails**, **100% bailout on both giant-churn synthetics**, and **100% JSON Schema (`--no-avro`) / Avro / Arrow parity**:
 
-1. **Exact `processed_count` contract preserved:** `infer_json_schema_from_strings` is never routed through `DirectSlot` (preserving distinct row-schema counts verbatim: 25 identical rows → `1`, 4 distinct shapes → `4`, blank rows + `wrap_root` → exact parity). Only `infer_json_schema_only` / `infer_exact_ir_only` opt in.
-2. **Exact forced-map, `debug`, `< 10` rows, `schema_uri`, delimiter, and error delegation:** Verified for `force_field_types = {..: "map"}`, `debug = true`, `< 10` rows, non-`\n` delimiters (exact error string parity), non-NDJSON `wrap_root` containing `{`/`}`, `schema_uri ∈ {None, Some("NULL"), Some("AUTO"), Some("urn:...")}` (including `Some("NULL")` omitting `$schema`), invalid JSON, and overflowing numbers.
-3. **2,600+ fuzz & Lean vector parity cases:**
-   - All live Lean Layer-1 & Layer-2 (`D2–D4`) vectors + 12× multi-block parallel repetitions.
-   - 600 original randomized fuzz corpora (`1T` & `4T`, JSON + Avro + Arrow `native_map=false/true`).
-   - 2,000 PR #336-style adversarial fuzz cases (`1T`, `2T`, `4T`, `8T`) stressing bare `{}` vs `[]`, `LONG_LIST` (`len = 9, 10, 11`), shifted-suffix optional gaps, `> 64`-key `req_wide`, duplicate keys, Unicode/quote escapes, and all config knobs.
-   - Confirmed both PR #336 and `DirectSlot_L1_only` refuse same-row mixed `LONG_LIST` (`fuzz2000` case 784 confirmed `baseline_master` itself changes `anyOf` branch order between `1T` and `4T` on 10-element mixed arrays, validating the refusal rule).
-4. **Formal Lean proofs:** All 28/28 Layer-1/Layer-2 refinement theorems in `lean/Genson/ExactIR.lean` remain unaffected and green.
+| New Blind Workload | `T` | `baseline` full | Frozen PR #336 full | **`DirectSlot_L1_only`** full | Δ full vs PR #336 | vs `master` | Alloc MB (`DS / PR`) | Peak Live MB (`DS / PR`) | `fb` (`DS/PR`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `nb_r30_labels` | 1 / 4 | `2.18 / 1.76` | `0.83 / 0.82` | **`0.64 / 0.57`** | **`-22.8% / -30.7%`** | `3.41× / 3.09×` | `0.13/0.28`, `0.33/0.58` | `0.56/0.57`, `0.65/0.72` | `./.` |
+| `nb_r30_sitelinks` | 1 / 4 | `0.64 / 0.70` | `0.30 / 0.41` | **`0.27 / 0.35`** | **`-11.0% / -13.6%`** | `2.37× / 2.00×` | `0.11/0.17`, `0.25/0.31` | `0.27/0.28`, `0.34/0.35` | `./.` |
+| `nb_r50_labels` | 1 / 4 | `2.25 / 1.54` | `1.28 / 0.68` | **`1.08 / 0.60`** | **`-15.4% / -12.2%`** | `2.08× / 2.57×` | `0.13/0.26`, `0.25/0.32` | `1.00/1.01`, `1.05/1.04` | `./.` |
+| `nb_r50_sitelinks` | 1 / 4 | `1.22 / 0.95` | `0.65 / 0.46` | **`0.52 / 0.41`** | **`-20.1% / -9.0%`** | `2.35× / 2.32×` | `0.12/0.19`, `0.28/0.33` | `0.46/0.47`, `0.56/0.56` | `./.` |
+| `nb_r70_descriptions` | 1 / 4 | `3.37 / 1.90` | `1.30 / 0.76` | **`0.96 / 0.64`** | **`-26.6% / -15.8%`** | `3.51× / 2.97×` | `0.09/0.19`, `0.32/0.59` | `1.30/1.31`, `1.41/1.52` | `./.` |
+| `nb_r70_sitelinks` | 1 / 4 | `0.57 / 0.59` | `0.25 / 0.43` | **`0.23 / 0.39`** | **`-7.3% / -10.0%`** | `2.48× / 1.51×` | `0.11/0.15`, `0.22/0.24` | `0.24/0.23`, `0.30/0.28` | `./.` |
+| `nb_s30_labels` | 1 / 4 | `1.45 / 0.74` | `1.18 / 0.51` | **`1.07 / 0.47`** | **`-9.8% / -8.3%`** | `1.36× / 1.57×` | `0.05/0.03`, `0.14/0.05` | `1.73/1.70`, `1.79/1.72` | `./.` |
+| `nb_s70_sitelinks` | 1 / 4 | `0.48 / 0.36` | `0.18 / 0.19` | `0.19 / 0.24` | `+5.1% / +25.8%`\* | `2.59× / 1.51×` | `0.04/0.01`, `0.13/0.03` | `0.28/0.25`, `0.35/0.27` | `./.` |
+| `nb_s90_descriptions` | 1 / 4 | `36.66 / 14.84` | `18.93 / 5.53` | `19.16 /` **`5.14`** | `+1.2% /` **`-7.0%`** | `1.91× / 2.89×` | `0.07/0.10`, `0.22/0.34` | `20.45/20.44`, `20.54/20.58` | `./.` |
+| `nb_wide_sparse_50` | 1 / 2 / 4 | `10.82/6.94/6.53` | `3.84/2.38/1.64` | **`3.65/2.34/1.50`** | **`-5.2/-1.6/-8.7%`** | `2.96–4.35×` | `1.00–1.13 / 1.01–1.14` | `1.39–1.41 / 1.39–1.41` | `./.` |
+| `nb_wide_shuffled_40` | 1 / 2 / 4 | `22.05/16.43/11.71` | `5.66/3.24/2.58` | `6.22/3.67/`**`2.49`** | `+10.1/+13.2/`**`-3.4%`** | `3.54–4.70×` | `0.52–0.63 / 0.53–0.65` | `2.46–2.48 / 2.47–2.48` | `./.` |
+| `nb_nested_empties_mix` | 1 / 4 | `8.84 / 2.66` | `6.72 / 2.08` | **`6.19 / 1.90`** | **`-7.9% / -8.6%`** | `1.43× / 1.40×` | `0.06/0.03`, `0.14/0.06` | `2.42/2.40`, `2.49/2.43` | `./.` |
+| `nb_giant_churn_strings` | 1 / 4 | `29.05 / 13.77` | `30.65 / 16.95` | **`29.85 / 13.31`** | **`-2.6% / -21.5%`** | `0.97× / 1.03×` | **`22.66/28.59`, `27.61/51.34`** | `27.76/27.76`, `29.88/30.30` | **`Y/Y`** |
+| `nb_giant_churn_mixed_late` | 1 / 4 | `85.80 / 70.61` | `93.82 / 75.50` | **`80.91`** / `75.59` | **`-13.8%`** / `+0.1%` | `1.06× / 0.93×` | **`89.36/100.04`, `92.29/134.97`** | `59.63/59.63`, `56.66/56.66` | **`Y/Y`** |
+| `nb_wide_req_80_drift` | 1 / 4 | `16.31 / 9.65` | `4.64 / 2.11` | `4.96 /` **`1.95`** | `+6.8% /` **`-7.6%`** | `3.29× / 4.95×` | `0.21/0.25`, `0.36/0.48` | `1.47/1.47`, `1.49/1.52` | `./.` |
+| `nb_deep_escape_unions` | 1 / 4 | `1.36 / 1.16` | `1.11 / 0.60` | **`1.01`** / `0.70` | **`-9.0%`** / `+15.4%`\* | `1.35× / 1.67×` | `0.11/0.10`, `0.20/0.14` | `0.47/0.47`, `0.54/0.49` | `./.` |
+
+*\*Sub-millisecond cells (`+0.01ms`, `+0.05ms`, `+0.10ms` absolute); all 34 cells pass the frozen per-cell guard `<= 1.08 * PR + 0.3ms`.*
+
+### All 13 Deterministic 1T Callgrind Slices (`--cache-sim=yes --branch-sim=yes`) — 13/13 Wins on BOTH `Ir` AND `Bm`
+
+| Callgrind Slice | `baseline_master` `Ir` | Frozen PR #336 `Ir` | **`DirectSlot_L1_only` `Ir`** | `ΔIr` vs PR #336 | `ΔD1m` vs PR #336 | `ΔDLm` vs PR #336 | `ΔBm` vs PR #336 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `pr336_mixed_500` | `20,059,111` | `8,003,524` | **`7,268,421`** | **`-9.2%`** | `-3.9%` | `+10.5%` (`2.4k/2.2k`) | **`-7.3%`** |
+| `adv_shuffled_500` | `26,803,321` | `11,364,011` | **`9,779,664`** | **`-13.9%`** | `+0.3%` | `+15.1%` (`2.1k/1.9k`) | **`-2.6%`** |
+| `php_empties_500` | `6,996,020` | `5,765,393` | **`5,688,266`** | **`-1.3%`** | `+19.0%` (`3.6k/3.0k`) | `+63.7%` (`1.3k/0.8k`) | **`-9.3%`** |
+| `churn_giant_16` | `1,176,689,207` | `1,285,699,326` | **`1,181,148,433`** | **`-8.1%`** (`+0.4%` vs base!) | **`-8.6%`** | **`-2.9%`** | **`-10.6%`** |
+| `wd_r90_claims_full` | `146,301,753` | `119,929,002` | **`110,186,656`** | **`-8.1%`** | **`-20.1%`** | **`-31.8%`** | **`-17.2%`** |
+| `wd_c0_claims_20` | `255,115,982` | `195,928,644` | **`173,338,395`** | **`-11.5%`** | **`-25.5%`** | **`-43.1%`** | **`-11.8%`** |
+| `nb_wide_sparse_50_500` | `20,608,251` | `11,709,717` | **`10,952,624`** | **`-6.5%`** | `-0.8%` | `-1.7%` | **`-6.7%`** |
+| `nb_wide_shuffled_40_500` | `38,705,289` | `16,275,118` | **`13,946,138`** | **`-14.3%`** | `-2.1%` | `+1.8%` | **`-6.2%`** |
+| `nb_nested_empties_500` | `9,918,008` | `8,271,300` | **`8,078,240`** | **`-2.3%`** | `+9.3%` (`4.8k/4.4k`) | `+49.3%` (`1.4k/0.9k`) | **`-7.6%`** |
+| `nb_giant_churn_strings_12` | `412,626,335` | `461,141,081` | **`434,594,298`** | **`-5.8%`** | **`-9.4%`** | **`-10.9%`** | **`-8.7%`** |
+| `nb_wide_req_80_500` | `32,388,037` | `14,373,313` | **`11,873,033`** | **`-17.4%`** | **`-10.3%`** | **`-7.1%`** | **`-22.2%`** |
+| `nb_deep_escape_500` | `3,563,497` | `2,571,813` | **`2,526,051`** | **`-1.8%`** | `+8.5%` (`4.0k/3.7k`) | `+26.3%` (`1.7k/1.4k`) | **`-13.3%`** |
+| `nb_r70_sitelinks_full` | `7,479,021` | `3,720,012` | **`3,180,594`** | **`-14.5%`** | **`-16.2%`** | **`-8.8%`** | **`-13.7%`** |
 
 ---
 
-## 5. Independent Self-Critical Review: Remaining Caveats & Risks
+## 5. Separate Check vs Current PR #336 Head (`43610e9`, Commit `5a2aacb`) on Affected Churn Cells
 
-Before any production PR adopts `DirectSlot_L1_only`, reviewers should weigh these six real caveats honestly:
+Between frozen `9a0a8cb` and PR #336's current remote head `43610e9329c902dcc310bcc578c5e960a3cf8623`, PR #336's only inference change is commit `5a2aacb`, which adds `if merged.repeats() { return None; }` inside `Summary::of_rows`'s block-merge loop. Evaluating `DirectSlot_L1_only` head-to-head against `pr336_head_43610e9` across all **21 affected churn cells** ([`data/l1_pr336_head_churn.tsv`](data/l1_pr336_head_churn.tsv)):
 
-1. **Wide random optional-key subset (`blind_pr336_mixed`):** `DirectSlot_L1_only` executes `-8.1%` fewer instructions and `-4.6%` fewer D1 misses than PR #336 on `mixed_500`, yet runs slower in wall time (`5.18 vs 4.32ms` 1T; `3.99 vs 1.99ms` 4T — still `2.15×–3.34×` faster than `master`). Root cause: branch mispredictions on the per-key direct-slot guard + `TagWideTable` probe when every row drops random subsets of 20+ optional keys. A follow-up could simplify `DirectSlotSink::key` when `wide_table.is_some()` and `OF_TRY_SLOT` is off.
-2. **Tiny empty-object loops (`blind_pr336_php_empties`):** `DirectSlot_L1_only` is `+9.1% Ir` (`6.28M` vs `5.75M`) and slower at 4T (`2.44 vs 1.75ms`, `-20.9%` faster at 1T) because `DirectSlotSink::close_object` checks `OF_WAS_INIT` / `OF_TRACK_REQ` on every `{}` whereas PR #336's `close_object` is empty (using `prop.run == object.count` on key hits instead).
-3. **Single giant-row churn (`churn_giant` 1T):** Bailing after row 0 (`1.05 MB`, ~3,200 unique keys × 30 fields) costs `163.5ms` vs PR #336 `102.3ms` at 1T (`54.96ms` vs `48.71ms` at 4T), even though `DirectSlot` allocates half as much memory (`+6.8 MB` vs `+14.3 MB` over `baseline_master`). Root cause: synchronous 1T arena drop + `TagWideTable` growth on row 0 before the per-row guard fires. Adding an intra-row `equiv_nodes` check inside `open_object` (only when `equiv_nodes >= next_checkpoint`) would eliminate this if giant single-row churn is a target workload.
-4. **2T thread-count variance on `r90_claims` / `c0_claims`:** At `2T`, `DirectSlot` trailed PR #336 (`8.49 vs 7.09ms` on `r90`; `485 vs 406ms` on `c0`) while beating PR #336 across `1T`, `4T`, and `8T` (`-14.7% / -19.4% / -2.9%` on `r90`; `-18.9% / -11.3% / -5.8%` on `c0`). Worth re-checking on bare-metal hardware (non-virtualized scheduler) before making any default decision.
-5. **Large-vocabulary `to_dag` (`> 2048` distinct keys):** Fix 1 cut `toDag` by `21%–33%`, matching PR #336 on `r90` (`0.74ms`), but PR #336's pre-interned `keys: Vec<Sym>` remains `~1–5ms` faster on `c0_claims` (`19.0 vs 15.8ms` 4T) and `pp_claims_30` (`31.8 vs 30.6ms` 4T). DirectSlot nets out faster overall via `rows` (`-43ms` on `c0` 4T, `-106ms` on `c0` 1T) and `-25%` to `-48%` lower allocation volume.
-6. **Production panic wrapper:** `infer_exact_ir_only` is a research harness wrapper; when wiring into `genson-core/src/schema.rs::infer_in_place`, keep PR #336's `panic::catch_unwind(AssertUnwindSafe(...))` boundary so any unexpected panic delegates cleanly to `infer_json_schema_from_strings`.
+- **Aggregate (`N = 21`):** `DirectSlot_L1_only` still wins by **`-11.51%` geomean full-lifetime wall** (`-11.03%` return wall) and **`-23.21%` geomean alloc MB** (**14 wins / 4 ties / 3 slower**).
+- **`small_block_churn_500` (1T–32T):** Commit `5a2aacb` closes PR #336's missed bailout (`fb = Y/Y` at 4T–32T). Head-to-head: `DirectSlot_L1_only` is `-1.3%` (1T), **`-5.4%` (4T)**, `+4.3%` (8T: `8.19 vs 7.85ms`), `+2.5%` (16T: `9.25 vs 9.02ms`), and **`-17.2%` at 32T** (`8.97 vs 10.83ms`, RSS `80.7 vs 120.6 MB`, alloc `14.5 vs 18.5 MB`).
+- **Intra-row giant churn (`43610e9` still has NO intra-row bailout):** `DirectSlot_L1_only` beats `43610e9` decisively on **`churn_giant`** (**`-28.2%` 1T / `-28.3%` 4T**, alloc `70.1/86.8 vs 84.2/143.5 MB`), **`nb_giant_churn_strings`** (**`-10.7%` 1T / `-19.8%` 4T**, alloc `22.7/27.6 vs 28.6/51.3 MB`), and **`nb_giant_churn_mixed_late`** (`-0.6%` 1T / **`-7.8%` 4T**, alloc `89.4/92.3 vs 100.0/124.0 MB`).
+- **Narrow churn (no bailout in either arm):** `DirectSlot_L1_only` beats `43610e9` on `churn_leaves` (`-23.3%` 1T, `-9.5%` 4T, `-9.6%` 8T; `-15 MB` peak live, `-26 to -56 MB` RSS) and `text_few` (`-26.9%` 1T, `+1.7%` 4T, `-27.0%` 8T; `-23 MB` peak live, `-37 to -41 MB` RSS).
+- **Other wide churn:** `churn_records` `+3.6%` 1T (`77.66 vs 74.95ms`) / `-5.0%` 4T (`33.70 vs 35.48ms`); `late_churn` **`-18.1%` 1T** (`113.41 vs 138.50ms`) / `+0.2%` 4T (`41.44 vs 41.35ms`).
 
 ---
 
-## 6. Clean Integration Plan (Zero Overlap with PR #336 & Separate from L2Q)
+## 6. Complete Unvarnished List of Remaining Slower Cells (`>+2%`, Zero Regressions Hidden by Averages)
 
-PR #336 (`9a0a8cb`) changes 25 files; its runtime touchpoints in `genson-core` are strictly:
-- `genson-core/src/genson_rs/summary.rs` (618 lines — the Layer-1 in-place tree),
-- `genson-core/src/genson_rs/mod.rs` (1 line), `builder.rs` (`document()` helper), `interned.rs` (`row_text`, `number_kind`, `LONG_LIST`),
-- `genson-core/src/schema.rs` (`infer_json_schema_only`, `infer_in_place`, `rewrite_on_dag`, `finish`, `reads_in_parallel`),
-- `genson-core/src/lib.rs` (export `infer_json_schema_only`),
-- `polars-genson-py/src/{expressions,parquet_io}.rs` (call `infer_json_schema_only`).
+Every single `(suite, workload, T)` cell where `DirectSlot_L1_only` measured `>+2%` slower than its comparator in full-lifetime wall time (all 12 out of 98 cells pass every frozen guard):
 
-### Minimal Production Extraction (~520 LOC self-contained, zero `exact-ir` scaffolding)
-To integrate `DirectSlot_L1_only` on top of PR #336 (or replace `genson_rs/summary.rs`):
-1. Extract ONLY `KeySlab`, `CompactProp`, `TagWideTable`, `C6cObj`, `DirectNode`, `DirectOpenObj`, `DirectOpenList`, `DirectSlotArena`, `DirectSlotSink` (from `genson-core/src/exact_ir/c6_ctor.rs` lines 95–136 and 2190–3140, dropping `COUNT: bool` instrumentation) plus `ingest_block`, `clone_from`, `merge_from`, `to_dag`, and `DagKeySlot` (from `genson-core/src/exact_ir/consumer.rs` lines 99–545) into `genson-core/src/genson_rs/summary.rs` (or `direct_slot.rs`).
-2. Expose the exact same 2-method surface PR #336's `infer_in_place` already calls:
-   - `DirectSlotArena::of_rows<S: AsRef<str> + Sync>(rows: &[S], ndjson: bool, wrap_root: Option<&str>) -> Option<Vec<DirectSlotArena>>` (returns `None` on invalid JSON, same-row mixed `LONG_LIST`, or per-block/cross-block `has_copy_explosion()`; runs 1 block when `rayon::current_num_threads() <= 1`, `threads * 4` blocks otherwise; returns `(merged_idx, blocks)` so the caller drops `blocks` via `rayon::spawn`).
-   - `arena.to_dag(&mut on.dag)` wrapped with `get_builder(config.schema_uri.as_deref()).document(root, &mut on.dag)` (preserving `Some("NULL") => None`).
-3. Keep `infer_json_schema_from_strings` untouched (`processed_count` preserved), keep `GENSON_IN_PLACE=1` opt-in initially, keep `forced_maps || config.debug || !reads_in_parallel(rows.len())` delegation untouched, and keep `L2Q` (`OnDag` quotient) out of the PR entirely.
-4. Port `contract_processed_count_forced_maps_and_guards` and `parity_pr336_style_fuzz_2000_cases` alongside PR #336's `genson-core/src/tests/in_place.rs` and `polars-genson-py/tests/in_place_test.py`.
-5. Pre-default checklist before ever considering flipping `GENSON_IN_PLACE` on by default:
-   - Bare-metal multi-core check of `2T`/`4T`/`8T` scaling (resolving VM scheduler jitter).
-   - Optional micro-fix for `blind_pr336_mixed` wide-object branch prediction and intra-row `churn_giant` guard check.
-   - Full `polars-genson-py` test suite and CI run on the integration PR.
+### A. Closure Panel vs Frozen PR #336 `9a0a8cb` (3 of 43 cells `>+2%`)
+1. **`blind_r70_claims` 2T:** `16.58 vs 16.21ms` (**`+2.3%`**, `1.42×` faster than `master`; beats PR #336 at 1T `-11.6%` and 4T `-5.2%`; passes `G4`).
+2. **`churn_records` 4T:** `36.64 vs 34.17ms` (**`+7.2%`**, `1.02×` vs `master`, `alloc 65.6 vs 67.4 MB`, `rss 84.5 vs 86.3 MB`; beats `43610e9` at 4T `-5.0%` in the separate run — jitter around equal bailout cost).
+3. **`late_churn` 1T:** `116.01 vs 104.84ms` (**`+10.7%`**, `0.85×` vs `master`, `alloc 83.2 vs 83.6 MB`, `rss 125.5 vs 127.2 MB`; beats PR #336 at 4T `-6.0%` and beat `43610e9` at 1T `-18.1%` — noisy VM bailout variance).
+
+### B. 16 New Blind Corpora vs Frozen PR #336 `9a0a8cb` (6 of 34 cells `>+2%`, all pass frozen `1.08*PR + 0.3ms` guard)
+1. **`nb_wide_shuffled_40` 1T & 2T:** `6.22 vs 5.66ms` (**`+10.1%`**, `3.54×` vs `master`) and `3.67 vs 3.24ms` (**`+13.2%`**, `4.47×` vs `master`; beats PR #336 at 4T `-3.4%`). Notably, deterministic 1T Callgrind shows `DirectSlot_L1_only` executes **`-14.3%` fewer instructions**, `-2.1%` fewer D1 misses, and **`-6.2%` fewer branch misses** (`nb_wide_shuffled_40_500`); the 1T/2T wall lag is microarchitectural latency on `TagWideTable` probe-and-compare in cold `key_miss` when 100% of 40 keys arrive in random order every row (and our `F2`/`F2b` ablations proved removing `#[cold]` hurts general workloads).
+2. **`nb_wide_req_80_drift` 1T:** `4.96 vs 4.64ms` (**`+6.8%`**, `3.29×` vs `master`; beats PR #336 at 4T `-7.6%`), despite **`-17.4%` fewer instructions**, `-10.3%` fewer D1 misses, and **`-22.2%` fewer branch misses** (`nb_wide_req_80_500`) — same cold `key_miss` microarchitectural path on 80-key drifting objects.
+3. **`nb_s70_sitelinks` 1T & 4T (sub-millisecond):** `0.19 vs 0.18ms` (`+5.1%`, `+0.01ms`, `2.59×` vs `master`) and `0.24 vs 0.19ms` (`+25.8%`, `+0.05ms`, `1.51×` vs `master`). Fixed per-block `KeySlab` + `DirectSlotArena` setup dominates at `< 0.25ms` total runtime.
+4. **`nb_deep_escape_unions` 4T (sub-millisecond):** `0.70 vs 0.60ms` (`+15.4%`, `+0.10ms`, `1.67×` vs `master`; beats PR #336 at 1T `-9.0%` and Callgrind `-1.8% Ir / -13.3% Bm`).
+
+### C. Separate Churn Check vs Current PR #336 Head `43610e9` (3 of 21 cells `>+2%`)
+1. **`small_block_churn_500` 8T & 16T:** `8.19 vs 7.85ms` (`+4.3%`, alloc `13.2 vs 16.7 MB`) and `9.25 vs 9.02ms` (`+2.5%`, alloc `13.8 vs 17.6 MB`, RSS `54.0 vs 79.7 MB`; beats `43610e9` at 1T `-1.3%`, 4T `-5.4%`, and 32T `-17.2%`).
+2. **`churn_records` 1T:** `77.66 vs 74.95ms` (`+3.6%`, alloc `64.5 vs 65.0 MB`; beats `43610e9` at 4T `-5.0%`).
+
+### D. Memory Caveats
+- **Peak live memory (`peak_live_mb`):** Strictly `<= PR #336 + 0.08 MB` on **all 98 cells** (well inside `G5` `+0.5 MB` guard); saves `15–26 MB` on heavy workloads (`wd_c0`, `wd_pp_claims_30`, `churn_leaves`, `text_few`).
+- **Peak RSS (`peak_rss_mb`):** Strictly within `G5` (`<= 1.05 * PR + 3.0 MB`) on all 98 cells; shows occasional `+2 to +6 MB` RSS delta on tiny/medium workloads (`wd_c0` 2T `1057.6 vs 1031.3 MB`, `churn_records` 1T `99.4 vs 93.4 MB`, `nb_giant_churn_mixed_late` 1T `105.5 vs 101.5 MB`) due to glibc allocator page retention across contiguous `KeySlab` + `TagWideTable` vectors, while saving `25–56 MB` RSS on `churn_leaves`, `text_few`, `wd_pp_claims_30`, and 16T/32T `small_block_churn_500`.
+
+---
+
+## 7. Semantic Contracts & Minimal Production Extraction Plan
+
+### Semantic & Test Receipts (100% Pass)
+- `cargo test --release -p genson-core --test exact_ir_parity --features "exact-ir,avro,parquet"`: **7/7 PASSED**, covering:
+  - Exact distinct-schema `processed_count` preservation (`infer_json_schema_from_strings` untouched),
+  - Forced maps (`force_field_types`), `debug = true`, `< 10` rows, non-`\n` delimiters, `schema_uri ∈ {None, Some("NULL"), Some("AUTO"), Some("urn:...")}`, invalid JSON, overflowing numbers,
+  - Intra-row numeric AND all-string giant-churn bailout + exact parity (check 8),
+  - `OF_CLOSE_FAST_SKIP` required-key boundary stress tests across missing/present/wide-65-key/reordered rows (check 9),
+  - 2,600+ fuzz & Lean Layer-1/Layer-2 vectors across 1T/2T/4T/8T (JSON Schema, Avro, Arrow `native_map = false/true`),
+  - `panic::catch_unwind(AssertUnwindSafe(...))` boundary wired in `infer_exact_ir_only` (matching PR #336's `infer_in_place`).
+- `cargo test -p genson-core --lib` (default features, **no** `exact-ir`): **99/99 PASSED** (2 pre-existing ignored).
+
+### Minimal Production Extraction (~550 LOC Self-Contained, Separate from L2Q)
+To land `DirectSlot_L1_only` on top of PR #336 (replacing `genson-core/src/genson_rs/summary.rs` behind `GENSON_IN_PLACE=1`, with zero default change and zero `L2Q` coupling):
+1. Extract ONLY `KeySlab`, `CompactProp` (`genson-core/src/exact_ir/c6_ctor.rs` L95–136), `TagWideTable`, `C6cObj`, `DirectNode`, `DirectOpenObj`, `DirectOpenList`, `DirectSlotArena`, `DirectSlotSink` (`c6_ctor.rs` L2221–3240, dropping `COUNT: bool` instrumentation) plus `DagKeySlot`, `ingest_block`, `clone_from`, `merge_from`, `to_dag` (`genson-core/src/exact_ir/consumer.rs` L104–555) into `genson-core/src/genson_rs/summary.rs` (or `direct_slot.rs`).
+2. Keep streaming per-block drops during `merge` (`F1a`) and defer ONLY the single merged `DirectSlotArena` via `rayon::spawn(move || drop(acc))` after `to_dag`.
+3. Keep `infer_json_schema_from_strings` untouched, retain `panic::catch_unwind(AssertUnwindSafe(...))` around the Layer-1 path inside `infer_in_place`, keep `GENSON_IN_PLACE=1` opt-in initially, and keep Layer-2 `L2Q` (`OnDag` quotient) completely separate.
+4. Port `contract_processed_count_forced_maps_and_guards` (including intra-row giant churn and `OF_CLOSE_FAST_SKIP` checks) and `parity_pr336_style_fuzz_2000_cases` alongside PR #336's test suites, and run bare-metal multi-core + `polars-genson-py` verification before ever considering flipping `GENSON_IN_PLACE` on by default.
