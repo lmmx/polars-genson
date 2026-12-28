@@ -1,0 +1,1101 @@
+{
+  "e2e": {
+    "c1": {
+      "syn_sc_entities": {
+        "avro0": {
+          "corpus": "syn_sc_entities",
+          "avro": 0,
+          "total_ir": 588520857,
+          "schema_hash": "e4a6ff05fc3c3874",
+          "schema_bytes": 4370831
+        },
+        "avro1": {
+          "corpus": "syn_sc_entities",
+          "avro": 1,
+          "total_ir": 2046496213,
+          "schema_hash": "895019a3dfe32b58",
+          "schema_bytes": 6650232
+        }
+      },
+      "syn_wide_collision_500": {
+        "avro0": {
+          "corpus": "syn_wide_collision_500",
+          "avro": 0,
+          "total_ir": 21761756,
+          "schema_hash": "280ce9d9b6b3645e",
+          "schema_bytes": 100523
+        },
+        "avro1": {
+          "corpus": "syn_wide_collision_500",
+          "avro": 1,
+          "total_ir": 83061414,
+          "schema_hash": "3cd52816ad4e2ae9",
+          "schema_bytes": 149782
+        }
+      },
+      "syn_wide_norewrite_2000": {
+        "avro0": {
+          "corpus": "syn_wide_norewrite_2000",
+          "avro": 0,
+          "total_ir": 236344924,
+          "schema_hash": "caa8fdec353501f8",
+          "schema_bytes": 566088
+        },
+        "avro1": {
+          "corpus": "syn_wide_norewrite_2000",
+          "avro": 1,
+          "total_ir": 492305686,
+          "schema_hash": "fecb95b68af9fe4e",
+          "schema_bytes": 668067
+        }
+      },
+      "real_prune_sensors": {
+        "avro0": {
+          "corpus": "real_prune_sensors",
+          "avro": 0,
+          "total_ir": 181568,
+          "schema_hash": "3ea9e316b92872b3",
+          "schema_bytes": 485
+        },
+        "avro1": {
+          "corpus": "real_prune_sensors",
+          "avro": 1,
+          "total_ir": 373510,
+          "schema_hash": "57d6ef7df566af03",
+          "schema_bytes": 637
+        }
+      },
+      "real_x1818_l12_def": {
+        "avro0": {
+          "corpus": "real_x1818_l12_def",
+          "avro": 0,
+          "total_ir": 119065618,
+          "schema_hash": "e834872ad6264566",
+          "schema_bytes": 98794
+        },
+        "avro1": {
+          "corpus": "real_x1818_l12_def",
+          "avro": 1,
+          "total_ir": 149828061,
+          "schema_hash": "704b4f376877a0b1",
+          "schema_bytes": 123603
+        }
+      },
+      "real_x1818_l12_wiki": {
+        "avro0": {
+          "corpus": "real_x1818_l12_wiki",
+          "avro": 0,
+          "total_ir": 154665146,
+          "schema_hash": "5268e5a5c2fbc872",
+          "schema_bytes": 2626
+        },
+        "avro1": {
+          "corpus": "real_x1818_l12_wiki",
+          "avro": 1,
+          "total_ir": 155503287,
+          "schema_hash": "96f469a6fdabbfac",
+          "schema_bytes": 3770
+        }
+      },
+      "real_claims_pq": {
+        "avro0": {
+          "corpus": "real_claims_pq",
+          "avro": 0,
+          "total_ir": 161002862,
+          "schema_hash": "331772e61445a27b",
+          "schema_bytes": 2552
+        },
+        "avro1": {
+          "corpus": "real_claims_pq",
+          "avro": 1,
+          "total_ir": 161976726,
+          "schema_hash": "936f7ac22a804bc5",
+          "schema_bytes": 3606
+        }
+      },
+      "syn_sc_claims": {
+        "avro0": {
+          "corpus": "syn_sc_claims",
+          "avro": 0,
+          "total_ir": 1620913316,
+          "schema_hash": "3532fbd4bac3809d",
+          "schema_bytes": 4792
+        },
+        "avro1": {
+          "corpus": "syn_sc_claims",
+          "avro": 1,
+          "total_ir": 1622979061,
+          "schema_hash": "f34bce807a91b5c5",
+          "schema_bytes": 7434
+        }
+      },
+      "syn_deep_12_norewrite": {
+        "avro0": {
+          "corpus": "syn_deep_12_norewrite",
+          "avro": 0,
+          "total_ir": 5467326,
+          "schema_hash": "b6f6579ed1eb0ce5",
+          "schema_bytes": 8806
+        },
+        "avro1": {
+          "corpus": "syn_deep_12_norewrite",
+          "avro": 1,
+          "total_ir": 8742910,
+          "schema_hash": "412c03f9c2ee6fb8",
+          "schema_bytes": 16945
+        }
+      },
+      "syn_sc_labels": {
+        "avro0": {
+          "corpus": "syn_sc_labels",
+          "avro": 0,
+          "total_ir": 177712287,
+          "schema_hash": "3d4ea77dd633d0c3",
+          "schema_bytes": 40464
+        },
+        "avro1": {
+          "corpus": "syn_sc_labels",
+          "avro": 1,
+          "total_ir": 192892482,
+          "schema_hash": "fa84bed3bcc28998",
+          "schema_bytes": 57239
+        }
+      },
+      "syn_sc_narrow": {
+        "avro0": {
+          "corpus": "syn_sc_narrow",
+          "avro": 0,
+          "total_ir": 448273607,
+          "schema_hash": "b10787abf11dee86",
+          "schema_bytes": 424
+        },
+        "avro1": {
+          "corpus": "syn_sc_narrow",
+          "avro": 1,
+          "total_ir": 448406191,
+          "schema_hash": "5d7b7947d642a8b8",
+          "schema_bytes": 445
+        }
+      },
+      "syn_sc_events": {
+        "avro0": {
+          "corpus": "syn_sc_events",
+          "avro": 0,
+          "total_ir": 256326989,
+          "schema_hash": "0a667069f2e7bc8e",
+          "schema_bytes": 2912
+        },
+        "avro1": {
+          "corpus": "syn_sc_events",
+          "avro": 1,
+          "total_ir": 257298079,
+          "schema_hash": "ec71f0324fa86b68",
+          "schema_bytes": 3933
+        }
+      },
+      "syn_sc_usual": {
+        "avro0": {
+          "corpus": "syn_sc_usual",
+          "avro": 0,
+          "total_ir": 321161671,
+          "schema_hash": "d7d72d6adc35110b",
+          "schema_bytes": 2335
+        },
+        "avro1": {
+          "corpus": "syn_sc_usual",
+          "avro": 1,
+          "total_ir": 321873663,
+          "schema_hash": "218e2ab26163404d",
+          "schema_bytes": 2321
+        }
+      },
+      "real_labels_pq_map": {
+        "avro0": {
+          "corpus": "real_labels_pq_map",
+          "avro": 0,
+          "total_ir": 285826809,
+          "schema_hash": "0f61841a073e70ea",
+          "schema_bytes": 163
+        },
+        "avro1": {
+          "corpus": "real_labels_pq_map",
+          "avro": 1,
+          "total_ir": 285883769,
+          "schema_hash": "936cdc20806ace51",
+          "schema_bytes": 188
+        }
+      },
+      "real_labels_pq_forced": {
+        "avro0": {
+          "corpus": "real_labels_pq_forced",
+          "avro": 0,
+          "total_ir": 2477016760,
+          "schema_hash": "719a9cf975536682",
+          "schema_bytes": 224
+        },
+        "avro1": {
+          "corpus": "real_labels_pq_forced",
+          "avro": 1,
+          "total_ir": 2477049216,
+          "schema_hash": "90deb09e7e9b7189",
+          "schema_bytes": 289
+        }
+      }
+    },
+    "c2": {
+      "syn_sc_entities": {
+        "avro0": {
+          "corpus": "syn_sc_entities",
+          "avro": 0,
+          "total_ir": 588521206,
+          "schema_hash": "e4a6ff05fc3c3874",
+          "schema_bytes": 4370831
+        },
+        "avro1": {
+          "corpus": "syn_sc_entities",
+          "avro": 1,
+          "total_ir": 696789196,
+          "schema_hash": "895019a3dfe32b58",
+          "schema_bytes": 6650232
+        }
+      },
+      "syn_wide_collision_500": {
+        "avro0": {
+          "corpus": "syn_wide_collision_500",
+          "avro": 0,
+          "total_ir": 21763691,
+          "schema_hash": "280ce9d9b6b3645e",
+          "schema_bytes": 100523
+        },
+        "avro1": {
+          "corpus": "syn_wide_collision_500",
+          "avro": 1,
+          "total_ir": 26133930,
+          "schema_hash": "3cd52816ad4e2ae9",
+          "schema_bytes": 149782
+        }
+      },
+      "syn_wide_norewrite_2000": {
+        "avro0": {
+          "corpus": "syn_wide_norewrite_2000",
+          "avro": 0,
+          "total_ir": 236355885,
+          "schema_hash": "caa8fdec353501f8",
+          "schema_bytes": 566088
+        },
+        "avro1": {
+          "corpus": "syn_wide_norewrite_2000",
+          "avro": 1,
+          "total_ir": 245405049,
+          "schema_hash": "fecb95b68af9fe4e",
+          "schema_bytes": 668067
+        }
+      },
+      "real_prune_sensors": {
+        "avro0": {
+          "corpus": "real_prune_sensors",
+          "avro": 0,
+          "total_ir": 181680,
+          "schema_hash": "3ea9e316b92872b3",
+          "schema_bytes": 485
+        },
+        "avro1": {
+          "corpus": "real_prune_sensors",
+          "avro": 1,
+          "total_ir": 232790,
+          "schema_hash": "57d6ef7df566af03",
+          "schema_bytes": 637
+        }
+      },
+      "real_x1818_l12_def": {
+        "avro0": {
+          "corpus": "real_x1818_l12_def",
+          "avro": 0,
+          "total_ir": 119062451,
+          "schema_hash": "e834872ad6264566",
+          "schema_bytes": 98794
+        },
+        "avro1": {
+          "corpus": "real_x1818_l12_def",
+          "avro": 1,
+          "total_ir": 120857021,
+          "schema_hash": "704b4f376877a0b1",
+          "schema_bytes": 123603
+        }
+      },
+      "real_x1818_l12_wiki": {
+        "avro0": {
+          "corpus": "real_x1818_l12_wiki",
+          "avro": 0,
+          "total_ir": 154533019,
+          "schema_hash": "5268e5a5c2fbc872",
+          "schema_bytes": 2626
+        },
+        "avro1": {
+          "corpus": "real_x1818_l12_wiki",
+          "avro": 1,
+          "total_ir": 154662616,
+          "schema_hash": "96f469a6fdabbfac",
+          "schema_bytes": 3770
+        }
+      },
+      "real_claims_pq": {
+        "avro0": {
+          "corpus": "real_claims_pq",
+          "avro": 0,
+          "total_ir": 160975238,
+          "schema_hash": "331772e61445a27b",
+          "schema_bytes": 2552
+        },
+        "avro1": {
+          "corpus": "real_claims_pq",
+          "avro": 1,
+          "total_ir": 161119342,
+          "schema_hash": "936f7ac22a804bc5",
+          "schema_bytes": 3606
+        }
+      },
+      "syn_sc_claims": {
+        "avro0": {
+          "corpus": "syn_sc_claims",
+          "avro": 0,
+          "total_ir": 1621512237,
+          "schema_hash": "3532fbd4bac3809d",
+          "schema_bytes": 4792
+        },
+        "avro1": {
+          "corpus": "syn_sc_claims",
+          "avro": 1,
+          "total_ir": 1620894399,
+          "schema_hash": "f34bce807a91b5c5",
+          "schema_bytes": 7434
+        }
+      },
+      "syn_deep_12_norewrite": {
+        "avro0": {
+          "corpus": "syn_deep_12_norewrite",
+          "avro": 0,
+          "total_ir": 5467386,
+          "schema_hash": "b6f6579ed1eb0ce5",
+          "schema_bytes": 8806
+        },
+        "avro1": {
+          "corpus": "syn_deep_12_norewrite",
+          "avro": 1,
+          "total_ir": 5800509,
+          "schema_hash": "412c03f9c2ee6fb8",
+          "schema_bytes": 16945
+        }
+      },
+      "syn_sc_labels": {
+        "avro0": {
+          "corpus": "syn_sc_labels",
+          "avro": 0,
+          "total_ir": 177711121,
+          "schema_hash": "3d4ea77dd633d0c3",
+          "schema_bytes": 40464
+        },
+        "avro1": {
+          "corpus": "syn_sc_labels",
+          "avro": 1,
+          "total_ir": 179121996,
+          "schema_hash": "fa84bed3bcc28998",
+          "schema_bytes": 57239
+        }
+      },
+      "syn_sc_narrow": {
+        "avro0": {
+          "corpus": "syn_sc_narrow",
+          "avro": 0,
+          "total_ir": 448273656,
+          "schema_hash": "b10787abf11dee86",
+          "schema_bytes": 424
+        },
+        "avro1": {
+          "corpus": "syn_sc_narrow",
+          "avro": 1,
+          "total_ir": 448309937,
+          "schema_hash": "5d7b7947d642a8b8",
+          "schema_bytes": 445
+        }
+      },
+      "syn_sc_events": {
+        "avro0": {
+          "corpus": "syn_sc_events",
+          "avro": 0,
+          "total_ir": 256328557,
+          "schema_hash": "0a667069f2e7bc8e",
+          "schema_bytes": 2912
+        },
+        "avro1": {
+          "corpus": "syn_sc_events",
+          "avro": 1,
+          "total_ir": 256438416,
+          "schema_hash": "ec71f0324fa86b68",
+          "schema_bytes": 3933
+        }
+      },
+      "syn_sc_usual": {
+        "avro0": {
+          "corpus": "syn_sc_usual",
+          "avro": 0,
+          "total_ir": 321161439,
+          "schema_hash": "d7d72d6adc35110b",
+          "schema_bytes": 2335
+        },
+        "avro1": {
+          "corpus": "syn_sc_usual",
+          "avro": 1,
+          "total_ir": 321212143,
+          "schema_hash": "218e2ab26163404d",
+          "schema_bytes": 2321
+        }
+      },
+      "real_labels_pq_map": {
+        "avro0": {
+          "corpus": "real_labels_pq_map",
+          "avro": 0,
+          "total_ir": 285825156,
+          "schema_hash": "0f61841a073e70ea",
+          "schema_bytes": 163
+        },
+        "avro1": {
+          "corpus": "real_labels_pq_map",
+          "avro": 1,
+          "total_ir": 285851235,
+          "schema_hash": "936cdc20806ace51",
+          "schema_bytes": 188
+        }
+      },
+      "real_labels_pq_forced": {
+        "avro0": {
+          "corpus": "real_labels_pq_forced",
+          "avro": 0,
+          "total_ir": 2476993508,
+          "schema_hash": "719a9cf975536682",
+          "schema_bytes": 224
+        },
+        "avro1": {
+          "corpus": "real_labels_pq_forced",
+          "avro": 1,
+          "total_ir": 2476995552,
+          "schema_hash": "90deb09e7e9b7189",
+          "schema_bytes": 289
+        }
+      }
+    },
+    "c3": {
+      "syn_sc_entities": {
+        "avro0": {
+          "corpus": "syn_sc_entities",
+          "avro": 0,
+          "total_ir": 588513919,
+          "schema_hash": "e4a6ff05fc3c3874",
+          "schema_bytes": 4370831
+        },
+        "avro1": {
+          "corpus": "syn_sc_entities",
+          "avro": 1,
+          "total_ir": 696774041,
+          "schema_hash": "895019a3dfe32b58",
+          "schema_bytes": 6650232
+        }
+      },
+      "syn_wide_collision_500": {
+        "avro0": {
+          "corpus": "syn_wide_collision_500",
+          "avro": 0,
+          "total_ir": 21762457,
+          "schema_hash": "280ce9d9b6b3645e",
+          "schema_bytes": 100523
+        },
+        "avro1": {
+          "corpus": "syn_wide_collision_500",
+          "avro": 1,
+          "total_ir": 26131480,
+          "schema_hash": "3cd52816ad4e2ae9",
+          "schema_bytes": 149782
+        }
+      },
+      "syn_wide_norewrite_2000": {
+        "avro0": {
+          "corpus": "syn_wide_norewrite_2000",
+          "avro": 0,
+          "total_ir": 236356154,
+          "schema_hash": "caa8fdec353501f8",
+          "schema_bytes": 566088
+        },
+        "avro1": {
+          "corpus": "syn_wide_norewrite_2000",
+          "avro": 1,
+          "total_ir": 245403386,
+          "schema_hash": "fecb95b68af9fe4e",
+          "schema_bytes": 668067
+        }
+      },
+      "real_prune_sensors": {
+        "avro0": {
+          "corpus": "real_prune_sensors",
+          "avro": 0,
+          "total_ir": 181436,
+          "schema_hash": "3ea9e316b92872b3",
+          "schema_bytes": 485
+        },
+        "avro1": {
+          "corpus": "real_prune_sensors",
+          "avro": 1,
+          "total_ir": 232517,
+          "schema_hash": "57d6ef7df566af03",
+          "schema_bytes": 637
+        }
+      },
+      "real_x1818_l12_def": {
+        "avro0": {
+          "corpus": "real_x1818_l12_def",
+          "avro": 0,
+          "total_ir": 119049665,
+          "schema_hash": "e834872ad6264566",
+          "schema_bytes": 98794
+        },
+        "avro1": {
+          "corpus": "real_x1818_l12_def",
+          "avro": 1,
+          "total_ir": 120853809,
+          "schema_hash": "704b4f376877a0b1",
+          "schema_bytes": 123603
+        }
+      },
+      "real_x1818_l12_wiki": {
+        "avro0": {
+          "corpus": "real_x1818_l12_wiki",
+          "avro": 0,
+          "total_ir": 154645637,
+          "schema_hash": "5268e5a5c2fbc872",
+          "schema_bytes": 2626
+        },
+        "avro1": {
+          "corpus": "real_x1818_l12_wiki",
+          "avro": 1,
+          "total_ir": 154662776,
+          "schema_hash": "96f469a6fdabbfac",
+          "schema_bytes": 3770
+        }
+      },
+      "real_claims_pq": {
+        "avro0": {
+          "corpus": "real_claims_pq",
+          "avro": 0,
+          "total_ir": 160971998,
+          "schema_hash": "331772e61445a27b",
+          "schema_bytes": 2552
+        },
+        "avro1": {
+          "corpus": "real_claims_pq",
+          "avro": 1,
+          "total_ir": 161107817,
+          "schema_hash": "936f7ac22a804bc5",
+          "schema_bytes": 3606
+        }
+      },
+      "syn_sc_claims": {
+        "avro0": {
+          "corpus": "syn_sc_claims",
+          "avro": 0,
+          "total_ir": 1621511832,
+          "schema_hash": "3532fbd4bac3809d",
+          "schema_bytes": 4792
+        },
+        "avro1": {
+          "corpus": "syn_sc_claims",
+          "avro": 1,
+          "total_ir": 1621127270,
+          "schema_hash": "f34bce807a91b5c5",
+          "schema_bytes": 7434
+        }
+      },
+      "syn_deep_12_norewrite": {
+        "avro0": {
+          "corpus": "syn_deep_12_norewrite",
+          "avro": 0,
+          "total_ir": 5467166,
+          "schema_hash": "b6f6579ed1eb0ce5",
+          "schema_bytes": 8806
+        },
+        "avro1": {
+          "corpus": "syn_deep_12_norewrite",
+          "avro": 1,
+          "total_ir": 5800319,
+          "schema_hash": "412c03f9c2ee6fb8",
+          "schema_bytes": 16945
+        }
+      },
+      "syn_sc_labels": {
+        "avro0": {
+          "corpus": "syn_sc_labels",
+          "avro": 0,
+          "total_ir": 177712916,
+          "schema_hash": "3d4ea77dd633d0c3",
+          "schema_bytes": 40464
+        },
+        "avro1": {
+          "corpus": "syn_sc_labels",
+          "avro": 1,
+          "total_ir": 179127926,
+          "schema_hash": "fa84bed3bcc28998",
+          "schema_bytes": 57239
+        }
+      },
+      "syn_sc_narrow": {
+        "avro0": {
+          "corpus": "syn_sc_narrow",
+          "avro": 0,
+          "total_ir": 448273431,
+          "schema_hash": "b10787abf11dee86",
+          "schema_bytes": 424
+        },
+        "avro1": {
+          "corpus": "syn_sc_narrow",
+          "avro": 1,
+          "total_ir": 448309674,
+          "schema_hash": "5d7b7947d642a8b8",
+          "schema_bytes": 445
+        }
+      },
+      "syn_sc_events": {
+        "avro0": {
+          "corpus": "syn_sc_events",
+          "avro": 0,
+          "total_ir": 256330813,
+          "schema_hash": "0a667069f2e7bc8e",
+          "schema_bytes": 2912
+        },
+        "avro1": {
+          "corpus": "syn_sc_events",
+          "avro": 1,
+          "total_ir": 256441110,
+          "schema_hash": "ec71f0324fa86b68",
+          "schema_bytes": 3933
+        }
+      },
+      "syn_sc_usual": {
+        "avro0": {
+          "corpus": "syn_sc_usual",
+          "avro": 0,
+          "total_ir": 321361649,
+          "schema_hash": "d7d72d6adc35110b",
+          "schema_bytes": 2335
+        },
+        "avro1": {
+          "corpus": "syn_sc_usual",
+          "avro": 1,
+          "total_ir": 321417803,
+          "schema_hash": "218e2ab26163404d",
+          "schema_bytes": 2321
+        }
+      },
+      "real_labels_pq_map": {
+        "avro0": {
+          "corpus": "real_labels_pq_map",
+          "avro": 0,
+          "total_ir": 285821054,
+          "schema_hash": "0f61841a073e70ea",
+          "schema_bytes": 163
+        },
+        "avro1": {
+          "corpus": "real_labels_pq_map",
+          "avro": 1,
+          "total_ir": 285857169,
+          "schema_hash": "936cdc20806ace51",
+          "schema_bytes": 188
+        }
+      },
+      "real_labels_pq_forced": {
+        "avro0": {
+          "corpus": "real_labels_pq_forced",
+          "avro": 0,
+          "total_ir": 2476737431,
+          "schema_hash": "719a9cf975536682",
+          "schema_bytes": 224
+        },
+        "avro1": {
+          "corpus": "real_labels_pq_forced",
+          "avro": 1,
+          "total_ir": 2476786241,
+          "schema_hash": "90deb09e7e9b7189",
+          "schema_bytes": 289
+        }
+      }
+    }
+  },
+  "cold_pipe": {
+    "c1": {
+      "real_claims_pq": {
+        "corpus": "real_claims_pq",
+        "mode": "cold_pipe",
+        "total_ir": 214629224,
+        "stages_ir": {
+          "cold_pipe_decode": 52644475
+        },
+        "schema_hash": "936f7ac22a804bc5",
+        "decode_hash": "734444e6bf504fe8"
+      },
+      "real_x1818_l12_wiki": {
+        "corpus": "real_x1818_l12_wiki",
+        "mode": "cold_pipe",
+        "total_ir": 214909703,
+        "stages_ir": {
+          "cold_pipe_decode": 59401318
+        },
+        "schema_hash": "96f469a6fdabbfac",
+        "decode_hash": "c93a7b79aeda89b2"
+      },
+      "real_x1818_l12_def": {
+        "corpus": "real_x1818_l12_def",
+        "mode": "cold_pipe",
+        "total_ir": 226900796,
+        "stages_ir": {
+          "cold_pipe_decode": 77077968
+        },
+        "schema_hash": "704b4f376877a0b1",
+        "decode_hash": "c93a7b79aeda8a35"
+      },
+      "real_prune_sensors": {
+        "corpus": "real_prune_sensors",
+        "mode": "cold_pipe",
+        "total_ir": 546196,
+        "stages_ir": {
+          "cold_pipe_decode": 172343
+        },
+        "schema_hash": "57d6ef7df566af03",
+        "decode_hash": "638abef09804319d"
+      },
+      "syn_wide_norewrite_2000": {
+        "corpus": "syn_wide_norewrite_2000",
+        "mode": "cold_pipe",
+        "total_ir": 910506522,
+        "stages_ir": {
+          "cold_pipe_decode": 418215313
+        },
+        "schema_hash": "fecb95b68af9fe4e",
+        "decode_hash": "a7939c031abefa9c"
+      },
+      "syn_sc_claims": {
+        "corpus": "syn_sc_claims",
+        "mode": "cold_pipe",
+        "total_ir": 2437062069,
+        "stages_ir": {
+          "cold_pipe_decode": 813449144
+        },
+        "schema_hash": "f34bce807a91b5c5",
+        "decode_hash": "bc3d941dde24d21c"
+      },
+      "syn_deep_12_norewrite": {
+        "corpus": "syn_deep_12_norewrite",
+        "mode": "cold_pipe",
+        "total_ir": 18140061,
+        "stages_ir": {
+          "cold_pipe_decode": 9396920
+        },
+        "schema_hash": "412c03f9c2ee6fb8",
+        "decode_hash": "b65275a68417c5b2"
+      },
+      "syn_sc_labels": {
+        "corpus": "syn_sc_labels",
+        "mode": "cold_pipe",
+        "total_ir": 399900953,
+        "stages_ir": {
+          "cold_pipe_decode": 207013959
+        },
+        "schema_hash": "fa84bed3bcc28998",
+        "decode_hash": "a4d6931ca85f890c"
+      },
+      "syn_sc_narrow": {
+        "corpus": "syn_sc_narrow",
+        "mode": "cold_pipe",
+        "total_ir": 1122828729,
+        "stages_ir": {
+          "cold_pipe_decode": 674422166
+        },
+        "schema_hash": "5d7b7947d642a8b8",
+        "decode_hash": "7bba8829ced33138"
+      },
+      "syn_sc_events": {
+        "corpus": "syn_sc_events",
+        "mode": "cold_pipe",
+        "total_ir": 643165924,
+        "stages_ir": {
+          "cold_pipe_decode": 385869641
+        },
+        "schema_hash": "ec71f0324fa86b68",
+        "decode_hash": "2961990daaba45b0"
+      },
+      "real_labels_pq_map": {
+        "corpus": "real_labels_pq_map",
+        "mode": "cold_pipe",
+        "total_ir": 612220146,
+        "stages_ir": {
+          "cold_pipe_decode": 326338336
+        },
+        "schema_hash": "936cdc20806ace51",
+        "decode_hash": "28ddeaa25101aa04"
+      }
+    },
+    "c2": {
+      "real_claims_pq": {
+        "corpus": "real_claims_pq",
+        "mode": "cold_pipe",
+        "total_ir": 213749286,
+        "stages_ir": {
+          "cold_pipe_decode": 52655379
+        },
+        "schema_hash": "936f7ac22a804bc5",
+        "decode_hash": "734444e6bf504fe8"
+      },
+      "real_x1818_l12_wiki": {
+        "corpus": "real_x1818_l12_wiki",
+        "mode": "cold_pipe",
+        "total_ir": 214074125,
+        "stages_ir": {
+          "cold_pipe_decode": 59411706
+        },
+        "schema_hash": "96f469a6fdabbfac",
+        "decode_hash": "c93a7b79aeda89b2"
+      },
+      "real_x1818_l12_def": {
+        "corpus": "real_x1818_l12_def",
+        "mode": "cold_pipe",
+        "total_ir": 197957367,
+        "stages_ir": {
+          "cold_pipe_decode": 77097139
+        },
+        "schema_hash": "704b4f376877a0b1",
+        "decode_hash": "c93a7b79aeda8a35"
+      },
+      "real_prune_sensors": {
+        "corpus": "real_prune_sensors",
+        "mode": "cold_pipe",
+        "total_ir": 402534,
+        "stages_ir": {
+          "cold_pipe_decode": 169721
+        },
+        "schema_hash": "57d6ef7df566af03",
+        "decode_hash": "638abef09804319d"
+      },
+      "syn_wide_norewrite_2000": {
+        "corpus": "syn_wide_norewrite_2000",
+        "mode": "cold_pipe",
+        "total_ir": 663760223,
+        "stages_ir": {
+          "cold_pipe_decode": 418353217
+        },
+        "schema_hash": "fecb95b68af9fe4e",
+        "decode_hash": "a7939c031abefa9c"
+      },
+      "syn_sc_claims": {
+        "corpus": "syn_sc_claims",
+        "mode": "cold_pipe",
+        "total_ir": 2433764183,
+        "stages_ir": {
+          "cold_pipe_decode": 812876544
+        },
+        "schema_hash": "f34bce807a91b5c5",
+        "decode_hash": "bc3d941dde24d21c"
+      },
+      "syn_deep_12_norewrite": {
+        "corpus": "syn_deep_12_norewrite",
+        "mode": "cold_pipe",
+        "total_ir": 15221669,
+        "stages_ir": {
+          "cold_pipe_decode": 9421065
+        },
+        "schema_hash": "412c03f9c2ee6fb8",
+        "decode_hash": "b65275a68417c5b2"
+      },
+      "syn_sc_labels": {
+        "corpus": "syn_sc_labels",
+        "mode": "cold_pipe",
+        "total_ir": 386136534,
+        "stages_ir": {
+          "cold_pipe_decode": 207007046
+        },
+        "schema_hash": "fa84bed3bcc28998",
+        "decode_hash": "a4d6931ca85f890c"
+      },
+      "syn_sc_narrow": {
+        "corpus": "syn_sc_narrow",
+        "mode": "cold_pipe",
+        "total_ir": 1123184316,
+        "stages_ir": {
+          "cold_pipe_decode": 674874367
+        },
+        "schema_hash": "5d7b7947d642a8b8",
+        "decode_hash": "7bba8829ced33138"
+      },
+      "syn_sc_events": {
+        "corpus": "syn_sc_events",
+        "mode": "cold_pipe",
+        "total_ir": 642351478,
+        "stages_ir": {
+          "cold_pipe_decode": 385910629
+        },
+        "schema_hash": "ec71f0324fa86b68",
+        "decode_hash": "2961990daaba45b0"
+      },
+      "real_labels_pq_map": {
+        "corpus": "real_labels_pq_map",
+        "mode": "cold_pipe",
+        "total_ir": 612191176,
+        "stages_ir": {
+          "cold_pipe_decode": 326336907
+        },
+        "schema_hash": "936cdc20806ace51",
+        "decode_hash": "28ddeaa25101aa04"
+      }
+    },
+    "c3": {
+      "real_claims_pq": {
+        "corpus": "real_claims_pq",
+        "mode": "cand_cold_pipe",
+        "total_ir": 217444016,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 217443991,
+          "stage_f2b_rewrite": 44539782,
+          "stage_f1_to_dag": 18448703,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "936f7ac22a804bc5",
+        "decode_hash": "734444e6bf504fe8"
+      },
+      "real_x1818_l12_wiki": {
+        "corpus": "real_x1818_l12_wiki",
+        "mode": "cand_cold_pipe",
+        "total_ir": 218174944,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 218174919,
+          "stage_f2b_rewrite": 45478568,
+          "stage_f1_to_dag": 20148913,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "96f469a6fdabbfac",
+        "decode_hash": "c93a7b79aeda89b2"
+      },
+      "real_x1818_l12_def": {
+        "corpus": "real_x1818_l12_def",
+        "mode": "cand_cold_pipe",
+        "total_ir": 188577303,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 188577278,
+          "stage_f1_to_dag": 20154615,
+          "stage_f2b_rewrite": 1964242,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "704b4f376877a0b1",
+        "decode_hash": "c93a7b79aeda8a35"
+      },
+      "real_prune_sensors": {
+        "corpus": "real_prune_sensors",
+        "mode": "cand_cold_pipe",
+        "total_ir": 313861,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 313836,
+          "stage_f2b_rewrite": 31654,
+          "stage_f1_to_dag": 14799,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "57d6ef7df566af03",
+        "decode_hash": "638abef09804319d"
+      },
+      "syn_wide_norewrite_2000": {
+        "corpus": "syn_wide_norewrite_2000",
+        "mode": "cand_cold_pipe",
+        "total_ir": 574312766,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 574312741,
+          "stage_f1_to_dag": 6300896,
+          "stage_f2b_rewrite": 3754239,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "fecb95b68af9fe4e",
+        "decode_hash": "a7939c031abefa9c"
+      },
+      "syn_sc_claims": {
+        "corpus": "syn_sc_claims",
+        "mode": "cand_cold_pipe",
+        "total_ir": 2500329103,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 2500329078,
+          "stage_f2b_rewrite": 221208441,
+          "stage_f1_to_dag": 184932460,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "f34bce807a91b5c5",
+        "decode_hash": "bc3d941dde24d21c"
+      },
+      "syn_deep_12_norewrite": {
+        "corpus": "syn_deep_12_norewrite",
+        "mode": "cand_cold_pipe",
+        "total_ir": 14015545,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 14015520,
+          "stage_f1_to_dag": 218966,
+          "stage_f2b_rewrite": 23512,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "412c03f9c2ee6fb8",
+        "decode_hash": "b65275a68417c5b2"
+      },
+      "syn_sc_labels": {
+        "corpus": "syn_sc_labels",
+        "mode": "cand_cold_pipe",
+        "total_ir": 379903551,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 379903526,
+          "stage_f2b_rewrite": 454891,
+          "stage_f1_to_dag": 115012,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "fa84bed3bcc28998",
+        "decode_hash": "a4d6931ca85f890c"
+      },
+      "syn_sc_narrow": {
+        "corpus": "syn_sc_narrow",
+        "mode": "cand_cold_pipe",
+        "total_ir": 1123850798,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 1123850773,
+          "stage_f1_to_dag": 14762,
+          "stage_f2b_rewrite": 6447,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "5d7b7947d642a8b8",
+        "decode_hash": "7bba8829ced33138"
+      },
+      "syn_sc_events": {
+        "corpus": "syn_sc_events",
+        "mode": "cand_cold_pipe",
+        "total_ir": 642136105,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 642136080,
+          "stage_f1_to_dag": 80123,
+          "stage_f2b_rewrite": 29834,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "ec71f0324fa86b68",
+        "decode_hash": "2961990daaba45b0"
+      },
+      "real_labels_pq_map": {
+        "corpus": "real_labels_pq_map",
+        "mode": "cand_cold_pipe",
+        "total_ir": 612189476,
+        "stages_ir": {
+          "cold_pipe_direct_decode": 612189451,
+          "stage_f1_to_dag": 157748,
+          "stage_f2b_rewrite": 21682,
+          "stage_f2a_preprocess": 8
+        },
+        "schema_hash": "936cdc20806ace51",
+        "decode_hash": "28ddeaa25101aa04"
+      }
+    }
+  }
+}

@@ -382,7 +382,7 @@ impl Dag {
         let mask = new_cap - 1;
         let mut buckets = vec![UNSET; new_cap];
         for (sym, &(s, e)) in self.sym_spans.iter().enumerate() {
-            let h = hash_bytes(self.sym_buf[s as usize..e as usize].as_bytes());
+            let h = hash_bytes(&self.sym_buf.as_bytes()[s as usize..e as usize]);
             let mut slot = (h as usize) & mask;
             while buckets[slot] != UNSET {
                 slot = (slot + 1) & mask;
@@ -413,7 +413,7 @@ impl Dag {
                 return sym;
             }
             let (st, en) = self.sym_spans[existing as usize];
-            if &self.sym_buf[st as usize..en as usize] == s {
+            if &self.sym_buf.as_bytes()[st as usize..en as usize] == s.as_bytes() {
                 return existing;
             }
             slot = (slot + 1) & mask;
@@ -938,18 +938,19 @@ impl Dag {
         self.intern_scratch()
     }
 
-    /// The string items pushed since `start` sorted by their strings, as `str`s sort.
+    /// The string items pushed since `start` sorted by their strings, as `str`s sort
+    /// (UTF-8 byte order equals `str::cmp` order).
     pub(crate) fn sort_string_items(&mut self, start: usize) {
-        let (pool, spans, sym_buf, sym_spans) = (
+        let (pool, spans, sym_bytes, sym_spans) = (
             &self.term_pool,
             &self.term_spans,
-            &self.sym_buf,
+            self.sym_buf.as_bytes(),
             &self.sym_spans,
         );
-        let name = |id: Id| -> &str {
+        let name = |id: Id| -> &[u8] {
             let sym = pool[spans[id as usize].0 as usize + 1];
             let (s, e) = sym_spans[sym as usize];
-            &sym_buf[s as usize..e as usize]
+            &sym_bytes[s as usize..e as usize]
         };
         self.items[start..].sort_unstable_by(|&a, &b| name(a).cmp(name(b)));
     }

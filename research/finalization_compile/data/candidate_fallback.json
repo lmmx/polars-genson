@@ -1,0 +1,174 @@
+{
+  "early_root": {
+    "base_ir": 128288019,
+    "c2_ir": 117547244,
+    "delta_pct": -8.372,
+    "c2_admitted": false,
+    "hash_match": true,
+    "base_hash": "3074def10b4e0869",
+    "c2_hash": "3074def10b4e0869",
+    "base_allocs": [
+      {
+        "stage": "fallback_baseline_f3f6",
+        "allocations": 226076,
+        "bytes": 13835341,
+        "peak_live": 13873296
+      }
+    ],
+    "c2_allocs": [
+      {
+        "stage": "fallback_admit_and_try",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 5578213
+      },
+      {
+        "stage": "fallback_shipped_after_bail",
+        "allocations": 190067,
+        "bytes": 10405311,
+        "peak_live": 12329576
+      }
+    ],
+    "c1_ir": 126974006,
+    "c2_vs_c1_delta_pct": -7.424,
+    "c1_allocs": [
+      {
+        "stage": "fallback_baseline_f3f6",
+        "allocations": 226076,
+        "bytes": 13835341,
+        "peak_live": 13742152
+      }
+    ]
+  },
+  "last_prop": {
+    "base_ir": 128348354,
+    "c2_ir": 117514463,
+    "delta_pct": -8.441,
+    "c2_admitted": false,
+    "hash_match": true,
+    "base_hash": "c3f5d65b07848e88",
+    "c2_hash": "c3f5d65b07848e88",
+    "base_allocs": [
+      {
+        "stage": "fallback_baseline_f3f6",
+        "allocations": 225998,
+        "bytes": 13830988,
+        "peak_live": 13877064
+      }
+    ],
+    "c2_allocs": [
+      {
+        "stage": "fallback_admit_and_try",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 5584294
+      },
+      {
+        "stage": "fallback_shipped_after_bail",
+        "allocations": 190002,
+        "bytes": 10402108,
+        "peak_live": 12333616
+      }
+    ],
+    "c1_ir": 126947280,
+    "c2_vs_c1_delta_pct": -7.43,
+    "c1_allocs": [
+      {
+        "stage": "fallback_baseline_f3f6",
+        "allocations": 225998,
+        "bytes": 13830988,
+        "peak_live": 13745776
+      }
+    ]
+  },
+  "depth_36": {
+    "base_ir": 497007,
+    "c2_ir": 433078,
+    "delta_pct": -12.863,
+    "c2_admitted": false,
+    "hash_match": true,
+    "base_hash": "7e1ac9eb3f26ff92",
+    "c2_hash": "7e1ac9eb3f26ff92",
+    "base_allocs": [
+      {
+        "stage": "fallback_baseline_f3f6",
+        "allocations": 720,
+        "bytes": 38079,
+        "peak_live": 3489858
+      }
+    ],
+    "c2_allocs": [
+      {
+        "stage": "fallback_admit_and_try",
+        "allocations": 0,
+        "bytes": 0,
+        "peak_live": 3484401
+      },
+      {
+        "stage": "fallback_shipped_after_bail",
+        "allocations": 528,
+        "bytes": 23347,
+        "peak_live": 3506794
+      }
+    ],
+    "c1_ir": 484039,
+    "c2_vs_c1_delta_pct": -10.528,
+    "c1_allocs": [
+      {
+        "stage": "fallback_baseline_f3f6",
+        "allocations": 720,
+        "bytes": 38079,
+        "peak_live": 3510898
+      }
+    ]
+  },
+  "admitted_wide": {
+    "base_ir": 128379658,
+    "c2_ir": 39952356,
+    "delta_pct": -68.88,
+    "c2_admitted": true,
+    "hash_match": true,
+    "base_hash": "3074def10b4e0869",
+    "c2_hash": "3074def10b4e0869",
+    "base_allocs": [
+      {
+        "stage": "fallback_baseline_f3f6",
+        "allocations": 226072,
+        "bytes": 13835177,
+        "peak_live": 13873147
+      }
+    ],
+    "c2_allocs": [
+      {
+        "stage": "fallback_admit_and_try",
+        "allocations": 88185,
+        "bytes": 5754056,
+        "peak_live": 10528362
+      }
+    ],
+    "c1_ir": 126964325,
+    "c2_vs_c1_delta_pct": -68.533,
+    "c1_allocs": [
+      {
+        "stage": "fallback_baseline_f3f6",
+        "allocations": 226072,
+        "bytes": 13835177,
+        "peak_live": 13742095
+      }
+    ]
+  },
+  "break_even": {
+    "s_hit_ir": 88427302,
+    "p_early_ir": 0,
+    "p_last_ir": 0,
+    "a_star_min_early": 0.0,
+    "a_star_min_last": 0.0,
+    "vs_c1": {
+      "s_hit_ir": 87011969,
+      "p_early_ir": 0,
+      "p_last_ir": 0,
+      "a_star_min_early": 0.0,
+      "a_star_min_last": 0.0
+    }
+  }
+}

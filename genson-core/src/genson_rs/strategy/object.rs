@@ -899,6 +899,15 @@ impl ObjectStrategy {
         let mut schema = keywords(&self.extra_keywords, dag);
         let object = dag.string(kw::OBJECT);
         schema.insert(kw::TYPE, object);
+        #[cfg(feature = "compile-typed-dag")]
+        let props_id = if !self.properties.is_empty() {
+            let properties = Self::properties_to_dag(&self.properties, &self.same_as, dag);
+            schema.insert(kw::PROPERTIES, properties);
+            Some(properties)
+        } else {
+            None
+        };
+        #[cfg(not(feature = "compile-typed-dag"))]
         if !self.properties.is_empty() {
             let properties = Self::properties_to_dag(&self.properties, &self.same_as, dag);
             schema.insert(kw::PROPERTIES, properties);
@@ -911,7 +920,11 @@ impl ObjectStrategy {
             let values = values.to_dag(dag);
             schema.insert(kw::ADDITIONAL_PROPERTIES, values);
         }
-        match self.required_to_dag(dag) {
+        #[cfg(feature = "compile-typed-dag")]
+        let req_id = self.required_to_dag_fast(props_id, dag);
+        #[cfg(not(feature = "compile-typed-dag"))]
+        let req_id = self.required_to_dag(dag);
+        match req_id {
             Some(required) => schema.insert(kw::REQUIRED, required),
             None => schema.shift_remove(kw::REQUIRED),
         }

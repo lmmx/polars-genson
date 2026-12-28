@@ -1,0 +1,4870 @@
+{
+  "c1": {
+    "real_pp_claims_30": {
+      "corpus": "real_pp_claims_30",
+      "total_ir": 890516710,
+      "stages_ir": {
+        "stage_f2b_rewrite": 548905138,
+        "stage_f1_to_dag": 316746885,
+        "stage_f0_traverse": 22038508,
+        "stage_f6_avrotize": 1342193,
+        "stage_f7a_arrow_fields": 322521,
+        "stage_f7b_arrow_plan": 302095,
+        "stage_f3_f4_reordered": 163220,
+        "stage_f5a_avro_clone": 105388,
+        "stage_drop_json_val": 64772,
+        "stage_f7c_json_ser": 64127,
+        "stage_f5c_empty_obj": 40676,
+        "stage_f5b_empty_arr": 39475,
+        "stage_drop_dag": 10873,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8488764550941075222,
+        "json_schema_hash": 280115238641588505,
+        "json_schema_bytes": 3846,
+        "avro_schema_hash": 13426555600587542852,
+        "avro_schema_bytes": 5712,
+        "arrow_ok": true,
+        "arrow_hash": 9266971237861649163,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            619581.549
+          ],
+          [
+            "f1_to_dag",
+            4764804.623
+          ],
+          [
+            "f2a_preprocess",
+            148.647
+          ],
+          [
+            "f2b_rewrite",
+            7476291.874
+          ],
+          [
+            "f3_f4_reordered",
+            6573.178
+          ],
+          [
+            "drop_dag",
+            7689.755999999999
+          ],
+          [
+            "f7c_json_ser",
+            8298.175
+          ],
+          [
+            "f5a_avro_clone",
+            14765.444000000001
+          ],
+          [
+            "drop_json_val",
+            1271.4180000000001
+          ],
+          [
+            "f5b_empty_arr",
+            7076.273
+          ],
+          [
+            "f5c_empty_obj",
+            6198.956999999999
+          ],
+          [
+            "f6_avrotize",
+            217536.978
+          ],
+          [
+            "drop_avro_clone",
+            511.381
+          ],
+          [
+            "f7a_arrow_fields",
+            12426.92
+          ],
+          [
+            "f7b_arrow_plan",
+            34716.049
+          ]
+        ]
+      }
+    },
+    "syn_sc_claims": {
+      "corpus": "syn_sc_claims",
+      "total_ir": 423674291,
+      "stages_ir": {
+        "stage_f2b_rewrite": 221371572,
+        "stage_f1_to_dag": 184843979,
+        "stage_f0_traverse": 13927116,
+        "stage_f6_avrotize": 1774830,
+        "stage_f7a_arrow_fields": 384411,
+        "stage_f7b_arrow_plan": 329956,
+        "stage_f3_f4_reordered": 208540,
+        "stage_f5a_avro_clone": 135142,
+        "stage_drop_json_val": 85068,
+        "stage_f7c_json_ser": 82756,
+        "stage_f5b_empty_arr": 48726,
+        "stage_f5c_empty_obj": 42716,
+        "stage_drop_dag": 9288,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 2458820000519226164,
+        "json_schema_hash": 3833403123930726557,
+        "json_schema_bytes": 4792,
+        "avro_schema_hash": 17531333025677292997,
+        "avro_schema_bytes": 7434,
+        "arrow_ok": true,
+        "arrow_hash": 5403787627329112723,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            136788.521
+          ],
+          [
+            "f1_to_dag",
+            2104520.618
+          ],
+          [
+            "f2a_preprocess",
+            148.28199999999998
+          ],
+          [
+            "f2b_rewrite",
+            2250254.779
+          ],
+          [
+            "f3_f4_reordered",
+            6385.995
+          ],
+          [
+            "drop_dag",
+            1794.362
+          ],
+          [
+            "f7c_json_ser",
+            3629.172
+          ],
+          [
+            "f5a_avro_clone",
+            6229.242
+          ],
+          [
+            "drop_json_val",
+            848.5110000000001
+          ],
+          [
+            "f5b_empty_arr",
+            2934.435
+          ],
+          [
+            "f5c_empty_obj",
+            1866.693
+          ],
+          [
+            "f6_avrotize",
+            116871.20300000001
+          ],
+          [
+            "drop_avro_clone",
+            705.68
+          ],
+          [
+            "f7a_arrow_fields",
+            12682.293000000001
+          ],
+          [
+            "f7b_arrow_plan",
+            31359.733
+          ]
+        ]
+      }
+    },
+    "real_x1818_l26_wiki": {
+      "corpus": "real_x1818_l26_wiki",
+      "total_ir": 229575079,
+      "stages_ir": {
+        "stage_f2b_rewrite": 148872281,
+        "stage_f1_to_dag": 72997626,
+        "stage_f0_traverse": 5257397,
+        "stage_f6_avrotize": 1168256,
+        "stage_f7a_arrow_fields": 272785,
+        "stage_f7b_arrow_plan": 236836,
+        "stage_f3_f4_reordered": 143048,
+        "stage_f5a_avro_clone": 93949,
+        "stage_f7c_json_ser": 57863,
+        "stage_drop_json_val": 57686,
+        "stage_f5c_empty_obj": 37790,
+        "stage_f5b_empty_arr": 36807,
+        "stage_drop_dag": 7440,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 15539058982763080585,
+        "json_schema_hash": 3132897574424699141,
+        "json_schema_bytes": 3473,
+        "avro_schema_hash": 4997151815462895199,
+        "avro_schema_bytes": 5003,
+        "arrow_ok": true,
+        "arrow_hash": 14254625895778252197,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            49101.183
+          ],
+          [
+            "f1_to_dag",
+            790327.133
+          ],
+          [
+            "f2a_preprocess",
+            155.17
+          ],
+          [
+            "f2b_rewrite",
+            1455982.169
+          ],
+          [
+            "f3_f4_reordered",
+            5716.623
+          ],
+          [
+            "drop_dag",
+            1761.2859999999998
+          ],
+          [
+            "f7c_json_ser",
+            2804.339
+          ],
+          [
+            "f5a_avro_clone",
+            6811.227000000001
+          ],
+          [
+            "drop_json_val",
+            817.178
+          ],
+          [
+            "f5b_empty_arr",
+            1925.273
+          ],
+          [
+            "f5c_empty_obj",
+            1705.886
+          ],
+          [
+            "f6_avrotize",
+            114570.883
+          ],
+          [
+            "drop_avro_clone",
+            473.81399999999996
+          ],
+          [
+            "f7a_arrow_fields",
+            12274.210000000001
+          ],
+          [
+            "f7b_arrow_plan",
+            31436.261
+          ]
+        ]
+      }
+    },
+    "real_x1818_l12_wiki": {
+      "corpus": "real_x1818_l12_wiki",
+      "total_ir": 68845736,
+      "stages_ir": {
+        "stage_f2b_rewrite": 45514850,
+        "stage_f1_to_dag": 20198241,
+        "stage_f0_traverse": 1353957,
+        "stage_f6_avrotize": 811816,
+        "stage_f7a_arrow_fields": 208242,
+        "stage_f7b_arrow_plan": 177688,
+        "stage_f3_f4_reordered": 107680,
+        "stage_f5a_avro_clone": 67929,
+        "stage_f7c_json_ser": 43640,
+        "stage_drop_json_val": 42790,
+        "stage_f5c_empty_obj": 29444,
+        "stage_f5b_empty_arr": 28574,
+        "stage_drop_dag": 3065,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 5033135260219390957,
+        "json_schema_hash": 5938248608791644274,
+        "json_schema_bytes": 2626,
+        "avro_schema_hash": 10877435165947969452,
+        "avro_schema_bytes": 3770,
+        "arrow_ok": true,
+        "arrow_hash": 6294795610406813984,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            13080.358
+          ],
+          [
+            "f1_to_dag",
+            244179.03199999998
+          ],
+          [
+            "f2a_preprocess",
+            196.232
+          ],
+          [
+            "f2b_rewrite",
+            557934.765
+          ],
+          [
+            "f3_f4_reordered",
+            8130.33
+          ],
+          [
+            "drop_dag",
+            1568.729
+          ],
+          [
+            "f7c_json_ser",
+            2729.71
+          ],
+          [
+            "f5a_avro_clone",
+            5834.752
+          ],
+          [
+            "drop_json_val",
+            1182.58
+          ],
+          [
+            "f5b_empty_arr",
+            2801.156
+          ],
+          [
+            "f5c_empty_obj",
+            1584.738
+          ],
+          [
+            "f6_avrotize",
+            96278.948
+          ],
+          [
+            "drop_avro_clone",
+            400.347
+          ],
+          [
+            "f7a_arrow_fields",
+            11585.508
+          ],
+          [
+            "f7b_arrow_plan",
+            29772.956
+          ]
+        ]
+      }
+    },
+    "real_claims_pq": {
+      "corpus": "real_claims_pq",
+      "total_ir": 66083121,
+      "stages_ir": {
+        "stage_f2b_rewrite": 44566543,
+        "stage_f1_to_dag": 18481447,
+        "stage_f0_traverse": 1235737,
+        "stage_f6_avrotize": 822544,
+        "stage_f7a_arrow_fields": 212649,
+        "stage_f7b_arrow_plan": 191672,
+        "stage_f3_f4_reordered": 105173,
+        "stage_f5a_avro_clone": 66261,
+        "stage_f7c_json_ser": 42774,
+        "stage_drop_json_val": 41672,
+        "stage_f5c_empty_obj": 29716,
+        "stage_f5b_empty_arr": 28244,
+        "stage_drop_dag": 3726,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8497442811562644862,
+        "json_schema_hash": 3681537552906822267,
+        "json_schema_bytes": 2552,
+        "avro_schema_hash": 10623845020345584581,
+        "avro_schema_bytes": 3606,
+        "arrow_ok": true,
+        "arrow_hash": 8325273425531666761,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            12622.103000000001
+          ],
+          [
+            "f1_to_dag",
+            260609.86000000002
+          ],
+          [
+            "f2a_preprocess",
+            216.49
+          ],
+          [
+            "f2b_rewrite",
+            550674.7509999999
+          ],
+          [
+            "f3_f4_reordered",
+            5143.265
+          ],
+          [
+            "drop_dag",
+            1729.028
+          ],
+          [
+            "f7c_json_ser",
+            2732.553
+          ],
+          [
+            "f5a_avro_clone",
+            5503.695000000001
+          ],
+          [
+            "drop_json_val",
+            981.598
+          ],
+          [
+            "f5b_empty_arr",
+            1838.742
+          ],
+          [
+            "f5c_empty_obj",
+            1624.577
+          ],
+          [
+            "f6_avrotize",
+            94884.833
+          ],
+          [
+            "drop_avro_clone",
+            388.951
+          ],
+          [
+            "f7a_arrow_fields",
+            10162.924
+          ],
+          [
+            "f7b_arrow_plan",
+            30752.562
+          ]
+        ]
+      }
+    },
+    "syn_sc_entities": {
+      "corpus": "syn_sc_entities",
+      "total_ir": 2771052300,
+      "stages_ir": {
+        "stage_f6_avrotize": 1172520904,
+        "stage_f7a_arrow_fields": 350700615,
+        "stage_f7b_arrow_plan": 272749508,
+        "stage_f3_f4_reordered": 191266188,
+        "stage_f5a_avro_clone": 119380900,
+        "stage_f7c_json_ser": 73014329,
+        "stage_drop_json_val": 72930569,
+        "stage_f1_to_dag": 69208910,
+        "stage_f5b_empty_arr": 53203109,
+        "stage_f5c_empty_obj": 39437073,
+        "stage_f2b_rewrite": 7262027,
+        "stage_f0_traverse": 5089127,
+        "stage_drop_dag": 5995,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 13483443431569585739,
+        "json_schema_hash": 16476136687953262708,
+        "json_schema_bytes": 4370831,
+        "avro_schema_hash": 9894436572959550296,
+        "avro_schema_bytes": 6650232,
+        "arrow_ok": true,
+        "arrow_hash": 16050329862670856140,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            49513.007
+          ],
+          [
+            "f1_to_dag",
+            801244.634
+          ],
+          [
+            "f2a_preprocess",
+            161.175
+          ],
+          [
+            "f2b_rewrite",
+            118054.23199999999
+          ],
+          [
+            "f3_f4_reordered",
+            2242916.176
+          ],
+          [
+            "drop_dag",
+            1970.481
+          ],
+          [
+            "f7c_json_ser",
+            850421.628
+          ],
+          [
+            "f5a_avro_clone",
+            1792731.956
+          ],
+          [
+            "drop_json_val",
+            403438.95800000004
+          ],
+          [
+            "f5b_empty_arr",
+            450343.802
+          ],
+          [
+            "f5c_empty_obj",
+            339438.059
+          ],
+          [
+            "f6_avrotize",
+            11830340.132
+          ],
+          [
+            "drop_avro_clone",
+            432628.529
+          ],
+          [
+            "f7a_arrow_fields",
+            4138859.3880000003
+          ],
+          [
+            "f7b_arrow_plan",
+            2447434.6640000003
+          ]
+        ]
+      }
+    },
+    "syn_wide_norewrite_2000": {
+      "corpus": "syn_wide_norewrite_2000",
+      "total_ir": 440050409,
+      "stages_ir": {
+        "stage_f6_avrotize": 216605887,
+        "stage_f7a_arrow_fields": 48575441,
+        "stage_f7b_arrow_plan": 38374538,
+        "stage_f3_f4_reordered": 27068921,
+        "stage_f5a_avro_clone": 17175867,
+        "stage_f7c_json_ser": 11046218,
+        "stage_drop_json_val": 10633075,
+        "stage_f5b_empty_arr": 6728664,
+        "stage_f1_to_dag": 6390981,
+        "stage_f5c_empty_obj": 4698266,
+        "stage_f2b_rewrite": 3762728,
+        "stage_f0_traverse": 423711,
+        "stage_drop_dag": 3574,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 422085785622574724,
+        "json_schema_hash": 14603200982695608824,
+        "json_schema_bytes": 566088,
+        "avro_schema_hash": 18359932917154184782,
+        "avro_schema_bytes": 668067,
+        "arrow_ok": true,
+        "arrow_hash": 12835932266455041505,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            7537.211
+          ],
+          [
+            "f1_to_dag",
+            207997.85700000002
+          ],
+          [
+            "f2a_preprocess",
+            353.365
+          ],
+          [
+            "f2b_rewrite",
+            77296.49900000001
+          ],
+          [
+            "f3_f4_reordered",
+            450517.818
+          ],
+          [
+            "drop_dag",
+            1595.1190000000001
+          ],
+          [
+            "f7c_json_ser",
+            157200.268
+          ],
+          [
+            "f5a_avro_clone",
+            255868.50999999998
+          ],
+          [
+            "drop_json_val",
+            58647.247
+          ],
+          [
+            "f5b_empty_arr",
+            61511.912000000004
+          ],
+          [
+            "f5c_empty_obj",
+            44771.450999999994
+          ],
+          [
+            "f6_avrotize",
+            2584621.785
+          ],
+          [
+            "drop_avro_clone",
+            61330.682
+          ],
+          [
+            "f7a_arrow_fields",
+            504468.425
+          ],
+          [
+            "f7b_arrow_plan",
+            362560.625
+          ]
+        ]
+      }
+    },
+    "real_x1818_l26_def": {
+      "corpus": "real_x1818_l26_def",
+      "total_ir": 269738836,
+      "stages_ir": {
+        "stage_f6_avrotize": 78026870,
+        "stage_f1_to_dag": 73004422,
+        "stage_f7a_arrow_fields": 23874708,
+        "stage_f7b_arrow_plan": 18748836,
+        "stage_f3_f4_reordered": 13179336,
+        "stage_f5a_avro_clone": 8200269,
+        "stage_f2b_rewrite": 5897434,
+        "stage_f7c_json_ser": 5536221,
+        "stage_f0_traverse": 5257307,
+        "stage_drop_json_val": 4979701,
+        "stage_f5b_empty_arr": 3727287,
+        "stage_f5c_empty_obj": 3305243,
+        "stage_drop_dag": 4479,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 5678355584372059993,
+        "json_schema_hash": 11075959622519679641,
+        "json_schema_bytes": 317897,
+        "avro_schema_hash": 9272246844263592336,
+        "avro_schema_bytes": 401722,
+        "arrow_ok": true,
+        "arrow_hash": 11884422726298193472,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            83674.841
+          ],
+          [
+            "f1_to_dag",
+            1212470.379
+          ],
+          [
+            "f2a_preprocess",
+            162.52700000000002
+          ],
+          [
+            "f2b_rewrite",
+            125869.817
+          ],
+          [
+            "f3_f4_reordered",
+            241593.825
+          ],
+          [
+            "drop_dag",
+            1644.967
+          ],
+          [
+            "f7c_json_ser",
+            85056.94399999999
+          ],
+          [
+            "f5a_avro_clone",
+            141610.46099999998
+          ],
+          [
+            "drop_json_val",
+            27677.018
+          ],
+          [
+            "f5b_empty_arr",
+            31130.182999999997
+          ],
+          [
+            "f5c_empty_obj",
+            40979.494
+          ],
+          [
+            "f6_avrotize",
+            1374815.2
+          ],
+          [
+            "drop_avro_clone",
+            29986.754
+          ],
+          [
+            "f7a_arrow_fields",
+            483067.339
+          ],
+          [
+            "f7b_arrow_plan",
+            228667.04299999998
+          ]
+        ]
+      }
+    },
+    "syn_wide_collision_500": {
+      "corpus": "syn_wide_collision_500",
+      "total_ir": 95541602,
+      "stages_ir": {
+        "stage_f6_avrotize": 53346609,
+        "stage_f7a_arrow_fields": 9435270,
+        "stage_f7b_arrow_plan": 7055920,
+        "stage_f3_f4_reordered": 5160608,
+        "stage_f5a_avro_clone": 3242330,
+        "stage_drop_json_val": 1972419,
+        "stage_f7c_json_ser": 1923761,
+        "stage_f5b_empty_arr": 1510715,
+        "stage_f5c_empty_obj": 1199884,
+        "stage_f1_to_dag": 782489,
+        "stage_f2b_rewrite": 730879,
+        "stage_f0_traverse": 14562,
+        "stage_drop_dag": 918,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 4546306600446240129,
+        "json_schema_hash": 2885938582520030302,
+        "json_schema_bytes": 100523,
+        "avro_schema_hash": 4383453890177018601,
+        "avro_schema_bytes": 149782,
+        "arrow_ok": true,
+        "arrow_hash": 6184428442361995405,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1558.551
+          ],
+          [
+            "f1_to_dag",
+            54042.43
+          ],
+          [
+            "f2a_preprocess",
+            161.781
+          ],
+          [
+            "f2b_rewrite",
+            22464.275999999998
+          ],
+          [
+            "f3_f4_reordered",
+            111851.73599999999
+          ],
+          [
+            "drop_dag",
+            2296.5809999999997
+          ],
+          [
+            "f7c_json_ser",
+            58486.902
+          ],
+          [
+            "f5a_avro_clone",
+            89648.77
+          ],
+          [
+            "drop_json_val",
+            29655.658000000003
+          ],
+          [
+            "f5b_empty_arr",
+            32003.281000000003
+          ],
+          [
+            "f5c_empty_obj",
+            23579.63
+          ],
+          [
+            "f6_avrotize",
+            1108684.2610000002
+          ],
+          [
+            "drop_avro_clone",
+            11124.376
+          ],
+          [
+            "f7a_arrow_fields",
+            148265.067
+          ],
+          [
+            "f7b_arrow_plan",
+            162012.348
+          ]
+        ]
+      }
+    },
+    "real_x1818_l12_def": {
+      "corpus": "real_x1818_l12_def",
+      "total_ir": 81246395,
+      "stages_ir": {
+        "stage_f6_avrotize": 24339069,
+        "stage_f1_to_dag": 20203373,
+        "stage_f7a_arrow_fields": 7371311,
+        "stage_f7b_arrow_plan": 5811772,
+        "stage_f3_f4_reordered": 4098224,
+        "stage_f5a_avro_clone": 2557920,
+        "stage_f2b_rewrite": 1971749,
+        "stage_f7c_json_ser": 1683450,
+        "stage_drop_json_val": 1547876,
+        "stage_f0_traverse": 1353867,
+        "stage_f5b_empty_arr": 1165809,
+        "stage_f5c_empty_obj": 1028844,
+        "stage_drop_dag": 2739,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 17473001754117295777,
+        "json_schema_hash": 16732147133639443814,
+        "json_schema_bytes": 98794,
+        "avro_schema_hash": 8091648254895694001,
+        "avro_schema_bytes": 123603,
+        "arrow_ok": true,
+        "arrow_hash": 8218961930930193189,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            24916.045000000002
+          ],
+          [
+            "f1_to_dag",
+            340171.524
+          ],
+          [
+            "f2a_preprocess",
+            4266.889
+          ],
+          [
+            "f2b_rewrite",
+            114437.112
+          ],
+          [
+            "f3_f4_reordered",
+            49054.317
+          ],
+          [
+            "drop_dag",
+            1469.867
+          ],
+          [
+            "f7c_json_ser",
+            47349.682
+          ],
+          [
+            "f5a_avro_clone",
+            102258.31000000001
+          ],
+          [
+            "drop_json_val",
+            22520.772
+          ],
+          [
+            "f5b_empty_arr",
+            12455.15
+          ],
+          [
+            "f5c_empty_obj",
+            9716.298999999999
+          ],
+          [
+            "f6_avrotize",
+            485028.709
+          ],
+          [
+            "drop_avro_clone",
+            11674.508
+          ],
+          [
+            "f7a_arrow_fields",
+            175402.433
+          ],
+          [
+            "f7b_arrow_plan",
+            127534.84700000001
+          ]
+        ]
+      }
+    },
+    "syn_sc_labels": {
+      "corpus": "syn_sc_labels",
+      "total_ir": 28239151,
+      "stages_ir": {
+        "stage_f6_avrotize": 12410951,
+        "stage_f7a_arrow_fields": 3625154,
+        "stage_f7b_arrow_plan": 2774317,
+        "stage_f3_f4_reordered": 1846725,
+        "stage_f5a_avro_clone": 1151735,
+        "stage_f7c_json_ser": 723305,
+        "stage_drop_json_val": 686155,
+        "stage_f5b_empty_arr": 496862,
+        "stage_f2b_rewrite": 459475,
+        "stage_f5c_empty_obj": 405225,
+        "stage_f1_to_dag": 117474,
+        "stage_f0_traverse": 8537,
+        "stage_drop_dag": 981,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 1916555397358291681,
+        "json_schema_hash": 4417652443403505859,
+        "json_schema_bytes": 40464,
+        "avro_schema_hash": 18051763023022033304,
+        "avro_schema_bytes": 57239,
+        "arrow_ok": true,
+        "arrow_hash": 15858194245270611176,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1265.25
+          ],
+          [
+            "f1_to_dag",
+            39002.017
+          ],
+          [
+            "f2a_preprocess",
+            156.02100000000002
+          ],
+          [
+            "f2b_rewrite",
+            33229.953
+          ],
+          [
+            "f3_f4_reordered",
+            38154.068999999996
+          ],
+          [
+            "drop_dag",
+            1278.236
+          ],
+          [
+            "f7c_json_ser",
+            11237.73
+          ],
+          [
+            "f5a_avro_clone",
+            17357.990999999998
+          ],
+          [
+            "drop_json_val",
+            4207.503
+          ],
+          [
+            "f5b_empty_arr",
+            8013.087
+          ],
+          [
+            "f5c_empty_obj",
+            4514.736
+          ],
+          [
+            "f6_avrotize",
+            339671.921
+          ],
+          [
+            "drop_avro_clone",
+            4019.1309999999994
+          ],
+          [
+            "f7a_arrow_fields",
+            91142.667
+          ],
+          [
+            "f7b_arrow_plan",
+            92710.231
+          ]
+        ]
+      }
+    },
+    "syn_many_unions_100": {
+      "corpus": "syn_many_unions_100",
+      "total_ir": 23042646,
+      "stages_ir": {
+        "stage_f6_avrotize": 9171659,
+        "stage_f2b_rewrite": 2875228,
+        "stage_f7a_arrow_fields": 2345104,
+        "stage_f7b_arrow_plan": 1933256,
+        "stage_f3_f4_reordered": 1398627,
+        "stage_f5a_avro_clone": 950573,
+        "stage_drop_json_val": 585647,
+        "stage_f7c_json_ser": 534233,
+        "stage_f5b_empty_arr": 421622,
+        "stage_f5c_empty_obj": 260705,
+        "stage_f1_to_dag": 140744,
+        "stage_f0_traverse": 4912,
+        "stage_drop_dag": 942,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 10718577918505254823,
+        "json_schema_hash": 10418995395650089265,
+        "json_schema_bytes": 28888,
+        "avro_schema_hash": 9412904868159832705,
+        "avro_schema_bytes": 35167,
+        "arrow_ok": true,
+        "arrow_hash": 11706236176035241177,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1402.3410000000001
+          ],
+          [
+            "f1_to_dag",
+            60581.016
+          ],
+          [
+            "f2a_preprocess",
+            159.765
+          ],
+          [
+            "f2b_rewrite",
+            160848.89599999998
+          ],
+          [
+            "f3_f4_reordered",
+            19901.431
+          ],
+          [
+            "drop_dag",
+            1304.6200000000001
+          ],
+          [
+            "f7c_json_ser",
+            8875.786
+          ],
+          [
+            "f5a_avro_clone",
+            20345.184999999998
+          ],
+          [
+            "drop_json_val",
+            3787.252
+          ],
+          [
+            "f5b_empty_arr",
+            10232.618
+          ],
+          [
+            "f5c_empty_obj",
+            3574.182
+          ],
+          [
+            "f6_avrotize",
+            256642.333
+          ],
+          [
+            "drop_avro_clone",
+            4049.6430000000005
+          ],
+          [
+            "f7a_arrow_fields",
+            41335.076
+          ],
+          [
+            "f7b_arrow_plan",
+            91580.34700000001
+          ]
+        ]
+      }
+    },
+    "syn_many_unions_100_nowrap": {
+      "corpus": "syn_many_unions_100_nowrap",
+      "total_ir": 16263763,
+      "stages_ir": {
+        "stage_f6_avrotize": 8235329,
+        "stage_f7a_arrow_fields": 1321009,
+        "stage_f3_f4_reordered": 1210548,
+        "stage_f5b_empty_arr": 765856,
+        "stage_f5a_avro_clone": 764607,
+        "stage_f2b_rewrite": 688119,
+        "stage_f7b_arrow_plan": 623154,
+        "stage_drop_json_val": 478941,
+        "stage_f7c_json_ser": 451597,
+        "stage_f5c_empty_obj": 224646,
+        "stage_f1_to_dag": 140746,
+        "stage_f0_traverse": 4912,
+        "stage_drop_dag": 849,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 10718577918505254823,
+        "json_schema_hash": 3717128602235892605,
+        "json_schema_bytes": 24088,
+        "avro_schema_hash": 12399504074116208361,
+        "avro_schema_bytes": 24067,
+        "arrow_ok": true,
+        "arrow_hash": 8645451765018396953,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1314.1819999999998
+          ],
+          [
+            "f1_to_dag",
+            27276.523
+          ],
+          [
+            "f2a_preprocess",
+            149.07500000000002
+          ],
+          [
+            "f2b_rewrite",
+            29931.945
+          ],
+          [
+            "f3_f4_reordered",
+            22735.932
+          ],
+          [
+            "drop_dag",
+            1304.214
+          ],
+          [
+            "f7c_json_ser",
+            17689.844999999998
+          ],
+          [
+            "f5a_avro_clone",
+            39007.651999999995
+          ],
+          [
+            "drop_json_val",
+            7798.312
+          ],
+          [
+            "f5b_empty_arr",
+            34940.664000000004
+          ],
+          [
+            "f5c_empty_obj",
+            3368.5020000000004
+          ],
+          [
+            "f6_avrotize",
+            379724.837
+          ],
+          [
+            "drop_avro_clone",
+            3758.459
+          ],
+          [
+            "f7a_arrow_fields",
+            49319.795
+          ],
+          [
+            "f7b_arrow_plan",
+            25668.622
+          ]
+        ]
+      }
+    },
+    "syn_deep_12_norewrite": {
+      "corpus": "syn_deep_12_norewrite",
+      "total_ir": 6087249,
+      "stages_ir": {
+        "stage_f6_avrotize": 2660932,
+        "stage_f7a_arrow_fields": 706393,
+        "stage_f7b_arrow_plan": 534302,
+        "stage_f3_f4_reordered": 404677,
+        "stage_f5a_avro_clone": 251765,
+        "stage_f1_to_dag": 223064,
+        "stage_f7c_json_ser": 155381,
+        "stage_drop_json_val": 150557,
+        "stage_f5b_empty_arr": 107134,
+        "stage_f5c_empty_obj": 86588,
+        "stage_f2b_rewrite": 27170,
+        "stage_f0_traverse": 15456,
+        "stage_drop_dag": 980,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 2969583483509783106,
+        "json_schema_hash": 13183821298811997413,
+        "json_schema_bytes": 8806,
+        "avro_schema_hash": 4696132882692730808,
+        "avro_schema_bytes": 16945,
+        "arrow_ok": true,
+        "arrow_hash": 16578458166619007777,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1391.055
+          ],
+          [
+            "f1_to_dag",
+            40025.597
+          ],
+          [
+            "f2a_preprocess",
+            183.47400000000002
+          ],
+          [
+            "f2b_rewrite",
+            16504.55
+          ],
+          [
+            "f3_f4_reordered",
+            9553.702000000001
+          ],
+          [
+            "drop_dag",
+            1346.2050000000002
+          ],
+          [
+            "f7c_json_ser",
+            20164.365
+          ],
+          [
+            "f5a_avro_clone",
+            11686.932
+          ],
+          [
+            "drop_json_val",
+            2376.5499999999997
+          ],
+          [
+            "f5b_empty_arr",
+            3800.551
+          ],
+          [
+            "f5c_empty_obj",
+            1742.35
+          ],
+          [
+            "f6_avrotize",
+            175996.3
+          ],
+          [
+            "drop_avro_clone",
+            1004.535
+          ],
+          [
+            "f7a_arrow_fields",
+            21943.234999999997
+          ],
+          [
+            "f7b_arrow_plan",
+            19580.593
+          ]
+        ]
+      }
+    },
+    "real_ddminv2": {
+      "corpus": "real_ddminv2",
+      "total_ir": 3869054,
+      "stages_ir": {
+        "stage_f6_avrotize": 1497004,
+        "stage_f7a_arrow_fields": 471569,
+        "stage_f7b_arrow_plan": 374225,
+        "stage_f3_f4_reordered": 272446,
+        "stage_f1_to_dag": 180758,
+        "stage_f5a_avro_clone": 174443,
+        "stage_f7c_json_ser": 104235,
+        "stage_drop_json_val": 102752,
+        "stage_f2b_rewrite": 81779,
+        "stage_f5b_empty_arr": 59030,
+        "stage_f5c_empty_obj": 46493,
+        "stage_f0_traverse": 10300,
+        "stage_drop_dag": 878,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 3023010804430014191,
+        "json_schema_hash": 17146313378637286142,
+        "json_schema_bytes": 5553,
+        "avro_schema_hash": 2776841908429551801,
+        "avro_schema_bytes": 7581,
+        "arrow_ok": true,
+        "arrow_hash": 18414272365927682095,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1096.2540000000001
+          ],
+          [
+            "f1_to_dag",
+            27325.201
+          ],
+          [
+            "f2a_preprocess",
+            153.501
+          ],
+          [
+            "f2b_rewrite",
+            33890.385
+          ],
+          [
+            "f3_f4_reordered",
+            23168.023
+          ],
+          [
+            "drop_dag",
+            1316.239
+          ],
+          [
+            "f7c_json_ser",
+            3953.1490000000003
+          ],
+          [
+            "f5a_avro_clone",
+            15780.817
+          ],
+          [
+            "drop_json_val",
+            1282.019
+          ],
+          [
+            "f5b_empty_arr",
+            6514.59
+          ],
+          [
+            "f5c_empty_obj",
+            2072.781
+          ],
+          [
+            "f6_avrotize",
+            170465.976
+          ],
+          [
+            "drop_avro_clone",
+            738.186
+          ],
+          [
+            "f7a_arrow_fields",
+            12530.444
+          ],
+          [
+            "f7b_arrow_plan",
+            56849.723
+          ]
+        ]
+      }
+    },
+    "real_prune_sensors": {
+      "corpus": "real_prune_sensors",
+      "total_ir": 411680,
+      "stages_ir": {
+        "stage_f6_avrotize": 157110,
+        "stage_f2b_rewrite": 40048,
+        "stage_f7a_arrow_fields": 36106,
+        "stage_f7b_arrow_plan": 31906,
+        "stage_f3_f4_reordered": 22648,
+        "stage_f1_to_dag": 20435,
+        "stage_f5a_avro_clone": 14130,
+        "stage_drop_json_val": 8655,
+        "stage_f7c_json_ser": 8560,
+        "stage_f5b_empty_arr": 5988,
+        "stage_f5c_empty_obj": 4685,
+        "stage_drop_dag": 1008,
+        "stage_f0_traverse": 668,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 6805426430822865116,
+        "json_schema_hash": 4515389788150854323,
+        "json_schema_bytes": 485,
+        "avro_schema_hash": 6329509650582908675,
+        "avro_schema_bytes": 637,
+        "arrow_ok": true,
+        "arrow_hash": 18069028984469552466,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1211.402
+          ],
+          [
+            "f1_to_dag",
+            41437.969
+          ],
+          [
+            "f2a_preprocess",
+            162.148
+          ],
+          [
+            "f2b_rewrite",
+            61896.972
+          ],
+          [
+            "f3_f4_reordered",
+            5057.219
+          ],
+          [
+            "drop_dag",
+            1372.325
+          ],
+          [
+            "f7c_json_ser",
+            2641.52
+          ],
+          [
+            "f5a_avro_clone",
+            4614.115
+          ],
+          [
+            "drop_json_val",
+            777.672
+          ],
+          [
+            "f5b_empty_arr",
+            1555.785
+          ],
+          [
+            "f5c_empty_obj",
+            1304.746
+          ],
+          [
+            "f6_avrotize",
+            152310.093
+          ],
+          [
+            "drop_avro_clone",
+            209.97400000000002
+          ],
+          [
+            "f7a_arrow_fields",
+            16392.286
+          ],
+          [
+            "f7b_arrow_plan",
+            53780.390999999996
+          ]
+        ]
+      }
+    },
+    "syn_unify_hetero_200": {
+      "corpus": "syn_unify_hetero_200",
+      "total_ir": 4197699,
+      "stages_ir": {
+        "stage_f1_to_dag": 2629927,
+        "stage_f2b_rewrite": 633852,
+        "stage_f6_avrotize": 329328,
+        "stage_f0_traverse": 225159,
+        "stage_f7a_arrow_fields": 78001,
+        "stage_f7b_arrow_plan": 64120,
+        "stage_f3_f4_reordered": 44594,
+        "stage_f5a_avro_clone": 29440,
+        "stage_drop_json_val": 19076,
+        "stage_f7c_json_ser": 18039,
+        "stage_f5b_empty_arr": 11618,
+        "stage_f5c_empty_obj": 10185,
+        "stage_drop_dag": 1302,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8388887286797301719,
+        "json_schema_hash": 4000974948633069532,
+        "json_schema_bytes": 954,
+        "avro_schema_hash": 7152663351066325535,
+        "avro_schema_bytes": 1186,
+        "arrow_ok": true,
+        "arrow_hash": 6194406147332572081,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            3236.5229999999997
+          ],
+          [
+            "f1_to_dag",
+            113553.64
+          ],
+          [
+            "f2a_preprocess",
+            170.845
+          ],
+          [
+            "f2b_rewrite",
+            101214.955
+          ],
+          [
+            "f3_f4_reordered",
+            5214.866
+          ],
+          [
+            "drop_dag",
+            1596.503
+          ],
+          [
+            "f7c_json_ser",
+            2852.129
+          ],
+          [
+            "f5a_avro_clone",
+            13403.038
+          ],
+          [
+            "drop_json_val",
+            1084.175
+          ],
+          [
+            "f5b_empty_arr",
+            7039.183
+          ],
+          [
+            "f5c_empty_obj",
+            1490.945
+          ],
+          [
+            "f6_avrotize",
+            93492.02900000001
+          ],
+          [
+            "drop_avro_clone",
+            308.74800000000005
+          ],
+          [
+            "f7a_arrow_fields",
+            17393.756
+          ],
+          [
+            "f7b_arrow_plan",
+            46631.238
+          ]
+        ]
+      }
+    },
+    "real_labels_pq_map": {
+      "corpus": "real_labels_pq_map",
+      "total_ir": 341119,
+      "stages_ir": {
+        "stage_f1_to_dag": 162079,
+        "stage_f6_avrotize": 46256,
+        "stage_f2b_rewrite": 27982,
+        "stage_f3_f4_reordered": 13964,
+        "stage_f7a_arrow_fields": 13009,
+        "stage_f0_traverse": 12636,
+        "stage_f7b_arrow_plan": 9404,
+        "stage_f7c_json_ser": 4365,
+        "stage_f5a_avro_clone": 3833,
+        "stage_f5c_empty_obj": 3268,
+        "stage_drop_json_val": 2641,
+        "stage_f5b_empty_arr": 2109,
+        "stage_drop_dag": 1138,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 17355066812587940962,
+        "json_schema_hash": 1108312230635401450,
+        "json_schema_bytes": 163,
+        "avro_schema_hash": 10623107653211704913,
+        "avro_schema_bytes": 188,
+        "arrow_ok": true,
+        "arrow_hash": 4113438575945883848,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1405.074
+          ],
+          [
+            "f1_to_dag",
+            18828.682
+          ],
+          [
+            "f2a_preprocess",
+            214.623
+          ],
+          [
+            "f2b_rewrite",
+            17713.802
+          ],
+          [
+            "f3_f4_reordered",
+            4452.755
+          ],
+          [
+            "drop_dag",
+            1375.82
+          ],
+          [
+            "f7c_json_ser",
+            2438.253
+          ],
+          [
+            "f5a_avro_clone",
+            4837.496999999999
+          ],
+          [
+            "drop_json_val",
+            986.153
+          ],
+          [
+            "f5b_empty_arr",
+            3305.977
+          ],
+          [
+            "f5c_empty_obj",
+            1098.313
+          ],
+          [
+            "f6_avrotize",
+            63094.757
+          ],
+          [
+            "drop_avro_clone",
+            176.24
+          ],
+          [
+            "f7a_arrow_fields",
+            6452.614
+          ],
+          [
+            "f7b_arrow_plan",
+            17139.702999999998
+          ]
+        ]
+      }
+    },
+    "real_labels_pq_forced": {
+      "corpus": "real_labels_pq_forced",
+      "total_ir": 203806,
+      "stages_ir": {
+        "stage_f6_avrotize": 65896,
+        "stage_f7a_arrow_fields": 17855,
+        "stage_f3_f4_reordered": 15989,
+        "stage_f7b_arrow_plan": 13034,
+        "stage_f1_to_dag": 12005,
+        "stage_f2a_preprocess": 10002,
+        "stage_f2b_rewrite": 5845,
+        "stage_f5a_avro_clone": 5627,
+        "stage_f7c_json_ser": 5422,
+        "stage_drop_json_val": 3834,
+        "stage_f5c_empty_obj": 3206,
+        "stage_f5b_empty_arr": 2892,
+        "stage_drop_dag": 980,
+        "stage_f0_traverse": 360
+      },
+      "receipt": {
+        "f0_checksum": 4793269314551914335,
+        "json_schema_hash": 8186027867928487554,
+        "json_schema_bytes": 224,
+        "avro_schema_hash": 10438975181066826121,
+        "avro_schema_bytes": 289,
+        "arrow_ok": true,
+        "arrow_hash": 2783734532915448252,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1088.166
+          ],
+          [
+            "f1_to_dag",
+            15737.797
+          ],
+          [
+            "f2a_preprocess",
+            4998.788
+          ],
+          [
+            "f2b_rewrite",
+            12690.227
+          ],
+          [
+            "f3_f4_reordered",
+            3236.862
+          ],
+          [
+            "drop_dag",
+            1335.052
+          ],
+          [
+            "f7c_json_ser",
+            2583.649
+          ],
+          [
+            "f5a_avro_clone",
+            523.198
+          ],
+          [
+            "drop_json_val",
+            136.558
+          ],
+          [
+            "f5b_empty_arr",
+            1046.7169999999999
+          ],
+          [
+            "f5c_empty_obj",
+            1115.9379999999999
+          ],
+          [
+            "f6_avrotize",
+            63757.128
+          ],
+          [
+            "drop_avro_clone",
+            233.492
+          ],
+          [
+            "f7a_arrow_fields",
+            6270.526
+          ],
+          [
+            "f7b_arrow_plan",
+            16988.170000000002
+          ]
+        ]
+      }
+    },
+    "syn_sc_events": {
+      "corpus": "syn_sc_events",
+      "total_ir": 1974075,
+      "stages_ir": {
+        "stage_f6_avrotize": 781482,
+        "stage_f7a_arrow_fields": 235121,
+        "stage_f7b_arrow_plan": 188483,
+        "stage_f3_f4_reordered": 135408,
+        "stage_f1_to_dag": 92422,
+        "stage_f5a_avro_clone": 82138,
+        "stage_f7c_json_ser": 52914,
+        "stage_drop_json_val": 48918,
+        "stage_f2b_rewrite": 34937,
+        "stage_f5b_empty_arr": 32482,
+        "stage_f5c_empty_obj": 25122,
+        "stage_f0_traverse": 4761,
+        "stage_drop_dag": 850,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8000293688670413282,
+        "json_schema_hash": 749409988352916622,
+        "json_schema_bytes": 2912,
+        "avro_schema_hash": 17037662964194765672,
+        "avro_schema_bytes": 3933,
+        "arrow_ok": true,
+        "arrow_hash": 13479967529397737999,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1402.038
+          ],
+          [
+            "f1_to_dag",
+            53629.133
+          ],
+          [
+            "f2a_preprocess",
+            153.206
+          ],
+          [
+            "f2b_rewrite",
+            24973.767
+          ],
+          [
+            "f3_f4_reordered",
+            46156.077
+          ],
+          [
+            "drop_dag",
+            1311.666
+          ],
+          [
+            "f7c_json_ser",
+            7555.152
+          ],
+          [
+            "f5a_avro_clone",
+            13431.634
+          ],
+          [
+            "drop_json_val",
+            639.5889999999999
+          ],
+          [
+            "f5b_empty_arr",
+            3346.806
+          ],
+          [
+            "f5c_empty_obj",
+            1474.268
+          ],
+          [
+            "f6_avrotize",
+            135519.43
+          ],
+          [
+            "drop_avro_clone",
+            432.081
+          ],
+          [
+            "f7a_arrow_fields",
+            18404.017000000003
+          ],
+          [
+            "f7b_arrow_plan",
+            41217.486
+          ]
+        ]
+      }
+    },
+    "syn_sc_narrow": {
+      "corpus": "syn_sc_narrow",
+      "total_ir": 312737,
+      "stages_ir": {
+        "stage_f6_avrotize": 106366,
+        "stage_f7a_arrow_fields": 30789,
+        "stage_f3_f4_reordered": 28797,
+        "stage_f7b_arrow_plan": 24314,
+        "stage_f1_to_dag": 19293,
+        "stage_f5a_avro_clone": 13021,
+        "stage_f2b_rewrite": 10061,
+        "stage_f7c_json_ser": 9308,
+        "stage_drop_json_val": 7361,
+        "stage_f5b_empty_arr": 4860,
+        "stage_f5c_empty_obj": 3534,
+        "stage_drop_dag": 915,
+        "stage_f0_traverse": 797,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 3368507817358262822,
+        "json_schema_hash": 12756313642104647302,
+        "json_schema_bytes": 424,
+        "avro_schema_hash": 6736111017107040440,
+        "avro_schema_bytes": 445,
+        "arrow_ok": true,
+        "arrow_hash": 9352952497422892343,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            2521.934
+          ],
+          [
+            "f1_to_dag",
+            63574.833
+          ],
+          [
+            "f2a_preprocess",
+            250.375
+          ],
+          [
+            "f2b_rewrite",
+            36259.509000000005
+          ],
+          [
+            "f3_f4_reordered",
+            15030.766
+          ],
+          [
+            "drop_dag",
+            6585.35
+          ],
+          [
+            "f7c_json_ser",
+            8995.257
+          ],
+          [
+            "f5a_avro_clone",
+            15826.244
+          ],
+          [
+            "drop_json_val",
+            5045.03
+          ],
+          [
+            "f5b_empty_arr",
+            9873.749
+          ],
+          [
+            "f5c_empty_obj",
+            10159.038
+          ],
+          [
+            "f6_avrotize",
+            247925.867
+          ],
+          [
+            "drop_avro_clone",
+            297.053
+          ],
+          [
+            "f7a_arrow_fields",
+            28546.205
+          ],
+          [
+            "f7b_arrow_plan",
+            56152.618
+          ]
+        ]
+      }
+    },
+    "syn_sc_usual": {
+      "corpus": "syn_sc_usual",
+      "total_ir": 1548109,
+      "stages_ir": {
+        "stage_f6_avrotize": 551678,
+        "stage_f7a_arrow_fields": 145642,
+        "stage_f7b_arrow_plan": 114969,
+        "stage_f3_f4_reordered": 112307,
+        "stage_f2b_rewrite": 95700,
+        "stage_f1_to_dag": 94073,
+        "stage_f5a_avro_clone": 71634,
+        "stage_f2a_preprocess": 46995,
+        "stage_drop_json_val": 43164,
+        "stage_f7c_json_ser": 42892,
+        "stage_f5b_empty_arr": 29827,
+        "stage_f5c_empty_obj": 20878,
+        "stage_f0_traverse": 3458,
+        "stage_drop_dag": 978
+      },
+      "receipt": {
+        "f0_checksum": 12205399899642039498,
+        "json_schema_hash": 15552949775131545867,
+        "json_schema_bytes": 2335,
+        "avro_schema_hash": 2417916995570974797,
+        "avro_schema_bytes": 2321,
+        "arrow_ok": true,
+        "arrow_hash": 3908635223994672046,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1311.913
+          ],
+          [
+            "f1_to_dag",
+            57579.632
+          ],
+          [
+            "f2a_preprocess",
+            11583.175
+          ],
+          [
+            "f2b_rewrite",
+            53513.041
+          ],
+          [
+            "f3_f4_reordered",
+            19776.167
+          ],
+          [
+            "drop_dag",
+            1414.491
+          ],
+          [
+            "f7c_json_ser",
+            3438.507
+          ],
+          [
+            "f5a_avro_clone",
+            1579.4450000000002
+          ],
+          [
+            "drop_json_val",
+            330.457
+          ],
+          [
+            "f5b_empty_arr",
+            2672.032
+          ],
+          [
+            "f5c_empty_obj",
+            1632.1319999999998
+          ],
+          [
+            "f6_avrotize",
+            241552.091
+          ],
+          [
+            "drop_avro_clone",
+            4545.948
+          ],
+          [
+            "f7a_arrow_fields",
+            17787.298
+          ],
+          [
+            "f7b_arrow_plan",
+            61214.712999999996
+          ]
+        ]
+      }
+    }
+  },
+  "c2": {
+    "real_pp_claims_30": {
+      "corpus": "real_pp_claims_30",
+      "total_ir": 889060896,
+      "stages_ir": {
+        "stage_f2b_rewrite": 548904947,
+        "stage_f1_to_dag": 316741015,
+        "stage_f0_traverse": 22038508,
+        "stage_f7a_arrow_fields": 338270,
+        "stage_f7b_arrow_plan": 302342,
+        "stage_c2_dag_to_avro_ir": 195762,
+        "stage_c2_ir_to_value": 180575,
+        "stage_c2_ir_to_json": 65770,
+        "stage_drop_dag": 12505,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8488764550941075222,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 13426555600587542852,
+        "avro_schema_bytes": 5712,
+        "arrow_ok": true,
+        "arrow_hash": 9266971237861649163,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            201450.06300000002
+          ],
+          [
+            "f1_to_dag",
+            2994119.619
+          ],
+          [
+            "f2a_preprocess",
+            154.10399999999998
+          ],
+          [
+            "f2b_rewrite",
+            4921709.698
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            40324.936
+          ],
+          [
+            "c2_ir_to_value",
+            20097.724000000002
+          ],
+          [
+            "c2_ir_to_json",
+            5798.784000000001
+          ],
+          [
+            "drop_dag",
+            3553.5190000000002
+          ],
+          [
+            "f7a_arrow_fields",
+            16316.513
+          ],
+          [
+            "f7b_arrow_plan",
+            33557.071
+          ]
+        ]
+      }
+    },
+    "syn_sc_claims": {
+      "corpus": "syn_sc_claims",
+      "total_ir": 421742099,
+      "stages_ir": {
+        "stage_f2b_rewrite": 221374632,
+        "stage_f1_to_dag": 184844936,
+        "stage_f0_traverse": 13927116,
+        "stage_f7a_arrow_fields": 391628,
+        "stage_f7b_arrow_plan": 331302,
+        "stage_c2_dag_to_avro_ir": 235688,
+        "stage_c2_ir_to_value": 222961,
+        "stage_c2_ir_to_json": 86478,
+        "stage_drop_dag": 12058,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 2458820000519226164,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 17531333025677292997,
+        "avro_schema_bytes": 7434,
+        "arrow_ok": true,
+        "arrow_hash": 5403787627329112723,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            216873.251
+          ],
+          [
+            "f1_to_dag",
+            3394515.898
+          ],
+          [
+            "f2a_preprocess",
+            163.655
+          ],
+          [
+            "f2b_rewrite",
+            3437123.848
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            39660.93
+          ],
+          [
+            "c2_ir_to_value",
+            20485.146
+          ],
+          [
+            "c2_ir_to_json",
+            5644.281999999999
+          ],
+          [
+            "drop_dag",
+            1941.94
+          ],
+          [
+            "f7a_arrow_fields",
+            15594.337
+          ],
+          [
+            "f7b_arrow_plan",
+            49165.023
+          ]
+        ]
+      }
+    },
+    "real_x1818_l26_wiki": {
+      "corpus": "real_x1818_l26_wiki",
+      "total_ir": 228261395,
+      "stages_ir": {
+        "stage_f2b_rewrite": 148871857,
+        "stage_f1_to_dag": 72996459,
+        "stage_f0_traverse": 5257397,
+        "stage_f7a_arrow_fields": 277538,
+        "stage_f7b_arrow_plan": 238563,
+        "stage_c2_ir_to_value": 162936,
+        "stage_c2_dag_to_avro_ir": 135294,
+        "stage_c2_ir_to_json": 57076,
+        "stage_drop_dag": 7440,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 15539058982763080585,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 4997151815462895199,
+        "avro_schema_bytes": 5003,
+        "arrow_ok": true,
+        "arrow_hash": 14254625895778252197,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            119771.524
+          ],
+          [
+            "f1_to_dag",
+            1238250.5150000001
+          ],
+          [
+            "f2a_preprocess",
+            156.526
+          ],
+          [
+            "f2b_rewrite",
+            2086828.3800000001
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            42962.578
+          ],
+          [
+            "c2_ir_to_value",
+            22308.243
+          ],
+          [
+            "c2_ir_to_json",
+            6765.697999999999
+          ],
+          [
+            "drop_dag",
+            1893.093
+          ],
+          [
+            "f7a_arrow_fields",
+            16291.340000000002
+          ],
+          [
+            "f7b_arrow_plan",
+            35129.007
+          ]
+        ]
+      }
+    },
+    "real_x1818_l12_wiki": {
+      "corpus": "real_x1818_l12_wiki",
+      "total_ir": 67921652,
+      "stages_ir": {
+        "stage_f2b_rewrite": 45511292,
+        "stage_f1_to_dag": 20198245,
+        "stage_f0_traverse": 1353957,
+        "stage_f7a_arrow_fields": 211275,
+        "stage_f7b_arrow_plan": 177855,
+        "stage_c2_ir_to_value": 125368,
+        "stage_c2_dag_to_avro_ir": 100015,
+        "stage_c2_ir_to_json": 41615,
+        "stage_drop_dag": 3000,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 5033135260219390957,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 10877435165947969452,
+        "avro_schema_bytes": 3770,
+        "arrow_ok": true,
+        "arrow_hash": 6294795610406813984,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            14231.059000000001
+          ],
+          [
+            "f1_to_dag",
+            282231.111
+          ],
+          [
+            "f2a_preprocess",
+            149.65900000000002
+          ],
+          [
+            "f2b_rewrite",
+            642262.302
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            40738.486
+          ],
+          [
+            "c2_ir_to_value",
+            24176.920000000002
+          ],
+          [
+            "c2_ir_to_json",
+            5777.172
+          ],
+          [
+            "drop_dag",
+            1553.933
+          ],
+          [
+            "f7a_arrow_fields",
+            14149.765
+          ],
+          [
+            "f7b_arrow_plan",
+            30600.746000000003
+          ]
+        ]
+      }
+    },
+    "real_claims_pq": {
+      "corpus": "real_claims_pq",
+      "total_ir": 65159201,
+      "stages_ir": {
+        "stage_f2b_rewrite": 44566859,
+        "stage_f1_to_dag": 18481441,
+        "stage_f0_traverse": 1235737,
+        "stage_f7a_arrow_fields": 215366,
+        "stage_f7b_arrow_plan": 192439,
+        "stage_c2_ir_to_value": 122916,
+        "stage_c2_dag_to_avro_ir": 102028,
+        "stage_c2_ir_to_json": 40052,
+        "stage_drop_dag": 3726,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8497442811562644862,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 10623845020345584581,
+        "avro_schema_bytes": 3606,
+        "arrow_ok": true,
+        "arrow_hash": 8325273425531666761,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            13329.907000000001
+          ],
+          [
+            "f1_to_dag",
+            208971.041
+          ],
+          [
+            "f2a_preprocess",
+            152.72500000000002
+          ],
+          [
+            "f2b_rewrite",
+            482684.95700000005
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            37031.969
+          ],
+          [
+            "c2_ir_to_value",
+            19656.988
+          ],
+          [
+            "c2_ir_to_json",
+            7036.889
+          ],
+          [
+            "drop_dag",
+            1730.075
+          ],
+          [
+            "f7a_arrow_fields",
+            12812.875
+          ],
+          [
+            "f7b_arrow_plan",
+            39168.149
+          ]
+        ]
+      }
+    },
+    "syn_sc_entities": {
+      "corpus": "syn_sc_entities",
+      "total_ir": 1309013373,
+      "stages_ir": {
+        "stage_f7a_arrow_fields": 350741452,
+        "stage_f7b_arrow_plan": 273254439,
+        "stage_c2_ir_to_value": 174179162,
+        "stage_c2_dag_to_avro_ir": 120426892,
+        "stage_f1_to_dag": 69208912,
+        "stage_c2_ir_to_json": 63496526,
+        "stage_f2b_rewrite": 7266812,
+        "stage_f0_traverse": 5089127,
+        "stage_drop_dag": 5193,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 13483443431569585739,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 9894436572959550296,
+        "avro_schema_bytes": 6650232,
+        "arrow_ok": true,
+        "arrow_hash": 16050329862670856140,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            49246.071
+          ],
+          [
+            "f1_to_dag",
+            774831.904
+          ],
+          [
+            "f2a_preprocess",
+            140.582
+          ],
+          [
+            "f2b_rewrite",
+            103500.89499999999
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            1322029.256
+          ],
+          [
+            "c2_ir_to_value",
+            1995658.9600000002
+          ],
+          [
+            "c2_ir_to_json",
+            921005.041
+          ],
+          [
+            "drop_dag",
+            1582.745
+          ],
+          [
+            "f7a_arrow_fields",
+            4189635.0570000005
+          ],
+          [
+            "f7b_arrow_plan",
+            2474163.831
+          ]
+        ]
+      }
+    },
+    "syn_wide_norewrite_2000": {
+      "corpus": "syn_wide_norewrite_2000",
+      "total_ir": 176728551,
+      "stages_ir": {
+        "stage_f7a_arrow_fields": 48825965,
+        "stage_f7b_arrow_plan": 38445588,
+        "stage_c2_ir_to_value": 23734930,
+        "stage_c2_dag_to_avro_ir": 12190376,
+        "stage_c2_ir_to_json": 7480969,
+        "stage_f1_to_dag": 6391047,
+        "stage_f2b_rewrite": 3768731,
+        "stage_f0_traverse": 423711,
+        "stage_drop_dag": 4099,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 422085785622574724,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 18359932917154184782,
+        "avro_schema_bytes": 668067,
+        "arrow_ok": true,
+        "arrow_hash": 12835932266455041505,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            5533.299
+          ],
+          [
+            "f1_to_dag",
+            170998.796
+          ],
+          [
+            "f2a_preprocess",
+            148.286
+          ],
+          [
+            "f2b_rewrite",
+            93212.60800000001
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            195555.18
+          ],
+          [
+            "c2_ir_to_value",
+            533473.0260000001
+          ],
+          [
+            "c2_ir_to_json",
+            125710.331
+          ],
+          [
+            "drop_dag",
+            1508.167
+          ],
+          [
+            "f7a_arrow_fields",
+            852232.3779999999
+          ],
+          [
+            "f7b_arrow_plan",
+            573573.699
+          ]
+        ]
+      }
+    },
+    "real_x1818_l26_def": {
+      "corpus": "real_x1818_l26_def",
+      "total_ir": 168716960,
+      "stages_ir": {
+        "stage_f1_to_dag": 73005317,
+        "stage_f7a_arrow_fields": 23981260,
+        "stage_f7b_arrow_plan": 18807812,
+        "stage_c2_ir_to_value": 11968626,
+        "stage_c2_dag_to_avro_ir": 6628987,
+        "stage_f2b_rewrite": 5900872,
+        "stage_f0_traverse": 5257307,
+        "stage_c2_ir_to_json": 3969257,
+        "stage_drop_dag": 5153,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 5678355584372059993,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 9272246844263592336,
+        "avro_schema_bytes": 401722,
+        "arrow_ok": true,
+        "arrow_hash": 11884422726298193472,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            49607.618
+          ],
+          [
+            "f1_to_dag",
+            1039620.062
+          ],
+          [
+            "f2a_preprocess",
+            154.441
+          ],
+          [
+            "f2b_rewrite",
+            113911.26
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            226686.805
+          ],
+          [
+            "c2_ir_to_value",
+            269643.05100000004
+          ],
+          [
+            "c2_ir_to_json",
+            112099.56999999999
+          ],
+          [
+            "drop_dag",
+            1776.414
+          ],
+          [
+            "f7a_arrow_fields",
+            369347.678
+          ],
+          [
+            "f7b_arrow_plan",
+            303650.552
+          ]
+        ]
+      }
+    },
+    "syn_wide_collision_500": {
+      "corpus": "syn_wide_collision_500",
+      "total_ir": 36933254,
+      "stages_ir": {
+        "stage_f7a_arrow_fields": 9544534,
+        "stage_f7b_arrow_plan": 7069809,
+        "stage_c2_ir_to_value": 6404184,
+        "stage_c2_dag_to_avro_ir": 3018402,
+        "stage_c2_ir_to_json": 2886977,
+        "stage_f1_to_dag": 782551,
+        "stage_f2b_rewrite": 732393,
+        "stage_f0_traverse": 14562,
+        "stage_drop_dag": 946,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 4546306600446240129,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 4383453890177018601,
+        "avro_schema_bytes": 149782,
+        "arrow_ok": true,
+        "arrow_hash": 6184428442361995405,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1518.707
+          ],
+          [
+            "f1_to_dag",
+            42296.517
+          ],
+          [
+            "f2a_preprocess",
+            164.143
+          ],
+          [
+            "f2b_rewrite",
+            22561.206000000002
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            111955.222
+          ],
+          [
+            "c2_ir_to_value",
+            212816.431
+          ],
+          [
+            "c2_ir_to_json",
+            45571.859
+          ],
+          [
+            "drop_dag",
+            1531.4199999999998
+          ],
+          [
+            "f7a_arrow_fields",
+            167487.27
+          ],
+          [
+            "f7b_arrow_plan",
+            90945.13399999999
+          ]
+        ]
+      }
+    },
+    "real_x1818_l12_def": {
+      "corpus": "real_x1818_l12_def",
+      "total_ir": 49889929,
+      "stages_ir": {
+        "stage_f1_to_dag": 20203375,
+        "stage_f7a_arrow_fields": 7464956,
+        "stage_f7b_arrow_plan": 5827594,
+        "stage_c2_ir_to_value": 3727878,
+        "stage_c2_dag_to_avro_ir": 2063543,
+        "stage_f2b_rewrite": 1973018,
+        "stage_f0_traverse": 1353867,
+        "stage_c2_ir_to_json": 1222710,
+        "stage_drop_dag": 2645,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 17473001754117295777,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 8091648254895694001,
+        "avro_schema_bytes": 123603,
+        "arrow_ok": true,
+        "arrow_hash": 8218961930930193189,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            30583.396999999997
+          ],
+          [
+            "f1_to_dag",
+            364562.417
+          ],
+          [
+            "f2a_preprocess",
+            153.34300000000002
+          ],
+          [
+            "f2b_rewrite",
+            82904.43699999999
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            122627.08499999999
+          ],
+          [
+            "c2_ir_to_value",
+            77523.037
+          ],
+          [
+            "c2_ir_to_json",
+            35230.062
+          ],
+          [
+            "drop_dag",
+            1635.369
+          ],
+          [
+            "f7a_arrow_fields",
+            193233.21099999998
+          ],
+          [
+            "f7b_arrow_plan",
+            165814.136
+          ]
+        ]
+      }
+    },
+    "syn_sc_labels": {
+      "corpus": "syn_sc_labels",
+      "total_ir": 13351311,
+      "stages_ir": {
+        "stage_f7a_arrow_fields": 3640716,
+        "stage_f7b_arrow_plan": 2776698,
+        "stage_c2_ir_to_value": 1875570,
+        "stage_c2_dag_to_avro_ir": 1324728,
+        "stage_c2_ir_to_json": 587383,
+        "stage_f2b_rewrite": 460434,
+        "stage_f1_to_dag": 117472,
+        "stage_f0_traverse": 8537,
+        "stage_drop_dag": 915,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 1916555397358291681,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 18051763023022033304,
+        "avro_schema_bytes": 57239,
+        "arrow_ok": true,
+        "arrow_hash": 15858194245270611176,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1208.367
+          ],
+          [
+            "f1_to_dag",
+            38914.793000000005
+          ],
+          [
+            "f2a_preprocess",
+            151.543
+          ],
+          [
+            "f2b_rewrite",
+            33763.823
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            76245.375
+          ],
+          [
+            "c2_ir_to_value",
+            34446.454
+          ],
+          [
+            "c2_ir_to_json",
+            12923.773
+          ],
+          [
+            "drop_dag",
+            1745.55
+          ],
+          [
+            "f7a_arrow_fields",
+            49345.704
+          ],
+          [
+            "f7b_arrow_plan",
+            92961.62299999999
+          ]
+        ]
+      }
+    },
+    "syn_many_unions_100": {
+      "corpus": "syn_many_unions_100",
+      "total_ir": 11620266,
+      "stages_ir": {
+        "stage_f2b_rewrite": 2875035,
+        "stage_f7a_arrow_fields": 2339915,
+        "stage_f7b_arrow_plan": 1950077,
+        "stage_c2_ir_to_value": 1212538,
+        "stage_c2_dag_to_avro_ir": 917396,
+        "stage_c2_ir_to_json": 430364,
+        "stage_f1_to_dag": 140746,
+        "stage_f0_traverse": 4912,
+        "stage_drop_dag": 877,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 10718577918505254823,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 9412904868159832705,
+        "avro_schema_bytes": 35167,
+        "arrow_ok": true,
+        "arrow_hash": 11706236176035241177,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1401.589
+          ],
+          [
+            "f1_to_dag",
+            27099.274
+          ],
+          [
+            "f2a_preprocess",
+            156.542
+          ],
+          [
+            "f2b_rewrite",
+            88265.754
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            82207.879
+          ],
+          [
+            "c2_ir_to_value",
+            32333.321999999996
+          ],
+          [
+            "c2_ir_to_json",
+            28301.41
+          ],
+          [
+            "drop_dag",
+            1317.51
+          ],
+          [
+            "f7a_arrow_fields",
+            37078.505999999994
+          ],
+          [
+            "f7b_arrow_plan",
+            88478.732
+          ]
+        ]
+      }
+    },
+    "syn_many_unions_100_nowrap": {
+      "corpus": "syn_many_unions_100_nowrap",
+      "total_ir": 5826442,
+      "stages_ir": {
+        "stage_f7a_arrow_fields": 1331823,
+        "stage_c2_dag_to_avro_ir": 1029027,
+        "stage_c2_ir_to_value": 799236,
+        "stage_f2b_rewrite": 688120,
+        "stage_f7b_arrow_plan": 635757,
+        "stage_c2_ir_to_json": 284156,
+        "stage_f1_to_dag": 140746,
+        "stage_f0_traverse": 4912,
+        "stage_drop_dag": 848,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 10718577918505254823,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 12399504074116208361,
+        "avro_schema_bytes": 24067,
+        "arrow_ok": true,
+        "arrow_hash": 8645451765018396953,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            2402.851
+          ],
+          [
+            "f1_to_dag",
+            32791.43
+          ],
+          [
+            "f2a_preprocess",
+            155.632
+          ],
+          [
+            "f2b_rewrite",
+            26829.518
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            56576.765
+          ],
+          [
+            "c2_ir_to_value",
+            24054.128
+          ],
+          [
+            "c2_ir_to_json",
+            8252.169
+          ],
+          [
+            "drop_dag",
+            1300.275
+          ],
+          [
+            "f7a_arrow_fields",
+            24853.344
+          ],
+          [
+            "f7b_arrow_plan",
+            28695.125
+          ]
+        ]
+      }
+    },
+    "syn_deep_12_norewrite": {
+      "corpus": "syn_deep_12_norewrite",
+      "total_ir": 2958632,
+      "stages_ir": {
+        "stage_f7a_arrow_fields": 722815,
+        "stage_f7b_arrow_plan": 536055,
+        "stage_c2_ir_to_value": 387740,
+        "stage_c2_dag_to_avro_ir": 345985,
+        "stage_f1_to_dag": 223064,
+        "stage_c2_ir_to_json": 180382,
+        "stage_f2b_rewrite": 27207,
+        "stage_f0_traverse": 15456,
+        "stage_drop_dag": 978,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 2969583483509783106,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 4696132882692730808,
+        "avro_schema_bytes": 16945,
+        "arrow_ok": true,
+        "arrow_hash": 16578458166619007777,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1374.998
+          ],
+          [
+            "f1_to_dag",
+            19693.915
+          ],
+          [
+            "f2a_preprocess",
+            168.841
+          ],
+          [
+            "f2b_rewrite",
+            12996.680999999999
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            36111.464
+          ],
+          [
+            "c2_ir_to_value",
+            20484.381999999998
+          ],
+          [
+            "c2_ir_to_json",
+            7029.612
+          ],
+          [
+            "drop_dag",
+            1331.8570000000002
+          ],
+          [
+            "f7a_arrow_fields",
+            27025.928
+          ],
+          [
+            "f7b_arrow_plan",
+            22126.005
+          ]
+        ]
+      }
+    },
+    "real_ddminv2": {
+      "corpus": "real_ddminv2",
+      "total_ir": 2006935,
+      "stages_ir": {
+        "stage_f7a_arrow_fields": 481753,
+        "stage_f7b_arrow_plan": 376206,
+        "stage_c2_ir_to_value": 250553,
+        "stage_f1_to_dag": 180760,
+        "stage_c2_dag_to_avro_ir": 174849,
+        "stage_f2b_rewrite": 81831,
+        "stage_c2_ir_to_json": 79479,
+        "stage_f0_traverse": 10300,
+        "stage_drop_dag": 813,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 3023010804430014191,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 2776841908429551801,
+        "avro_schema_bytes": 7581,
+        "arrow_ok": true,
+        "arrow_hash": 18414272365927682095,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1109.5549999999998
+          ],
+          [
+            "f1_to_dag",
+            27160.0
+          ],
+          [
+            "f2a_preprocess",
+            147.65800000000002
+          ],
+          [
+            "f2b_rewrite",
+            33530.498
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            56801.438
+          ],
+          [
+            "c2_ir_to_value",
+            19260.179
+          ],
+          [
+            "c2_ir_to_json",
+            6344.332
+          ],
+          [
+            "drop_dag",
+            1356.613
+          ],
+          [
+            "f7a_arrow_fields",
+            16796.752
+          ],
+          [
+            "f7b_arrow_plan",
+            28093.331
+          ]
+        ]
+      }
+    },
+    "real_prune_sensors": {
+      "corpus": "real_prune_sensors",
+      "total_ir": 262210,
+      "stages_ir": {
+        "stage_f2b_rewrite": 40060,
+        "stage_c2_ir_to_value": 39060,
+        "stage_f7a_arrow_fields": 36498,
+        "stage_c2_dag_to_avro_ir": 34892,
+        "stage_f7b_arrow_plan": 31895,
+        "stage_f1_to_dag": 20435,
+        "stage_c2_ir_to_json": 8006,
+        "stage_drop_dag": 943,
+        "stage_f0_traverse": 668,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 6805426430822865116,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 6329509650582908675,
+        "avro_schema_bytes": 637,
+        "arrow_ok": true,
+        "arrow_hash": 18069028984469552466,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1168.718
+          ],
+          [
+            "f1_to_dag",
+            20223.335
+          ],
+          [
+            "f2a_preprocess",
+            147.964
+          ],
+          [
+            "f2b_rewrite",
+            44930.528
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            31419.347999999998
+          ],
+          [
+            "c2_ir_to_value",
+            16776.746
+          ],
+          [
+            "c2_ir_to_json",
+            4306.321
+          ],
+          [
+            "drop_dag",
+            1308.1989999999998
+          ],
+          [
+            "f7a_arrow_fields",
+            11541.126
+          ],
+          [
+            "f7b_arrow_plan",
+            24214.691
+          ]
+        ]
+      }
+    },
+    "syn_unify_hetero_200": {
+      "corpus": "syn_unify_hetero_200",
+      "total_ir": 3834976,
+      "stages_ir": {
+        "stage_f1_to_dag": 2629927,
+        "stage_f2b_rewrite": 633864,
+        "stage_f0_traverse": 225159,
+        "stage_f7a_arrow_fields": 79296,
+        "stage_f7b_arrow_plan": 64202,
+        "stage_c2_ir_to_value": 58841,
+        "stage_c2_dag_to_avro_ir": 45216,
+        "stage_c2_ir_to_json": 14919,
+        "stage_drop_dag": 1107,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8388887286797301719,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 7152663351066325535,
+        "avro_schema_bytes": 1186,
+        "arrow_ok": true,
+        "arrow_hash": 6194406147332572081,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            3303.78
+          ],
+          [
+            "f1_to_dag",
+            53989.259999999995
+          ],
+          [
+            "f2a_preprocess",
+            153.97
+          ],
+          [
+            "f2b_rewrite",
+            82163.586
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            35660.414000000004
+          ],
+          [
+            "c2_ir_to_value",
+            18733.118
+          ],
+          [
+            "c2_ir_to_json",
+            4763.678000000001
+          ],
+          [
+            "drop_dag",
+            1510.412
+          ],
+          [
+            "f7a_arrow_fields",
+            12487.586
+          ],
+          [
+            "f7b_arrow_plan",
+            21064.271999999997
+          ]
+        ]
+      }
+    },
+    "real_labels_pq_map": {
+      "corpus": "real_labels_pq_map",
+      "total_ir": 314452,
+      "stages_ir": {
+        "stage_f1_to_dag": 162081,
+        "stage_c2_ir_to_value": 31228,
+        "stage_f2b_rewrite": 27985,
+        "stage_c2_dag_to_avro_ir": 20194,
+        "stage_f0_traverse": 12636,
+        "stage_f7a_arrow_fields": 11316,
+        "stage_f7b_arrow_plan": 9470,
+        "stage_c2_ir_to_json": 2757,
+        "stage_drop_dag": 1008,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 17355066812587940962,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 10623107653211704913,
+        "avro_schema_bytes": 188,
+        "arrow_ok": true,
+        "arrow_hash": 4113438575945883848,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1328.7030000000002
+          ],
+          [
+            "f1_to_dag",
+            24613.275
+          ],
+          [
+            "f2a_preprocess",
+            152.638
+          ],
+          [
+            "f2b_rewrite",
+            19129.971999999998
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            20861.408000000003
+          ],
+          [
+            "c2_ir_to_value",
+            17724.833
+          ],
+          [
+            "c2_ir_to_json",
+            4867.865
+          ],
+          [
+            "drop_dag",
+            1425.988
+          ],
+          [
+            "f7a_arrow_fields",
+            10089.07
+          ],
+          [
+            "f7b_arrow_plan",
+            15309.065
+          ]
+        ]
+      }
+    },
+    "real_labels_pq_forced": {
+      "corpus": "real_labels_pq_forced",
+      "total_ir": 155077,
+      "stages_ir": {
+        "stage_c2_ir_to_value": 32661,
+        "stage_c2_dag_to_avro_ir": 23743,
+        "stage_f7a_arrow_fields": 16196,
+        "stage_f7b_arrow_plan": 13115,
+        "stage_f1_to_dag": 12005,
+        "stage_f2a_preprocess": 9995,
+        "stage_f2b_rewrite": 5850,
+        "stage_c2_ir_to_json": 3642,
+        "stage_drop_dag": 850,
+        "stage_f0_traverse": 360
+      },
+      "receipt": {
+        "f0_checksum": 4793269314551914335,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 10438975181066826121,
+        "avro_schema_bytes": 289,
+        "arrow_ok": true,
+        "arrow_hash": 2783734532915448252,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1087.202
+          ],
+          [
+            "f1_to_dag",
+            15552.785
+          ],
+          [
+            "f2a_preprocess",
+            5030.825
+          ],
+          [
+            "f2b_rewrite",
+            12937.728000000001
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            27514.328
+          ],
+          [
+            "c2_ir_to_value",
+            26082.046000000002
+          ],
+          [
+            "c2_ir_to_json",
+            5153.934
+          ],
+          [
+            "drop_dag",
+            1372.7069999999999
+          ],
+          [
+            "f7a_arrow_fields",
+            6356.945
+          ],
+          [
+            "f7b_arrow_plan",
+            17196.351
+          ]
+        ]
+      }
+    },
+    "syn_sc_events": {
+      "corpus": "syn_sc_events",
+      "total_ir": 1044485,
+      "stages_ir": {
+        "stage_f7a_arrow_fields": 242857,
+        "stage_f7b_arrow_plan": 188841,
+        "stage_c2_ir_to_value": 140558,
+        "stage_c2_dag_to_avro_ir": 100269,
+        "stage_f1_to_dag": 92418,
+        "stage_c2_ir_to_json": 41492,
+        "stage_f2b_rewrite": 34969,
+        "stage_f0_traverse": 4761,
+        "stage_drop_dag": 850,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8000293688670413282,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 17037662964194765672,
+        "avro_schema_bytes": 3933,
+        "arrow_ok": true,
+        "arrow_hash": 13479967529397737999,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1504.963
+          ],
+          [
+            "f1_to_dag",
+            26009.323
+          ],
+          [
+            "f2a_preprocess",
+            154.87199999999999
+          ],
+          [
+            "f2b_rewrite",
+            12647.593
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            36205.656
+          ],
+          [
+            "c2_ir_to_value",
+            33112.936
+          ],
+          [
+            "c2_ir_to_json",
+            5104.563
+          ],
+          [
+            "drop_dag",
+            1287.561
+          ],
+          [
+            "f7a_arrow_fields",
+            13330.126
+          ],
+          [
+            "f7b_arrow_plan",
+            21583.235999999997
+          ]
+        ]
+      }
+    },
+    "syn_sc_narrow": {
+      "corpus": "syn_sc_narrow",
+      "total_ir": 207859,
+      "stages_ir": {
+        "stage_c2_ir_to_value": 37925,
+        "stage_c2_dag_to_avro_ir": 32148,
+        "stage_f7a_arrow_fields": 30820,
+        "stage_f7b_arrow_plan": 24436,
+        "stage_f1_to_dag": 19293,
+        "stage_f2b_rewrite": 10065,
+        "stage_c2_ir_to_json": 5337,
+        "stage_drop_dag": 915,
+        "stage_f0_traverse": 797,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 3368507817358262822,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 6736111017107040440,
+        "avro_schema_bytes": 445,
+        "arrow_ok": true,
+        "arrow_hash": 9352952497422892343,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1585.334
+          ],
+          [
+            "f1_to_dag",
+            17784.537
+          ],
+          [
+            "f2a_preprocess",
+            141.131
+          ],
+          [
+            "f2b_rewrite",
+            11505.198
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            27254.598
+          ],
+          [
+            "c2_ir_to_value",
+            16870.454999999998
+          ],
+          [
+            "c2_ir_to_json",
+            3798.688
+          ],
+          [
+            "drop_dag",
+            1390.079
+          ],
+          [
+            "f7a_arrow_fields",
+            13598.224
+          ],
+          [
+            "f7b_arrow_plan",
+            19437.825999999997
+          ]
+        ]
+      }
+    },
+    "syn_sc_usual": {
+      "corpus": "syn_sc_usual",
+      "total_ir": 841130,
+      "stages_ir": {
+        "stage_f7a_arrow_fields": 148037,
+        "stage_f7b_arrow_plan": 116565,
+        "stage_f2b_rewrite": 95724,
+        "stage_c2_ir_to_value": 94295,
+        "stage_f1_to_dag": 94069,
+        "stage_c2_dag_to_avro_ir": 77805,
+        "stage_f2a_preprocess": 46868,
+        "stage_c2_ir_to_json": 27415,
+        "stage_f0_traverse": 3458,
+        "stage_drop_dag": 1044
+      },
+      "receipt": {
+        "f0_checksum": 12205399899642039498,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 2417916995570974797,
+        "avro_schema_bytes": 2321,
+        "arrow_ok": true,
+        "arrow_hash": 3908635223994672046,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1740.673
+          ],
+          [
+            "f1_to_dag",
+            28389.159
+          ],
+          [
+            "f2a_preprocess",
+            8294.914999999999
+          ],
+          [
+            "f2b_rewrite",
+            50444.731
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            39589.939
+          ],
+          [
+            "c2_ir_to_value",
+            29093.876
+          ],
+          [
+            "c2_ir_to_json",
+            5191.289
+          ],
+          [
+            "drop_dag",
+            1436.337
+          ],
+          [
+            "f7a_arrow_fields",
+            9370.23
+          ],
+          [
+            "f7b_arrow_plan",
+            29086.951
+          ]
+        ]
+      }
+    }
+  },
+  "c3": {
+    "real_pp_claims_30": {
+      "corpus": "real_pp_claims_30",
+      "total_ir": 888361990,
+      "stages_ir": {
+        "stage_f2b_rewrite": 548905966,
+        "stage_f1_to_dag": 316745565,
+        "stage_f0_traverse": 22038508,
+        "stage_c2_dag_to_avro_ir": 196024,
+        "stage_c3_ir_to_arrow_plan": 147831,
+        "stage_c3_ir_to_arrow_fields": 57500,
+        "stage_drop_dag": 10922,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8488764550941075222,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 13426555600587542852,
+        "avro_schema_bytes": 5712,
+        "arrow_ok": true,
+        "arrow_hash": 9266971237861649163,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            192598.11700000003
+          ],
+          [
+            "f1_to_dag",
+            2948457.494
+          ],
+          [
+            "f2a_preprocess",
+            154.966
+          ],
+          [
+            "f2b_rewrite",
+            4857383.339
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            41953.971
+          ],
+          [
+            "drop_dag",
+            3415.051
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            8150.2480000000005
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            27828.572
+          ]
+        ]
+      }
+    },
+    "syn_sc_claims": {
+      "corpus": "syn_sc_claims",
+      "total_ir": 420875028,
+      "stages_ir": {
+        "stage_f2b_rewrite": 221372089,
+        "stage_f1_to_dag": 184843921,
+        "stage_f0_traverse": 13927116,
+        "stage_c2_dag_to_avro_ir": 235886,
+        "stage_c3_ir_to_arrow_plan": 141663,
+        "stage_c3_ir_to_arrow_fields": 48726,
+        "stage_drop_dag": 11306,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 2458820000519226164,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 17531333025677292997,
+        "avro_schema_bytes": 7434,
+        "arrow_ok": true,
+        "arrow_hash": 5403787627329112723,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            201471.282
+          ],
+          [
+            "f1_to_dag",
+            3264734.105
+          ],
+          [
+            "f2a_preprocess",
+            153.71699999999998
+          ],
+          [
+            "f2b_rewrite",
+            2367415.361
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            44736.19
+          ],
+          [
+            "drop_dag",
+            1927.837
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            7088.643
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            25049.202
+          ]
+        ]
+      }
+    },
+    "real_x1818_l26_wiki": {
+      "corpus": "real_x1818_l26_wiki",
+      "total_ir": 227638727,
+      "stages_ir": {
+        "stage_f2b_rewrite": 148872328,
+        "stage_f1_to_dag": 72997622,
+        "stage_f0_traverse": 5257397,
+        "stage_c2_dag_to_avro_ir": 135494,
+        "stage_c3_ir_to_arrow_plan": 98750,
+        "stage_c3_ir_to_arrow_fields": 32930,
+        "stage_drop_dag": 7440,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 15539058982763080585,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 4997151815462895199,
+        "avro_schema_bytes": 5003,
+        "arrow_ok": true,
+        "arrow_hash": 14254625895778252197,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            49149.78
+          ],
+          [
+            "f1_to_dag",
+            738655.794
+          ],
+          [
+            "f2a_preprocess",
+            154.513
+          ],
+          [
+            "f2b_rewrite",
+            1430482.609
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            38607.393
+          ],
+          [
+            "drop_dag",
+            1978.498
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            7158.414
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            25421.886000000002
+          ]
+        ]
+      }
+    },
+    "real_x1818_l12_wiki": {
+      "corpus": "real_x1818_l12_wiki",
+      "total_ir": 67446262,
+      "stages_ir": {
+        "stage_f2b_rewrite": 45511464,
+        "stage_f1_to_dag": 20198243,
+        "stage_f0_traverse": 1353957,
+        "stage_c2_dag_to_avro_ir": 100215,
+        "stage_c3_ir_to_arrow_plan": 70870,
+        "stage_c3_ir_to_arrow_fields": 25106,
+        "stage_drop_dag": 3000,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 5033135260219390957,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 10877435165947969452,
+        "avro_schema_bytes": 3770,
+        "arrow_ok": true,
+        "arrow_hash": 6294795610406813984,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            14378.066
+          ],
+          [
+            "f1_to_dag",
+            276553.488
+          ],
+          [
+            "f2a_preprocess",
+            147.30200000000002
+          ],
+          [
+            "f2b_rewrite",
+            593145.817
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            39620.642
+          ],
+          [
+            "drop_dag",
+            1528.775
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            6925.3550000000005
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            26811.168999999998
+          ]
+        ]
+      }
+    },
+    "real_claims_pq": {
+      "corpus": "real_claims_pq",
+      "total_ir": 64694638,
+      "stages_ir": {
+        "stage_f2b_rewrite": 44566251,
+        "stage_f1_to_dag": 18481501,
+        "stage_f0_traverse": 1235737,
+        "stage_c2_dag_to_avro_ir": 102230,
+        "stage_c3_ir_to_arrow_plan": 87330,
+        "stage_c3_ir_to_arrow_fields": 34996,
+        "stage_drop_dag": 3791,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8497442811562644862,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 10623845020345584581,
+        "avro_schema_bytes": 3606,
+        "arrow_ok": true,
+        "arrow_hash": 8325273425531666761,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            12873.368
+          ],
+          [
+            "f1_to_dag",
+            222385.437
+          ],
+          [
+            "f2a_preprocess",
+            167.458
+          ],
+          [
+            "f2b_rewrite",
+            589779.3319999999
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            37932.151999999995
+          ],
+          [
+            "drop_dag",
+            1802.379
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            6277.807
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            25933.714
+          ]
+        ]
+      }
+    },
+    "syn_sc_entities": {
+      "corpus": "syn_sc_entities",
+      "total_ir": 557952698,
+      "stages_ir": {
+        "stage_c2_dag_to_avro_ir": 120428963,
+        "stage_c3_ir_to_arrow_plan": 92772409,
+        "stage_f1_to_dag": 69208900,
+        "stage_c3_ir_to_arrow_fields": 40688590,
+        "stage_f2b_rewrite": 7266452,
+        "stage_f0_traverse": 5089127,
+        "stage_drop_dag": 6124,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 13483443431569585739,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 9894436572959550296,
+        "avro_schema_bytes": 6650232,
+        "arrow_ok": true,
+        "arrow_hash": 16050329862670856140,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            55005.575000000004
+          ],
+          [
+            "f1_to_dag",
+            863325.184
+          ],
+          [
+            "f2a_preprocess",
+            252.04699999999997
+          ],
+          [
+            "f2b_rewrite",
+            127261.284
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            1398050.67
+          ],
+          [
+            "drop_dag",
+            1712.5459999999998
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            557775.063
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            1127580.162
+          ]
+        ]
+      }
+    },
+    "syn_wide_norewrite_2000": {
+      "corpus": "syn_wide_norewrite_2000",
+      "total_ir": 71275409,
+      "stages_ir": {
+        "stage_c3_ir_to_arrow_plan": 12928189,
+        "stage_c2_dag_to_avro_ir": 12191085,
+        "stage_f1_to_dag": 6391047,
+        "stage_c3_ir_to_arrow_fields": 4986034,
+        "stage_f2b_rewrite": 3768731,
+        "stage_f0_traverse": 423711,
+        "stage_drop_dag": 4134,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 422085785622574724,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 18359932917154184782,
+        "avro_schema_bytes": 668067,
+        "arrow_ok": true,
+        "arrow_hash": 12835932266455041505,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            5814.696
+          ],
+          [
+            "f1_to_dag",
+            135841.53
+          ],
+          [
+            "f2a_preprocess",
+            148.751
+          ],
+          [
+            "f2b_rewrite",
+            56578.742
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            193389.755
+          ],
+          [
+            "drop_dag",
+            1954.7610000000002
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            69469.632
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            177257.259
+          ]
+        ]
+      }
+    },
+    "real_x1818_l26_def": {
+      "corpus": "real_x1818_l26_def",
+      "total_ir": 116706977,
+      "stages_ir": {
+        "stage_f1_to_dag": 73004424,
+        "stage_c2_dag_to_avro_ir": 6629185,
+        "stage_c3_ir_to_arrow_plan": 6200654,
+        "stage_f2b_rewrite": 5900870,
+        "stage_f0_traverse": 5257307,
+        "stage_c3_ir_to_arrow_fields": 2582360,
+        "stage_drop_dag": 3556,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 5678355584372059993,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 9272246844263592336,
+        "avro_schema_bytes": 401722,
+        "arrow_ok": true,
+        "arrow_hash": 11884422726298193472,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            48016.822
+          ],
+          [
+            "f1_to_dag",
+            818319.9
+          ],
+          [
+            "f2a_preprocess",
+            155.017
+          ],
+          [
+            "f2b_rewrite",
+            109199.19
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            141998.944
+          ],
+          [
+            "drop_dag",
+            1557.05
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            37670.862
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            86092.662
+          ]
+        ]
+      }
+    },
+    "syn_wide_collision_500": {
+      "corpus": "syn_wide_collision_500",
+      "total_ir": 16623976,
+      "stages_ir": {
+        "stage_c2_dag_to_avro_ir": 4270448,
+        "stage_c3_ir_to_arrow_plan": 2549310,
+        "stage_c3_ir_to_arrow_fields": 1267194,
+        "stage_f1_to_dag": 782489,
+        "stage_f2b_rewrite": 732395,
+        "stage_f0_traverse": 14562,
+        "stage_drop_dag": 848,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 4546306600446240129,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 4383453890177018601,
+        "avro_schema_bytes": 149782,
+        "arrow_ok": true,
+        "arrow_hash": 6184428442361995405,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1610.8
+          ],
+          [
+            "f1_to_dag",
+            38290.228
+          ],
+          [
+            "f2a_preprocess",
+            157.31
+          ],
+          [
+            "f2b_rewrite",
+            20533.732
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            91493.75499999999
+          ],
+          [
+            "drop_dag",
+            1219.136
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            25438.52
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            40738.064999999995
+          ]
+        ]
+      }
+    },
+    "real_x1818_l12_def": {
+      "corpus": "real_x1818_l12_def",
+      "total_ir": 33708686,
+      "stages_ir": {
+        "stage_f1_to_dag": 20203365,
+        "stage_c2_dag_to_avro_ir": 2063741,
+        "stage_f2b_rewrite": 1973016,
+        "stage_c3_ir_to_arrow_plan": 1916356,
+        "stage_f0_traverse": 1353867,
+        "stage_c3_ir_to_arrow_fields": 796927,
+        "stage_drop_dag": 2643,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 17473001754117295777,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 8091648254895694001,
+        "avro_schema_bytes": 123603,
+        "arrow_ok": true,
+        "arrow_hash": 8218961930930193189,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            13567.031
+          ],
+          [
+            "f1_to_dag",
+            237155.46600000001
+          ],
+          [
+            "f2a_preprocess",
+            151.864
+          ],
+          [
+            "f2b_rewrite",
+            62122.152
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            62482.567
+          ],
+          [
+            "drop_dag",
+            1417.957
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            17531.713
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            40963.282
+          ]
+        ]
+      }
+    },
+    "syn_sc_labels": {
+      "corpus": "syn_sc_labels",
+      "total_ir": 5605090,
+      "stages_ir": {
+        "stage_c2_dag_to_avro_ir": 1324234,
+        "stage_c3_ir_to_arrow_plan": 1043749,
+        "stage_f2b_rewrite": 460434,
+        "stage_c3_ir_to_arrow_fields": 460351,
+        "stage_f1_to_dag": 117474,
+        "stage_f0_traverse": 8537,
+        "stage_drop_dag": 978,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 1916555397358291681,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 18051763023022033304,
+        "avro_schema_bytes": 57239,
+        "arrow_ok": true,
+        "arrow_hash": 15858194245270611176,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1341.3410000000001
+          ],
+          [
+            "f1_to_dag",
+            18486.488999999998
+          ],
+          [
+            "f2a_preprocess",
+            147.431
+          ],
+          [
+            "f2b_rewrite",
+            17038.474000000002
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            45359.783
+          ],
+          [
+            "drop_dag",
+            1372.27
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            11042.237
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            25764.942
+          ]
+        ]
+      }
+    },
+    "syn_many_unions_100": {
+      "corpus": "syn_many_unions_100",
+      "total_ir": 6608486,
+      "stages_ir": {
+        "stage_f2b_rewrite": 2875037,
+        "stage_c2_dag_to_avro_ir": 917596,
+        "stage_c3_ir_to_arrow_plan": 898308,
+        "stage_c3_ir_to_arrow_fields": 254617,
+        "stage_f1_to_dag": 140746,
+        "stage_f0_traverse": 4912,
+        "stage_drop_dag": 1006,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 10718577918505254823,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 9412904868159832705,
+        "avro_schema_bytes": 35167,
+        "arrow_ok": true,
+        "arrow_hash": 11706236176035241177,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1410.407
+          ],
+          [
+            "f1_to_dag",
+            27116.66
+          ],
+          [
+            "f2a_preprocess",
+            151.09699999999998
+          ],
+          [
+            "f2b_rewrite",
+            78573.191
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            47258.502
+          ],
+          [
+            "drop_dag",
+            1281.814
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            8673.366
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            33284.78
+          ]
+        ]
+      }
+    },
+    "syn_many_unions_100_nowrap": {
+      "corpus": "syn_many_unions_100_nowrap",
+      "total_ir": 3066824,
+      "stages_ir": {
+        "stage_c2_dag_to_avro_ir": 1029227,
+        "stage_f2b_rewrite": 688120,
+        "stage_c3_ir_to_arrow_plan": 298178,
+        "stage_f1_to_dag": 140746,
+        "stage_c3_ir_to_arrow_fields": 127602,
+        "stage_f0_traverse": 4912,
+        "stage_drop_dag": 914,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 10718577918505254823,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 12399504074116208361,
+        "avro_schema_bytes": 24067,
+        "arrow_ok": true,
+        "arrow_hash": 8645451765018396953,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1433.455
+          ],
+          [
+            "f1_to_dag",
+            27157.735
+          ],
+          [
+            "f2a_preprocess",
+            147.97899999999998
+          ],
+          [
+            "f2b_rewrite",
+            26893.01
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            56466.948000000004
+          ],
+          [
+            "drop_dag",
+            1247.529
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            7060.702
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            22910.317
+          ]
+        ]
+      }
+    },
+    "syn_deep_12_norewrite": {
+      "corpus": "syn_deep_12_norewrite",
+      "total_ir": 1395424,
+      "stages_ir": {
+        "stage_c2_dag_to_avro_ir": 346187,
+        "stage_f1_to_dag": 223064,
+        "stage_c3_ir_to_arrow_plan": 178148,
+        "stage_c3_ir_to_arrow_fields": 82541,
+        "stage_f2b_rewrite": 27207,
+        "stage_f0_traverse": 15456,
+        "stage_drop_dag": 980,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 2969583483509783106,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 4696132882692730808,
+        "avro_schema_bytes": 16945,
+        "arrow_ok": true,
+        "arrow_hash": 16578458166619007777,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1291.322
+          ],
+          [
+            "f1_to_dag",
+            18999.248
+          ],
+          [
+            "f2a_preprocess",
+            153.324
+          ],
+          [
+            "f2b_rewrite",
+            11780.605
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            50040.751000000004
+          ],
+          [
+            "drop_dag",
+            1443.7199999999998
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            8067.173000000001
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            13051.814999999999
+          ]
+        ]
+      }
+    },
+    "real_ddminv2": {
+      "corpus": "real_ddminv2",
+      "total_ir": 966742,
+      "stages_ir": {
+        "stage_f1_to_dag": 180754,
+        "stage_c2_dag_to_avro_ir": 175047,
+        "stage_c3_ir_to_arrow_plan": 126395,
+        "stage_f2b_rewrite": 81831,
+        "stage_c3_ir_to_arrow_fields": 54611,
+        "stage_f0_traverse": 10300,
+        "stage_drop_dag": 944,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 3023010804430014191,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 2776841908429551801,
+        "avro_schema_bytes": 7581,
+        "arrow_ok": true,
+        "arrow_hash": 18414272365927682095,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1256.27
+          ],
+          [
+            "f1_to_dag",
+            27480.437
+          ],
+          [
+            "f2a_preprocess",
+            153.569
+          ],
+          [
+            "f2b_rewrite",
+            35238.441
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            58153.782
+          ],
+          [
+            "drop_dag",
+            1495.433
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            6638.117
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            22565.816
+          ]
+        ]
+      }
+    },
+    "real_prune_sensors": {
+      "corpus": "real_prune_sensors",
+      "total_ir": 162794,
+      "stages_ir": {
+        "stage_f2b_rewrite": 40060,
+        "stage_c2_dag_to_avro_ir": 35092,
+        "stage_f1_to_dag": 20433,
+        "stage_c3_ir_to_arrow_plan": 13578,
+        "stage_c3_ir_to_arrow_fields": 4770,
+        "stage_drop_dag": 1073,
+        "stage_f0_traverse": 668,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 6805426430822865116,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 6329509650582908675,
+        "avro_schema_bytes": 637,
+        "arrow_ok": true,
+        "arrow_hash": 18069028984469552466,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1165.953
+          ],
+          [
+            "f1_to_dag",
+            20655.408
+          ],
+          [
+            "f2a_preprocess",
+            153.461
+          ],
+          [
+            "f2b_rewrite",
+            45657.185000000005
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            49240.195
+          ],
+          [
+            "drop_dag",
+            1272.574
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            5629.648
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            21681.084
+          ]
+        ]
+      }
+    },
+    "syn_unify_hetero_200": {
+      "corpus": "syn_unify_hetero_200",
+      "total_ir": 3644216,
+      "stages_ir": {
+        "stage_f1_to_dag": 2629925,
+        "stage_f2b_rewrite": 633928,
+        "stage_f0_traverse": 225159,
+        "stage_c2_dag_to_avro_ir": 45416,
+        "stage_c3_ir_to_arrow_plan": 23596,
+        "stage_c3_ir_to_arrow_fields": 9688,
+        "stage_drop_dag": 1237,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8388887286797301719,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 7152663351066325535,
+        "avro_schema_bytes": 1186,
+        "arrow_ok": true,
+        "arrow_hash": 6194406147332572081,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            3401.456
+          ],
+          [
+            "f1_to_dag",
+            55468.463
+          ],
+          [
+            "f2a_preprocess",
+            147.069
+          ],
+          [
+            "f2b_rewrite",
+            86841.345
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            34900.121999999996
+          ],
+          [
+            "drop_dag",
+            1489.679
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            7428.723
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            16992.007999999998
+          ]
+        ]
+      }
+    },
+    "real_labels_pq_map": {
+      "corpus": "real_labels_pq_map",
+      "total_ir": 269589,
+      "stages_ir": {
+        "stage_f1_to_dag": 162079,
+        "stage_f2b_rewrite": 27985,
+        "stage_c2_dag_to_avro_ir": 20392,
+        "stage_f0_traverse": 12636,
+        "stage_c3_ir_to_arrow_fields": 5955,
+        "stage_c3_ir_to_arrow_plan": 2960,
+        "stage_drop_dag": 1074,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 17355066812587940962,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 10623107653211704913,
+        "avro_schema_bytes": 188,
+        "arrow_ok": true,
+        "arrow_hash": 4113438575945883848,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1259.096
+          ],
+          [
+            "f1_to_dag",
+            22284.3
+          ],
+          [
+            "f2a_preprocess",
+            154.908
+          ],
+          [
+            "f2b_rewrite",
+            19638.48
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            22683.226000000002
+          ],
+          [
+            "drop_dag",
+            1424.2269999999999
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            4731.8730000000005
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            13425.561000000002
+          ]
+        ]
+      }
+    },
+    "real_labels_pq_forced": {
+      "corpus": "real_labels_pq_forced",
+      "total_ir": 100477,
+      "stages_ir": {
+        "stage_c2_dag_to_avro_ir": 23943,
+        "stage_f1_to_dag": 12005,
+        "stage_f2a_preprocess": 9995,
+        "stage_c3_ir_to_arrow_fields": 5981,
+        "stage_f2b_rewrite": 5850,
+        "stage_c3_ir_to_arrow_plan": 4619,
+        "stage_drop_dag": 915,
+        "stage_f0_traverse": 360
+      },
+      "receipt": {
+        "f0_checksum": 4793269314551914335,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 10438975181066826121,
+        "avro_schema_bytes": 289,
+        "arrow_ok": true,
+        "arrow_hash": 2783734532915448252,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1020.2410000000001
+          ],
+          [
+            "f1_to_dag",
+            15894.635
+          ],
+          [
+            "f2a_preprocess",
+            5357.753
+          ],
+          [
+            "f2b_rewrite",
+            12730.089
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            26823.418
+          ],
+          [
+            "drop_dag",
+            1221.247
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            4847.500999999999
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            12607.104
+          ]
+        ]
+      }
+    },
+    "syn_sc_events": {
+      "corpus": "syn_sc_events",
+      "total_ir": 514900,
+      "stages_ir": {
+        "stage_c2_dag_to_avro_ir": 100469,
+        "stage_f1_to_dag": 92424,
+        "stage_c3_ir_to_arrow_plan": 69054,
+        "stage_f2b_rewrite": 34971,
+        "stage_c3_ir_to_arrow_fields": 32623,
+        "stage_f0_traverse": 4761,
+        "stage_drop_dag": 915,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 8000293688670413282,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 17037662964194765672,
+        "avro_schema_bytes": 3933,
+        "arrow_ok": true,
+        "arrow_hash": 13479967529397737999,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1369.4099999999999
+          ],
+          [
+            "f1_to_dag",
+            25069.593
+          ],
+          [
+            "f2a_preprocess",
+            200.376
+          ],
+          [
+            "f2b_rewrite",
+            12539.097000000002
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            37527.3
+          ],
+          [
+            "drop_dag",
+            1267.665
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            22157.799
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            15319.219000000001
+          ]
+        ]
+      }
+    },
+    "syn_sc_narrow": {
+      "corpus": "syn_sc_narrow",
+      "total_ir": 123283,
+      "stages_ir": {
+        "stage_c2_dag_to_avro_ir": 32348,
+        "stage_f1_to_dag": 19291,
+        "stage_f2b_rewrite": 10065,
+        "stage_c3_ir_to_arrow_plan": 7945,
+        "stage_c3_ir_to_arrow_fields": 7272,
+        "stage_drop_dag": 980,
+        "stage_f0_traverse": 797,
+        "stage_f2a_preprocess": 8
+      },
+      "receipt": {
+        "f0_checksum": 3368507817358262822,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 6736111017107040440,
+        "avro_schema_bytes": 445,
+        "arrow_ok": true,
+        "arrow_hash": 9352952497422892343,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1313.639
+          ],
+          [
+            "f1_to_dag",
+            17854.854
+          ],
+          [
+            "f2a_preprocess",
+            152.92999999999998
+          ],
+          [
+            "f2b_rewrite",
+            11457.946
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            27959.118000000002
+          ],
+          [
+            "drop_dag",
+            1313.701
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            6702.421
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            14325.795
+          ]
+        ]
+      }
+    },
+    "syn_sc_usual": {
+      "corpus": "syn_sc_usual",
+      "total_ir": 512274,
+      "stages_ir": {
+        "stage_f2b_rewrite": 95724,
+        "stage_f1_to_dag": 94073,
+        "stage_c2_dag_to_avro_ir": 78003,
+        "stage_c3_ir_to_arrow_plan": 49162,
+        "stage_f2a_preprocess": 46868,
+        "stage_c3_ir_to_arrow_fields": 19308,
+        "stage_f0_traverse": 3458,
+        "stage_drop_dag": 1110
+      },
+      "receipt": {
+        "f0_checksum": 12205399899642039498,
+        "json_schema_hash": 0,
+        "json_schema_bytes": 0,
+        "avro_schema_hash": 2417916995570974797,
+        "avro_schema_bytes": 2321,
+        "arrow_ok": true,
+        "arrow_hash": 3908635223994672046,
+        "arrow_error": null,
+        "arrow_plan_ok": true,
+        "stage_times_us": [
+          [
+            "f0_traverse",
+            1410.969
+          ],
+          [
+            "f1_to_dag",
+            29025.565
+          ],
+          [
+            "f2a_preprocess",
+            7669.246
+          ],
+          [
+            "f2b_rewrite",
+            50393.704
+          ],
+          [
+            "c2_dag_to_avro_ir",
+            47076.52
+          ],
+          [
+            "drop_dag",
+            1360.9189999999999
+          ],
+          [
+            "c3_ir_to_arrow_fields",
+            7298.32
+          ],
+          [
+            "c3_ir_to_arrow_plan",
+            25755.085
+          ]
+        ]
+      }
+    }
+  }
+}
