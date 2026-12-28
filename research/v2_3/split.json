@@ -1,0 +1,27 @@
+{
+  "source": "https://github.com/lmmx/wikidata-pq.git",
+  "commit": "e8c97e1d2b5f66c296e1b880deb66d31b4aeb006",
+  "calibration": {"c0": "14f67c2486093db159152ff9e4becaa561ce9f7814b2701ff30a7fafc6f2271e"},
+  "reserve": {
+    "s10": "27635182e49fbe2fba422b74d7076d51594de4c8d3c1224a72cbb43ee547e0df",
+    "s50": "e6ea36806f6eecc415b47e1f5740956e3114df48385a0ac75ecc10111797227b",
+    "r30": "b17b6cc798788fd93319cc91009cc460f1a4066e46d6169785d3512f56126c5d"
+  },
+  "cells": {
+    "claims": ["infer", "claims", "claims_infer"],
+    "labels": ["infer", "labels", "map_labels"],
+    "descriptions": ["infer", "descriptions", "map_descriptions"],
+    "sites": ["infer", "sitelinks", "sitelinks_forced"],
+    "cold": ["cold_pipe", "labels", "map_labels"],
+    "known": ["pipe", "labels", "map_labels_pipe", "labels.avsc"],
+    "serial": ["infer", "labels", "map_labels", "sequential"]
+  },
+  "additional_reserve": {"generator":"bench/claims_rows.py", "rows":120, "seed":23091},
+  "pairs": [["cold", "known"], ["labels", "serial"]],
+  "pair_threads": [1,4],
+  "threads": [1,2,4],
+  "runs": 9,
+  "warm_skip": 2,
+  "noise_pct": 5,
+  "targets_pct": {"wall1":15, "wall4":15, "scale2":10, "scale4":10, "decided_sign_outside":100}
+}

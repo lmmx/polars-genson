@@ -1,0 +1,1 @@
+{"type":"record","name":"Labels","fields":[{"name":"labels","type":{"type":"map","values":"string"}}]}
