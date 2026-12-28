@@ -1,0 +1,21 @@
+id	threads	pred_delta%	ci_lo%	ci_hi%	act_delta%	d_ctor_ms	d_cons_ms	d_fb_ms	d_mem_purge_ms	decision	par_surv	hash_eq
+pair_01_m1_early_map_s90_labels_infer	1t	-54.18	-65.42	-42.94	-48.58	-4.24	+0.00	+0.00	-0.05	GO (PREDICTED WIN)	0.285	True
+pair_01_m1_early_map_s90_labels_infer	4t	-51.71	-62.58	-40.85	-75.24	-1.21	+0.00	+0.00	-0.05	GO (PREDICTED WIN)	0.285	True
+pair_02_m1_early_map_s90_labels_cold_pipe	1t	-24.30	-31.13	-17.48	-15.45	-1.44	-2.67	+0.00	-0.12	GO (PREDICTED WIN)	0.285	True
+pair_02_m1_early_map_s90_labels_cold_pipe	4t	-23.33	-30.02	-16.64	-38.51	-0.41	-0.76	+0.00	-0.13	GO (PREDICTED WIN)	0.285	True
+pair_03_m1_forced_dag_v22_sitelinks_large_infer	1t	-83.35	-99.05	-67.65	-83.90	-295.14	+0.00	+0.00	-18.88	GO (PREDICTED WIN)	0.206	True
+pair_03_m1_forced_dag_v22_sitelinks_large_infer	4t	-60.31	-72.47	-48.14	-61.46	-60.89	+0.00	+0.00	-19.11	GO (PREDICTED WIN)	0.206	True
+pair_04_m1_early_strict_fallback_r10_desc_infer	1t	+0.02	-2.92	+2.96	-5.99	+0.00	+0.00	+0.01	+0.00	INCONCLUSIVE: MEASURE	None	True
+pair_04_m1_early_strict_fallback_r10_desc_infer	4t	+0.00	-2.94	+2.94	-25.18	+0.00	+0.00	+0.00	+0.00	INCONCLUSIVE: MEASURE	None	True
+pair_05_m1_early_late_incompat_fallback_infer	1t	+1.99	-1.03	+5.00	+6.71	+0.00	+0.00	+1.85	+0.26	INCONCLUSIVE: MEASURE	0.344	True
+pair_05_m1_early_late_incompat_fallback_infer	4t	+2.35	-0.68	+5.38	-18.73	+0.00	+0.00	+0.64	+0.26	INCONCLUSIVE: MEASURE	0.344	True
+pair_06_m5_stream_decode_s70_claims_pipe	1t	-32.19	-40.15	-24.22	-27.25	+0.00	-469.09	+0.00	-29.89	GO (PREDICTED WIN)	0.303	True
+pair_06_m5_stream_decode_s70_claims_pipe	4t	-32.17	-40.13	-24.21	-21.30	+0.00	-142.13	+0.00	-30.95	GO (PREDICTED WIN)	0.303	True
+pair_07_m5_stream_fallback_r10_claims_pipe	1t	+30.07	+20.12	+40.03	+8.13	+0.00	+0.00	+85.11	+5.31	STOP (PREDICTED LOSS)	0.309	True
+pair_07_m5_stream_fallback_r10_claims_pipe	4t	+30.06	+20.10	+40.01	+33.41	+0.00	+0.00	+26.27	+5.43	STOP (PREDICTED LOSS)	0.309	True
+pair_08_ctor_ladder_L2_vs_L4_v22_wide_infer	1t	-30.54	-38.26	-22.81	-29.02	-24.09	+0.00	+0.00	-2.65	GO (PREDICTED WIN)	0.282	True
+pair_08_ctor_ladder_L2_vs_L4_v22_wide_infer	4t	-30.47	-38.18	-22.76	-36.14	-6.80	+0.00	+0.00	-2.67	GO (PREDICTED WIN)	0.282	True
+pair_09_near_tie_L2_vs_L3_v22_narrow_infer	1t	-9.26	-14.16	-4.36	-0.31	-8.48	+0.00	+0.00	-0.05	GO (PREDICTED WIN)	0.282	True
+pair_09_near_tie_L2_vs_L3_v22_narrow_infer	4t	-9.24	-14.14	-4.34	-18.02	-2.39	+0.00	+0.00	-0.05	GO (PREDICTED WIN)	0.282	True
+pair_10_purge_policy_s70_claims_pipe_vs_s90_claims_infer	4t_primary_pipe	-10.20	-15.49	-4.91	+4.84	+0.00	+0.00	+0.00	-41.97	GO (PREDICTED WIN)	None	True
+pair_10_purge_policy_s70_claims_pipe_vs_s90_claims_infer	4t_contrast_infer	-3.25	-6.50	+0.01	+0.96	+0.00	+0.00	+0.00	-11.97	INCONCLUSIVE: MEASURE	None	True

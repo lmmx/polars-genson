@@ -1,0 +1,688 @@
+{
+  "model_version": "2.2.0-cfar",
+  "gate_4_scorecard": {
+    "pass": false,
+    "noise_band_pct": 5.0,
+    "n_pairs": 10,
+    "outside_noise_band_ordering_acc_pct": 100.0,
+    "non_abstained_outside_noise_total": 13,
+    "non_abstained_outside_noise_ok": 13,
+    "all_outside_noise_sign_acc_pct": 82.35,
+    "all_outside_noise_total": 17,
+    "known_losers_sign_loss_pct": 83.33,
+    "known_losers_outside_noise_stop_pct": 66.67,
+    "known_losers_detail": [
+      {
+        "id": "pair_04_m1_early_strict_fallback_r10_desc_infer",
+        "threads": "1t",
+        "pred_delta_pct": 0.02,
+        "act_delta_pct": -5.99,
+        "decision": "INCONCLUSIVE: MEASURE",
+        "no_go_and_pos": true
+      },
+      {
+        "id": "pair_04_m1_early_strict_fallback_r10_desc_infer",
+        "threads": "4t",
+        "pred_delta_pct": 0.0,
+        "act_delta_pct": -25.18,
+        "decision": "INCONCLUSIVE: MEASURE",
+        "no_go_and_pos": false
+      },
+      {
+        "id": "pair_05_m1_early_late_incompat_fallback_infer",
+        "threads": "1t",
+        "pred_delta_pct": 1.99,
+        "act_delta_pct": 6.71,
+        "decision": "INCONCLUSIVE: MEASURE",
+        "no_go_and_pos": true
+      },
+      {
+        "id": "pair_05_m1_early_late_incompat_fallback_infer",
+        "threads": "4t",
+        "pred_delta_pct": 2.35,
+        "act_delta_pct": -18.73,
+        "decision": "INCONCLUSIVE: MEASURE",
+        "no_go_and_pos": true
+      },
+      {
+        "id": "pair_07_m5_stream_fallback_r10_claims_pipe",
+        "threads": "1t",
+        "pred_delta_pct": 30.07,
+        "act_delta_pct": 8.13,
+        "decision": "STOP (PREDICTED LOSS)",
+        "no_go_and_pos": true
+      },
+      {
+        "id": "pair_07_m5_stream_fallback_r10_claims_pipe",
+        "threads": "4t",
+        "pred_delta_pct": 30.06,
+        "act_delta_pct": 33.41,
+        "decision": "STOP (PREDICTED LOSS)",
+        "no_go_and_pos": true
+      }
+    ],
+    "pair_10_purge_contrast_pass": true,
+    "abstention_count": 5,
+    "hash_parity_all_pass": true
+  },
+  "mechanisms": [
+    {
+      "id": "pair_01_m1_early_map_s90_labels_infer",
+      "family": "m1",
+      "category": "winner_large",
+      "expected": "win",
+      "parallel_survival_ratio": 0.285,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "1t": {
+          "base_pred_ms": 7.818,
+          "cand_pred_ms": 3.582,
+          "pred_delta_ms": -4.236,
+          "pred_delta_pct": -54.18,
+          "ci95_delta_pct": [
+            -65.42,
+            -42.94
+          ],
+          "delta_constructor_ms": -4.236,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -0.051,
+          "base_f_ser": 0.0019,
+          "cand_f_ser": 0.0036,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 5.264,
+          "cand_act_ms": 2.707,
+          "act_delta_pct": -48.58,
+          "parity_mode": "output_hash"
+        },
+        "4t": {
+          "base_pred_ms": 2.334,
+          "cand_pred_ms": 1.127,
+          "pred_delta_ms": -1.207,
+          "pred_delta_pct": -51.71,
+          "ci95_delta_pct": [
+            -62.58,
+            -40.85
+          ],
+          "delta_constructor_ms": -1.207,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -0.052,
+          "base_f_ser": 0.0019,
+          "cand_f_ser": 0.0036,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 5.15,
+          "cand_act_ms": 1.275,
+          "act_delta_pct": -75.24,
+          "parity_mode": "output_hash"
+        }
+      },
+      "admission_check": {
+        "admissible": true,
+        "first_reject_idx": null,
+        "n_reject_rows": 0,
+        "reject_reason": null,
+        "scan_byte_frac_1t": 1.0,
+        "scan_byte_frac_4t": 1.0
+      }
+    },
+    {
+      "id": "pair_02_m1_early_map_s90_labels_cold_pipe",
+      "family": "m1",
+      "category": "winner_diluted",
+      "expected": "win",
+      "parallel_survival_ratio": 0.285,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "1t": {
+          "base_pred_ms": 16.923,
+          "cand_pred_ms": 12.81,
+          "pred_delta_ms": -4.113,
+          "pred_delta_pct": -24.3,
+          "ci95_delta_pct": [
+            -31.13,
+            -17.48
+          ],
+          "delta_constructor_ms": -1.44,
+          "delta_consumer_ms": -2.675,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -0.125,
+          "base_f_ser": 0.0008,
+          "cand_f_ser": 0.001,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 15.205,
+          "cand_act_ms": 12.856,
+          "act_delta_pct": -15.45,
+          "parity_mode": "output_hash"
+        },
+        "4t": {
+          "base_pred_ms": 5.024,
+          "cand_pred_ms": 3.852,
+          "pred_delta_ms": -1.172,
+          "pred_delta_pct": -23.33,
+          "ci95_delta_pct": [
+            -30.02,
+            -16.64
+          ],
+          "delta_constructor_ms": -0.41,
+          "delta_consumer_ms": -0.762,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -0.133,
+          "base_f_ser": 0.0008,
+          "cand_f_ser": 0.001,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 7.897,
+          "cand_act_ms": 4.856,
+          "act_delta_pct": -38.51,
+          "parity_mode": "output_hash"
+        }
+      },
+      "admission_check": {
+        "admissible": true,
+        "first_reject_idx": null,
+        "n_reject_rows": 0,
+        "reject_reason": null,
+        "scan_byte_frac_1t": 1.0,
+        "scan_byte_frac_4t": 1.0
+      }
+    },
+    {
+      "id": "pair_03_m1_forced_dag_v22_sitelinks_large_infer",
+      "family": "m1",
+      "category": "winner_serial_merge",
+      "expected": "win",
+      "parallel_survival_ratio": 0.206,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "1t": {
+          "base_pred_ms": 354.097,
+          "cand_pred_ms": 58.955,
+          "pred_delta_ms": -295.142,
+          "pred_delta_pct": -83.35,
+          "ci95_delta_pct": [
+            -99.05,
+            -67.65
+          ],
+          "delta_constructor_ms": -295.142,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -18.88,
+          "base_f_ser": 0.0,
+          "cand_f_ser": 0.5502,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 284.849,
+          "cand_act_ms": 45.854,
+          "act_delta_pct": -83.9,
+          "parity_mode": "output_hash"
+        },
+        "4t": {
+          "base_pred_ms": 100.998,
+          "cand_pred_ms": 40.09,
+          "pred_delta_ms": -60.908,
+          "pred_delta_pct": -60.31,
+          "ci95_delta_pct": [
+            -72.47,
+            -48.14
+          ],
+          "delta_constructor_ms": -60.893,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -19.114,
+          "base_f_ser": 0.0,
+          "cand_f_ser": 0.5502,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 90.83,
+          "cand_act_ms": 35.005,
+          "act_delta_pct": -61.46,
+          "parity_mode": "output_hash"
+        }
+      }
+    },
+    {
+      "id": "pair_04_m1_early_strict_fallback_r10_desc_infer",
+      "family": "m1",
+      "category": "known_loser_fallback",
+      "expected": "loss",
+      "parallel_survival_ratio": null,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "1t": {
+          "base_pred_ms": 76.727,
+          "cand_pred_ms": 76.739,
+          "pred_delta_ms": 0.012,
+          "pred_delta_pct": 0.02,
+          "ci95_delta_pct": [
+            -2.92,
+            2.96
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.012,
+          "delta_alloc_purge_ms": 0.002,
+          "base_f_ser": 0.0001,
+          "cand_f_ser": 0.0001,
+          "decision": "INCONCLUSIVE: MEASURE",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 27.954,
+          "cand_act_ms": 26.279,
+          "act_delta_pct": -5.99,
+          "parity_mode": "output_hash"
+        },
+        "4t": {
+          "base_pred_ms": 22.697,
+          "cand_pred_ms": 22.697,
+          "pred_delta_ms": 0.0,
+          "pred_delta_pct": 0.0,
+          "ci95_delta_pct": [
+            -2.94,
+            2.94
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": 0.0,
+          "base_f_ser": 0.0001,
+          "cand_f_ser": 0.0001,
+          "decision": "INCONCLUSIVE: MEASURE",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 19.141,
+          "cand_act_ms": 14.322,
+          "act_delta_pct": -25.18,
+          "parity_mode": "output_hash"
+        }
+      },
+      "admission_check": {
+        "admissible": false,
+        "first_reject_idx": 27,
+        "n_reject_rows": 1131,
+        "reject_reason": "empty_obj_strict",
+        "scan_byte_frac_1t": 0.0036,
+        "scan_byte_frac_4t": 0.0001
+      }
+    },
+    {
+      "id": "pair_05_m1_early_late_incompat_fallback_infer",
+      "family": "m1",
+      "category": "known_loser_late_fallback",
+      "expected": "loss",
+      "parallel_survival_ratio": 0.344,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "1t": {
+          "base_pred_ms": 93.124,
+          "cand_pred_ms": 94.974,
+          "pred_delta_ms": 1.85,
+          "pred_delta_pct": 1.99,
+          "ci95_delta_pct": [
+            -1.03,
+            5.0
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 1.85,
+          "delta_alloc_purge_ms": 0.255,
+          "base_f_ser": 0.0,
+          "cand_f_ser": 0.0,
+          "decision": "INCONCLUSIVE: MEASURE",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 84.927,
+          "cand_act_ms": 90.629,
+          "act_delta_pct": 6.71,
+          "parity_mode": "output_hash"
+        },
+        "4t": {
+          "base_pred_ms": 27.043,
+          "cand_pred_ms": 27.679,
+          "pred_delta_ms": 0.636,
+          "pred_delta_pct": 2.35,
+          "ci95_delta_pct": [
+            -0.68,
+            5.38
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.636,
+          "delta_alloc_purge_ms": 0.255,
+          "base_f_ser": 0.0,
+          "cand_f_ser": 0.0,
+          "decision": "INCONCLUSIVE: MEASURE",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 61.275,
+          "cand_act_ms": 49.797,
+          "act_delta_pct": -18.73,
+          "parity_mode": "output_hash"
+        }
+      },
+      "admission_check": {
+        "admissible": false,
+        "first_reject_idx": 4999,
+        "n_reject_rows": 1,
+        "reject_reason": "non_scalar_or_null",
+        "scan_byte_frac_1t": 1.0,
+        "scan_byte_frac_4t": 0.9938
+      }
+    },
+    {
+      "id": "pair_06_m5_stream_decode_s70_claims_pipe",
+      "family": "m5",
+      "category": "winner_decode",
+      "expected": "win",
+      "parallel_survival_ratio": 0.303,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "1t": {
+          "base_pred_ms": 1457.433,
+          "cand_pred_ms": 988.34,
+          "pred_delta_ms": -469.093,
+          "pred_delta_pct": -32.19,
+          "ci95_delta_pct": [
+            -40.15,
+            -24.22
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": -469.091,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -29.894,
+          "base_f_ser": 0.01,
+          "cand_f_ser": 0.01,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 1324.638,
+          "cand_act_ms": 963.624,
+          "act_delta_pct": -27.25,
+          "parity_mode": "output_hash"
+        },
+        "4t": {
+          "base_pred_ms": 441.774,
+          "cand_pred_ms": 299.647,
+          "pred_delta_ms": -142.127,
+          "pred_delta_pct": -32.17,
+          "ci95_delta_pct": [
+            -40.13,
+            -24.21
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": -142.135,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -30.951,
+          "base_f_ser": 0.01,
+          "cand_f_ser": 0.01,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 577.941,
+          "cand_act_ms": 454.82,
+          "act_delta_pct": -21.3,
+          "parity_mode": "output_hash"
+        }
+      }
+    },
+    {
+      "id": "pair_07_m5_stream_fallback_r10_claims_pipe",
+      "family": "m5",
+      "category": "fallback_degradation",
+      "expected": "loss",
+      "parallel_survival_ratio": 0.309,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "1t": {
+          "base_pred_ms": 282.999,
+          "cand_pred_ms": 368.106,
+          "pred_delta_ms": 85.107,
+          "pred_delta_pct": 30.07,
+          "ci95_delta_pct": [
+            20.12,
+            40.03
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 85.107,
+          "delta_alloc_purge_ms": 5.308,
+          "base_f_ser": 0.01,
+          "cand_f_ser": 0.01,
+          "decision": "STOP (PREDICTED LOSS)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 259.341,
+          "cand_act_ms": 280.428,
+          "act_delta_pct": 8.13,
+          "parity_mode": "fallback_exact_match"
+        },
+        "4t": {
+          "base_pred_ms": 87.423,
+          "cand_pred_ms": 113.699,
+          "pred_delta_ms": 26.276,
+          "pred_delta_pct": 30.06,
+          "ci95_delta_pct": [
+            20.1,
+            40.01
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 26.273,
+          "delta_alloc_purge_ms": 5.432,
+          "base_f_ser": 0.01,
+          "cand_f_ser": 0.01,
+          "decision": "STOP (PREDICTED LOSS)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 68.53,
+          "cand_act_ms": 91.426,
+          "act_delta_pct": 33.41,
+          "parity_mode": "fallback_exact_match"
+        }
+      }
+    },
+    {
+      "id": "pair_08_ctor_ladder_L2_vs_L4_v22_wide_infer",
+      "family": "ctor_ladder",
+      "category": "winner_constructor",
+      "expected": "win",
+      "parallel_survival_ratio": 0.282,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "1t": {
+          "base_pred_ms": 78.9,
+          "cand_pred_ms": 54.807,
+          "pred_delta_ms": -24.093,
+          "pred_delta_pct": -30.54,
+          "ci95_delta_pct": [
+            -38.26,
+            -22.81
+          ],
+          "delta_constructor_ms": -24.094,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -2.648,
+          "base_f_ser": 0.0,
+          "cand_f_ser": 0.0,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 72.673,
+          "cand_act_ms": 51.583,
+          "act_delta_pct": -29.02,
+          "parity_mode": "ctor_ok_rows"
+        },
+        "4t": {
+          "base_pred_ms": 22.307,
+          "cand_pred_ms": 15.51,
+          "pred_delta_ms": -6.797,
+          "pred_delta_pct": -30.47,
+          "ci95_delta_pct": [
+            -38.18,
+            -22.76
+          ],
+          "delta_constructor_ms": -6.797,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -2.672,
+          "base_f_ser": 0.0,
+          "cand_f_ser": 0.0,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 24.574,
+          "cand_act_ms": 15.694,
+          "act_delta_pct": -36.14,
+          "parity_mode": "ctor_ok_rows"
+        }
+      }
+    },
+    {
+      "id": "pair_09_near_tie_L2_vs_L3_v22_narrow_infer",
+      "family": "ctor_ladder",
+      "category": "near_tie_abstention",
+      "expected": "tie_or_abstain",
+      "parallel_survival_ratio": 0.282,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "1t": {
+          "base_pred_ms": 91.636,
+          "cand_pred_ms": 83.153,
+          "pred_delta_ms": -8.483,
+          "pred_delta_pct": -9.26,
+          "ci95_delta_pct": [
+            -14.16,
+            -4.36
+          ],
+          "delta_constructor_ms": -8.483,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -0.051,
+          "base_f_ser": 0.0,
+          "cand_f_ser": 0.0,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 87.134,
+          "cand_act_ms": 86.865,
+          "act_delta_pct": -0.31,
+          "parity_mode": "ctor_ok_rows"
+        },
+        "4t": {
+          "base_pred_ms": 25.892,
+          "cand_pred_ms": 23.499,
+          "pred_delta_ms": -2.393,
+          "pred_delta_pct": -9.24,
+          "ci95_delta_pct": [
+            -14.14,
+            -4.34
+          ],
+          "delta_constructor_ms": -2.392,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -0.052,
+          "base_f_ser": 0.0,
+          "cand_f_ser": 0.0,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 31.741,
+          "cand_act_ms": 26.021,
+          "act_delta_pct": -18.02,
+          "parity_mode": "ctor_ok_rows"
+        }
+      }
+    },
+    {
+      "id": "pair_10_purge_policy_s70_claims_pipe_vs_s90_claims_infer",
+      "family": "purge_contrast",
+      "category": "allocator_purge_contrast",
+      "expected": "win_pipe_smaller_infer",
+      "parallel_survival_ratio": null,
+      "lean_layer_a_refs": [
+        "Genson.CostInterface.evalCost_stage_partition",
+        "Genson.CostInterface.IntermediateOverhead.totalCost_eq_sum",
+        "Genson.CostInterface.net_rewrite_saving_iff",
+        "Genson.CostInterface.ExactRefinement"
+      ],
+      "by_threads": {
+        "4t_primary_pipe": {
+          "base_pred_ms": 411.461,
+          "cand_pred_ms": 369.492,
+          "pred_delta_ms": -41.969,
+          "pred_delta_pct": -10.2,
+          "ci95_delta_pct": [
+            -15.49,
+            -4.91
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -41.97,
+          "xthread_freed_MB": 414.76,
+          "decision": "GO (PREDICTED WIN)",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 380.409,
+          "cand_act_ms": 398.821,
+          "act_delta_pct": 4.84
+        },
+        "4t_contrast_infer": {
+          "base_pred_ms": 368.662,
+          "cand_pred_ms": 356.696,
+          "pred_delta_ms": -11.966,
+          "pred_delta_pct": -3.25,
+          "ci95_delta_pct": [
+            -6.5,
+            0.01
+          ],
+          "delta_constructor_ms": 0.0,
+          "delta_consumer_ms": 0.0,
+          "delta_fallback_ms": 0.0,
+          "delta_alloc_purge_ms": -11.967,
+          "xthread_freed_MB": 118.26,
+          "decision": "INCONCLUSIVE: MEASURE",
+          "exact_refinement_hash_eq": true,
+          "base_act_ms": 295.217,
+          "cand_act_ms": 298.056,
+          "act_delta_pct": 0.96
+        }
+      }
+    }
+  ]
+}

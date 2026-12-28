@@ -1,0 +1,15 @@
+id	family	size	act_1t	pred_1t	err_1t%	cov1	act_2t	err_2t_sc%	act_4t	pred_4t	err_4t%	cov4	err_4t_sc%	f_ser	ipc	spikes4t
+v22_s90_claims_infer	infer	large	1040.3	1175.4	+12.99	True	550.8	-1.14	316.4	357.3	+12.93	True	-0.05	0.004	2.85	0
+v22_s70_claims_pipe	pipe	large	1158.1	1224.8	+5.76	True	618.5	-2.36	407.7	369.9	-9.28	True	-14.22	0.008	2.73	6
+v22_r10_claims_cold_pipe	cold_pipe	large	768.4	956.6	+24.50	True	490.6	-9.15	302.4	311.6	+3.06	True	-17.22	0.034	2.57	4
+v22_s90_labels_infer	infer	medium	4.8	6.2	+29.69	False	2.9	-11.92	2.6	1.9	-26.58	False	-43.38	0.023	2.86	0
+v22_r10_labels_pipe	pipe	short	6.5	7.1	+8.46	True	4.9	-23.23	3.7	2.7	-28.38	False	-33.96	0.005	2.86	0
+v22_s90_desc_infer	infer	medium	84.2	108.5	+28.76	False	51.4	-13.78	34.1	32.5	-4.48	True	-25.82	0.020	2.45	0
+v22_r70_desc_pipe	pipe	short	5.8	6.6	+14.11	True	4.5	-28.59	2.5	2.3	-9.80	True	-20.95	0.012	2.81	0
+v22_r10_sitelinks_infer	infer	short	4.1	6.1	+51.06	False	3.4	-16.88	4.3	2.7	-38.31	False	-59.16	0.068	2.12	0
+v22_claims_xl_infer	infer	large_gt_l3	949.2	585.0	-38.37	False	573.6	+43.71	411.3	469.4	+14.12	True	+85.17	0.715	2.19	2
+v22_syn_narrow_infer	infer	medium	90.8	79.7	-12.19	True	52.8	-11.03	28.6	22.7	-20.60	False	-9.58	0.004	3.64	0
+v22_syn_narrow_cold_pipe	cold_pipe	medium	144.1	114.4	-20.58	False	97.5	-23.22	55.9	33.0	-41.06	False	-25.79	0.007	3.12	1
+v22_syn_wide_infer	infer	medium	154.3	115.6	-25.07	False	92.5	+6.32	59.9	53.5	-10.80	True	+19.05	0.251	2.28	0
+v22_syn_hetero_infer	infer	short	6.4	7.0	+9.24	True	3.9	-13.33	2.7	2.2	-19.40	False	-26.22	0.031	2.87	0
+v22_syn_sitelinks_large_infer	infer	large	271.4	352.7	+29.98	False	155.2	-8.69	90.3	103.7	+14.83	True	-11.66	0.012	2.08	0

@@ -1,0 +1,352 @@
+{
+  "overall_pass": false,
+  "integrity": {
+    "v21_freeze_receipt": {
+      "pass": true,
+      "checked": 5,
+      "unchanged_vs_c23c66a": true,
+      "preexisting_upstream_mismatches": [
+        {
+          "key": "core_audit_sha256",
+          "file": "research/interface/core_audit.py",
+          "receipt": "29add7fcb88427f4",
+          "at_c23c66a": "89029f02c2649e59",
+          "actual": "89029f02c2649e59"
+        }
+      ],
+      "details": {
+        "manifest_sha256": {
+          "file": "research/interface/manifest.json",
+          "receipt_match": true,
+          "unchanged_vs_c23c66a": true,
+          "expected": "e0a3c1fa1cc72ec3",
+          "actual": "e0a3c1fa1cc72ec3"
+        },
+        "frozen_physics_sha256": {
+          "file": "research/interface/frozen_physics.json",
+          "receipt_match": true,
+          "unchanged_vs_c23c66a": true,
+          "expected": "6f5fdbb7fcb0ec39",
+          "actual": "6f5fdbb7fcb0ec39"
+        },
+        "core_audit_sha256": {
+          "file": "research/interface/core_audit.py",
+          "receipt_match": false,
+          "unchanged_vs_c23c66a": true,
+          "expected": "29add7fcb88427f4",
+          "actual": "89029f02c2649e59"
+        },
+        "probe_vm_sha256": {
+          "file": null,
+          "note": "not stored under research/interface/ in c23c66a"
+        },
+        "probe_smt_alloc_sha256": {
+          "file": null,
+          "note": "not stored under research/interface/ in c23c66a"
+        }
+      }
+    },
+    "v22_freeze_receipt": {
+      "pass": true,
+      "checked": 12,
+      "details": {
+        "research/v2_2/split_v2_2.json": {
+          "ok": true,
+          "expected": "f9844546d0cd4b7f",
+          "actual": "f9844546d0cd4b7f"
+        },
+        "research/v2_2/model_v2_2.json": {
+          "ok": true,
+          "expected": "d53ee6ffa7ba66a8",
+          "actual": "d53ee6ffa7ba66a8"
+        },
+        "research/v2_2/pipeline.py": {
+          "ok": true,
+          "expected": "2f6a63dda8faa9cf",
+          "actual": "2f6a63dda8faa9cf"
+        },
+        "research/v2_2/stratified_sample.py": {
+          "ok": true,
+          "expected": "385060558c994c27",
+          "actual": "385060558c994c27"
+        },
+        "research/v2_2/core_audit_v2_2.py": {
+          "ok": true,
+          "expected": "480df242c8f9833c",
+          "actual": "480df242c8f9833c"
+        },
+        "research/v2_2/cache_mem_model.py": {
+          "ok": true,
+          "expected": "cb48bc02bf090a36",
+          "actual": "cb48bc02bf090a36"
+        },
+        "research/v2_2/compose_v2_2.py": {
+          "ok": true,
+          "expected": "caaa436ea92e98ed",
+          "actual": "caaa436ea92e98ed"
+        },
+        "research/v2_2/mechanism_pricing_v2_2.py": {
+          "ok": true,
+          "expected": "10cad5e8a27735fe",
+          "actual": "10cad5e8a27735fe"
+        },
+        "research/v2_2/audit_v2_2.py": {
+          "ok": true,
+          "expected": "759e4d55bb5ad455",
+          "actual": "759e4d55bb5ad455"
+        },
+        "research/projectors/src/branch.rs": {
+          "ok": true,
+          "expected": "63fa40439ce8c265",
+          "actual": "63fa40439ce8c265"
+        },
+        "research/projectors/src/cache.rs": {
+          "ok": true,
+          "expected": "df9983a156a272b8",
+          "actual": "df9983a156a272b8"
+        },
+        "research/distillate/src/branch_trace.rs": {
+          "ok": true,
+          "expected": "bf215d763e906210",
+          "actual": "bf215d763e906210"
+        }
+      }
+    },
+    "protected_paths_untouched": {
+      "pass": true,
+      "changed_files": []
+    },
+    "zero_calibration_leakage": {
+      "pass": true,
+      "hits": []
+    },
+    "commit_order": {
+      "pass": true,
+      "split_unmodified_after_t0": true,
+      "t0_commit": "9748048e7885",
+      "t3_commit": "50c8aae95d79",
+      "t4_commit": null,
+      "t0_strictly_before_t3": true,
+      "t3_strictly_before_t4": null
+    }
+  },
+  "gates": {
+    "gate_1_fidelity": {
+      "pass": true,
+      "n_anchors": 5
+    },
+    "gate_2_core_branch": {
+      "pass": true,
+      "hsw_all18_med_pct": 7.17,
+      "hsw_ho16_med_pct": 8.41,
+      "tage_all18_med_pct": 5.92,
+      "interim_v1_failed_preserved": true
+    },
+    "gate_2_mem_alloc": {
+      "pass": true,
+      "all_med_pct": 2.45,
+      "cache_med_pct": 1.17
+    },
+    "gate_2_size_ladders": {
+      "pass": true,
+      "ir_scale_med_pct": 4.73
+    },
+    "gate_3_unseen_composed": {
+      "pass": false,
+      "err_1t": {
+        "n": 14,
+        "median": 22.54,
+        "p75": 29.46,
+        "p90": 35.85,
+        "max": 51.06,
+        "signed_median": 11.11,
+        "ci95_coverage_pct": 50.0
+      },
+      "err_4t": {
+        "n": 14,
+        "median": 14.48,
+        "p75": 25.08,
+        "p90": 35.33,
+        "max": 41.06,
+        "signed_median": -10.3,
+        "ci95_coverage_pct": 57.1
+      },
+      "err_2t_scale": {
+        "n": 14,
+        "median": 12.62,
+        "p75": 21.63,
+        "p90": 26.98,
+        "max": 43.71,
+        "signed_median": -11.47
+      },
+      "err_4t_scale": {
+        "n": 14,
+        "median": 23.37,
+        "p75": 32.03,
+        "p90": 54.43,
+        "max": 85.17,
+        "signed_median": -19.09
+      },
+      "by_family": {
+        "cold_pipe": {
+          "n": 2,
+          "med_abs_1t_pct": 22.54,
+          "med_abs_4t_pct": 22.06,
+          "med_abs_2t_scale_pct": 16.18,
+          "med_abs_4t_scale_pct": 21.51
+        },
+        "infer": {
+          "n": 9,
+          "med_abs_1t_pct": 28.76,
+          "med_abs_4t_pct": 14.83,
+          "med_abs_2t_scale_pct": 11.92,
+          "med_abs_4t_scale_pct": 25.82
+        },
+        "pipe": {
+          "n": 3,
+          "med_abs_1t_pct": 8.46,
+          "med_abs_4t_pct": 9.8,
+          "med_abs_2t_scale_pct": 23.23,
+          "med_abs_4t_scale_pct": 20.95
+        }
+      },
+      "by_size_class": {
+        "large": {
+          "n": 4,
+          "med_abs_1t_pct": 18.74,
+          "med_abs_4t_pct": 11.1,
+          "med_abs_2t_scale_pct": 5.53,
+          "med_abs_4t_scale_pct": 12.94
+        },
+        "large_gt_l3": {
+          "n": 1,
+          "med_abs_1t_pct": 38.37,
+          "med_abs_4t_pct": 14.12,
+          "med_abs_2t_scale_pct": 43.71,
+          "med_abs_4t_scale_pct": 85.17
+        },
+        "medium": {
+          "n": 5,
+          "med_abs_1t_pct": 25.07,
+          "med_abs_4t_pct": 20.6,
+          "med_abs_2t_scale_pct": 11.92,
+          "med_abs_4t_scale_pct": 25.79
+        },
+        "short": {
+          "n": 4,
+          "med_abs_1t_pct": 11.67,
+          "med_abs_4t_pct": 23.89,
+          "med_abs_2t_scale_pct": 20.06,
+          "med_abs_4t_scale_pct": 30.09
+        }
+      },
+      "by_source_class": {
+        "real_claims_resampled": {
+          "n": 1,
+          "med_abs_1t_pct": 38.37,
+          "med_abs_4t_pct": 14.12,
+          "med_abs_2t_scale_pct": 43.71,
+          "med_abs_4t_scale_pct": 85.17
+        },
+        "real_wikidata": {
+          "n": 8,
+          "med_abs_1t_pct": 19.3,
+          "med_abs_4t_pct": 11.37,
+          "med_abs_2t_scale_pct": 12.85,
+          "med_abs_4t_scale_pct": 23.38
+        },
+        "synthetic_fresh": {
+          "n": 5,
+          "med_abs_1t_pct": 20.58,
+          "med_abs_4t_pct": 19.4,
+          "med_abs_2t_scale_pct": 11.03,
+          "med_abs_4t_scale_pct": 19.05
+        }
+      }
+    },
+    "gate_4_paired_deltas": {
+      "pass": false,
+      "noise_band_pct": 5.0,
+      "n_pairs": 10,
+      "outside_noise_band_ordering_acc_pct": 100.0,
+      "non_abstained_outside_noise_total": 13,
+      "non_abstained_outside_noise_ok": 13,
+      "all_outside_noise_sign_acc_pct": 82.35,
+      "all_outside_noise_total": 17,
+      "known_losers_sign_loss_pct": 83.33,
+      "known_losers_outside_noise_stop_pct": 66.67,
+      "known_losers_detail": [
+        {
+          "id": "pair_04_m1_early_strict_fallback_r10_desc_infer",
+          "threads": "1t",
+          "pred_delta_pct": 0.02,
+          "act_delta_pct": -5.99,
+          "decision": "INCONCLUSIVE: MEASURE",
+          "no_go_and_pos": true
+        },
+        {
+          "id": "pair_04_m1_early_strict_fallback_r10_desc_infer",
+          "threads": "4t",
+          "pred_delta_pct": 0.0,
+          "act_delta_pct": -25.18,
+          "decision": "INCONCLUSIVE: MEASURE",
+          "no_go_and_pos": false
+        },
+        {
+          "id": "pair_05_m1_early_late_incompat_fallback_infer",
+          "threads": "1t",
+          "pred_delta_pct": 1.99,
+          "act_delta_pct": 6.71,
+          "decision": "INCONCLUSIVE: MEASURE",
+          "no_go_and_pos": true
+        },
+        {
+          "id": "pair_05_m1_early_late_incompat_fallback_infer",
+          "threads": "4t",
+          "pred_delta_pct": 2.35,
+          "act_delta_pct": -18.73,
+          "decision": "INCONCLUSIVE: MEASURE",
+          "no_go_and_pos": true
+        },
+        {
+          "id": "pair_07_m5_stream_fallback_r10_claims_pipe",
+          "threads": "1t",
+          "pred_delta_pct": 30.07,
+          "act_delta_pct": 8.13,
+          "decision": "STOP (PREDICTED LOSS)",
+          "no_go_and_pos": true
+        },
+        {
+          "id": "pair_07_m5_stream_fallback_r10_claims_pipe",
+          "threads": "4t",
+          "pred_delta_pct": 30.06,
+          "act_delta_pct": 33.41,
+          "decision": "STOP (PREDICTED LOSS)",
+          "no_go_and_pos": true
+        }
+      ],
+      "pair_10_purge_contrast_pass": true,
+      "abstention_count": 5,
+      "hash_parity_all_pass": true
+    }
+  },
+  "measured_vs_simulated_inventory": {
+    "hardware_pmu_available": false,
+    "hardware_pmu_note": "KVM guest returns ENOENT on perf_event_open hardware events; rdtscp/wall/getrusage used instead.",
+    "measured_events": [
+      "quiet-CPU wall time (9 runs, warm median runs[2:])",
+      "getrusage user/sys/minflt/maxrss_kb",
+      "eff_ghz, cache chase latencies (THP vs 4K), 4K EPT walk (+39.51 cyc), MLP/BW, faults, Rayon floor",
+      "MiMalloc cross-thread purge delta (MIMALLOC_PURGE_DELAY unset vs -1)",
+      "fe-block-probe LSD/DSB cycles/taken",
+      "18 core+branch microbenchmark cycles/iter"
+    ],
+    "simulated_events": [
+      "Valgrind Callgrind Ir, D1mr/w, DLmr/w, Bc/Bcm, Bi/Bim",
+      "Valgrind Lackey (--vex-guest-chase=no) dstl 1 memory/instruction traces",
+      "projectors cache --machine genson-vm-v2-2 --prefetch stream (10 MiB eff L3) demand-load L1/L2/L3 fills",
+      "HaswellCbp (186-bit PHR + 3x4-way PHT; Skylake lengths [22,58,186] assumed), TAGE+Loop, ITTAGE, RSB",
+      "llvm-mca-18 Haswell IPC (core_audit_v2_2.py)"
+    ]
+  }
+}
