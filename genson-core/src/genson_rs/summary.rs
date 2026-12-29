@@ -876,7 +876,7 @@ impl Reading<'_, '_> {
 }
 
 impl Sink for Reading<'_, '_> {
-    const COMPACT_MEMBERS: bool = true;
+    const TABLE_WHITESPACE: bool = true;
     type Value = ();
     type List = OpenList;
     type Object = OpenObject;

@@ -43,9 +43,8 @@ pub(crate) struct Invalid;
 /// text: a value's parts before the value (a container's contents, a member's key before
 /// its value). A sink may refuse a value (`Invalid`), which ends the reading.
 pub(crate) trait Sink {
-    /// For a reader dominated by compact objects, check member separators
-    /// directly before entering the general whitespace loops.
-    const COMPACT_MEMBERS: bool = false;
+    /// Select a table lookup for whitespace in the in-place reader.
+    const TABLE_WHITESPACE: bool = false;
 
     /// What a value is read into
     type Value;
@@ -160,44 +159,6 @@ impl Sink for Tape<'_> {
     }
 }
 
-/// Leading bytes dispatch only. The selected parser still validates the token.
-#[derive(Clone, Copy)]
-enum Start {
-    Object,
-    Array,
-    String,
-    True,
-    False,
-    Null,
-    Number,
-    Invalid,
-}
-
-impl Start {
-    const fn classify(byte: u8) -> Self {
-        match byte {
-            b'{' => Self::Object,
-            b'[' => Self::Array,
-            b'"' => Self::String,
-            b't' => Self::True,
-            b'f' => Self::False,
-            b'n' => Self::Null,
-            b'-' | b'0'..=b'9' => Self::Number,
-            _ => Self::Invalid,
-        }
-    }
-
-    const TABLE: [Self; 256] = {
-        let mut table = [Self::Invalid; 256];
-        let mut i = 0;
-        while i < table.len() {
-            table[i] = Self::classify(i as u8);
-            i += 1;
-        }
-        table
-    };
-}
-
 struct Lexer<'a, S> {
     b: &'a [u8],
     row: &'a str,
@@ -213,7 +174,27 @@ impl<S: Sink> Lexer<'_, S> {
 
     #[inline]
     fn ws(&mut self) {
-        while let Some(b' ' | b'\n' | b'\t' | b'\r') = self.peek() {
+        const fn is_space(byte: u8) -> bool {
+            matches!(byte, b' ' | b'\n' | b'\t' | b'\r')
+        }
+        const SPACE: [bool; 256] = {
+            let mut bytes = [false; 256];
+            let mut i = 0;
+            while i < bytes.len() {
+                bytes[i] = is_space(i as u8);
+                i += 1;
+            }
+            bytes
+        };
+        while let Some(byte) = self.peek() {
+            let whitespace = if S::TABLE_WHITESPACE {
+                SPACE[byte as usize]
+            } else {
+                is_space(byte)
+            };
+            if !whitespace {
+                break;
+            }
             self.i += 1;
         }
     }
@@ -229,33 +210,27 @@ impl<S: Sink> Lexer<'_, S> {
     }
 
     fn value(&mut self, depth: usize) -> Result<S::Value, Invalid> {
-        let byte = self.peek().ok_or(Invalid)?;
-        let start = if S::COMPACT_MEMBERS {
-            Start::TABLE[byte as usize]
-        } else {
-            Start::classify(byte)
-        };
-        match start {
-            Start::Object => self.object(depth + 1),
-            Start::Array => self.array(depth + 1),
-            Start::String => {
+        match self.peek() {
+            Some(b'{') => self.object(depth + 1),
+            Some(b'[') => self.array(depth + 1),
+            Some(b'"') => {
                 let (start, end, escaped) = self.string()?;
                 Ok(self.sink.string(start, end, escaped))
             }
-            Start::True => {
+            Some(b't') => {
                 self.literal(b"true")?;
                 Ok(self.sink.boolean(true))
             }
-            Start::False => {
+            Some(b'f') => {
                 self.literal(b"false")?;
                 Ok(self.sink.boolean(false))
             }
-            Start::Null => {
+            Some(b'n') => {
                 self.literal(b"null")?;
                 Ok(self.sink.null())
             }
-            Start::Number => self.number(),
-            Start::Invalid => Err(Invalid),
+            Some(b'-' | b'0'..=b'9') => self.number(),
+            _ => Err(Invalid),
         }
     }
 
@@ -316,20 +291,12 @@ impl<S: Sink> Lexer<'_, S> {
                 let (key_start, key_end, key_escaped) = self.string()?;
                 escaped |= key_escaped;
                 self.sink.key(&mut object, key_start, key_end, key_escaped);
-                if S::COMPACT_MEMBERS && self.peek() == Some(b':') {
-                    self.i += 1;
-                } else {
-                    self.ws();
-                    self.expect(b':')?;
-                }
+                self.ws();
+                self.expect(b':')?;
                 self.ws();
                 let value = self.value(depth)?;
                 self.sink.member(&mut object, value);
                 len += 1;
-                if S::COMPACT_MEMBERS && self.peek() == Some(b',') {
-                    self.i += 1;
-                    continue;
-                }
                 self.ws();
                 match self.peek() {
                     Some(b',') => self.i += 1,
