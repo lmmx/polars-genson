@@ -1,0 +1,5 @@
+  424,320 ( 5.47%)     26 ( 0.07%)  ???:genson_core::genson_rs::interned::number_kind
+  263,160 ( 3.39%)     15 ( 0.04%)  /rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/core/src/num/imp/dec2flt/mod.rs:<f64 as core::str::traits::FromStr>::from_str
+  212,160 ( 2.73%)     12 ( 0.03%)  /rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/core/src/num/imp/dec2flt/parse.rs:core::num::imp::dec2flt::parse::parse_number
+   30,600 ( 0.39%)      4 ( 0.01%)  /rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/core/src/num/imp/dec2flt/decimal.rs:<f64 as core::str::traits::FromStr>::from_str
+   22,440 ( 0.29%)      2 ( 0.01%)  /rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/core/src/num/imp/dec2flt/common.rs:core::num::imp::dec2flt::parse::parse_number
