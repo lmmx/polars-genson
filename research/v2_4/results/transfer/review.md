@@ -65,3 +65,8 @@ large slowdown amplify modest wall errors. Coverage of key-order
 changes is weak. The original mask controls show higher direct 1T
 miss costs than the blended tariff, but the 2T contrast changes sign
 at width 24. These are diagnoses after the score.
+
+A separate reconstruction from raw probe receipts agreed on all six
+row instruction prices, 12 worker rates and the 19 reader prices for
+setup, ordered work, the two codecs, groups and parallel stretch.
+43 of 72 pair magnitudes improved, 12 were unchanged and 17 worsened.
