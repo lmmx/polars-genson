@@ -1,0 +1,2599 @@
+{
+  "cells": {
+    "airports/plain": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 38831,
+            "estimated_1T_Ir": 39098.0,
+            "predicted_ns": 5863.381996624132,
+            "measured_ns": 7122
+          },
+          "rows": {
+            "Ir": 14413341,
+            "estimated_1T_Ir": 14414621.527624754,
+            "predicted_ns": 1086709.7272031666,
+            "measured_ns": 1189309,
+            "ideal_ns": 1086389.508895923,
+            "wall_above_ideal_ns": 320.2183072436601,
+            "measured_ideal_ns": 1186796.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 2445
+          },
+          "merge": {
+            "Ir": 726391,
+            "estimated_1T_Ir": 734863.0580053957,
+            "predicted_ns": 89014.02688962361,
+            "measured_ns": 61382
+          },
+          "write_schema": {
+            "Ir": 20966,
+            "estimated_1T_Ir": 20866.0,
+            "predicted_ns": 8911.604463255098,
+            "measured_ns": 4376
+          },
+          "rewrite": {
+            "Ir": 11238,
+            "estimated_1T_Ir": 11238.0,
+            "predicted_ns": 3795.899976630054,
+            "measured_ns": 3135
+          },
+          "materialise": {
+            "Ir": 12613,
+            "estimated_1T_Ir": 12461.0,
+            "predicted_ns": 2177.1649945979316,
+            "measured_ns": 2194
+          },
+          "reorder": {
+            "Ir": 1763,
+            "estimated_1T_Ir": 1763.0,
+            "predicted_ns": 935.5840637450199,
+            "measured_ns": 641
+          }
+        },
+        "window_ns": 1266504,
+        "original_ns": 1244000.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 38831,
+            "estimated_1T_Ir": 39098.0,
+            "predicted_ns": 12503.519665755151,
+            "measured_ns": 16335
+          },
+          "rows": {
+            "Ir": 14413341,
+            "estimated_1T_Ir": 14414621.527624754,
+            "predicted_ns": 556320.7877316185,
+            "measured_ns": 597934,
+            "ideal_ns": 544747.5502489727,
+            "wall_above_ideal_ns": 11573.237482645782,
+            "measured_ideal_ns": 571389.0,
+            "busy_excess_ns": 15713.0,
+            "gap_ns": 12514
+          },
+          "merge": {
+            "Ir": 726391,
+            "estimated_1T_Ir": 734863.0580053957,
+            "predicted_ns": 89014.02688962361,
+            "measured_ns": 60060
+          },
+          "write_schema": {
+            "Ir": 20966,
+            "estimated_1T_Ir": 20866.0,
+            "predicted_ns": 8911.604463255098,
+            "measured_ns": 4257
+          },
+          "rewrite": {
+            "Ir": 11238,
+            "estimated_1T_Ir": 11238.0,
+            "predicted_ns": 3795.899976630054,
+            "measured_ns": 2694
+          },
+          "materialise": {
+            "Ir": 12613,
+            "estimated_1T_Ir": 12461.0,
+            "predicted_ns": 2177.1649945979316,
+            "measured_ns": 2174
+          },
+          "reorder": {
+            "Ir": 1763,
+            "estimated_1T_Ir": 1763.0,
+            "predicted_ns": 935.5840637450199,
+            "measured_ns": 581
+          }
+        },
+        "window_ns": 679226,
+        "original_ns": 728000.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 38831,
+            "estimated_1T_Ir": 39098.0,
+            "predicted_ns": 16513.45942838108,
+            "measured_ns": 19799
+          },
+          "rows": {
+            "Ir": 14413341,
+            "estimated_1T_Ir": 14414621.527624754,
+            "predicted_ns": 418691.05716695735,
+            "measured_ns": 479474,
+            "ideal_ns": 349589.25750856195,
+            "wall_above_ideal_ns": 69101.79965839541,
+            "measured_ideal_ns": 354772.25,
+            "busy_excess_ns": 55738.25,
+            "gap_ns": 47360
+          },
+          "merge": {
+            "Ir": 726391,
+            "estimated_1T_Ir": 734863.0580053957,
+            "predicted_ns": 89014.02688962361,
+            "measured_ns": 62103
+          },
+          "write_schema": {
+            "Ir": 20966,
+            "estimated_1T_Ir": 20866.0,
+            "predicted_ns": 8911.604463255098,
+            "measured_ns": 4928
+          },
+          "rewrite": {
+            "Ir": 11238,
+            "estimated_1T_Ir": 11238.0,
+            "predicted_ns": 3795.899976630054,
+            "measured_ns": 3104
+          },
+          "materialise": {
+            "Ir": 12613,
+            "estimated_1T_Ir": 12461.0,
+            "predicted_ns": 2177.1649945979316,
+            "measured_ns": 2173
+          },
+          "reorder": {
+            "Ir": 1763,
+            "estimated_1T_Ir": 1763.0,
+            "predicted_ns": 935.5840637450199,
+            "measured_ns": 590
+          }
+        },
+        "window_ns": 569108,
+        "original_ns": 690500.0000000001
+      }
+    },
+    "airports/serial": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 29828,
+            "estimated_1T_Ir": 29746.0,
+            "predicted_ns": 12470.018876388887,
+            "measured_ns": 12128
+          },
+          "rows": {
+            "Ir": 83638852,
+            "estimated_1T_Ir": 83642323.68917981,
+            "predicted_ns": 11234070.485916864,
+            "measured_ns": 10946063
+          },
+          "write_schema": {
+            "Ir": 22392,
+            "estimated_1T_Ir": 22286.0,
+            "predicted_ns": 6710.826186020017,
+            "measured_ns": 8833
+          },
+          "rewrite": {
+            "Ir": 11316,
+            "estimated_1T_Ir": 11238.0,
+            "predicted_ns": 3795.899976630054,
+            "measured_ns": 6090
+          },
+          "materialise": {
+            "Ir": 12461,
+            "estimated_1T_Ir": 12749.0,
+            "predicted_ns": 2227.483870967742,
+            "measured_ns": 2695
+          },
+          "reorder": {
+            "Ir": 1763,
+            "estimated_1T_Ir": 1763.0,
+            "predicted_ns": 935.5840637450199,
+            "measured_ns": 711
+          }
+        },
+        "window_ns": 10979543,
+        "original_ns": 10576000.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 29828,
+            "estimated_1T_Ir": 29746.0,
+            "predicted_ns": 33726.522479056934,
+            "measured_ns": 23636
+          },
+          "rows": {
+            "Ir": 83638852,
+            "estimated_1T_Ir": 83642323.68917981,
+            "predicted_ns": 11234070.485916864,
+            "measured_ns": 10659233
+          },
+          "write_schema": {
+            "Ir": 22392,
+            "estimated_1T_Ir": 22286.0,
+            "predicted_ns": 6710.826186020017,
+            "measured_ns": 8242
+          },
+          "rewrite": {
+            "Ir": 11316,
+            "estimated_1T_Ir": 11238.0,
+            "predicted_ns": 3795.899976630054,
+            "measured_ns": 5929
+          },
+          "materialise": {
+            "Ir": 12461,
+            "estimated_1T_Ir": 12749.0,
+            "predicted_ns": 2227.483870967742,
+            "measured_ns": 2323
+          },
+          "reorder": {
+            "Ir": 1763,
+            "estimated_1T_Ir": 1763.0,
+            "predicted_ns": 935.5840637450199,
+            "measured_ns": 1021
+          }
+        },
+        "window_ns": 10696438,
+        "original_ns": 11141500.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 29828,
+            "estimated_1T_Ir": 29746.0,
+            "predicted_ns": 40763.9827608806,
+            "measured_ns": 27222
+          },
+          "rows": {
+            "Ir": 83638852,
+            "estimated_1T_Ir": 83642323.68917981,
+            "predicted_ns": 11234070.485916864,
+            "measured_ns": 10439092
+          },
+          "write_schema": {
+            "Ir": 22392,
+            "estimated_1T_Ir": 22286.0,
+            "predicted_ns": 6710.826186020017,
+            "measured_ns": 9164
+          },
+          "rewrite": {
+            "Ir": 11316,
+            "estimated_1T_Ir": 11238.0,
+            "predicted_ns": 3795.899976630054,
+            "measured_ns": 7591
+          },
+          "materialise": {
+            "Ir": 12461,
+            "estimated_1T_Ir": 12749.0,
+            "predicted_ns": 2227.483870967742,
+            "measured_ns": 2824
+          },
+          "reorder": {
+            "Ir": 1763,
+            "estimated_1T_Ir": 1763.0,
+            "predicted_ns": 935.5840637450199,
+            "measured_ns": 1262
+          }
+        },
+        "window_ns": 10485913,
+        "original_ns": 10870500.0
+      }
+    },
+    "species/plain": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 41492,
+            "estimated_1T_Ir": 40161.0,
+            "predicted_ns": 6022.796162627801,
+            "measured_ns": 10365
+          },
+          "rows": {
+            "Ir": 45149806,
+            "estimated_1T_Ir": 45191314.00645858,
+            "predicted_ns": 3441465.519712973,
+            "measured_ns": 3327708,
+            "ideal_ns": 3441145.482684366,
+            "wall_above_ideal_ns": 320.03702860698104,
+            "measured_ideal_ns": 3324093.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 3245
+          },
+          "merge": {
+            "Ir": 2615495,
+            "estimated_1T_Ir": 2696048.5266571897,
+            "predicted_ns": 326572.595306364,
+            "measured_ns": 226840
+          },
+          "write_schema": {
+            "Ir": 23955,
+            "estimated_1T_Ir": 24611.0,
+            "predicted_ns": 7410.937057531125,
+            "measured_ns": 6680
+          },
+          "rewrite": {
+            "Ir": 41011,
+            "estimated_1T_Ir": 40985.0,
+            "predicted_ns": 6428.688394793926,
+            "measured_ns": 12980
+          },
+          "materialise": {
+            "Ir": 15107,
+            "estimated_1T_Ir": 15143.0,
+            "predicted_ns": 3123.5767956944733,
+            "measured_ns": 2474
+          },
+          "reorder": {
+            "Ir": 2462,
+            "estimated_1T_Ir": 2462.0,
+            "predicted_ns": 1306.5274900398406,
+            "measured_ns": 811
+          }
+        },
+        "window_ns": 3595391,
+        "original_ns": 3590500.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 41492,
+            "estimated_1T_Ir": 40161.0,
+            "predicted_ns": 12898.095435593372,
+            "measured_ns": 25278
+          },
+          "rows": {
+            "Ir": 45149806,
+            "estimated_1T_Ir": 45191314.00645858,
+            "predicted_ns": 1739840.204940645,
+            "measured_ns": 1995181,
+            "ideal_ns": 1720305.0858151696,
+            "wall_above_ideal_ns": 19535.11912547541,
+            "measured_ideal_ns": 1794088.5,
+            "busy_excess_ns": 33284.5,
+            "gap_ns": 3515
+          },
+          "merge": {
+            "Ir": 2615495,
+            "estimated_1T_Ir": 2696048.5266571897,
+            "predicted_ns": 326572.595306364,
+            "measured_ns": 212189
+          },
+          "write_schema": {
+            "Ir": 23955,
+            "estimated_1T_Ir": 24611.0,
+            "predicted_ns": 7410.937057531125,
+            "measured_ns": 5679
+          },
+          "rewrite": {
+            "Ir": 41011,
+            "estimated_1T_Ir": 40985.0,
+            "predicted_ns": 6428.688394793926,
+            "measured_ns": 12448
+          },
+          "materialise": {
+            "Ir": 15107,
+            "estimated_1T_Ir": 15143.0,
+            "predicted_ns": 3123.5767956944733,
+            "measured_ns": 2764
+          },
+          "reorder": {
+            "Ir": 2462,
+            "estimated_1T_Ir": 2462.0,
+            "predicted_ns": 1306.5274900398406,
+            "measured_ns": 791
+          }
+        },
+        "window_ns": 2245956,
+        "original_ns": 2113500.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 41492,
+            "estimated_1T_Ir": 40161.0,
+            "predicted_ns": 17129.407895553813,
+            "measured_ns": 28643
+          },
+          "rows": {
+            "Ir": 45149806,
+            "estimated_1T_Ir": 45191314.00645858,
+            "predicted_ns": 1166042.3971321743,
+            "measured_ns": 1240097,
+            "ideal_ns": 1098602.9278870467,
+            "wall_above_ideal_ns": 67439.46924512764,
+            "measured_ideal_ns": 1090479.75,
+            "busy_excess_ns": 54767.0,
+            "gap_ns": 51341
+          },
+          "merge": {
+            "Ir": 2615495,
+            "estimated_1T_Ir": 2696048.5266571897,
+            "predicted_ns": 326572.595306364,
+            "measured_ns": 251196
+          },
+          "write_schema": {
+            "Ir": 23955,
+            "estimated_1T_Ir": 24611.0,
+            "predicted_ns": 7410.937057531125,
+            "measured_ns": 6440
+          },
+          "rewrite": {
+            "Ir": 41011,
+            "estimated_1T_Ir": 40985.0,
+            "predicted_ns": 6428.688394793926,
+            "measured_ns": 14471
+          },
+          "materialise": {
+            "Ir": 15107,
+            "estimated_1T_Ir": 15143.0,
+            "predicted_ns": 3123.5767956944733,
+            "measured_ns": 3034
+          },
+          "reorder": {
+            "Ir": 2462,
+            "estimated_1T_Ir": 2462.0,
+            "predicted_ns": 1306.5274900398406,
+            "measured_ns": 861
+          }
+        },
+        "window_ns": 1558146,
+        "original_ns": 1775000.0
+      }
+    },
+    "species/serial": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 31479,
+            "estimated_1T_Ir": 31938.307414560415,
+            "predicted_ns": 13389.070676375968,
+            "measured_ns": 18708
+          },
+          "rows": {
+            "Ir": 280147532,
+            "estimated_1T_Ir": 280142743.6846803,
+            "predicted_ns": 37626206.32548211,
+            "measured_ns": 37130444
+          },
+          "write_schema": {
+            "Ir": 26591,
+            "estimated_1T_Ir": 26612.0,
+            "predicted_ns": 8013.484091463911,
+            "measured_ns": 15243
+          },
+          "rewrite": {
+            "Ir": 41575,
+            "estimated_1T_Ir": 41785.0,
+            "predicted_ns": 6554.1721258134485,
+            "measured_ns": 29544
+          },
+          "materialise": {
+            "Ir": 15254,
+            "estimated_1T_Ir": 15153.0,
+            "predicted_ns": 3125.639515628234,
+            "measured_ns": 3806
+          },
+          "reorder": {
+            "Ir": 2462,
+            "estimated_1T_Ir": 2462.0,
+            "predicted_ns": 1306.5274900398406,
+            "measured_ns": 1613
+          }
+        },
+        "window_ns": 37202032,
+        "original_ns": 35566500.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 31479,
+            "estimated_1T_Ir": 31938.307414560415,
+            "predicted_ns": 36212.1980420965,
+            "measured_ns": 32779
+          },
+          "rows": {
+            "Ir": 280147532,
+            "estimated_1T_Ir": 280142743.6846803,
+            "predicted_ns": 37626206.32548211,
+            "measured_ns": 35564273
+          },
+          "write_schema": {
+            "Ir": 26591,
+            "estimated_1T_Ir": 26612.0,
+            "predicted_ns": 8013.484091463911,
+            "measured_ns": 15684
+          },
+          "rewrite": {
+            "Ir": 41575,
+            "estimated_1T_Ir": 41785.0,
+            "predicted_ns": 6554.1721258134485,
+            "measured_ns": 28392
+          },
+          "materialise": {
+            "Ir": 15254,
+            "estimated_1T_Ir": 15153.0,
+            "predicted_ns": 3125.639515628234,
+            "measured_ns": 3536
+          },
+          "reorder": {
+            "Ir": 2462,
+            "estimated_1T_Ir": 2462.0,
+            "predicted_ns": 1306.5274900398406,
+            "measured_ns": 1572
+          }
+        },
+        "window_ns": 35659475,
+        "original_ns": 35533500.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 31479,
+            "estimated_1T_Ir": 31938.307414560415,
+            "predicted_ns": 43768.32558524998,
+            "measured_ns": 38427
+          },
+          "rows": {
+            "Ir": 280147532,
+            "estimated_1T_Ir": 280142743.6846803,
+            "predicted_ns": 37626206.32548211,
+            "measured_ns": 36741242
+          },
+          "write_schema": {
+            "Ir": 26591,
+            "estimated_1T_Ir": 26612.0,
+            "predicted_ns": 8013.484091463911,
+            "measured_ns": 14902
+          },
+          "rewrite": {
+            "Ir": 41575,
+            "estimated_1T_Ir": 41785.0,
+            "predicted_ns": 6554.1721258134485,
+            "measured_ns": 29644
+          },
+          "materialise": {
+            "Ir": 15254,
+            "estimated_1T_Ir": 15153.0,
+            "predicted_ns": 3125.639515628234,
+            "measured_ns": 3505
+          },
+          "reorder": {
+            "Ir": 2462,
+            "estimated_1T_Ir": 2462.0,
+            "predicted_ns": 1306.5274900398406,
+            "measured_ns": 1593
+          }
+        },
+        "window_ns": 36826269,
+        "original_ns": 36976500.0
+      }
+    },
+    "rotor/plain": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 38148,
+            "estimated_1T_Ir": 38154.0,
+            "predicted_ns": 5721.813819100648,
+            "measured_ns": 6880
+          },
+          "rows": {
+            "Ir": 10461039,
+            "estimated_1T_Ir": 10614085.557798328,
+            "predicted_ns": 801305.4376548622,
+            "measured_ns": 760347,
+            "ideal_ns": 800984.7876643192,
+            "wall_above_ideal_ns": 320.6499905430246,
+            "measured_ideal_ns": 758764.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 2003
+          },
+          "merge": {
+            "Ir": 417022,
+            "estimated_1T_Ir": 441777.6481818404,
+            "predicted_ns": 53512.56540399433,
+            "measured_ns": 36034
+          },
+          "write_schema": {
+            "Ir": 30835,
+            "estimated_1T_Ir": 30691.0,
+            "predicted_ns": 10688.591963916815,
+            "measured_ns": 5258
+          },
+          "rewrite": {
+            "Ir": 14152,
+            "estimated_1T_Ir": 14152.0,
+            "predicted_ns": 7992.730771952169,
+            "measured_ns": 2584
+          },
+          "materialise": {
+            "Ir": 18507,
+            "estimated_1T_Ir": 18441.0,
+            "predicted_ns": 3803.8618298488923,
+            "measured_ns": 2934
+          },
+          "reorder": {
+            "Ir": 2637,
+            "estimated_1T_Ir": 2666.0,
+            "predicted_ns": 1620.6287447857412,
+            "measured_ns": 851
+          }
+        },
+        "window_ns": 810571,
+        "original_ns": 878500.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 38148,
+            "estimated_1T_Ir": 38154.0,
+            "predicted_ns": 12666.278473062983,
+            "measured_ns": 15864
+          },
+          "rows": {
+            "Ir": 10461039,
+            "estimated_1T_Ir": 10614085.557798328,
+            "predicted_ns": 418536.8839857007,
+            "measured_ns": 416965,
+            "ideal_ns": 403074.27815878135,
+            "wall_above_ideal_ns": 15462.605826919375,
+            "measured_ideal_ns": 395979.0,
+            "busy_excess_ns": 9108.0,
+            "gap_ns": 2639
+          },
+          "merge": {
+            "Ir": 417022,
+            "estimated_1T_Ir": 441777.6481818404,
+            "predicted_ns": 53512.56540399433,
+            "measured_ns": 36925
+          },
+          "write_schema": {
+            "Ir": 30835,
+            "estimated_1T_Ir": 30691.0,
+            "predicted_ns": 10688.591963916815,
+            "measured_ns": 4707
+          },
+          "rewrite": {
+            "Ir": 14152,
+            "estimated_1T_Ir": 14152.0,
+            "predicted_ns": 7992.730771952169,
+            "measured_ns": 2664
+          },
+          "materialise": {
+            "Ir": 18507,
+            "estimated_1T_Ir": 18441.0,
+            "predicted_ns": 3803.8618298488923,
+            "measured_ns": 3616
+          },
+          "reorder": {
+            "Ir": 2637,
+            "estimated_1T_Ir": 2666.0,
+            "predicted_ns": 1620.6287447857412,
+            "measured_ns": 741
+          }
+        },
+        "window_ns": 480270,
+        "original_ns": 514000.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 38148,
+            "estimated_1T_Ir": 38154.0,
+            "predicted_ns": 17535.00049227102,
+            "measured_ns": 25188
+          },
+          "rows": {
+            "Ir": 10461039,
+            "estimated_1T_Ir": 10614085.557798328,
+            "predicted_ns": 330375.6083321645,
+            "measured_ns": 439890,
+            "ideal_ns": 260387.28113050023,
+            "wall_above_ideal_ns": 69988.3272016643,
+            "measured_ideal_ns": 312718.75,
+            "busy_excess_ns": 55162.5,
+            "gap_ns": 56243
+          },
+          "merge": {
+            "Ir": 417022,
+            "estimated_1T_Ir": 441777.6481818404,
+            "predicted_ns": 53512.56540399433,
+            "measured_ns": 38838
+          },
+          "write_schema": {
+            "Ir": 30835,
+            "estimated_1T_Ir": 30691.0,
+            "predicted_ns": 10688.591963916815,
+            "measured_ns": 6069
+          },
+          "rewrite": {
+            "Ir": 14152,
+            "estimated_1T_Ir": 14152.0,
+            "predicted_ns": 7992.730771952169,
+            "measured_ns": 3795
+          },
+          "materialise": {
+            "Ir": 18507,
+            "estimated_1T_Ir": 18441.0,
+            "predicted_ns": 3803.8618298488923,
+            "measured_ns": 3275
+          },
+          "reorder": {
+            "Ir": 2637,
+            "estimated_1T_Ir": 2666.0,
+            "predicted_ns": 1620.6287447857412,
+            "measured_ns": 40311
+          }
+        },
+        "window_ns": 628462,
+        "original_ns": 540999.9999999999
+      }
+    },
+    "rotor/plain.rotate": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 48217,
+            "estimated_1T_Ir": 47013.0,
+            "predicted_ns": 7050.365179991056,
+            "measured_ns": 8142
+          },
+          "rows": {
+            "Ir": 13847565,
+            "estimated_1T_Ir": 14199845.809373839,
+            "predicted_ns": 1172362.2047961266,
+            "measured_ns": 1234561,
+            "ideal_ns": 1172041.731568874,
+            "wall_above_ideal_ns": 320.47322725248523,
+            "measured_ideal_ns": 1232268.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 2293
+          },
+          "merge": {
+            "Ir": 485132,
+            "estimated_1T_Ir": 506504.5679365774,
+            "predicted_ns": 61358.74878845433,
+            "measured_ns": 46169
+          },
+          "write_schema": {
+            "Ir": 31222,
+            "estimated_1T_Ir": 31455.0,
+            "predicted_ns": 10954.666196116237,
+            "measured_ns": 5178
+          },
+          "rewrite": {
+            "Ir": 14074,
+            "estimated_1T_Ir": 14074.0,
+            "predicted_ns": 7948.67812920116,
+            "measured_ns": 2904
+          },
+          "materialise": {
+            "Ir": 18429,
+            "estimated_1T_Ir": 18363.0,
+            "predicted_ns": 3787.7726143655555,
+            "measured_ns": 3025
+          },
+          "reorder": {
+            "Ir": 2637,
+            "estimated_1T_Ir": 2637.0,
+            "predicted_ns": 1602.9999999999998,
+            "measured_ns": 651
+          }
+        },
+        "window_ns": 1300330,
+        "original_ns": 1459500.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 48217,
+            "estimated_1T_Ir": 47013.0,
+            "predicted_ns": 17179.39423210017,
+            "measured_ns": 19489
+          },
+          "rows": {
+            "Ir": 13847565,
+            "estimated_1T_Ir": 14199845.809373839,
+            "predicted_ns": 619194.9672586359,
+            "measured_ns": 805127,
+            "ideal_ns": 603738.8707226698,
+            "wall_above_ideal_ns": 15456.09653596615,
+            "measured_ideal_ns": 704451.0,
+            "busy_excess_ns": 27562.0,
+            "gap_ns": 1612
+          },
+          "merge": {
+            "Ir": 485132,
+            "estimated_1T_Ir": 506504.5679365774,
+            "predicted_ns": 67831.7606567648,
+            "measured_ns": 57366
+          },
+          "write_schema": {
+            "Ir": 31222,
+            "estimated_1T_Ir": 31455.0,
+            "predicted_ns": 10954.666196116237,
+            "measured_ns": 6600
+          },
+          "rewrite": {
+            "Ir": 14074,
+            "estimated_1T_Ir": 14074.0,
+            "predicted_ns": 7948.67812920116,
+            "measured_ns": 4386
+          },
+          "materialise": {
+            "Ir": 18429,
+            "estimated_1T_Ir": 18363.0,
+            "predicted_ns": 3787.7726143655555,
+            "measured_ns": 3495
+          },
+          "reorder": {
+            "Ir": 2637,
+            "estimated_1T_Ir": 2637.0,
+            "predicted_ns": 1602.9999999999998,
+            "measured_ns": 1001
+          }
+        },
+        "window_ns": 925947,
+        "original_ns": 919000.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 48217,
+            "estimated_1T_Ir": 47013.0,
+            "predicted_ns": 26411.82644997955,
+            "measured_ns": 45871
+          },
+          "rows": {
+            "Ir": 13847565,
+            "estimated_1T_Ir": 14199845.809373839,
+            "predicted_ns": 482021.184891068,
+            "measured_ns": 561281,
+            "ideal_ns": 412592.3402167225,
+            "wall_above_ideal_ns": 69428.84467434551,
+            "measured_ideal_ns": 436320.0,
+            "busy_excess_ns": 63517.5,
+            "gap_ns": 42774
+          },
+          "merge": {
+            "Ir": 485132,
+            "estimated_1T_Ir": 506504.5679365774,
+            "predicted_ns": 68529.87398078802,
+            "measured_ns": 55163
+          },
+          "write_schema": {
+            "Ir": 31222,
+            "estimated_1T_Ir": 31455.0,
+            "predicted_ns": 10954.666196116237,
+            "measured_ns": 6499
+          },
+          "rewrite": {
+            "Ir": 14074,
+            "estimated_1T_Ir": 14074.0,
+            "predicted_ns": 7948.67812920116,
+            "measured_ns": 4066
+          },
+          "materialise": {
+            "Ir": 18429,
+            "estimated_1T_Ir": 18363.0,
+            "predicted_ns": 3787.7726143655555,
+            "measured_ns": 3085
+          },
+          "reorder": {
+            "Ir": 2637,
+            "estimated_1T_Ir": 2637.0,
+            "predicted_ns": 1602.9999999999998,
+            "measured_ns": 43024
+          }
+        },
+        "window_ns": 738666,
+        "original_ns": 863499.9999999999
+      }
+    },
+    "windvectors/plain": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 38166,
+            "estimated_1T_Ir": 38484.0,
+            "predicted_ns": 5771.302694717968,
+            "measured_ns": 7432
+          },
+          "rows": {
+            "Ir": 15965288,
+            "estimated_1T_Ir": 15912668.945060737,
+            "predicted_ns": 1199131.7759018233,
+            "measured_ns": 1204336,
+            "ideal_ns": 1198811.3944602553,
+            "wall_above_ideal_ns": 320.38144156802446,
+            "measured_ideal_ns": 1201872.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 2173
+          },
+          "merge": {
+            "Ir": 1022286,
+            "estimated_1T_Ir": 1033470.6769246997,
+            "predicted_ns": 125184.3940490165,
+            "measured_ns": 84366
+          },
+          "write_schema": {
+            "Ir": 16643,
+            "estimated_1T_Ir": 16643.0,
+            "predicted_ns": 4134.024310919587,
+            "measured_ns": 4106
+          },
+          "rewrite": {
+            "Ir": 9399,
+            "estimated_1T_Ir": 9321.0,
+            "predicted_ns": 8393.429754804507,
+            "measured_ns": 3054
+          },
+          "materialise": {
+            "Ir": 11652,
+            "estimated_1T_Ir": 11532.0,
+            "predicted_ns": 2014.8516746411483,
+            "measured_ns": 1892
+          },
+          "reorder": {
+            "Ir": 1471,
+            "estimated_1T_Ir": 1471.0,
+            "predicted_ns": 712.0038722168441,
+            "measured_ns": 601
+          }
+        },
+        "window_ns": 1309374,
+        "original_ns": 1297000.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 38166,
+            "estimated_1T_Ir": 38484.0,
+            "predicted_ns": 12126.281701777732,
+            "measured_ns": 19720
+          },
+          "rows": {
+            "Ir": 15965288,
+            "estimated_1T_Ir": 15912668.945060737,
+            "predicted_ns": 611481.9894853112,
+            "measured_ns": 769041,
+            "ideal_ns": 600468.2522753447,
+            "wall_above_ideal_ns": 11013.737209966523,
+            "measured_ideal_ns": 681670.0,
+            "busy_excess_ns": 44536.5,
+            "gap_ns": 1813
+          },
+          "merge": {
+            "Ir": 1022286,
+            "estimated_1T_Ir": 1033470.6769246997,
+            "predicted_ns": 125184.3940490165,
+            "measured_ns": 84717
+          },
+          "write_schema": {
+            "Ir": 16643,
+            "estimated_1T_Ir": 16643.0,
+            "predicted_ns": 4134.024310919587,
+            "measured_ns": 4046
+          },
+          "rewrite": {
+            "Ir": 9399,
+            "estimated_1T_Ir": 9321.0,
+            "predicted_ns": 8393.429754804507,
+            "measured_ns": 3526
+          },
+          "materialise": {
+            "Ir": 11652,
+            "estimated_1T_Ir": 11532.0,
+            "predicted_ns": 2014.8516746411483,
+            "measured_ns": 2464
+          },
+          "reorder": {
+            "Ir": 1471,
+            "estimated_1T_Ir": 1471.0,
+            "predicted_ns": 712.0038722168441,
+            "measured_ns": 571
+          }
+        },
+        "window_ns": 883323,
+        "original_ns": 1247500.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 38166,
+            "estimated_1T_Ir": 38484.0,
+            "predicted_ns": 15701.248067719042,
+            "measured_ns": 28304
+          },
+          "rows": {
+            "Ir": 15965288,
+            "estimated_1T_Ir": 15912668.945060737,
+            "predicted_ns": 455861.4642204873,
+            "measured_ns": 470775,
+            "ideal_ns": 384585.3516396203,
+            "wall_above_ideal_ns": 71276.11258086696,
+            "measured_ideal_ns": 392635.75,
+            "busy_excess_ns": 22196.25,
+            "gap_ns": 45147
+          },
+          "merge": {
+            "Ir": 1022286,
+            "estimated_1T_Ir": 1033470.6769246997,
+            "predicted_ns": 125184.3940490165,
+            "measured_ns": 103875
+          },
+          "write_schema": {
+            "Ir": 16643,
+            "estimated_1T_Ir": 16643.0,
+            "predicted_ns": 4134.024310919587,
+            "measured_ns": 4507
+          },
+          "rewrite": {
+            "Ir": 9399,
+            "estimated_1T_Ir": 9321.0,
+            "predicted_ns": 8393.429754804507,
+            "measured_ns": 3535
+          },
+          "materialise": {
+            "Ir": 11652,
+            "estimated_1T_Ir": 11532.0,
+            "predicted_ns": 2014.8516746411483,
+            "measured_ns": 2043
+          },
+          "reorder": {
+            "Ir": 1471,
+            "estimated_1T_Ir": 1471.0,
+            "predicted_ns": 712.0038722168441,
+            "measured_ns": 651
+          }
+        },
+        "window_ns": 613980,
+        "original_ns": 758500.0
+      }
+    },
+    "ion/claims": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 990314,
+            "estimated_1T_Ir": 914878.1224747475,
+            "predicted_ns": 137200.87760048397,
+            "measured_ns": 139108
+          },
+          "rows": {
+            "Ir": 97452063,
+            "estimated_1T_Ir": 95059679.44816424,
+            "predicted_ns": 10395105.948097311,
+            "measured_ns": 8699220,
+            "ideal_ns": 10382248.832035903,
+            "wall_above_ideal_ns": 12857.116061408073,
+            "measured_ideal_ns": 8695993.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 3335
+          },
+          "merge": {
+            "Ir": 15133115,
+            "estimated_1T_Ir": 15905662.365086842,
+            "predicted_ns": 1926653.2711433894,
+            "measured_ns": 1878896
+          },
+          "write_schema": {
+            "Ir": 2573056,
+            "estimated_1T_Ir": 2582564.8410190106,
+            "predicted_ns": 347378.4202949592,
+            "measured_ns": 377055
+          },
+          "rewrite": {
+            "Ir": 5002466,
+            "estimated_1T_Ir": 5152755.283777904,
+            "predicted_ns": 620660.0693065322,
+            "measured_ns": 604796
+          },
+          "materialise": {
+            "Ir": 27225,
+            "estimated_1T_Ir": 27228.0,
+            "predicted_ns": 5616.373835644794,
+            "measured_ns": 5318
+          },
+          "reorder": {
+            "Ir": 5687,
+            "estimated_1T_Ir": 5676.0,
+            "predicted_ns": 3450.3708759954493,
+            "measured_ns": 1592
+          },
+          "avro": {
+            "Ir": 243193,
+            "estimated_1T_Ir": 239539.0,
+            "predicted_ns": 105488.97100495991,
+            "measured_ns": 59720
+          }
+        },
+        "window_ns": 11784804,
+        "original_ns": 12564499.999999998
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 990314,
+            "estimated_1T_Ir": 914878.1224747475,
+            "predicted_ns": 281353.335866039,
+            "measured_ns": 316555
+          },
+          "rows": {
+            "Ir": 97452063,
+            "estimated_1T_Ir": 95059679.44816424,
+            "predicted_ns": 5913647.632558846,
+            "measured_ns": 5291484,
+            "ideal_ns": 5712648.675139752,
+            "wall_above_ideal_ns": 200998.9574190937,
+            "measured_ideal_ns": 4886630.0,
+            "busy_excess_ns": 329157.5,
+            "gap_ns": 46740
+          },
+          "merge": {
+            "Ir": 15133115,
+            "estimated_1T_Ir": 15905662.365086842,
+            "predicted_ns": 1487848.2052193999,
+            "measured_ns": 1512113
+          },
+          "write_schema": {
+            "Ir": 2573056,
+            "estimated_1T_Ir": 2582564.8410190106,
+            "predicted_ns": 347378.4202949592,
+            "measured_ns": 403363
+          },
+          "rewrite": {
+            "Ir": 5002466,
+            "estimated_1T_Ir": 5152755.283777904,
+            "predicted_ns": 620660.0693065322,
+            "measured_ns": 785308
+          },
+          "materialise": {
+            "Ir": 27225,
+            "estimated_1T_Ir": 27228.0,
+            "predicted_ns": 5616.373835644794,
+            "measured_ns": 4677
+          },
+          "reorder": {
+            "Ir": 5687,
+            "estimated_1T_Ir": 5676.0,
+            "predicted_ns": 3450.3708759954493,
+            "measured_ns": 1963
+          },
+          "avro": {
+            "Ir": 243193,
+            "estimated_1T_Ir": 239539.0,
+            "predicted_ns": 105488.97100495991,
+            "measured_ns": 69955
+          }
+        },
+        "window_ns": 8309370,
+        "original_ns": 11134500.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 990314,
+            "estimated_1T_Ir": 914878.1224747475,
+            "predicted_ns": 341056.6148892612,
+            "measured_ns": 420530
+          },
+          "rows": {
+            "Ir": 97452063,
+            "estimated_1T_Ir": 95059679.44816424,
+            "predicted_ns": 3468286.831481092,
+            "measured_ns": 3552510,
+            "ideal_ns": 3289396.478448228,
+            "wall_above_ideal_ns": 178890.35303286416,
+            "measured_ideal_ns": 3145349.75,
+            "busy_excess_ns": 250183.25,
+            "gap_ns": 107737
+          },
+          "merge": {
+            "Ir": 15133115,
+            "estimated_1T_Ir": 15905662.365086842,
+            "predicted_ns": 1245816.4249908698,
+            "measured_ns": 1486463
+          },
+          "write_schema": {
+            "Ir": 2573056,
+            "estimated_1T_Ir": 2582564.8410190106,
+            "predicted_ns": 347378.4202949592,
+            "measured_ns": 422653
+          },
+          "rewrite": {
+            "Ir": 5002466,
+            "estimated_1T_Ir": 5152755.283777904,
+            "predicted_ns": 620660.0693065322,
+            "measured_ns": 701690
+          },
+          "materialise": {
+            "Ir": 27225,
+            "estimated_1T_Ir": 27228.0,
+            "predicted_ns": 5616.373835644794,
+            "measured_ns": 4497
+          },
+          "reorder": {
+            "Ir": 5687,
+            "estimated_1T_Ir": 5676.0,
+            "predicted_ns": 3450.3708759954493,
+            "measured_ns": 1713
+          },
+          "avro": {
+            "Ir": 243193,
+            "estimated_1T_Ir": 239539.0,
+            "predicted_ns": 105488.97100495991,
+            "measured_ns": 56385
+          }
+        },
+        "window_ns": 6779637,
+        "original_ns": 7245000.0
+      }
+    },
+    "ticker/automatic": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 1365492,
+            "estimated_1T_Ir": 1258927.4747474745,
+            "predicted_ns": 188796.68245152754,
+            "measured_ns": 169063
+          },
+          "rows": {
+            "Ir": 31578836,
+            "estimated_1T_Ir": 31251621.853626914,
+            "predicted_ns": 3417473.3399503236,
+            "measured_ns": 3314347,
+            "ideal_ns": 3413246.461303017,
+            "wall_above_ideal_ns": 4226.878647306468,
+            "measured_ideal_ns": 3311825.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 2695
+          },
+          "merge": {
+            "Ir": 8000410,
+            "estimated_1T_Ir": 7989848.616296102,
+            "predicted_ns": 967811.0660582167,
+            "measured_ns": 905046
+          },
+          "write_schema": {
+            "Ir": 26054,
+            "estimated_1T_Ir": 24688.0,
+            "predicted_ns": 7434.123525103751,
+            "measured_ns": 7261
+          },
+          "rewrite": {
+            "Ir": 12112,
+            "estimated_1T_Ir": 12346.0,
+            "predicted_ns": 6972.742659024977,
+            "measured_ns": 5759
+          },
+          "materialise": {
+            "Ir": 7292,
+            "estimated_1T_Ir": 7285.0,
+            "predicted_ns": 2027.7172474636084,
+            "measured_ns": 1933
+          },
+          "reorder": {
+            "Ir": 1025,
+            "estimated_1T_Ir": 1025.0,
+            "predicted_ns": 691.0,
+            "measured_ns": 551
+          },
+          "avro": {
+            "Ir": 45337,
+            "estimated_1T_Ir": 45256.0,
+            "predicted_ns": 22497.861971332506,
+            "measured_ns": 17096
+          }
+        },
+        "window_ns": 4352870,
+        "original_ns": 4374499.999999999
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 1365492,
+            "estimated_1T_Ir": 1258927.4747474745,
+            "predicted_ns": 346710.88770860253,
+            "measured_ns": 285359
+          },
+          "rows": {
+            "Ir": 31578836,
+            "estimated_1T_Ir": 31251621.853626914,
+            "predicted_ns": 1872765.6893053744,
+            "measured_ns": 1865180,
+            "ideal_ns": 1851666.0000778083,
+            "wall_above_ideal_ns": 21099.689227566123,
+            "measured_ideal_ns": 1707137.0,
+            "busy_excess_ns": 77841.5,
+            "gap_ns": 36359
+          },
+          "merge": {
+            "Ir": 8000410,
+            "estimated_1T_Ir": 7989848.616296102,
+            "predicted_ns": 967811.0660582167,
+            "measured_ns": 806366
+          },
+          "write_schema": {
+            "Ir": 26054,
+            "estimated_1T_Ir": 24688.0,
+            "predicted_ns": 7434.123525103751,
+            "measured_ns": 6770
+          },
+          "rewrite": {
+            "Ir": 12112,
+            "estimated_1T_Ir": 12346.0,
+            "predicted_ns": 6972.742659024977,
+            "measured_ns": 6250
+          },
+          "materialise": {
+            "Ir": 7292,
+            "estimated_1T_Ir": 7285.0,
+            "predicted_ns": 2027.7172474636084,
+            "measured_ns": 1272
+          },
+          "reorder": {
+            "Ir": 1025,
+            "estimated_1T_Ir": 1025.0,
+            "predicted_ns": 691.0,
+            "measured_ns": 571
+          },
+          "avro": {
+            "Ir": 45337,
+            "estimated_1T_Ir": 45256.0,
+            "predicted_ns": 22497.861971332506,
+            "measured_ns": 19259
+          }
+        },
+        "window_ns": 3028106,
+        "original_ns": 2986500.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 1365492,
+            "estimated_1T_Ir": 1258927.4747474745,
+            "predicted_ns": 360021.65195988066,
+            "measured_ns": 356686
+          },
+          "rows": {
+            "Ir": 31578836,
+            "estimated_1T_Ir": 31251621.853626914,
+            "predicted_ns": 1109474.8984704653,
+            "measured_ns": 1315761,
+            "ideal_ns": 1042749.3734334804,
+            "wall_above_ideal_ns": 66725.52503698494,
+            "measured_ideal_ns": 1067515.25,
+            "busy_excess_ns": 113765.5,
+            "gap_ns": 59675
+          },
+          "merge": {
+            "Ir": 8000410,
+            "estimated_1T_Ir": 7989848.616296102,
+            "predicted_ns": 967811.0660582167,
+            "measured_ns": 946188
+          },
+          "write_schema": {
+            "Ir": 26054,
+            "estimated_1T_Ir": 24688.0,
+            "predicted_ns": 7434.123525103751,
+            "measured_ns": 7622
+          },
+          "rewrite": {
+            "Ir": 12112,
+            "estimated_1T_Ir": 12346.0,
+            "predicted_ns": 6972.742659024977,
+            "measured_ns": 5969
+          },
+          "materialise": {
+            "Ir": 7292,
+            "estimated_1T_Ir": 7285.0,
+            "predicted_ns": 2027.7172474636084,
+            "measured_ns": 2313
+          },
+          "reorder": {
+            "Ir": 1025,
+            "estimated_1T_Ir": 1025.0,
+            "predicted_ns": 691.0,
+            "measured_ns": 601
+          },
+          "avro": {
+            "Ir": 45337,
+            "estimated_1T_Ir": 45256.0,
+            "predicted_ns": 22497.861971332506,
+            "measured_ns": 19489
+          }
+        },
+        "window_ns": 2783105,
+        "original_ns": 2805500.0000000005
+      }
+    },
+    "ticker/forced": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 1362159,
+            "estimated_1T_Ir": 1259176.4747474745,
+            "predicted_ns": 188834.02405767515,
+            "measured_ns": 200128
+          },
+          "rows": {
+            "Ir": 31574991,
+            "estimated_1T_Ir": 31239596.242830716,
+            "predicted_ns": 3416158.2976627555,
+            "measured_ns": 3244254,
+            "ideal_ns": 3411933.045516554,
+            "wall_above_ideal_ns": 4225.252146201674,
+            "measured_ideal_ns": 3240501.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 3906
+          },
+          "merge": {
+            "Ir": 142692861,
+            "estimated_1T_Ir": 142733322.03676534,
+            "predicted_ns": 17485035.341345668,
+            "measured_ns": 17871418,
+            "ideal_ns": 17352703.609190535,
+            "wall_above_ideal_ns": 132331.73215513304,
+            "measured_ideal_ns": 17189982.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 697938
+          },
+          "write_schema": {
+            "Ir": 14736,
+            "estimated_1T_Ir": 15392.0,
+            "predicted_ns": 3823.2831937555898,
+            "measured_ns": 8723
+          },
+          "rewrite": {
+            "Ir": 9132,
+            "estimated_1T_Ir": 9054.0,
+            "predicted_ns": 8153.0,
+            "measured_ns": 9665
+          },
+          "materialise": {
+            "Ir": 5398,
+            "estimated_1T_Ir": 5393.0,
+            "predicted_ns": 1192.0,
+            "measured_ns": 1452
+          },
+          "reorder": {
+            "Ir": 1025,
+            "estimated_1T_Ir": 1025.0,
+            "predicted_ns": 691.0,
+            "measured_ns": 571
+          },
+          "avro": {
+            "Ir": 49494,
+            "estimated_1T_Ir": 50063.0,
+            "predicted_ns": 31915.270413002243,
+            "measured_ns": 32829
+          }
+        },
+        "window_ns": 21507047,
+        "original_ns": 21029000.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 1362159,
+            "estimated_1T_Ir": 1259176.4747474745,
+            "predicted_ns": 346778.7226823783,
+            "measured_ns": 426590
+          },
+          "rows": {
+            "Ir": 31574991,
+            "estimated_1T_Ir": 31239596.242830716,
+            "predicted_ns": 1872049.5542126892,
+            "measured_ns": 1800066,
+            "ideal_ns": 1850957.7194132651,
+            "wall_above_ideal_ns": 21091.834799424047,
+            "measured_ideal_ns": 1717591.5,
+            "busy_excess_ns": 61026.0,
+            "gap_ns": 37350
+          },
+          "merge": {
+            "Ir": 142692861,
+            "estimated_1T_Ir": 142733322.03676534,
+            "predicted_ns": 9770323.012377322,
+            "measured_ns": 11442061,
+            "ideal_ns": 9024235.686340524,
+            "wall_above_ideal_ns": 746087.3260367978,
+            "measured_ideal_ns": 9064884.0,
+            "busy_excess_ns": 655869.0,
+            "gap_ns": 1653382
+          },
+          "write_schema": {
+            "Ir": 14736,
+            "estimated_1T_Ir": 15392.0,
+            "predicted_ns": 3823.2831937555898,
+            "measured_ns": 7902
+          },
+          "rewrite": {
+            "Ir": 9132,
+            "estimated_1T_Ir": 9054.0,
+            "predicted_ns": 8153.0,
+            "measured_ns": 10595
+          },
+          "materialise": {
+            "Ir": 5398,
+            "estimated_1T_Ir": 5393.0,
+            "predicted_ns": 1192.0,
+            "measured_ns": 1422
+          },
+          "reorder": {
+            "Ir": 1025,
+            "estimated_1T_Ir": 1025.0,
+            "predicted_ns": 691.0,
+            "measured_ns": 841
+          },
+          "avro": {
+            "Ir": 49494,
+            "estimated_1T_Ir": 50063.0,
+            "predicted_ns": 31915.270413002243,
+            "measured_ns": 32068
+          }
+        },
+        "window_ns": 13891713,
+        "original_ns": 13748000.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 1362159,
+            "estimated_1T_Ir": 1259176.4747474745,
+            "predicted_ns": 360090.766846023,
+            "measured_ns": 503636
+          },
+          "rows": {
+            "Ir": 31574991,
+            "estimated_1T_Ir": 31239596.242830716,
+            "predicted_ns": 1109078.4914786713,
+            "measured_ns": 1436353,
+            "ideal_ns": 1042354.5607617626,
+            "wall_above_ideal_ns": 66723.93071690877,
+            "measured_ideal_ns": 1318148.25,
+            "busy_excess_ns": 47913.5,
+            "gap_ns": 75919
+          },
+          "merge": {
+            "Ir": 142692861,
+            "estimated_1T_Ir": 142733322.03676534,
+            "predicted_ns": 6712224.218205726,
+            "measured_ns": 9791261,
+            "ideal_ns": 5332944.104341822,
+            "wall_above_ideal_ns": 1379280.113863904,
+            "measured_ideal_ns": 5874212.5,
+            "busy_excess_ns": 588744.25,
+            "gap_ns": 2642278
+          },
+          "write_schema": {
+            "Ir": 14736,
+            "estimated_1T_Ir": 15392.0,
+            "predicted_ns": 3823.2831937555898,
+            "measured_ns": 6981
+          },
+          "rewrite": {
+            "Ir": 9132,
+            "estimated_1T_Ir": 9054.0,
+            "predicted_ns": 8153.0,
+            "measured_ns": 7962
+          },
+          "materialise": {
+            "Ir": 5398,
+            "estimated_1T_Ir": 5393.0,
+            "predicted_ns": 1192.0,
+            "measured_ns": 1512
+          },
+          "reorder": {
+            "Ir": 1025,
+            "estimated_1T_Ir": 1025.0,
+            "predicted_ns": 691.0,
+            "measured_ns": 641
+          },
+          "avro": {
+            "Ir": 49494,
+            "estimated_1T_Ir": 50063.0,
+            "predicted_ns": 31915.270413002243,
+            "measured_ns": 29604
+          }
+        },
+        "window_ns": 11840458,
+        "original_ns": 10424000.0
+      }
+    },
+    "ports/sites": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 399193,
+            "estimated_1T_Ir": 369492.64520202024,
+            "predicted_ns": 55411.441090658176,
+            "measured_ns": 50965
+          },
+          "rows": {
+            "Ir": 31687960,
+            "estimated_1T_Ir": 29669822.577879615,
+            "predicted_ns": 3244498.097918469,
+            "measured_ns": 3140687,
+            "ideal_ns": 3240485.162522309,
+            "wall_above_ideal_ns": 4012.935396159999,
+            "measured_ideal_ns": 3137654.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 3033
+          },
+          "merge": {
+            "Ir": 31865195,
+            "estimated_1T_Ir": 32017186.590690725,
+            "predicted_ns": 3922152.7615698767,
+            "measured_ns": 3889397,
+            "ideal_ns": 3842258.9396770964,
+            "wall_above_ideal_ns": 79893.82189278025,
+            "measured_ideal_ns": 3678652.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 141802
+          },
+          "write_schema": {
+            "Ir": 18641,
+            "estimated_1T_Ir": 18379.0,
+            "predicted_ns": 7849.43824547903,
+            "measured_ns": 6600
+          },
+          "rewrite": {
+            "Ir": 15816,
+            "estimated_1T_Ir": 15906.0,
+            "predicted_ns": 8983.350456378688,
+            "measured_ns": 6801
+          },
+          "materialise": {
+            "Ir": 12026,
+            "estimated_1T_Ir": 12026.0,
+            "predicted_ns": 2101.162525081031,
+            "measured_ns": 1942
+          },
+          "reorder": {
+            "Ir": 2288,
+            "estimated_1T_Ir": 2280.0,
+            "predicted_ns": 1209.9442231075698,
+            "measured_ns": 822
+          },
+          "avro": {
+            "Ir": 96204,
+            "estimated_1T_Ir": 96295.0,
+            "predicted_ns": 42406.70814741071,
+            "measured_ns": 26090
+          }
+        },
+        "window_ns": 7076904,
+        "original_ns": 7384000.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 399193,
+            "estimated_1T_Ir": 369492.64520202024,
+            "predicted_ns": 169623.24586264289,
+            "measured_ns": 175323
+          },
+          "rows": {
+            "Ir": 31687960,
+            "estimated_1T_Ir": 29669822.577879615,
+            "predicted_ns": 2034126.5837583025,
+            "measured_ns": 1925338,
+            "ideal_ns": 1994900.0071696208,
+            "wall_above_ideal_ns": 39226.576588681666,
+            "measured_ideal_ns": 1858997.0,
+            "busy_excess_ns": 51417.5,
+            "gap_ns": 15848
+          },
+          "merge": {
+            "Ir": 31865195,
+            "estimated_1T_Ir": 32017186.590690725,
+            "predicted_ns": 2270514.4345540083,
+            "measured_ns": 2554018,
+            "ideal_ns": 1998158.386179708,
+            "wall_above_ideal_ns": 272356.04837430036,
+            "measured_ideal_ns": 2087223.0,
+            "busy_excess_ns": 194512.0,
+            "gap_ns": 310294
+          },
+          "write_schema": {
+            "Ir": 18641,
+            "estimated_1T_Ir": 18379.0,
+            "predicted_ns": 7849.43824547903,
+            "measured_ns": 6510
+          },
+          "rewrite": {
+            "Ir": 15816,
+            "estimated_1T_Ir": 15906.0,
+            "predicted_ns": 8983.350456378688,
+            "measured_ns": 9153
+          },
+          "materialise": {
+            "Ir": 12026,
+            "estimated_1T_Ir": 12026.0,
+            "predicted_ns": 2101.162525081031,
+            "measured_ns": 2183
+          },
+          "reorder": {
+            "Ir": 2288,
+            "estimated_1T_Ir": 2280.0,
+            "predicted_ns": 1209.9442231075698,
+            "measured_ns": 821
+          },
+          "avro": {
+            "Ir": 96204,
+            "estimated_1T_Ir": 96295.0,
+            "predicted_ns": 42406.70814741071,
+            "measured_ns": 29504
+          }
+        },
+        "window_ns": 4649303,
+        "original_ns": 5028000.000000001
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 399193,
+            "estimated_1T_Ir": 369492.64520202024,
+            "predicted_ns": 260698.10345251177,
+            "measured_ns": 379248
+          },
+          "rows": {
+            "Ir": 31687960,
+            "estimated_1T_Ir": 29669822.577879615,
+            "predicted_ns": 1377735.9491680386,
+            "measured_ns": 1593347,
+            "ideal_ns": 1283424.8041256256,
+            "wall_above_ideal_ns": 94311.14504241291,
+            "measured_ideal_ns": 1345545.0,
+            "busy_excess_ns": 110919.0,
+            "gap_ns": 60300
+          },
+          "merge": {
+            "Ir": 31865195,
+            "estimated_1T_Ir": 32017186.590690725,
+            "predicted_ns": 1907776.062442036,
+            "measured_ns": 2255828,
+            "ideal_ns": 1180827.6462956006,
+            "wall_above_ideal_ns": 726948.4161464355,
+            "measured_ideal_ns": 1277181.25,
+            "busy_excess_ns": 254627.75,
+            "gap_ns": 677422
+          },
+          "write_schema": {
+            "Ir": 18641,
+            "estimated_1T_Ir": 18379.0,
+            "predicted_ns": 7849.43824547903,
+            "measured_ns": 7381
+          },
+          "rewrite": {
+            "Ir": 15816,
+            "estimated_1T_Ir": 15906.0,
+            "predicted_ns": 8983.350456378688,
+            "measured_ns": 7782
+          },
+          "materialise": {
+            "Ir": 12026,
+            "estimated_1T_Ir": 12026.0,
+            "predicted_ns": 2101.162525081031,
+            "measured_ns": 2183
+          },
+          "reorder": {
+            "Ir": 2288,
+            "estimated_1T_Ir": 2280.0,
+            "predicted_ns": 1209.9442231075698,
+            "measured_ns": 991
+          },
+          "avro": {
+            "Ir": 96204,
+            "estimated_1T_Ir": 96295.0,
+            "predicted_ns": 42406.70814741071,
+            "measured_ns": 32669
+          }
+        },
+        "window_ns": 4199912,
+        "original_ns": 4185000.0000000005
+      }
+    },
+    "vectors/known": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 242561,
+            "estimated_1T_Ir": 274094.3787443059,
+            "predicted_ns": 24402.891501460774,
+            "measured_ns": 21542
+          },
+          "parquet_read": {
+            "Ir": 29066595,
+            "estimated_1T_Ir": 29066642,
+            "predicted_ns": 2973023.998565124,
+            "measured_ns": 3166228,
+            "ideal_ns": 2937347.0076774717,
+            "wall_above_ideal_ns": 35676.99088765215,
+            "measured_ideal_ns": 3111015.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 80572
+          },
+          "decode": {
+            "Ir": 81335136,
+            "estimated_1T_Ir": 79959784.11936916,
+            "predicted_ns": 6009622.642667302,
+            "measured_ns": 7135172,
+            "ideal_ns": 6002443.403561545,
+            "wall_above_ideal_ns": 7179.239105757326,
+            "measured_ideal_ns": 7132528.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 2924
+          },
+          "conform": {
+            "Ir": 1208879,
+            "estimated_1T_Ir": 1237698.9806285372,
+            "predicted_ns": 158152.73865535524,
+            "measured_ns": 125198,
+            "ideal_ns": 146786.88343297437,
+            "wall_above_ideal_ns": 11365.855222380866,
+            "measured_ideal_ns": 120391.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 4807
+          },
+          "drop": {
+            "Ir": 19661,
+            "estimated_1T_Ir": 18983.711441126397,
+            "predicted_ns": 5059.659659909029,
+            "measured_ns": 4998
+          }
+        },
+        "window_ns": 10759117,
+        "original_ns": 10597999.999999998
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 242561,
+            "estimated_1T_Ir": 274094.3787443059,
+            "predicted_ns": 25066.92551645791,
+            "measured_ns": 21231
+          },
+          "parquet_read": {
+            "Ir": 29066595,
+            "estimated_1T_Ir": 29066642,
+            "predicted_ns": 2043617.6354246042,
+            "measured_ns": 1965408,
+            "ideal_ns": 1657920.277782398,
+            "wall_above_ideal_ns": 385697.35764220613,
+            "measured_ideal_ns": 1553024.0,
+            "busy_excess_ns": 301816.0,
+            "gap_ns": 109644
+          },
+          "decode": {
+            "Ir": 81335136,
+            "estimated_1T_Ir": 79959784.11936916,
+            "predicted_ns": 3292821.497037863,
+            "measured_ns": 3810376,
+            "ideal_ns": 3264178.929063027,
+            "wall_above_ideal_ns": 28642.5679748361,
+            "measured_ideal_ns": 3686640.5,
+            "busy_excess_ns": 140306.0,
+            "gap_ns": 9574
+          },
+          "conform": {
+            "Ir": 1208879,
+            "estimated_1T_Ir": 1237698.9806285372,
+            "predicted_ns": 128182.71922201828,
+            "measured_ns": 123165,
+            "ideal_ns": 106093.02355820399,
+            "wall_above_ideal_ns": 22089.695663814287,
+            "measured_ideal_ns": 83720.0,
+            "busy_excess_ns": 12452.5,
+            "gap_ns": 23805
+          },
+          "drop": {
+            "Ir": 19661,
+            "estimated_1T_Ir": 18983.711441126397,
+            "predicted_ns": 9901.545960006993,
+            "measured_ns": 8032
+          }
+        },
+        "window_ns": 5959019,
+        "original_ns": 6583500.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 242561,
+            "estimated_1T_Ir": 274094.3787443059,
+            "predicted_ns": 29886.758249526305,
+            "measured_ns": 23233
+          },
+          "parquet_read": {
+            "Ir": 29066595,
+            "estimated_1T_Ir": 29066642,
+            "predicted_ns": 1626783.488708111,
+            "measured_ns": 1561975,
+            "ideal_ns": 969995.0896405308,
+            "wall_above_ideal_ns": 656788.3990675802,
+            "measured_ideal_ns": 921384.75,
+            "busy_excess_ns": 637322.75,
+            "gap_ns": 99389
+          },
+          "decode": {
+            "Ir": 81335136,
+            "estimated_1T_Ir": 79959784.11936916,
+            "predicted_ns": 2066978.3887279227,
+            "measured_ns": 2397573,
+            "ideal_ns": 1995005.4161108655,
+            "wall_above_ideal_ns": 71972.97261705715,
+            "measured_ideal_ns": 2215602.0,
+            "busy_excess_ns": 98915.0,
+            "gap_ns": 91658
+          },
+          "conform": {
+            "Ir": 1208879,
+            "estimated_1T_Ir": 1237698.9806285372,
+            "predicted_ns": 157295.26395897326,
+            "measured_ns": 75564,
+            "ideal_ns": 91228.70727612397,
+            "wall_above_ideal_ns": 66066.55668284929,
+            "measured_ideal_ns": 45543.0,
+            "busy_excess_ns": 14352.0,
+            "gap_ns": 16274
+          },
+          "drop": {
+            "Ir": 19661,
+            "estimated_1T_Ir": 18983.711441126397,
+            "predicted_ns": 22167.68497200854,
+            "measured_ns": 16475
+          }
+        },
+        "window_ns": 4097475,
+        "original_ns": 4513000.0
+      }
+    },
+    "vectors/known.raw": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 242561,
+            "estimated_1T_Ir": 274094.3787443059,
+            "predicted_ns": 24402.891501460774,
+            "measured_ns": 20882
+          },
+          "parquet_read": {
+            "Ir": 1644411,
+            "estimated_1T_Ir": 1644415,
+            "predicted_ns": 410374.01971490413,
+            "measured_ns": 458042,
+            "ideal_ns": 374696.94011228986,
+            "wall_above_ideal_ns": 35677.07960261428,
+            "measured_ideal_ns": 385145.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 67653
+          },
+          "decode": {
+            "Ir": 81335138,
+            "estimated_1T_Ir": 79959784.11936916,
+            "predicted_ns": 6009622.642667302,
+            "measured_ns": 6980073,
+            "ideal_ns": 6002443.403561545,
+            "wall_above_ideal_ns": 7179.239105757326,
+            "measured_ideal_ns": 6976887.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 2594
+          },
+          "conform": {
+            "Ir": 1208879,
+            "estimated_1T_Ir": 1237698.9806285372,
+            "predicted_ns": 158152.73865535524,
+            "measured_ns": 118627,
+            "ideal_ns": 146786.88343297437,
+            "wall_above_ideal_ns": 11365.855222380866,
+            "measured_ideal_ns": 114522.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 4105
+          },
+          "drop": {
+            "Ir": 19702,
+            "estimated_1T_Ir": 18983.711441126397,
+            "predicted_ns": 5059.659659909029,
+            "measured_ns": 4847
+          }
+        },
+        "window_ns": 7542590,
+        "original_ns": 7863999.999999999
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 242561,
+            "estimated_1T_Ir": 274094.3787443059,
+            "predicted_ns": 25066.92551645791,
+            "measured_ns": 21311
+          },
+          "parquet_read": {
+            "Ir": 1644411,
+            "estimated_1T_Ir": 1644415,
+            "predicted_ns": 311424.21033669054,
+            "measured_ns": 329254,
+            "ideal_ns": 215621.57846141706,
+            "wall_above_ideal_ns": 95802.63187527348,
+            "measured_ideal_ns": 230444.5,
+            "busy_excess_ns": 20771.0,
+            "gap_ns": 74542
+          },
+          "decode": {
+            "Ir": 81335138,
+            "estimated_1T_Ir": 79959784.11936916,
+            "predicted_ns": 3292821.497037863,
+            "measured_ns": 3736494,
+            "ideal_ns": 3264178.929063027,
+            "wall_above_ideal_ns": 28642.5679748361,
+            "measured_ideal_ns": 3621916.5,
+            "busy_excess_ns": 106505.5,
+            "gap_ns": 8012
+          },
+          "conform": {
+            "Ir": 1208879,
+            "estimated_1T_Ir": 1237698.9806285372,
+            "predicted_ns": 128182.71922201828,
+            "measured_ns": 91698,
+            "ideal_ns": 106093.02355820399,
+            "wall_above_ideal_ns": 22089.695663814287,
+            "measured_ideal_ns": 62448.0,
+            "busy_excess_ns": 7876.5,
+            "gap_ns": 15623
+          },
+          "drop": {
+            "Ir": 19702,
+            "estimated_1T_Ir": 18983.711441126397,
+            "predicted_ns": 9901.545960006993,
+            "measured_ns": 8122
+          }
+        },
+        "window_ns": 4242223,
+        "original_ns": 4290000.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 242561,
+            "estimated_1T_Ir": 274094.3787443059,
+            "predicted_ns": 29886.758249526305,
+            "measured_ns": 38438
+          },
+          "parquet_read": {
+            "Ir": 1644411,
+            "estimated_1T_Ir": 1644415,
+            "predicted_ns": 287897.0271685832,
+            "measured_ns": 354479,
+            "ideal_ns": 131951.13142526365,
+            "wall_above_ideal_ns": 155945.89574331953,
+            "measured_ideal_ns": 139726.5,
+            "busy_excess_ns": 121585.25,
+            "gap_ns": 75578
+          },
+          "decode": {
+            "Ir": 81335138,
+            "estimated_1T_Ir": 79959784.11936916,
+            "predicted_ns": 2066978.3887279227,
+            "measured_ns": 2581028,
+            "ideal_ns": 1995005.4161108655,
+            "wall_above_ideal_ns": 71972.97261705715,
+            "measured_ideal_ns": 2199538.25,
+            "busy_excess_ns": 85517.25,
+            "gap_ns": 77115
+          },
+          "conform": {
+            "Ir": 1208879,
+            "estimated_1T_Ir": 1237698.9806285372,
+            "predicted_ns": 157295.26395897326,
+            "measured_ns": 94141,
+            "ideal_ns": 91228.70727612397,
+            "wall_above_ideal_ns": 66066.55668284929,
+            "measured_ideal_ns": 46228.75,
+            "busy_excess_ns": 15370.0,
+            "gap_ns": 37916
+          },
+          "drop": {
+            "Ir": 19702,
+            "estimated_1T_Ir": 18983.711441126397,
+            "predicted_ns": 22167.68497200854,
+            "measured_ns": 16305
+          }
+        },
+        "window_ns": 3017486,
+        "original_ns": 3245000.0
+      }
+    },
+    "vectors/known.pages": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 242410,
+            "estimated_1T_Ir": 274094.3787443059,
+            "predicted_ns": 24402.891501460774,
+            "measured_ns": 21352
+          },
+          "parquet_read": {
+            "Ir": 29153297,
+            "estimated_1T_Ir": 29153289,
+            "predicted_ns": 2985944.3718306688,
+            "measured_ns": 3177148,
+            "ideal_ns": 2950224.1735430253,
+            "wall_above_ideal_ns": 35720.19828764349,
+            "measured_ideal_ns": 3114545.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 62603
+          },
+          "decode": {
+            "Ir": 81338445,
+            "estimated_1T_Ir": 79959784.11936916,
+            "predicted_ns": 6009622.642667302,
+            "measured_ns": 7042139,
+            "ideal_ns": 6002443.403561545,
+            "wall_above_ideal_ns": 7179.239105757326,
+            "measured_ideal_ns": 7039617.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 2814
+          },
+          "conform": {
+            "Ir": 1208584,
+            "estimated_1T_Ir": 1237698.9806285372,
+            "predicted_ns": 158152.73865535524,
+            "measured_ns": 138397,
+            "ideal_ns": 146786.88343297437,
+            "wall_above_ideal_ns": 11365.855222380866,
+            "measured_ideal_ns": 132438.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 4508
+          },
+          "drop": {
+            "Ir": 19581,
+            "estimated_1T_Ir": 18983.711441126397,
+            "predicted_ns": 5059.659659909029,
+            "measured_ns": 5198
+          }
+        },
+        "window_ns": 10359425,
+        "original_ns": 10580500.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 242410,
+            "estimated_1T_Ir": 274094.3787443059,
+            "predicted_ns": 25066.92551645791,
+            "measured_ns": 21362
+          },
+          "parquet_read": {
+            "Ir": 29153297,
+            "estimated_1T_Ir": 29153289,
+            "predicted_ns": 1783280.71169648,
+            "measured_ns": 1836925,
+            "ideal_ns": 1674146.0327629962,
+            "wall_above_ideal_ns": 109134.67893348378,
+            "measured_ideal_ns": 1668396.5,
+            "busy_excess_ns": 118442.5,
+            "gap_ns": 61813
+          },
+          "decode": {
+            "Ir": 81338445,
+            "estimated_1T_Ir": 79959784.11936916,
+            "predicted_ns": 3292821.497037863,
+            "measured_ns": 3817468,
+            "ideal_ns": 3264178.929063027,
+            "wall_above_ideal_ns": 28642.5679748361,
+            "measured_ideal_ns": 3651443.0,
+            "busy_excess_ns": 104292.0,
+            "gap_ns": 32620
+          },
+          "conform": {
+            "Ir": 1208584,
+            "estimated_1T_Ir": 1237698.9806285372,
+            "predicted_ns": 128182.71922201828,
+            "measured_ns": 73410,
+            "ideal_ns": 106093.02355820399,
+            "wall_above_ideal_ns": 22089.695663814287,
+            "measured_ideal_ns": 61941.5,
+            "busy_excess_ns": 6395.5,
+            "gap_ns": 2954
+          },
+          "drop": {
+            "Ir": 19581,
+            "estimated_1T_Ir": 18983.711441126397,
+            "predicted_ns": 9901.545960006993,
+            "measured_ns": 8723
+          }
+        },
+        "window_ns": 5944584,
+        "original_ns": 5782000.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 242410,
+            "estimated_1T_Ir": 274094.3787443059,
+            "predicted_ns": 29886.758249526305,
+            "measured_ns": 39190
+          },
+          "parquet_read": {
+            "Ir": 29153297,
+            "estimated_1T_Ir": 29153289,
+            "predicted_ns": 1140059.9132985391,
+            "measured_ns": 1206458,
+            "ideal_ns": 992329.5667540304,
+            "wall_above_ideal_ns": 147730.3465445087,
+            "measured_ideal_ns": 975701.5,
+            "busy_excess_ns": 97891.75,
+            "gap_ns": 128056
+          },
+          "decode": {
+            "Ir": 81338445,
+            "estimated_1T_Ir": 79959784.11936916,
+            "predicted_ns": 2066978.3887279227,
+            "measured_ns": 2364845,
+            "ideal_ns": 1995005.4161108655,
+            "wall_above_ideal_ns": 71972.97261705715,
+            "measured_ideal_ns": 2229960.75,
+            "busy_excess_ns": 87012.75,
+            "gap_ns": 84322
+          },
+          "conform": {
+            "Ir": 1208584,
+            "estimated_1T_Ir": 1237698.9806285372,
+            "predicted_ns": 157295.26395897326,
+            "measured_ns": 62874,
+            "ideal_ns": 91228.70727612397,
+            "wall_above_ideal_ns": 66066.55668284929,
+            "measured_ideal_ns": 50847.5,
+            "busy_excess_ns": 11685.25,
+            "gap_ns": 4557
+          },
+          "drop": {
+            "Ir": 19581,
+            "estimated_1T_Ir": 18983.711441126397,
+            "predicted_ns": 22167.68497200854,
+            "measured_ns": 16725
+          }
+        },
+        "window_ns": 3743476,
+        "original_ns": 4064999.9999999995
+      }
+    },
+    "vectors/cold": {
+      "1": {
+        "stages": {
+          "glue": {
+            "Ir": 3692616,
+            "estimated_1T_Ir": 3777153.13905724,
+            "predicted_ns": 566445.6420799157,
+            "measured_ns": 662791
+          },
+          "parquet_read": {
+            "Ir": 29066623,
+            "estimated_1T_Ir": 29066579,
+            "predicted_ns": 2973017.6591000003,
+            "measured_ns": 3405394,
+            "ideal_ns": 2937340.6682123197,
+            "wall_above_ideal_ns": 35676.99088768056,
+            "measured_ideal_ns": 3277114.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 117976
+          },
+          "rows": {
+            "Ir": 112448016,
+            "estimated_1T_Ir": 108934683.33178568,
+            "predicted_ns": 11912385.789958717,
+            "measured_ns": 13778204,
+            "ideal_ns": 11897652.036648795,
+            "wall_above_ideal_ns": 14733.753309922293,
+            "measured_ideal_ns": 13773436.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 5378
+          },
+          "merge": {
+            "Ir": 26182521,
+            "estimated_1T_Ir": 26732437.953911018,
+            "predicted_ns": 3238102.562011163,
+            "measured_ns": 3443110
+          },
+          "write_schema": {
+            "Ir": 43171,
+            "estimated_1T_Ir": 38479.0,
+            "predicted_ns": 13400.877461782124,
+            "measured_ns": 15474
+          },
+          "rewrite": {
+            "Ir": 13716,
+            "estimated_1T_Ir": 13880.0,
+            "predicted_ns": 7839.111299794807,
+            "measured_ns": 12669
+          },
+          "materialise": {
+            "Ir": 5542,
+            "estimated_1T_Ir": 5393.0,
+            "predicted_ns": 1192.0,
+            "measured_ns": 2194
+          },
+          "reorder": {
+            "Ir": 1025,
+            "estimated_1T_Ir": 1025.0,
+            "predicted_ns": 691.0,
+            "measured_ns": 962
+          },
+          "avro": {
+            "Ir": 46616,
+            "estimated_1T_Ir": 45209.0,
+            "predicted_ns": 22474.497124402762,
+            "measured_ns": 45327
+          },
+          "decode": {
+            "Ir": 81322327,
+            "estimated_1T_Ir": 79884421.74587034,
+            "predicted_ns": 6003958.552510334,
+            "measured_ns": 6908573,
+            "ideal_ns": 5996786.079862302,
+            "wall_above_ideal_ns": 7172.47264803201,
+            "measured_ideal_ns": 6904436.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 4137
+          },
+          "conform": {
+            "Ir": 1207795,
+            "estimated_1T_Ir": 1206572.5895182441,
+            "predicted_ns": 154175.4193914655,
+            "measured_ns": 139840,
+            "ideal_ns": 143095.3994654627,
+            "wall_above_ideal_ns": 11080.019926002802,
+            "measured_ideal_ns": 129284.0,
+            "busy_excess_ns": 0.0,
+            "gap_ns": 7101
+          },
+          "drop": {
+            "Ir": 19877,
+            "estimated_1T_Ir": 18531.669557815305,
+            "predicted_ns": 4939.178578605639,
+            "measured_ns": 8072
+          }
+        },
+        "window_ns": 28766034,
+        "original_ns": 28803500.0
+      },
+      "2": {
+        "stages": {
+          "glue": {
+            "Ir": 3692616,
+            "estimated_1T_Ir": 3777153.13905724,
+            "predicted_ns": 1045243.1200717868,
+            "measured_ns": 1267578
+          },
+          "parquet_read": {
+            "Ir": 29066623,
+            "estimated_1T_Ir": 29066579,
+            "predicted_ns": 2043613.3371455902,
+            "measured_ns": 2222372,
+            "ideal_ns": 1657916.6990512963,
+            "wall_above_ideal_ns": 385696.6380942939,
+            "measured_ideal_ns": 1750123.5,
+            "busy_excess_ns": 321967.5,
+            "gap_ns": 167431
+          },
+          "rows": {
+            "Ir": 112448016,
+            "estimated_1T_Ir": 108934683.33178568,
+            "predicted_ns": 6513550.816463962,
+            "measured_ns": 7575517,
+            "ideal_ns": 6472300.598229032,
+            "wall_above_ideal_ns": 41250.21823493019,
+            "measured_ideal_ns": 7242902.0,
+            "busy_excess_ns": 67660.0,
+            "gap_ns": 49780
+          },
+          "merge": {
+            "Ir": 26182521,
+            "estimated_1T_Ir": 26732437.953911018,
+            "predicted_ns": 3238102.562011163,
+            "measured_ns": 3566457
+          },
+          "write_schema": {
+            "Ir": 43171,
+            "estimated_1T_Ir": 38479.0,
+            "predicted_ns": 13400.877461782124,
+            "measured_ns": 15914
+          },
+          "rewrite": {
+            "Ir": 13716,
+            "estimated_1T_Ir": 13880.0,
+            "predicted_ns": 7839.111299794807,
+            "measured_ns": 12899
+          },
+          "materialise": {
+            "Ir": 5542,
+            "estimated_1T_Ir": 5393.0,
+            "predicted_ns": 1192.0,
+            "measured_ns": 2164
+          },
+          "reorder": {
+            "Ir": 1025,
+            "estimated_1T_Ir": 1025.0,
+            "predicted_ns": 691.0,
+            "measured_ns": 901
+          },
+          "avro": {
+            "Ir": 46616,
+            "estimated_1T_Ir": 45209.0,
+            "predicted_ns": 22474.497124402762,
+            "measured_ns": 45187
+          },
+          "decode": {
+            "Ir": 81322327,
+            "estimated_1T_Ir": 79884421.74587034,
+            "predicted_ns": 3289727.8192406357,
+            "measured_ns": 4172397,
+            "ideal_ns": 3261102.429115855,
+            "wall_above_ideal_ns": 28625.39012478059,
+            "measured_ideal_ns": 3731350.5,
+            "busy_excess_ns": 193495.5,
+            "gap_ns": 55107
+          },
+          "conform": {
+            "Ir": 1207795,
+            "estimated_1T_Ir": 1206572.5895182441,
+            "predicted_ns": 125237.33814218764,
+            "measured_ns": 93500,
+            "ideal_ns": 103424.9330151632,
+            "wall_above_ideal_ns": 21812.405127024438,
+            "measured_ideal_ns": 72833.5,
+            "busy_excess_ns": 3851.5,
+            "gap_ns": 4186
+          },
+          "drop": {
+            "Ir": 19877,
+            "estimated_1T_Ir": 18531.669557815305,
+            "predicted_ns": 9665.76943667888,
+            "measured_ns": 10947
+          }
+        },
+        "window_ns": 19223915,
+        "original_ns": 21096500.0
+      },
+      "4": {
+        "stages": {
+          "glue": {
+            "Ir": 3692616,
+            "estimated_1T_Ir": 3777153.13905724,
+            "predicted_ns": 1085639.120839495,
+            "measured_ns": 1367269
+          },
+          "parquet_read": {
+            "Ir": 29066623,
+            "estimated_1T_Ir": 29066579,
+            "predicted_ns": 1626780.1449912295,
+            "measured_ns": 1862532,
+            "ideal_ns": 969992.9969727376,
+            "wall_above_ideal_ns": 656787.1480184919,
+            "measured_ideal_ns": 975745.25,
+            "busy_excess_ns": 719492.5,
+            "gap_ns": 170972
+          },
+          "rows": {
+            "Ir": 112448016,
+            "estimated_1T_Ir": 108934683.33178568,
+            "predicted_ns": 3728279.5610837005,
+            "measured_ns": 4631762,
+            "ideal_ns": 3645976.654895397,
+            "wall_above_ideal_ns": 82302.9061883036,
+            "measured_ideal_ns": 4112060.0,
+            "busy_excess_ns": 405045.0,
+            "gap_ns": 99420
+          },
+          "merge": {
+            "Ir": 26182521,
+            "estimated_1T_Ir": 26732437.953911018,
+            "predicted_ns": 3238102.562011163,
+            "measured_ns": 3371416
+          },
+          "write_schema": {
+            "Ir": 43171,
+            "estimated_1T_Ir": 38479.0,
+            "predicted_ns": 13400.877461782124,
+            "measured_ns": 14843
+          },
+          "rewrite": {
+            "Ir": 13716,
+            "estimated_1T_Ir": 13880.0,
+            "predicted_ns": 7839.111299794807,
+            "measured_ns": 11547
+          },
+          "materialise": {
+            "Ir": 5542,
+            "estimated_1T_Ir": 5393.0,
+            "predicted_ns": 1192.0,
+            "measured_ns": 1933
+          },
+          "reorder": {
+            "Ir": 1025,
+            "estimated_1T_Ir": 1025.0,
+            "predicted_ns": 691.0,
+            "measured_ns": 851
+          },
+          "avro": {
+            "Ir": 46616,
+            "estimated_1T_Ir": 45209.0,
+            "predicted_ns": 22474.497124402762,
+            "measured_ns": 44266
+          },
+          "decode": {
+            "Ir": 81322327,
+            "estimated_1T_Ir": 79884421.74587034,
+            "predicted_ns": 2065078.980643514,
+            "measured_ns": 2739392,
+            "ideal_ns": 1993125.1165958408,
+            "wall_above_ideal_ns": 71953.8640476733,
+            "measured_ideal_ns": 2302654.25,
+            "busy_excess_ns": 217829.25,
+            "gap_ns": 63630
+          },
+          "conform": {
+            "Ir": 1207795,
+            "estimated_1T_Ir": 1206572.5895182441,
+            "predicted_ns": 154555.72923140018,
+            "measured_ns": 109553,
+            "ideal_ns": 88934.43341179464,
+            "wall_above_ideal_ns": 65621.29581960554,
+            "measured_ideal_ns": 54145.5,
+            "busy_excess_ns": 16319.75,
+            "gap_ns": 37175
+          },
+          "drop": {
+            "Ir": 19877,
+            "estimated_1T_Ir": 18531.669557815305,
+            "predicted_ns": 21639.826018058953,
+            "measured_ns": 18378
+          }
+        },
+        "window_ns": 14084787,
+        "original_ns": 15391500.0
+      }
+    }
+  },
+  "controls_shift_pct": {
+    "stream-6-int": {
+      "1": 5.085351501344237,
+      "2": 17.623388225249226,
+      "4": -4.09206919591737
+    },
+    "stream-16-real": {
+      "1": 1.3373001700540899,
+      "2": 13.84918092797658,
+      "4": 10.073815002300957
+    },
+    "path-12-permute": {
+      "1": -4.696946201484986,
+      "2": 2.4527808457883493,
+      "4": -12.713251854054075
+    },
+    "reader-bulk-many": {
+      "1": -2.979028187400956,
+      "2": -27.02114711699376,
+      "4": -14.95953302926073
+    },
+    "reader-small-plain": {
+      "1": 11.218831891849334,
+      "2": -0.7288189759250052,
+      "4": -11.59412910370814
+    }
+  }
+}
