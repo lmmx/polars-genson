@@ -1,0 +1,36 @@
+00-hold mixed requested bytes 177028 168616
+00-hold 28400ee2 cg mixed Ir 0.935071..0.935086 Bm 1.318375..1.319671
+00-hold 28400ee2 wide-index mixed Ir 0.935051..0.935077 Bm 1.023387..1.024161
+stock misses [('pr336_mixed_500', 0, 0.93508573587956, 1.3185176386744268), ('pr336_mixed_500', 1, 0.9350822923870767, 1.3183750029679226), ('pr336_mixed_500', 2, 0.9350706162746335, 1.3196711573645068)]
+01-separators mixed requested bytes 177028 168616
+01-separators 69122c53 cg mixed Ir 0.918881..0.919014 Bm 1.061750..1.064329
+01-separators 69122c53 wide-index mixed Ir 0.918945..0.919037 Bm 1.047299..1.051775
+stock misses [('pr336_mixed_500', 0, 0.9188813350007914, 1.061749774635859), ('pr336_mixed_500', 1, 0.9190110857875333, 1.063165634858512), ('pr336_mixed_500', 2, 0.9190137893011601, 1.064329152413531)]
+02-buckets mixed requested bytes 177028 168616
+02-buckets 245b5854 cg mixed Ir 0.970608..0.970697 Bm 0.995400..0.997578
+02-buckets 245b5854 wide-index mixed Ir 0.970626..0.970654 Bm 0.942147..0.943245
+stock misses []
+03-decimal mixed requested bytes 177028 168616
+03-decimal 3db59cb6 cg mixed Ir 0.908531..0.908568 Bm 0.982401..0.983883
+03-decimal 3db59cb6 wide-index mixed Ir 0.908554..0.908654 Bm 0.941700..0.945967
+stock misses []
+04-classes mixed requested bytes 177028 168616
+04-classes 6a51a888 cg mixed Ir 0.906519..0.906599 Bm 1.054883..1.056695
+04-classes 6a51a888 wide-index mixed Ir 0.906353..0.906592 Bm 0.949649..0.953458
+stock misses [('pr336_mixed_500', 0, 0.9065814381320492, 1.0566950418514216), ('pr336_mixed_500', 1, 0.9065986303478186, 1.055997530219193), ('pr336_mixed_500', 2, 0.906518933910771, 1.0548825300490743)]
+05-whitespace mixed requested bytes 177028 168616
+05-whitespace 3e9ed1d3 cg mixed Ir 0.918859..0.918943 Bm 0.928144..0.930230
+05-whitespace 3e9ed1d3 wide-index mixed Ir 0.918834..0.918909 Bm 0.936760..0.938298
+stock misses []
+06-home mixed requested bytes 177028 168616
+06-home 00da00d1 cg mixed Ir 0.905698..0.905742 Bm 0.965123..0.967153
+06-home 00da00d1 wide-index mixed Ir 0.905672..0.905745 Bm 0.959853..0.961585
+stock misses []
+07-digits mixed requested bytes 177028 168616
+07-digits 73c8f0f0 cg mixed Ir 0.904106..0.904263 Bm 0.865056..0.866064
+07-digits 73c8f0f0 wide-index mixed Ir 0.904076..0.904112 Bm 0.890390..0.892702
+stock misses []
+08-entry mixed requested bytes 177028 168616
+08-entry 00a78392 cg mixed Ir 0.892782..0.892809 Bm 0.949120..0.949828
+08-entry 00a78392 wide-index mixed Ir 0.892776..0.892796 Bm 0.890129..0.891030
+stock misses []

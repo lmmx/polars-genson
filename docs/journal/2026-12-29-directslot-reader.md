@@ -254,3 +254,32 @@ Ir with fallback in both arms. The 0.28% PHP Ir saving is thin. Bm on
 nested empties increased 8.55%, outside the G1 Bm scope. Keep these
 facts visible for physical work. The original shuffled case is still
 unavailable. Proceed to full verification with no changes to this code.
+
+### Confirmation on the unmodified window
+
+Iteration 8's [allocation results](2026-12-29-directslot-reader/08-entry/alloc.jsonl)
+pass the same limits. This does not change the selection. For iteration 7
+the [parity run](2026-12-29-directslot-reader/07-digits/parity.jsonl)
+agrees on hashes and routes for all 107 available pairs (92 fast, 15 fallback).
+The [extended guard test](2026-12-29-directslot-reader/07-digits/guard.txt)
+rejects all four giant rows after exactly 4,096 equivalent nodes. The
+[code review](2026-12-29-directslot-reader/review.md) covers the new diff.
+
+The first row below uses the primary scorer's inputs. The two [fresh repeats](2026-12-29-directslot-reader/07-digits/repeats.jsonl)
+use the same binaries and window, without instruction dumps. All three pass
+the original mixed limits against S1. PHP Ir stays below S1 by 0.28% in both
+additional pairs. No wall time from Callgrind is scored.
+
+| Order | S1 mixed Ir | L1 mixed Ir | S1 mixed Bm | L1 mixed Bm |
+|---|---:|---:|---:|---:|
+| S1 then L1 | 7,992,094 | 7,225,174 | 42,118 | 36,446 |
+| L1 then S1 | 7,992,271 | 7,225,644 | 42,137 | 36,408 |
+| S1 then L1 | 7,993,161 | 7,225,671 | 42,182 | 36,494 |
+
+The [primary self report](2026-12-29-directslot-reader/07-digits/mixed-self.txt)
+still charges 20,048 misses to the two recursive reader symbols vs 18,259
+on S1. S1's separate member lookup has 2,578. One libc site has 9,528 on
+S1 and 2,971 on L1. The 5,672 whole-window improvement cannot all be
+attributed to the lexer. The 2,321 misses on the decimal-point decision
+suggest testing whether the same word could cover both kinds of short
+number. Require a benefit large enough to justify any additional parser logic.

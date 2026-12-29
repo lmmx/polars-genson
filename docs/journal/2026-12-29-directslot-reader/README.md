@@ -122,3 +122,15 @@ Targeted filters in later iterations add `bucket_collisions`, `numeric_dispatch`
 `probe_collisions`, `whitespace_between` and `word_digits` as those tests appear.
 For the additional spaced site dump run
 `python3 "$d/space_sites.py" "$q" "$out" > "$out/space-sites.tsv"`.
+
+The extra giant check for iteration 7 replaces the test-only array
+in `giant_row_stops_growing_at_the_first_checkpoint` with the four values
+in [guard.txt](07-digits/guard.txt) in a disposable archive. Run
+`GENSON_IN_PLACE=1 cargo test --locked -p genson-core --lib giant_row_stops_growing_at_the_first_checkpoint`.
+For stock counter confirmation, after the full `cg` stage below use
+`python3 "$d/counters.py" "$out" "$q/runs" > "$out/panel.tsv"` in
+the same fresh directory as the screen receipts, then
+`python3 "$d/repeat.py" "$q" 73c8f0f0 "$out"`. This retains the
+original run, adds two pairs each for mixed and PHP and writes the additional
+profiles with separate filenames under `$q/runs`. Extract the primary
+top ten exclusive symbols with the [HOLD annotation command](../2026-12-29-directslot-qualification/README.md#additional-checks).
