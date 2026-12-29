@@ -1,0 +1,805 @@
+{
+  "r30": {
+    "alpha": 0.7150176850280502,
+    "alternatives": {
+      "linear_fixed": 127234933.79207025,
+      "per_accepted_state": 31684114.27972028,
+      "per_accumulator_node": 27527696.096385542,
+      "per_root": 81284237.39130434,
+      "per_row": 155019404.13333333,
+      "power": 58813696.53773089,
+      "structural": 34265474.96309289
+    },
+    "ladder": {
+      "1440": {
+        "aliases": 1212,
+        "batches": 140,
+        "bytes": 9284182,
+        "callbacks": 705,
+        "chunk_count": 15,
+        "error": 0.018670661976227798,
+        "ir_share": 0.8433236359457598,
+        "n": 1440,
+        "native_share": 0.8465098000269563,
+        "nodes": 9796,
+        "observed": 22607807,
+        "outer_tasks": 199,
+        "predicted_share": 0.8410968883898375,
+        "raw": 22612028.027225208,
+        "roots": 639,
+        "skips": 6875,
+        "states": 11800,
+        "tasks": [
+          4,
+          8,
+          16
+        ]
+      },
+      "180": {
+        "aliases": 359,
+        "batches": 51,
+        "bytes": 1158352,
+        "callbacks": 245,
+        "chunk_count": 2,
+        "error": 0.518586516776498,
+        "ir_share": 0.8880269794637297,
+        "n": 180,
+        "native_share": 0.8194605725446074,
+        "nodes": 3792,
+        "observed": 7809792,
+        "outer_tasks": 76,
+        "predicted_share": 0.8846223234409902,
+        "raw": 7850292.52830029,
+        "roots": 121,
+        "skips": 1334,
+        "states": 4221,
+        "tasks": [
+          4,
+          8,
+          15
+        ]
+      },
+      "2699": {
+        "aliases": 1874,
+        "batches": 207,
+        "bytes": 17398518,
+        "callbacks": 1021,
+        "chunk_count": 27,
+        "error": 0.28802747873970524,
+        "ir_share": 0.8199627621081086,
+        "n": 2699,
+        "native_share": 0.8210217038234398,
+        "nodes": 14144,
+        "observed": 34218371,
+        "outer_tasks": 286,
+        "predicted_share": 0.8178706014265852,
+        "raw": 34316929.3112571,
+        "roots": 1085,
+        "skips": 12222,
+        "states": 17530,
+        "tasks": [
+          4,
+          8,
+          16
+        ]
+      },
+      "30": {
+        "aliases": 98,
+        "batches": 23,
+        "bytes": 191779,
+        "callbacks": 98,
+        "chunk_count": 1,
+        "error": -2.404944980420365,
+        "ir_share": 0.9165265327120363,
+        "n": 30,
+        "native_share": 0.7886325158116435,
+        "nodes": 1204,
+        "observed": 2357863,
+        "outer_tasks": 26,
+        "predicted_share": 0.9178779187297841,
+        "raw": 2301157.692136311,
+        "roots": 27,
+        "skips": 258,
+        "states": 1285,
+        "tasks": [
+          4,
+          8,
+          15
+        ]
+      },
+      "360": {
+        "aliases": 536,
+        "batches": 63,
+        "bytes": 2318860,
+        "callbacks": 320,
+        "chunk_count": 4,
+        "error": -0.838803802144017,
+        "ir_share": 0.8817453650077213,
+        "n": 360,
+        "native_share": 0.88206352598113,
+        "nodes": 5003,
+        "observed": 10520298,
+        "outer_tasks": 109,
+        "predicted_share": 0.8793836056584924,
+        "raw": 10432053.340379119,
+        "roots": 204,
+        "skips": 2158,
+        "states": 5584,
+        "tasks": [
+          4,
+          8,
+          16
+        ]
+      },
+      "720": {
+        "aliases": 995,
+        "batches": 107,
+        "bytes": 4638395,
+        "callbacks": 555,
+        "chunk_count": 8,
+        "error": -1.0535710777741847,
+        "ir_share": 0.8810004620158104,
+        "n": 720,
+        "native_share": 0.8814528981556469,
+        "nodes": 8668,
+        "observed": 18150894,
+        "outer_tasks": 186,
+        "predicted_share": 0.8827677260053892,
+        "raw": 17959661.43045855,
+        "roots": 352,
+        "skips": 3853,
+        "states": 9647,
+        "tasks": [
+          4,
+          8,
+          16
+        ]
+      },
+      "90": {
+        "aliases": 207,
+        "batches": 40,
+        "bytes": 579333,
+        "callbacks": 190,
+        "chunk_count": 1,
+        "error": 0.1146052443716572,
+        "ir_share": 0.8967518096855889,
+        "n": 90,
+        "native_share": 0.8881374651083689,
+        "nodes": 2656,
+        "observed": 5171064,
+        "outer_tasks": 61,
+        "predicted_share": 0.899546977145859,
+        "raw": 5176990.310533815,
+        "roots": 69,
+        "skips": 676,
+        "states": 2860,
+        "tasks": [
+          4,
+          8,
+          15
+        ]
+      }
+    },
+    "stage": {
+      "avro": {
+        "error": -2.793100612263366,
+        "observed": 1639409,
+        "original": 1283292,
+        "pred": 1593618.6571834993
+      },
+      "materialise": {
+        "error": 4.183314365721369,
+        "observed": 162871,
+        "original": 137105,
+        "pred": 169684.40594059406
+      },
+      "merge": {
+        "error": 0.16943927317516483,
+        "observed": 34207514,
+        "original": 127234933.79207025,
+        "pred": 34265474.96309289
+      },
+      "reorder": {
+        "error": 4.843532298435327,
+        "observed": 25696,
+        "original": 21768,
+        "pred": 26940.59405940594
+      },
+      "rewrite": {
+        "error": 3.9116468785356906,
+        "observed": 38063841,
+        "original": 97382613.42354023,
+        "pred": 39552764.04832729
+      },
+      "write_schema": {
+        "error": 1.2537010785235614,
+        "observed": 11773617,
+        "original": 24671319.06838188,
+        "pred": 11921222.963310232
+      }
+    },
+    "unchanged_rows_and_glue": {
+      "merge": {
+        "error": 22.91250661369102,
+        "new_total": 687939308.3342215
+      },
+      "schema": {
+        "error": 10.364343293457502,
+        "new_total": 617707441.5111203
+      }
+    }
+  },
+  "sources": {
+    "escalation.json": "d7b58b9295e8033df213f0d83ed873af48e57978b0df62075f65895b4e626b9b",
+    "matched.json": "a14c7d850cff84fa19a1ab4ada51c5145705a4a4073e9da008955e5eb99930dc",
+    "primitives.json": "3eeae7c95ba954f7c11d0e5a8b1b8c55a3c7cf8584f5fef21cd34d34cf9f4b1c",
+    "r30.json": "cdde40a3594fc64a56816db0172969daddcbe630a41fa6a9fa1cfb93a0c64050",
+    "stress.json": "26eba8327a6b757595c0e6802bd680c29205042de088b495a701e4fbb9e232b6",
+    "stretch.json": "1ab58d6f7a3e89fdf8d00049d97126839df17d2ec82499af6d3bd59b8fcb5698",
+    "stretch1.json": "c1b73d58bd5dbdeba549e4691bbaaf821fecfb01515a8dc3e2f9c8a3ecd528cf",
+    "stretch2.json": "86cb8bd7fbe99a14a24ee272f5404147171d5fef0e83beb4195acde993eeccfd",
+    "transfer.json": "6aea89bf4cbae2a0568def9892094da769de329c429a640f1da27209dd08f98b"
+  },
+  "stress": {
+    "0": {
+      "attempts": [
+        {
+          "actual": 117409399,
+          "admitted": 1,
+          "anchor_n": 90,
+          "bytes": 524288,
+          "distinct": 512,
+          "error": 0.4227991253537011,
+          "expanded": 22016,
+          "gaps": [],
+          "n": 512,
+          "pred": 117905804.91205505,
+          "raw": 114908509.36363636,
+          "raw_error": -2.130059141486318
+        }
+      ],
+      "fresh_objects": 1024
+    },
+    "256": {
+      "attempts": [
+        {
+          "actual": 275175647,
+          "admitted": 17,
+          "anchor_n": 90,
+          "bytes": 524288,
+          "distinct": 512,
+          "error": -57.152529230882465,
+          "expanded": 22016,
+          "gaps": [
+            "forced_nested_objects",
+            "forced_schema_diversity",
+            "forced_lists",
+            "forced_property_batches"
+          ],
+          "n": 512,
+          "pred": 117905804.91205505,
+          "raw": 114908509.36363636,
+          "raw_error": -58.24175917586327
+        },
+        {
+          "actual": 275175647,
+          "admitted": 17,
+          "anchor_n": 180,
+          "bytes": 524288,
+          "distinct": 512,
+          "error": 13.119564405884422,
+          "expanded": 22016,
+          "gaps": [],
+          "n": 512,
+          "pred": 311277493.23747414,
+          "raw": 114908509.36363636,
+          "raw_error": -58.24175917586327
+        }
+      ],
+      "fresh_objects": 5120
+    },
+    "64": {
+      "attempts": [
+        {
+          "actual": 157724981,
+          "admitted": 17,
+          "anchor_n": 90,
+          "bytes": 524288,
+          "distinct": 512,
+          "error": -25.24595396080279,
+          "expanded": 22016,
+          "gaps": [
+            "forced_nested_objects",
+            "forced_schema_diversity",
+            "forced_lists",
+            "forced_property_batches"
+          ],
+          "n": 512,
+          "pred": 117905804.91205505,
+          "raw": 114908509.36363636,
+          "raw_error": -27.146284225175233
+        },
+        {
+          "actual": 157724981,
+          "admitted": 17,
+          "anchor_n": 180,
+          "bytes": 524288,
+          "distinct": 512,
+          "error": 7.988541053953546,
+          "expanded": 22016,
+          "gaps": [],
+          "n": 512,
+          "pred": 170324905.85952544,
+          "raw": 114908509.36363636,
+          "raw_error": -27.146284225175233
+        }
+      ],
+      "fresh_objects": 2048
+    }
+  },
+  "stretch": {
+    "cpu": {
+      "by_control": {
+        "broad": {
+          "1": 1.0,
+          "2": 1.0803009521678835,
+          "4": 1.263818307027538
+        },
+        "compact": {
+          "1": 1.0,
+          "2": 1.2832773002281126,
+          "4": 1.865752849541414
+        },
+        "concentrated": {
+          "1": 1.0,
+          "2": 1.094833735486272,
+          "4": 1.1607371329421945
+        },
+        "hierarchy": {
+          "1": 1.0,
+          "2": 1.1445833589232666,
+          "4": 1.499989240266522
+        },
+        "nested": {
+          "1": 1.0,
+          "2": 1.3000262381602645,
+          "4": 1.2912108481206246
+        },
+        "repeat": {
+          "1": 1.0,
+          "2": 1.0375936062440039,
+          "4": 1.349751672851612
+        }
+      },
+      "max_perturbation": 67.33754750715661,
+      "median_perturbation": 7.367673899707416,
+      "stretch": {
+        "1": 1.0,
+        "2": 1.1197085472047692,
+        "4": 1.3204812604861182
+      }
+    },
+    "elapsed": {
+      "by_control": {
+        "broad": {
+          "1": 1.0,
+          "2": 1.05739081833321,
+          "4": 1.2546652210213172
+        },
+        "compact": {
+          "1": 1.0,
+          "2": 1.2580019116853358,
+          "4": 1.7540311824809716
+        },
+        "concentrated": {
+          "1": 1.0,
+          "2": 1.107621701274436,
+          "4": 1.1598600787803834
+        },
+        "hierarchy": {
+          "1": 1.0,
+          "2": 1.202667671987574,
+          "4": 1.5153891130497772
+        },
+        "nested": {
+          "1": 1.0,
+          "2": 1.2619673918778473,
+          "4": 1.2576265468746077
+        },
+        "repeat": {
+          "1": 1.0,
+          "2": 1.031618217623191,
+          "4": 1.3516466680334418
+        }
+      },
+      "max_perturbation": 35.169170900443206,
+      "median_perturbation": 2.638691136780136,
+      "stretch": {
+        "1": 1.0,
+        "2": 1.155144686631005,
+        "4": 1.3046366074540248
+      }
+    }
+  },
+  "transfer": {
+    "records": {
+      "children_16_0": {
+        "actual": 3263965,
+        "admitted": 512,
+        "anchor_n": 90,
+        "bytes": 161280,
+        "distinct": 512,
+        "error": -1.290529879776392,
+        "expanded": 21504,
+        "gaps": [],
+        "n": 512,
+        "partition": {
+          "aliases": 533,
+          "batches": 1,
+          "bytes": 161280,
+          "callbacks": 2,
+          "chunk_count": 6,
+          "error": -0.0017799752453750983,
+          "ir_share": 0.022577447981213035,
+          "n": 512,
+          "native_share": 0.025173294418095585,
+          "nodes": 540,
+          "observed": 3263965,
+          "outer_tasks": 2,
+          "predicted_share": 0.024869722228574843,
+          "raw": 3263906.902230982,
+          "roots": 512,
+          "skips": 496,
+          "states": 533,
+          "tasks": [
+            4,
+            8,
+            16
+          ]
+        },
+        "pred": 3221842.5564095564,
+        "raw": 3263906.902230982,
+        "raw_error": -0.0017799752453750983
+      },
+      "children_16_1": {
+        "actual": 3778642,
+        "admitted": 512,
+        "anchor_n": 90,
+        "bytes": 161280,
+        "distinct": 512,
+        "error": -4.444756968628316,
+        "expanded": 21504,
+        "gaps": [],
+        "n": 512,
+        "partition": {
+          "aliases": 631,
+          "batches": 1,
+          "bytes": 161280,
+          "callbacks": 9,
+          "chunk_count": 6,
+          "error": 1.0368934649478856,
+          "ir_share": 0.15458516578178086,
+          "n": 512,
+          "native_share": 0.14825947584568275,
+          "nodes": 673,
+          "observed": 3778642,
+          "outer_tasks": 9,
+          "predicted_share": 0.16813109624149344,
+          "raw": 3817822.491961776,
+          "roots": 512,
+          "skips": 3968,
+          "states": 673,
+          "tasks": [
+            4,
+            8,
+            16
+          ]
+        },
+        "pred": 3610690.546385484,
+        "raw": 3817822.491961776,
+        "raw_error": 1.0368934649478856
+      },
+      "children_512_0": {
+        "actual": 4204461,
+        "admitted": 512,
+        "anchor_n": 90,
+        "bytes": 161280,
+        "distinct": 512,
+        "error": -2.9239761011408127,
+        "expanded": 21504,
+        "gaps": [],
+        "n": 512,
+        "partition": {
+          "aliases": 1029,
+          "batches": 1,
+          "bytes": 161280,
+          "callbacks": 2,
+          "chunk_count": 6,
+          "error": 1.08494441606104,
+          "ir_share": 0.18674641053871113,
+          "n": 512,
+          "native_share": 0.21458840481622585,
+          "nodes": 1036,
+          "observed": 4204461,
+          "outer_tasks": 2,
+          "predicted_share": 0.2511348863485442,
+          "raw": 4250077.064844964,
+          "roots": 512,
+          "skips": 0,
+          "states": 1029,
+          "tasks": [
+            4,
+            8,
+            16
+          ]
+        },
+        "pred": 4081523.565178214,
+        "raw": 4250077.064844964,
+        "raw_error": 1.08494441606104
+      },
+      "children_512_1": {
+        "actual": 9709161,
+        "admitted": 512,
+        "anchor_n": 90,
+        "bytes": 161280,
+        "distinct": 512,
+        "error": -4.614651949783532,
+        "expanded": 21504,
+        "gaps": [],
+        "n": 512,
+        "partition": {
+          "aliases": 4599,
+          "batches": 1,
+          "bytes": 161280,
+          "callbacks": 9,
+          "chunk_count": 6,
+          "error": 20.578737883465227,
+          "ir_share": 0.6462694356391865,
+          "n": 512,
+          "native_share": 0.6770065958068064,
+          "nodes": 4641,
+          "observed": 9709161,
+          "outer_tasks": 9,
+          "predicted_share": 0.7287197444473319,
+          "raw": 11707183.79287363,
+          "roots": 512,
+          "skips": 0,
+          "states": 4641,
+          "tasks": [
+            4,
+            8,
+            16
+          ]
+        },
+        "pred": 9261117.012605878,
+        "raw": 11707183.79287363,
+        "raw_error": 20.578737883465227
+      },
+      "empty": {
+        "actual": 861890,
+        "admitted": 1,
+        "anchor_n": 90,
+        "bytes": 8192,
+        "distinct": 1,
+        "error": -0.05349658670174007,
+        "expanded": 1,
+        "gaps": [],
+        "n": 4096,
+        "pred": 861428.9182688764,
+        "raw": 861053.0,
+        "raw_error": -0.09711216048451377
+      },
+      "force_flat": {
+        "actual": 117411357,
+        "admitted": 1,
+        "anchor_n": 90,
+        "bytes": 315392,
+        "distinct": 512,
+        "error": 0.42258091770024375,
+        "expanded": 22016,
+        "gaps": [],
+        "n": 512,
+        "pred": 117907514.9898949,
+        "raw": 114908509.36363636,
+        "raw_error": -2.1316912608067673
+      },
+      "force_nested": {
+        "actual": 431757371,
+        "admitted": 16,
+        "anchor_n": 90,
+        "bytes": 161280,
+        "distinct": 512,
+        "error": 1.7295443978505576,
+        "expanded": 22016,
+        "gaps": [],
+        "n": 512,
+        "pred": 439224806.42243737,
+        "raw": 114908509.36363636,
+        "raw_error": -73.38586042028767
+      },
+      "r30_sites": {
+        "actual": 21239368,
+        "admitted": 3,
+        "anchor_n": 1500,
+        "bytes": 77768,
+        "distinct": 148,
+        "error": 0.3171794676851247,
+        "expanded": 2526,
+        "gaps": [],
+        "n": 2699,
+        "pred": 21306734.914362084,
+        "raw": 15741248.859083127,
+        "raw_error": -25.886453593708026
+      },
+      "roots_1": {
+        "actual": 135450,
+        "admitted": 1,
+        "anchor_n": 90,
+        "bytes": 161280,
+        "distinct": 1,
+        "error": 8.094472944644515,
+        "expanded": 42,
+        "gaps": [],
+        "n": 512,
+        "partition": {
+          "aliases": 7,
+          "batches": 0,
+          "bytes": 161280,
+          "callbacks": 0,
+          "chunk_count": 6,
+          "error": -4.251628581738121,
+          "ir_share": 0.0,
+          "n": 512,
+          "native_share": 0.0,
+          "nodes": 14,
+          "observed": 135450,
+          "outer_tasks": 0,
+          "predicted_share": 0.0,
+          "raw": 129691.16908603572,
+          "roots": 1,
+          "skips": 0,
+          "states": 7,
+          "tasks": [
+            4,
+            8,
+            16
+          ]
+        },
+        "pred": 146413.963603521,
+        "raw": 129691.16908603572,
+        "raw_error": -4.251628581738121
+      },
+      "roots_512": {
+        "actual": 3237481,
+        "admitted": 512,
+        "anchor_n": 90,
+        "bytes": 161280,
+        "distinct": 512,
+        "error": -1.7902269456887998,
+        "expanded": 21504,
+        "gaps": [],
+        "n": 512,
+        "partition": {
+          "aliases": 518,
+          "batches": 1,
+          "bytes": 161280,
+          "callbacks": 2,
+          "chunk_count": 6,
+          "error": -0.11203889271258483,
+          "ir_share": 0.015819397859014463,
+          "n": 512,
+          "native_share": 0.014664515343399902,
+          "nodes": 525,
+          "observed": 3237481,
+          "outer_tasks": 2,
+          "predicted_share": 0.01580755399078026,
+          "raw": 3233853.7621358195,
+          "roots": 512,
+          "skips": 511,
+          "states": 518,
+          "tasks": [
+            4,
+            8,
+            16
+          ]
+        },
+        "pred": 3179522.7427764446,
+        "raw": 3233853.7621358195,
+        "raw_error": -0.11203889271258483
+      },
+      "roots_64": {
+        "actual": 518104,
+        "admitted": 64,
+        "anchor_n": 90,
+        "bytes": 161280,
+        "distinct": 64,
+        "error": -0.11725088812468698,
+        "expanded": 2688,
+        "gaps": [],
+        "n": 512,
+        "partition": {
+          "aliases": 70,
+          "batches": 1,
+          "bytes": 161280,
+          "callbacks": 2,
+          "chunk_count": 6,
+          "error": -1.1016810695629542,
+          "ir_share": 0.02938792211602304,
+          "n": 512,
+          "native_share": 0.041608731924360404,
+          "nodes": 77,
+          "observed": 518104,
+          "outer_tasks": 2,
+          "predicted_share": 0.030027369408497984,
+          "raw": 512396.14631135156,
+          "roots": 64,
+          "skips": 63,
+          "states": 70,
+          "tasks": [
+            4,
+            8,
+            16
+          ]
+        },
+        "pred": 517496.5184585905,
+        "raw": 512396.14631135156,
+        "raw_error": -1.1016810695629542
+      },
+      "roots_8": {
+        "actual": 182039,
+        "admitted": 8,
+        "anchor_n": 90,
+        "bytes": 161280,
+        "distinct": 8,
+        "error": 5.378361401074394,
+        "expanded": 336,
+        "gaps": [],
+        "n": 512,
+        "partition": {
+          "aliases": 14,
+          "batches": 1,
+          "bytes": 161280,
+          "callbacks": 2,
+          "chunk_count": 6,
+          "error": -5.397225686093066,
+          "ir_share": 0.05983882574613132,
+          "n": 512,
+          "native_share": 0.07818560211900483,
+          "nodes": 21,
+          "observed": 182039,
+          "outer_tasks": 2,
+          "predicted_share": 0.06340504083014767,
+          "raw": 172213.94433329304,
+          "roots": 8,
+          "skips": 7,
+          "states": 14,
+          "tasks": [
+            4,
+            8,
+            16
+          ]
+        },
+        "pred": 191829.7153109018,
+        "raw": 172213.94433329304,
+        "raw_error": -5.397225686093066
+      },
+      "rotating": {
+        "actual": 1037049,
+        "admitted": 371,
+        "anchor_n": 90,
+        "bytes": 74897,
+        "distinct": 371,
+        "error": 4.485585055572061,
+        "expanded": 9275,
+        "gaps": [],
+        "n": 512,
+        "pred": 1083566.7149629595,
+        "raw": 1030198.1334794714,
+        "raw_error": -0.6606116509951354
+      }
+    },
+    "synthetic_max_abs": 8.094472944644515,
+    "synthetic_med_abs": 2.3571015234148063,
+    "synthetic_raw_med_abs": 1.093312742811997
+  }
+}
