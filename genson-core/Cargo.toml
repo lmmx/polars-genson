@@ -31,6 +31,8 @@ simd-json.workspace = true
 alloc-stats = []
 avro = ["avrotize"]
 default = []
+# Compile simple inferred records directly to Avro on the DAG path.
+record-avro = ["avro"]
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 
