@@ -844,6 +844,7 @@ impl Reading<'_, '_> {
 
 impl Sink for Reading<'_, '_> {
     const TABLE_WHITESPACE: bool = true;
+    const WORD_DIGITS: bool = true;
     type Value = ();
     type List = OpenList;
     type Object = OpenObject;
