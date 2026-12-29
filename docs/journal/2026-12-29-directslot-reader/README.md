@@ -167,3 +167,20 @@ as written in that version.
 rustc --edition 2021 --test -O -C overflow-checks=yes "$q/short_words.rs" -o "$q/short_words"
 "$q/short_words"
 ```
+
+For raw profile verification run
+`python3 "$d/profiles.py" "$d/07-digits"`. This reads the tar archive
+without unpacking it. To create one from a fresh run after the primary
+and two repeats, use `(cd "$q/runs" && tar -cJf "$out/profiles.tar.xz" *.out)`
+with an absolute `out` and a separate directory for each subject pair.
+
+The [contract runner](contracts.sh) expects the archived cases under
+`$q/cases` and the project's Python test environment at
+`polars-genson-py/.venv`. Run `bash "$d/contracts.sh" "$q" "$rev"` from the
+repository root. Logs and the disposable archive go under `$q/contracts-$rev`
+using the first eight hex digits. The default-feature Rust tests use the
+opt-in switch. The feature-enabled replay keeps the ordinary output formats
+and the old non-merged path. The Python suite tests all four inference and
+decode switch combinations against the copied extension. Retain the
+individual raw logs, module digest and build identity checks. The original
+shared-target retry for iteration 7 is recorded separately in the journal.

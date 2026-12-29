@@ -336,3 +336,49 @@ The same scalar oracle passed with overflow checks enabled.
 For the physical plan, the [narrow runner](2026-12-29-directslot-reader/narrow.py)
 applies the frozen guards to the subset. Its [HOLD readback](2026-12-29-directslot-reader/qualification/narrow-hold.txt)
 reproduces both G3, both G4 and the G1 Bm failures and missing rows in scope.
+
+Thirteen focused tests and all 30,158 grammar cases passed. All 18
+[route pairs](2026-12-29-directslot-reader/10-dot-mask/check.jsonl)
+matched. Against `43610e93`, mixed Ir falls 9.92% and total Bm falls
+6.98–7.39%. The first stock reader count is 23,475. The [exponent
+test](2026-12-29-directslot-reader/10-dot-mask/sites.tsv) now accounts
+for 6,123 misses in 6,140 visits. It shares low address bits with a
+second branch in the reader. With wider indexing total Bm falls
+18.43–18.59% vs S1 and reader misses are 17,319 vs 17,997. That gap in
+sensitivity makes this a useful control for another build, though it
+does not displace iteration 7 on the old head.
+
+### Contract controls on the initial comparator
+
+[Iteration 6](2026-12-29-directslot-reader/contracts/00da00d1-rust.tar.xz)
+and [iteration 7](2026-12-29-directslot-reader/contracts/73c8f0f0-rust.tar.xz)
+passed 180 and 181 default-feature Rust tests, respectively, including 111
+and 112 library tests. Two were ignored. All six archived replay tests passed
+on each, including Lean vectors and the sets of 600 and 2,000 random cases.
+The extra-feature library runs passed 176 and 177 tests with three ignored.
+Clippy on iteration 7 finished with pre-existing manifest warnings. All 32
+[primary and repeat profiles](2026-12-29-directslot-reader/07-digits/profile-check.txt)
+match the recorded summary and total event vectors.
+
+**Discarded Python build.** With overlapping archives sharing a Cargo target
+directory the first Python extension invocation for iteration 7 reused the
+iteration 6 binary. Its SHA-256 matched exactly. The partial run was stopped
+and [preserved](2026-12-29-directslot-reader/contracts/rejected.tar.xz) without
+credit. The harness now defaults to separate target paths, touches changed
+sources immediately before Cargo runs, checks for actual compilation from
+the requested root and compares the copied module's digest with the build.
+The rebuilt module had a different digest and contained `decimal_prefix`.
+The Rust test logs identify the correct source roots independently. The
+primary measurement binaries used per-revision features.
+
+## Baseline change during the investigation
+
+The first series used the live head `43610e93`. A later check returned
+[b07d875a](https://github.com/lmmx/polars-genson/commit/b07d875aee9b0842447b80aa8f43aae10f0b5da8).
+It incorporates upstream #337 behind an off-by-default feature and changes
+the shared rewrite return type. Preserve the first series as historical.
+Move the decision to [a new research branch](https://github.com/lmmx/polars-genson/tree/research/directslot-l1-reader-current)
+directly off that #336 head. Port the L1 diff in isolation. Keep the new
+upstream code untouched and `record-avro` disabled. Remeasure before
+drawing any current-head conclusion. Do not run or pool an obsolete
+primary lifetime comparison.
