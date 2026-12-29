@@ -51,3 +51,11 @@ the absolute error of 17, 18, 18, 17 and 17 of 27 arms on the five
 endpoints respectively, and 24/36 delta magnitudes. The public subset
 regressed on 1T wall and 4T scaling. This is a review of receipts and
 implementation, not another timing campaign.
+
+The same reviewer independently reconstructed all 207 intervals and
+checked 603 nonempty stage budgets and idle identities. Median error
+across the 13 within-source medians for 2.4 was 9.47/8.83/8.20% wall
+and 2.76/10.65% scale against 17.49/19.64/12.96% and 6.11/10.67%.
+The 4T scale improvement nearly disappears with equal source weights.
+Across the seven mechanism medians, magnitude error worsened from
+11.57 to 13.06 points. These are sensitivity checks after scoring.
