@@ -277,6 +277,26 @@ impl<S: Sink> Lexer<'_, S> {
         }
     }
 
+    /// We already skipped whitespace after the opening delimiter. Skip
+    /// it before each separator and after a comma, leaving the next
+    /// element mandatory even if the following byte closes the container.
+    #[inline]
+    fn end_or_comma(&mut self, end: u8) -> Result<bool, Invalid> {
+        self.ws();
+        match self.peek() {
+            Some(b',') => {
+                self.i += 1;
+                self.ws();
+                Ok(false)
+            }
+            Some(c) if c == end => {
+                self.i += 1;
+                Ok(true)
+            }
+            _ => Err(Invalid),
+        }
+    }
+
     fn array(&mut self, depth: usize) -> Result<S::Value, Invalid> {
         if depth > MAX_DEPTH {
             return Err(Invalid);
@@ -289,18 +309,11 @@ impl<S: Sink> Lexer<'_, S> {
             self.i += 1;
         } else {
             loop {
-                self.ws();
                 let item = self.value(depth)?;
                 self.sink.item(&mut list, item);
                 len += 1;
-                self.ws();
-                match self.peek() {
-                    Some(b',') => self.i += 1,
-                    Some(b']') => {
-                        self.i += 1;
-                        break;
-                    }
-                    _ => return Err(Invalid),
+                if self.end_or_comma(b']')? {
+                    break;
                 }
             }
         }
@@ -320,7 +333,6 @@ impl<S: Sink> Lexer<'_, S> {
             self.i += 1;
         } else {
             loop {
-                self.ws();
                 let (key_start, key_end, key_escaped) = self.string()?;
                 escaped |= key_escaped;
                 self.sink.key(&mut object, key_start, key_end, key_escaped);
@@ -330,14 +342,8 @@ impl<S: Sink> Lexer<'_, S> {
                 let value = self.value(depth)?;
                 self.sink.member(&mut object, value);
                 len += 1;
-                self.ws();
-                match self.peek() {
-                    Some(b',') => self.i += 1,
-                    Some(b'}') => {
-                        self.i += 1;
-                        break;
-                    }
-                    _ => return Err(Invalid),
+                if self.end_or_comma(b'}')? {
+                    break;
                 }
             }
         }
@@ -600,5 +606,27 @@ fn word_digits_end_only_on_complete_tokens() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn container_separators_require_a_following_item() {
+    for text in [
+        "[ ]",
+        "{ }",
+        r#"[ 1.25 , { "a" : 1 , "b" : [ ] } ]"#,
+        "[1, ]",
+        "[1, ,2]",
+        "[1}",
+        r#"{"x":1 , }"#,
+        r#"{"x":1 , , "y":0}"#,
+        r#"{"x":1 ]"#,
+    ] {
+        let mut tokens = Vec::new();
+        assert_eq!(
+            lex(text, &mut tokens).is_ok(),
+            serde_json::from_str::<Value>(text).is_ok(),
+            "{text:?}"
+        );
     }
 }
