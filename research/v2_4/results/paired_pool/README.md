@@ -31,7 +31,9 @@ resident in each process. There are three treatments.
   sequence of triples.
 
 Each label gets three warm-ups and 12 retained calls per round.
-Balance all six orders of aliases twice and vary loading order. Over
+Balance all six orders of aliases twice and vary loading order.
+The two orders are marginally balanced, without a full factorial
+cross. CPU covers the whole process. Over
 19 source/pool comparisons and 12 rounds, 1,140 processes made
 30,780 calls, 24,624 retained. Each three-round estimate compares
 36 calls per arm. All original observations are retained. These
@@ -68,6 +70,25 @@ design. For example, 2T session key escaping measured +655.10% in D
 versus +431.46% projected. The new interleaved measurement was
 +438.93%. The 4T fragments escape estimate of +467.68% was still
 29.15 points too large in the interleaved probe.
+
+### Denominator sensitivity
+
+For parcel at 2T the separate-process estimate was +5.42% versus
+the designated plain arm. Merely switching to the byte-identical
+copy as denominator gave **+1.58%**, inside the original tie band.
+Compute this as 100 × ((100 + variant delta) / (100 + copy delta)
+− 1), using unrounded percentages. The corresponding blocked and
+interleaved changes were +16.44% and +13.51%. Minor faults occurred
+in just three of 432 retained separate-process parcel 2T calls, two
+plain and one copy. This provides no evidence for a per-fault price.
+
+Across the 19 comparisons, the median absolute change between
+interleaved and separate estimates is 5.28 points. Ten shifts exceed
+five points. The only interleaved alias outside after pooling is
+disasters at 2T (+6.38%). Even the new separate-process measurements
+for session and fragments are closer to their forecasts (+435.21%
+and +452.37%). The new conditions, including three resident vectors,
+more calls and more process rounds, differ from the original D study.
 
 ## Stopping condition
 
