@@ -69,3 +69,15 @@ lanes in each four-entry bucket. A full key equality check confirms each hit.
 Empty lanes terminate a search because insertion always fills the first free
 lane and there is no deletion. Ten targeted tests passed, including a forced
 zero-tag collision spanning three buckets and wrapping around the table.
+
+**Reject alone.** All three stock Bm comparisons now pass (−0.32%, −0.24%,
+−0.46%). The 17-bit diagnostic also improves by about 5.7%. This benefit
+includes work outside the compiled lexer, whose own misses remain above S1.
+The cost is material. Only 2.93–2.94% of mixed Ir is saved vs S1. That
+passes the formal Ir gate but gives up more than half the prior saving.
+The 18 paired parity and route checks passed. Allocation checks follow separately.
+
+In the first mixed profile, [inclusive costs](2026-12-29-directslot-reader/02-buckets/numbers.txt)
+for `number_kind` account for 424,320 Ir. A plain fraction of at most 300
+bytes cannot violate the strict magnitude limit of 10^308. Preserve the
+lexer’s grammar and range checks, and pass this fact directly to the sink.
