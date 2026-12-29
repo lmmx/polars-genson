@@ -506,3 +506,25 @@ rustfmt diff followed by the separate Clippy run. Clippy succeeds with
 a single-pattern match warning in the unchanged upstream rewrite at
 `schema.rs:861`, plus manifest warnings. The gated arm is disabled.
 Do not rewrite the inherited output conversion in this investigation.
+
+### Iteration 11 confirmation
+
+The shared separator design meets all 12 available instruction
+comparisons in the [stock panel](11-separators/panel.tsv), with
+9.09% fewer giant instructions and the same refusal. The largest
+diagnostic concerns are nested empties (+16.84% Bm), deep escape
+(+8.98%) and r70 sitelinks (+14.18%). They are worse than on iteration
+7, even though Ir falls more on all three. Keep these in the follow-up
+review. The repeated gain on mixed is approximately 11% Bm for a
+10.4% reduction in Ir. This is no prediction of end-to-end speed.
+
+| Primary or repeat | Mixed Ir | Mixed Bm | PHP Ir |
+|---|---:|---:|---:|
+| S1 then reader, primary | 7,991,839 → 7,160,584 | 40,249 → 35,812 | 5,769,815 → 5,604,448 |
+| Reader then S1 | 7,992,023 → 7,160,420 | 40,201 → 35,792 | 5,770,137 → 5,604,645 |
+| S1 then reader | 7,991,958 → 7,160,885 | 40,265 → 35,843 | 5,769,802 → 5,604,471 |
+
+Columns always show S1 first. See [raw panel](11-separators/panel.jsonl),
+[repeats](11-separators/repeats.jsonl), [exclusive costs](11-separators/mixed-self.txt)
+and [32 checked profiles](11-separators/profiles.tar.xz). The [readback](11-separators/profile-check.txt)
+agrees with every event field.
