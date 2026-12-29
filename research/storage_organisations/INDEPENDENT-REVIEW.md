@@ -75,6 +75,10 @@
 
 ---
 
-## Round 5 Final Verification Audit
+## Round 5 Final Verification Audit (Fresh Read-Only Subagent at `cea5076`)
 
-*Pending fresh read-only auditor confirmation of `R4-B1`.*
+**Verdict: PASS (`0` blocking findings — Gate `G5` SATISFIED)**
+
+- Verified [`DynSchema::has_forced_map_ambiguity`](../../genson-core/src/storage_org/dyn_col.rs#L585-L622) and `run_dyn_col_one_pass` (`lines 2187-2270`) across all forced-map shapes (ingested as `Struct`, ingested as `Map`, mixed `{}` rows, nested forced maps, root-wrapped forced maps): **0 counterexamples** found where `Org 3` can diverge from `Org 0a`.
+- Verified all 4 `audit_R4_B1_*` regression tests in [`storage_org_parity.rs`](../../genson-core/tests/storage_org_parity.rs#L908-L940), bringing the targeted audit suite to **28 adversarial counterexample tests** alongside `SE-1..SE-9`, real fixtures, `1,200` differential fuzz seeds, and `17/17` release workload verifications at `1T` and `4T` (`Org 2` abort & `Org 3` fast-block counts unchanged from Iteration 2).
+- Confirmed [`FROZEN-GATES.json`](FROZEN-GATES.json) SHA-256 unchanged (`ee5ea08249c487fd54df96fa2b6146e1242faf9e49fc20c28183ebc8f35d9136`), `0` `unsafe` across all added Rust code, `default = []` unchanged (`cargo check --all-targets` & `99/99` lib tests PASS), and `Cargo.lock` untouched.
