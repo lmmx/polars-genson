@@ -135,3 +135,17 @@ Separately, the [expanded stock panel for iteration 3](2026-12-29-directslot-rea
 has fewer Ir and Bm in all 12 available slices. Giant Ir falls 7.91% and
 both arms bail. The [raw counter records](2026-12-29-directslot-reader/03-decimal/panel.jsonl)
 use the original window without instruction dumps. The missing slice stays open.
+
+Iteration 4 [allocation checks](2026-12-29-directslot-reader/04-classes/alloc.jsonl)
+pass. They cannot offset the mixed counter failure.
+
+## 5 · Classify whitespace once per byte
+
+[Code 3e9ed1d3](https://github.com/lmmx/polars-genson/commit/3e9ed1d)
+· [receipts](2026-12-29-directslot-reader/05-whitespace)
+
+The [spaced diagnostic](2026-12-29-directslot-reader/03-decimal/space-sites.tsv)
+locates 9,974 misses at a loop bound and 9,148 and 7,459 at the two whitespace
+bit tests. Remove both compact separators and the value table. Build a
+whitespace table from the four-byte grammar used by the ordinary sinks.
+Keep the decimal and grouped lookup work. The first eleven focused tests pass.
