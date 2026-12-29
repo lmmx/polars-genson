@@ -122,37 +122,9 @@ fn full_mask_for_len(n: usize) -> u64 {
     }
 }
 
-/// Four tags are read together. The corresponding property indices occupy the
-/// second half of the bucket. NONE marks an empty index, never a reserved hash.
-#[derive(Clone, Copy)]
-struct Bucket {
-    tags: [u32; 4],
-    indices: [u32; 4],
-}
-
-impl Bucket {
-    const EMPTY: Self = Self {
-        tags: [0; 4],
-        indices: [NONE; 4],
-    };
-
-    #[inline]
-    fn matches(&self, tag: u32) -> u32 {
-        let [a, b, c, d] = self.tags;
-        u32::from(a == tag)
-            | u32::from(b == tag) << 1
-            | u32::from(c == tag) << 2
-            | u32::from(d == tag) << 3
-    }
-
-    fn insert(&mut self, lane: usize, tag: u32, idx: u32) {
-        self.tags[lane] = tag;
-        self.indices[lane] = idx;
-    }
-}
-
 struct TagWideTable {
-    buckets: Vec<Bucket>,
+    /// Compact 8-byte open-addressing slots: `(hash_hi32, prop_idx)`; `NONE` = empty.
+    slots: Vec<(u32, u32)>,
     used: usize,
 }
 
@@ -160,7 +132,7 @@ impl TagWideTable {
     fn from_props(slab: &KeySlab, props: &[CompactProp]) -> Self {
         let cap = (props.len() * 2).next_power_of_two().max(32);
         let mut t = Self {
-            buckets: vec![Bucket::EMPTY; cap / 4],
+            slots: vec![(0, NONE); cap],
             used: 0,
         };
         for (i, p) in props.iter().enumerate() {
@@ -170,18 +142,16 @@ impl TagWideTable {
         t
     }
 
+    #[inline]
     fn insert_unique(&mut self, h: u64, idx: u32) {
-        let mask = self.buckets.len() - 1;
+        let mask = self.slots.len() - 1;
+        let tag = (h >> 32) as u32;
         let mut pos = (h as usize) & mask;
-        loop {
-            let bucket = &mut self.buckets[pos];
-            if let Some(lane) = bucket.indices.iter().position(|&i| i == NONE) {
-                bucket.insert(lane, (h >> 32) as u32, idx);
-                self.used += 1;
-                return;
-            }
+        while self.slots[pos].1 != NONE {
             pos = (pos + 1) & mask;
         }
+        self.slots[pos] = (tag, idx);
+        self.used += 1;
     }
 
     #[inline]
@@ -192,27 +162,24 @@ impl TagWideTable {
         kb: &[u8],
         h: u64,
     ) -> Result<usize, usize> {
-        let mask = self.buckets.len() - 1;
+        let mask = self.slots.len() - 1;
         let tag = (h >> 32) as u32;
-        let mut pos = (h as usize) & mask;
+        let home = (h as usize) & mask;
+        let (first_tag, first_slot) = self.slots[home];
+        // Select the second slot only on a definite collision. An empty
+        // home slot ends the probe and a matching tag still needs byte equality.
+        let skip = (first_slot != NONE) & (first_tag != tag);
+        let mut pos = (home + usize::from(skip)) & mask;
         loop {
-            let bucket = &self.buckets[pos];
-            let mut hits = bucket.matches(tag);
-            while hits != 0 {
-                let lane = hits.trailing_zeros() as usize;
-                let slot = bucket.indices[lane];
-                if slot != NONE {
-                    let pr = props[slot as usize];
-                    if slab.eq_at(pr.off, pr.len, kb) {
-                        return Ok(slot as usize);
-                    }
-                }
-                hits &= hits - 1;
+            let (st, slot) = self.slots[pos];
+            if slot == NONE {
+                return Err(pos);
             }
-            // Inserts always take the first free lane and nothing is removed.
-            // An unfilled bucket terminates the probe, even on a tag collision.
-            if let Some(lane) = bucket.indices.iter().position(|&i| i == NONE) {
-                return Err(pos * 4 + lane);
+            if st == tag {
+                let pr = props[slot as usize];
+                if slab.eq_at(pr.off, pr.len, kb) {
+                    return Ok(slot as usize);
+                }
             }
             pos = (pos + 1) & mask;
         }
@@ -227,9 +194,9 @@ impl TagWideTable {
         h: u64,
         idx: u32,
     ) {
-        self.buckets[slot_pos / 4].insert(slot_pos % 4, (h >> 32) as u32, idx);
+        self.slots[slot_pos] = ((h >> 32) as u32, idx);
         self.used += 1;
-        if self.used * 10 >= self.buckets.len() * 4 * 7 {
+        if self.used * 10 >= self.slots.len() * 7 {
             self.rehash(slab, props);
         }
     }
@@ -1483,27 +1450,30 @@ mod tests {
     }
 
     #[test]
-    fn bucket_collisions_verify_bytes_and_wrap() {
+    fn probe_collisions_verify_bytes_and_wrap() {
         let mut slab = KeySlab::new();
         let mut props = Vec::new();
         let mut table = TagWideTable::from_props(&slab, &props);
-        // Zero is both a valid tag and the initial value in each empty lane.
-        // Force an identical hash at the last bucket, spilling across index 0.
-        let hash = (table.buckets.len() - 1) as u64;
+        // Alternate zero and nonzero tags at the last slot. Both equal-tag
+        // and different-tag collisions must wrap around to the next slot.
+        let home = (table.slots.len() - 1) as u64;
+        let hash = |byte: u8| home | (u64::from(byte % 2) << 32);
         for byte in 0u8..10 {
             let key = [byte];
-            let slot = table.find_or_slot(&slab, &props, &key, hash).unwrap_err();
+            let slot = table
+                .find_or_slot(&slab, &props, &key, hash(byte))
+                .unwrap_err();
             let (off, len) = slab.push(&key);
             props.push(CompactProp { off, len, child: 0 });
-            table.insert_at(&slab, &props, slot, hash, byte.into());
+            table.insert_at(&slab, &props, slot, hash(byte), byte.into());
         }
         for byte in 0u8..10 {
             assert_eq!(
-                table.find_or_slot(&slab, &props, &[byte], hash),
+                table.find_or_slot(&slab, &props, &[byte], hash(byte)),
                 Ok(byte.into())
             );
         }
-        assert_eq!(table.find_or_slot(&slab, &props, &[10], hash), Err(6));
+        assert_eq!(table.find_or_slot(&slab, &props, &[10], hash(10)), Err(9));
     }
 
     #[test]
@@ -1540,6 +1510,20 @@ mod tests {
         for bad in ["1.", "01.0", "-.0", "1.2e", "1.0e+", "0.1.1"] {
             let mut s = Summary::new();
             assert!(s.ingest_row_text(bad, s.root).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn whitespace_between_members_uses_json_rules() {
+        for byte in 0..=u8::MAX {
+            let ch = char::from(byte);
+            let text = format!(r#"{{"a"{ch}:{ch}1.25{ch},{ch}"b":2}}"#);
+            let mut s = Summary::new();
+            assert_eq!(
+                s.ingest_row_text(&text, s.root).is_ok(),
+                matches!(ch, ' ' | '\n' | '\r' | '\t'),
+                "{text:?}"
+            );
         }
     }
 }
