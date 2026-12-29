@@ -1,0 +1,834 @@
+{
+  "score": "cbeb4da6c06eda93c1080ee4f5b2b8fd29dc559f198bb2e9638d34f1eeee80f9",
+  "driver": "7f134e9392dc25833684cdfa2ade29975e77597247f317726abaa2e8b613a7ec",
+  "arms": {
+    "disasters/plain": {
+      "counts": {
+        "glue": {
+          "Ir": 39038
+        },
+        "rows": {
+          "Ir": 1434769
+        },
+        "merge": {
+          "Ir": 181254
+        },
+        "write_schema": {
+          "Ir": 16730
+        },
+        "rewrite": {
+          "Ir": 8101
+        },
+        "materialise": {
+          "Ir": 6887
+        },
+        "reorder": {
+          "Ir": 1179
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 1687958,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "bbf24a9c8163cd11",
+      "rows": 803,
+      "bytes": 41306
+    },
+    "disasters/space": {
+      "counts": {
+        "glue": {
+          "Ir": 38958
+        },
+        "rows": {
+          "Ir": 1774334
+        },
+        "merge": {
+          "Ir": 181256
+        },
+        "write_schema": {
+          "Ir": 16732
+        },
+        "rewrite": {
+          "Ir": 8101
+        },
+        "materialise": {
+          "Ir": 6882
+        },
+        "reorder": {
+          "Ir": 1179
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 2027442,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "bbf24a9c8163cd11",
+      "rows": 803,
+      "bytes": 67002
+    },
+    "dots/constant": {
+      "counts": {
+        "glue": {
+          "Ir": 37454
+        },
+        "rows": {
+          "Ir": 2775386
+        },
+        "merge": {
+          "Ir": 199901
+        },
+        "write_schema": {
+          "Ir": 19833
+        },
+        "rewrite": {
+          "Ir": 9415
+        },
+        "materialise": {
+          "Ir": 9690
+        },
+        "reorder": {
+          "Ir": 1471
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 3053150,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "5d1c0672ee5e5124",
+      "rows": 848,
+      "bytes": 72342
+    },
+    "dots/plain": {
+      "counts": {
+        "glue": {
+          "Ir": 38607
+        },
+        "rows": {
+          "Ir": 2744926
+        },
+        "merge": {
+          "Ir": 192767
+        },
+        "write_schema": {
+          "Ir": 19457
+        },
+        "rewrite": {
+          "Ir": 9415
+        },
+        "materialise": {
+          "Ir": 9690
+        },
+        "reorder": {
+          "Ir": 1471
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 3016333,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "5d1c0672ee5e5124",
+      "rows": 848,
+      "bytes": 72342
+    },
+    "fragments/escape": {
+      "counts": {
+        "glue": {
+          "Ir": 41225
+        },
+        "rows": {
+          "Ir": 586095291
+        },
+        "merge": {
+          "Ir": 1874613
+        },
+        "write_schema": {
+          "Ir": 38895
+        },
+        "rewrite": {
+          "Ir": 18483
+        },
+        "materialise": {
+          "Ir": 27174
+        },
+        "reorder": {
+          "Ir": 3367
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 588099048,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "d7ee1d8e122d7e5f",
+      "rows": 8791,
+      "bytes": 21519258
+    },
+    "fragments/plain": {
+      "counts": {
+        "glue": {
+          "Ir": 41180
+        },
+        "rows": {
+          "Ir": 87790354
+        },
+        "merge": {
+          "Ir": 1875529
+        },
+        "write_schema": {
+          "Ir": 39042
+        },
+        "rewrite": {
+          "Ir": 18561
+        },
+        "materialise": {
+          "Ir": 27211
+        },
+        "reorder": {
+          "Ir": 3367
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 89795244,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "d7ee1d8e122d7e5f",
+      "rows": 8791,
+      "bytes": 7453658
+    },
+    "links/plain": {
+      "counts": {
+        "glue": {
+          "Ir": 49076
+        },
+        "rows": {
+          "Ir": 68497899
+        },
+        "merge": {
+          "Ir": 1207682
+        },
+        "write_schema": {
+          "Ir": 56213
+        },
+        "rewrite": {
+          "Ir": 38806
+        },
+        "materialise": {
+          "Ir": 44252
+        },
+        "reorder": {
+          "Ir": 6142
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 69900070,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "6b4f2902ffd573ba",
+      "rows": 5207,
+      "bytes": 3178028
+    },
+    "links/space": {
+      "counts": {
+        "glue": {
+          "Ir": 49115
+        },
+        "rows": {
+          "Ir": 85966874
+        },
+        "merge": {
+          "Ir": 1207686
+        },
+        "write_schema": {
+          "Ir": 56213
+        },
+        "rewrite": {
+          "Ir": 38806
+        },
+        "materialise": {
+          "Ir": 44252
+        },
+        "reorder": {
+          "Ir": 6113
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 87369059,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "6b4f2902ffd573ba",
+      "rows": 5207,
+      "bytes": 4490192
+    },
+    "parcel/plain": {
+      "counts": {
+        "glue": {
+          "Ir": 40345
+        },
+        "rows": {
+          "Ir": 9215817
+        },
+        "merge": {
+          "Ir": 546510
+        },
+        "write_schema": {
+          "Ir": 21979
+        },
+        "rewrite": {
+          "Ir": 11410
+        },
+        "materialise": {
+          "Ir": 13003
+        },
+        "reorder": {
+          "Ir": 1763
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 9850827,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "011ef496b2271cea",
+      "rows": 2511,
+      "bytes": 497941
+    },
+    "parcel/space": {
+      "counts": {
+        "glue": {
+          "Ir": 39659
+        },
+        "rows": {
+          "Ir": 11706286
+        },
+        "merge": {
+          "Ir": 544911
+        },
+        "write_schema": {
+          "Ir": 21985
+        },
+        "rewrite": {
+          "Ir": 11332
+        },
+        "materialise": {
+          "Ir": 12977
+        },
+        "reorder": {
+          "Ir": 1763
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 12338913,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "011ef496b2271cea",
+      "rows": 2511,
+      "bytes": 688777
+    },
+    "penguins/plain": {
+      "counts": {
+        "glue": {
+          "Ir": 42446
+        },
+        "rows": {
+          "Ir": 1575904
+        },
+        "merge": {
+          "Ir": 132182
+        },
+        "write_schema": {
+          "Ir": 32706
+        },
+        "rewrite": {
+          "Ir": 14756
+        },
+        "materialise": {
+          "Ir": 14116
+        },
+        "reorder": {
+          "Ir": 2141
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 1814251,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "480fa4db3d9aa420",
+      "rows": 344,
+      "bytes": 47510
+    },
+    "penguins/space": {
+      "counts": {
+        "glue": {
+          "Ir": 42485
+        },
+        "rows": {
+          "Ir": 1915988
+        },
+        "merge": {
+          "Ir": 132190
+        },
+        "write_schema": {
+          "Ir": 32706
+        },
+        "rewrite": {
+          "Ir": 14756
+        },
+        "materialise": {
+          "Ir": 14121
+        },
+        "reorder": {
+          "Ir": 2170
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 2154416,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "480fa4db3d9aa420",
+      "rows": 344,
+      "bytes": 73654
+    },
+    "sector/alternate": {
+      "counts": {
+        "glue": {
+          "Ir": 40497
+        },
+        "rows": {
+          "Ir": 110970855
+        },
+        "merge": {
+          "Ir": 2730483
+        },
+        "write_schema": {
+          "Ir": 21792
+        },
+        "rewrite": {
+          "Ir": 12113
+        },
+        "materialise": {
+          "Ir": 15529
+        },
+        "reorder": {
+          "Ir": 1909
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 113793178,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "cb5fd3fecd662bf2",
+      "rows": 12892,
+      "bytes": 3163453
+    },
+    "sector/plain": {
+      "counts": {
+        "glue": {
+          "Ir": 39424
+        },
+        "rows": {
+          "Ir": 93841927
+        },
+        "merge": {
+          "Ir": 2723711
+        },
+        "write_schema": {
+          "Ir": 21273
+        },
+        "rewrite": {
+          "Ir": 12257
+        },
+        "materialise": {
+          "Ir": 15524
+        },
+        "reorder": {
+          "Ir": 1938
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 96656054,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "cb5fd3fecd662bf2",
+      "rows": 12892,
+      "bytes": 3163453
+    },
+    "sequence/plain": {
+      "counts": {
+        "glue": {
+          "Ir": 40332
+        },
+        "rows": {
+          "Ir": 50835058
+        },
+        "merge": {
+          "Ir": 4041154
+        },
+        "write_schema": {
+          "Ir": 14277
+        },
+        "rewrite": {
+          "Ir": 8718
+        },
+        "materialise": {
+          "Ir": 9867
+        },
+        "reorder": {
+          "Ir": 1325
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 54950731,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "e3f597cfa4d8c4fc",
+      "rows": 19217,
+      "bytes": 3716988
+    },
+    "sequence/space": {
+      "counts": {
+        "glue": {
+          "Ir": 40381
+        },
+        "rows": {
+          "Ir": 62563213
+        },
+        "merge": {
+          "Ir": 4041159
+        },
+        "write_schema": {
+          "Ir": 14277
+        },
+        "rewrite": {
+          "Ir": 8820
+        },
+        "materialise": {
+          "Ir": 9867
+        },
+        "reorder": {
+          "Ir": 1325
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 66679042,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "e3f597cfa4d8c4fc",
+      "rows": 19217,
+      "bytes": 4543319
+    },
+    "session/escape": {
+      "counts": {
+        "glue": {
+          "Ir": 39429
+        },
+        "rows": {
+          "Ir": 142833946
+        },
+        "merge": {
+          "Ir": 631249
+        },
+        "write_schema": {
+          "Ir": 32321
+        },
+        "rewrite": {
+          "Ir": 15614
+        },
+        "materialise": {
+          "Ir": 22841
+        },
+        "reorder": {
+          "Ir": 2929
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 143578329,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "929b6945f1b2c71f",
+      "rows": 2879,
+      "bytes": 5198364
+    },
+    "session/plain": {
+      "counts": {
+        "glue": {
+          "Ir": 40635
+        },
+        "rows": {
+          "Ir": 23107947
+        },
+        "merge": {
+          "Ir": 631170
+        },
+        "write_schema": {
+          "Ir": 32321
+        },
+        "rewrite": {
+          "Ir": 15614
+        },
+        "materialise": {
+          "Ir": 22632
+        },
+        "reorder": {
+          "Ir": 2929
+        }
+      },
+      "visits": {
+        "glue": 8,
+        "rows": 1,
+        "merge": 1,
+        "write_schema": 1,
+        "rewrite": 1,
+        "materialise": 1,
+        "reorder": 1
+      },
+      "total_ir": 23853248,
+      "order": [
+        "rows",
+        "merge",
+        "write_schema",
+        "rewrite",
+        "materialise",
+        "reorder"
+      ],
+      "schema_hash": "929b6945f1b2c71f",
+      "rows": 2879,
+      "bytes": 1829934
+    }
+  }
+}
