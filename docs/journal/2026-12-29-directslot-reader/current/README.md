@@ -302,3 +302,17 @@ scratch path, in that order. Omit the scratch path to audit existing
 records. Keep these checks separate from the ordinary primary collection.
 The cross-parent audit can be reproduced by running
 `env -u DIRECTSLOT_BASE python3 -u "$d/audit.py" "$d/current/references"`.
+
+### Build path and allocation checks on the held revision
+
+The [same-manifest control](common/00-hold/cg.jsonl) fails G1 Bm in all
+three pairs, +37.53–37.95% despite 6.49–6.50% fewer instructions. The
+[reader sites](common/00-hold/sites.tsv) cost 33,649 vs 17,998 misses
+in the first pair. Even the [wider-index check](common/00-hold/wide-index.jsonl)
+is 2.40–2.62% over S1. The 18 route pairs match.
+
+On the per-revision binaries the [held allocation checks](00-hold/alloc.jsonl)
+request 168,616 vs 177,028 bytes for mixed 1T. Giant churn requests 73,535,137
+vs 88,257,936 at 1T and 91,032,797 vs 150,446,041 at 4T. Both fall back,
+as required. The combined [screen audit](00-hold/audit.txt) retains the
+three stock Bm failures.
