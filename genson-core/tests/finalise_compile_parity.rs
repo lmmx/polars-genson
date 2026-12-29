@@ -163,7 +163,7 @@ fn assert_json_avro_arrow_parity(
                 let norm_cfg = NormaliseConfig {
                     empty_as_null: true,
                     coerce_string: base_cfg.coerce_strings,
-                    map_encoding: MapEncoding::KeyValueEntries,
+                    map_encoding: if native_map { MapEncoding::Mapping } else { MapEncoding::KeyValueEntries },
                     wrap_root: base_cfg.wrap_root.clone(),
                 };
                 let rp = NormalisePlan::new(&ref_avro, &norm_cfg, prune);
@@ -635,7 +635,7 @@ fn decoded_direct_differential() {
             wrap_root: rng.chance(3).then(|| "document".to_owned()),
             ..Default::default()
         };
-        let norm = NormaliseConfig {
+        let mut norm = NormaliseConfig {
             empty_as_null: rng.chance(2),
             coerce_string: cfg.coerce_strings,
             map_encoding: MapEncoding::KeyValueEntries,
@@ -653,7 +653,22 @@ fn decoded_direct_differential() {
         let mut pruned = expected.schema.clone();
         prune_schema(&mut pruned, &prune);
         for native in [false, true] {
-            let got = cold_pipe(&rows, &views, cfg.clone(), &prune, native, &norm, true).unwrap();
+            norm.map_encoding = if native {
+                MapEncoding::Mapping
+            } else {
+                MapEncoding::KeyValueEntries
+            };
+            let got = cold_pipe(
+                &rows,
+                &views,
+                cfg.clone(),
+                &prune,
+                native,
+                &norm,
+                false,
+                true,
+            )
+            .unwrap();
             hits += usize::from(got.direct);
             assert_eq!(got.processed, expected.processed_count);
             assert_eq!(
@@ -733,6 +748,7 @@ fn direct_reference_names_and_inference_errors() {
                 map_encoding: MapEncoding::KeyValueEntries,
                 wrap_root: None,
             },
+            false,
             true,
         );
         cfg.debug = true;

@@ -16,13 +16,15 @@ Every transformation in **C1 (`compile-typed-dag`)**, **C2 (`compile-direct-avro
 
 ### PO-1.2 — Intern-Time `TermMeta` Soundness & `IS_CANONICAL` Theorem
 - **Claim:** Computing `TermMeta` once when interning a term `id` is exact for:
-  1. `type_id`, `props_id`, `req_id`, `items_id`, `any_of_id`, `add_props_id`, `pat_props_id` (first matching entry in `term[1..]`; note `ObjBuf` / `ObjectStrategy` never emit duplicate keys).
+  1. `type_id`, `props_id`, `req_id`, `items_id`, `any_of_id`, `add_props_id` (first matching entry in `term[1..]`; note `ObjBuf` / `ObjectStrategy` never emit duplicate keys).
   2. `base_type`, `nullable_inner_type`, `is_record`, `is_map`, `is_empty_record`, `is_null_schema`, `is_scalar`, `is_array`: exact algebraic mirrors of `on_dag/unification.rs:35-96` and `746-750`.
   3. `CONTAINS_ANYOF`: `true` iff `term` is an object with key `kw::ANY_OF` OR any child `Id` has `CONTAINS_ANYOF == true`. By structural induction on the DAG (children are always interned before parents), `meta[id].contains_anyof() == OnDag::contains_anyof(id)` identically.
   4. `IS_CANONICAL`: for `Null | Bool | String`, `true`; for `Array`, `true` iff all items have `IS_CANONICAL`; for `Object`, `true` iff keys are strictly ascending by `Sym` (`k[i] < k[i+1]`) AND all child values have `IS_CANONICAL`; for `Number`, `true` iff it is the first equal number. By induction, when `IS_CANONICAL` is `true`, `Dag::canonical(id) == id` identically.
   5. `NEEDS_REORDER`: `true` iff object has `"type"` array `ts` with `!(ts.len() == 2 && contains(kw::NULL))` and `ts` is not already sorted by `type_rank`, OR any child has `NEEDS_REORDER`.
-  6. `HAS_EXOTIC_KW`: `true` iff any object in the DAG reachable from `id` contains any key outside `{type, properties, required, items, anyOf, additionalProperties, $schema}` (which includes `$ref`, `$defs`, `definitions`, `allOf`, `oneOf`, `enum`, `const`, `default`, `format`, `description`, `title`, `patternProperties`, etc.), OR any `items` value is an array (tuple schema), OR any `additionalProperties` value is a boolean, OR any `properties` value is not an object. Propagated bottom-up at intern time.
-  7. `MAX_DEPTH`: `u8` saturating depth (`0` for leaves, `1 + max(child.max_depth)` for compound terms), giving an exact upper bound on `avrotize`'s `recursion_depth` (which resets to `1` at every record boundary and only increments across `type: [...]`, `anyOf`, `array.items`, and `map.additionalProperties`!). Specifically, we track `max_non_record_depth: u8` — the exact maximum `recursion_depth` `avrotize` can ever reach inside `id`!
+  6. `F_SUBTREE_EXOTIC` conservatively marks unsupported schema keywords and shapes. In properties dictionaries only the child schemas contribute via `F_VALUES_EXOTIC`. Names of user fields are not schema keywords.
+  7. `max_non_rec_depth` is a saturating conservative budget with child overflow propagated across record boundaries. Type arrays cost up to three extra units. A budget of 35 rejects. This is not a measurement of the converter's actual recursion depth.
+
+All external equivalence checks target the locked avrotize 0.2.0. Requalify on converter updates.
 
 ### PO-1.3 — `F1` (`required_to_dag`) & `F2` (`unify_record_schemas`, Inert Bypass, Reorder Fusion)
 - **Required key sort parity:** Sorting `&str` keys (via `Ord` on `str`) and pushing their `dag.string(sym)` `Id`s produces the exact same sorted `Id` sequence as `dag.sort_string_items(start)` because `Sym` → `&str` is injective. Reusing `(name, sym)` from `properties_to_dag` when `required` keys appear in `properties` yields identical `Sym`s because `dag.sym` is deterministic.

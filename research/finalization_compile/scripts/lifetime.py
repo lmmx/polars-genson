@@ -12,11 +12,14 @@ import tempfile
 
 FEATURES = dict(base="", c1=",compile-typed-dag", c2=",compile-direct-avro",
                 c3=",compile-direct-arrow")
+GUARDS = ["guard_clean", "guard_first", "guard_last", "guard_depth"]
 CASES = dict(
     json="real_claims_pq real_x1818_l26_def syn_sc_narrow",
-    avro="""real_pp_claims_30 syn_sc_claims real_claims_pq real_x1818_l12_wiki
+    avro="""guard_clean guard_first guard_last guard_depth real_pp_claims_30 syn_sc_claims real_claims_pq real_x1818_l12_wiki
           real_x1818_l26_def real_x1818_l12_def syn_sc_entities syn_wide_collision_500
           syn_wide_norewrite_2000 syn_sc_narrow syn_sc_events real_labels_pq_forced""",
+    metadata="""real_claims_pq real_x1818_l12_def syn_wide_norewrite_2000
+              syn_deep_12_norewrite real_prune_sensors syn_sc_claims""",
     pipe="""real_claims_pq real_x1818_l12_wiki syn_sc_claims real_x1818_l12_def
           syn_wide_norewrite_2000 syn_deep_12_norewrite real_prune_sensors syn_sc_narrow
           syn_sc_events real_labels_pq_map syn_sc_labels""",
@@ -56,7 +59,7 @@ def run(out, arm, corpus, consumer, threads, mode, tmp, native=0):
     if mode == "ir":
         cg = tmp / "cg"
         cmd = ["valgrind", "--tool=callgrind", "--collect-atstart=no",
-               "--toggle-collect=*lifetime_window*", "--callgrind-out-file=" + str(cg),
+               "--toggle-collect=finalise_bench::bench_impl::lifetime_window", "--callgrind-out-file=" + str(cg),
                "--quiet", *cmd]
     data = json.loads(subprocess.check_output(cmd, env=env))
     assert data["threads"] == threads
@@ -100,12 +103,12 @@ def main():
     if mode.startswith("build"):
         return build(args.out, args.arms, mode == "build-alloc")
     widths = args.threads or ([1] if mode == "ir" else [1, 4])
-    all_cases = subprocess.check_output([args.out / "base", "--list"], text=True).split()
+    all_cases = subprocess.check_output([args.out / "base", "--list"], text=True).split() + GUARDS
     with tempfile.TemporaryDirectory() as td:
         for consumer in args.consumers:
             cases = args.corpora or (all_cases if mode == "verify" else CASES[consumer].split())
-            natives = [0, 1] if consumer == "pipe" and mode == "verify" else [0]
-            arms = [a for a in args.arms if consumer == "pipe" or mode == "verify" or
+            natives = [0, 1] if consumer in ("pipe", "metadata") and mode == "verify" else [0]
+            arms = [a for a in args.arms if consumer in ("pipe", "metadata") or mode == "verify" or
                     (a != "c3" and (consumer != "json" or a != "c2"))]
             for case, width, native in itertools.product(cases, widths, natives):
                 if mode == "verify":

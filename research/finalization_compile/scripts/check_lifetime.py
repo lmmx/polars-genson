@@ -38,7 +38,7 @@ def load(folder, name):
 def compare(folder):
     frozen()
     verify = load(folder, "verify")
-    assert len(verify) == 22 * 4 * 2
+    assert len(verify) == 26 * 6 * 2
     hits = errors = rows = 0
     for k, arms in verify.items():
         assert set(arms) == {"base", "c1", "c2", "c3"}
@@ -46,7 +46,9 @@ def compare(folder):
         assert ref["schema_bytes"] > 0
         for arm, (sample,) in arms.items():
             assert all(sample[x] == ref[x] for x in ref if x not in {"direct_arrow", "arm"}), (arm, k)
-        if k[0] == "pipe":
+        if k[0] in ("pipe", "metadata"):
+            if k[1].startswith("guard_"):
+                assert arms["c3"][0]["direct_arrow"] == (k[1] == "guard_clean")
             hits += arms["c3"][0]["direct_arrow"]
             if ref["error"] is None:
                 assert ref["decoded"] and ref["decode_bytes"] > 1

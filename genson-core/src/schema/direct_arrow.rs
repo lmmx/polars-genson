@@ -451,7 +451,7 @@ mod tests {
                 let norm_cfg = NormaliseConfig {
                     empty_as_null: true,
                     coerce_string: false,
-                    map_encoding: MapEncoding::KeyValueEntries,
+                    map_encoding: if native_map { MapEncoding::Mapping } else { MapEncoding::KeyValueEntries },
                     wrap_root: None,
                 };
                 let rp = NormalisePlan::new(&ref_avro, &norm_cfg, prune);
@@ -630,6 +630,16 @@ mod tests {
         let root = dag.intern_value(&mixed);
         assert!(try_compile_dag_to_avro(&dag, root, "genson", "", false).is_some());
         assert_direct_schema_parity("scalar_order", &mixed, &empty_prune, false, &[json!({"f":[]})]);
+
+        let duplicate = json!({"type":"object","properties":{
+            "a-b":{"type":"object","properties":{"v":{}},"required":["v"]},
+            "a_b":{"type":"object","properties":{"v":{"anyOf":[{}]}},"required":["v"]}
+        }});
+        let mut dag = Dag::new();
+        let root = dag.intern_value(&duplicate);
+        let art = DirectAvroArtifact::compile_from_dag(&dag, root, "genson", "", false).unwrap();
+        assert!(art.compile_arrow_fields(&empty_prune, false).is_err());
+        assert_direct_schema_parity("generic_alias", &duplicate, &empty_prune, false, &[]);
 
         let mut misleading = json!({"type":"integer"});
         for _ in 0..41 {

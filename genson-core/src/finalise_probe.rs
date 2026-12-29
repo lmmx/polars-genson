@@ -1116,11 +1116,17 @@ pub fn cold_pipe(
     prune: &HashSet<String>,
     native_map: bool,
     norm_cfg: &NormaliseConfig,
+    metadata: bool,
     verify: bool,
 ) -> Result<PipeOutput, String> {
     let reference = |avro: Value, processed| {
         let mut out_schema = avro.clone();
         prune_schema(&mut out_schema, prune);
+        let schema = if metadata {
+            Some(serde_json::to_vec(&out_schema).unwrap())
+        } else {
+            verify.then(|| serde_json::to_vec(&avro).unwrap())
+        };
         let decoded = avro_record_fields(&out_schema, native_map).and_then(|fields| {
             decode(opt_rows, fields, NormalisePlan::new(&avro, norm_cfg, prune))
         });
@@ -1128,7 +1134,7 @@ pub fn cold_pipe(
             processed,
             direct: false,
             decoded,
-            schema: verify.then(|| serde_json::to_vec(&avro).unwrap()),
+            schema,
         })
     };
     #[cfg(feature = "compile-direct-arrow")]
@@ -1175,6 +1181,15 @@ pub fn cold_pipe(
             Ok(art) => art,
             Err(value) => return reference(value, processed),
         };
+        // A Parquet consumer needs the pruned Avro schema as metadata.
+        // With pruning, pay for materialisation and pruning as well.
+        let schema = if metadata && !prune.is_empty() {
+            let mut out = art.ir.emit_value();
+            prune_schema(&mut out, prune);
+            Some(serde_json::to_vec(&out).unwrap())
+        } else {
+            (metadata || verify).then(|| art.ir.emit_json_string().into_bytes())
+        };
         let decoded = art
             .compile_arrow_fields(prune, native_map)
             .and_then(|fields| {
@@ -1188,7 +1203,7 @@ pub fn cold_pipe(
             processed,
             direct: true,
             decoded,
-            schema: verify.then(|| art.ir.emit_json_string().into_bytes()),
+            schema,
         })
     }
     #[cfg(not(feature = "compile-direct-arrow"))]

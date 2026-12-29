@@ -159,6 +159,9 @@ impl AvroIr {
             simple[0], simple[1], simple[2], simple[3], simple[4], simple[5], simple[6], simple[7],
             arr_l2, map_l2,
         ];
+        // A flattened generic union and Generic emit the same Avro value.
+        // Give them one shape ID before disambiguating record names.
+        ir.node_ids.insert(AvroNode::Union(ir.generic_members.to_vec()), ir.generic_id);
         ir
     }
 

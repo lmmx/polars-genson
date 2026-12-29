@@ -6,7 +6,7 @@
 //!   finalise_bench --mode census [--corpus NAME | --all]
 //!   finalise_bench --mode ladder --corpus NAME [--runs N]
 //!   finalise_bench --mode e2e --corpus NAME [--avro 0|1] [--runs N]
-//!   finalise_bench --mode verify|lifetime --consumer json|avro|pipe --corpus NAME [--native 1]
+//!   finalise_bench --mode verify|lifetime --consumer json|avro|pipe|metadata --corpus NAME [--native 1]
 
 #[cfg(not(feature = "finalise-bench"))]
 fn main() {
@@ -484,6 +484,24 @@ mod bench_impl {
         };
 
         let (rows, config) = match name {
+            "guard_clean" | "guard_first" | "guard_last" | "guard_depth" => {
+                let mut fields = Vec::new();
+                for i in 0..500 {
+                    let key = match (name, i) {
+                        ("guard_first", 0) => "#/$defs/x".to_owned(),
+                        ("guard_last", 499) => "#/definitions/y".to_owned(),
+                        _ => format!("field{i}"),
+                    };
+                    let depth = if name == "guard_depth" && i == 499 { 36 } else { 0 };
+                    fields.push(format!(r#""{key}":{}1{}"#, "[".repeat(depth), "]".repeat(depth)));
+                }
+                let row = format!("{{{}}}", fields.join(","));
+                (vec![row; 8], SchemaInferenceConfig {
+                    map_threshold: 1000,
+                    avro: true,
+                    ..Default::default()
+                })
+            }
             "real_pp_claims_30" => {
                 for p in ["mainsnak__string", "value__string", "value", "error"] {
                     prune.insert(p.to_string());
@@ -866,6 +884,7 @@ mod bench_impl {
         norm: &NormaliseConfig,
         views: &[Option<&str>],
         pipe: bool,
+        metadata: bool,
         verify: bool,
     ) -> (usize, usize, bool, Vec<u8>, Vec<u8>, Option<String>, u128) {
         use genson_core::finalise_probe::{cold_pipe, drain};
@@ -876,6 +895,11 @@ mod bench_impl {
         let processed;
         let mut direct = false;
         if pipe {
+            let config_bytes = if metadata {
+                Some(serde_json::to_vec(norm).unwrap())
+            } else {
+                None
+            };
             let result = cold_pipe(
                 &spec.rows,
                 views,
@@ -883,12 +907,18 @@ mod bench_impl {
                 &spec.prune,
                 spec.native_map,
                 norm,
+                metadata,
                 verify,
             )
             .unwrap();
             processed = result.processed;
             direct = result.direct;
-            schema = result.schema.unwrap_or_default();
+            if verify {
+                schema = result.schema.unwrap();
+            } else {
+                drop(std::hint::black_box(result.schema));
+            }
+            drop(std::hint::black_box(config_bytes));
             match result.decoded {
                 Ok(data) => {
                     for (array, _, _) in &data.batches {
@@ -925,8 +955,9 @@ mod bench_impl {
     fn lifetime(spec: &CorpusSpec, norm: &NormaliseConfig, consumer: &str, verify: bool) {
         let mut cfg = spec.config.clone();
         cfg.avro = consumer != "json";
-        let pipe = consumer == "pipe";
-        assert!(matches!(consumer, "json" | "avro" | "pipe"));
+        let metadata = consumer == "metadata";
+        let pipe = consumer == "pipe" || metadata;
+        assert!(matches!(consumer, "json" | "avro" | "pipe" | "metadata"));
         let views: Vec<_> = if pipe {
             spec.rows.iter().map(|s| Some(s.as_str())).collect()
         } else {
@@ -940,7 +971,7 @@ mod bench_impl {
                 let start = genson_core::phase::window_start();
                 let (u, s, _) = rusage();
                 let t = std::time::Instant::now();
-                let out = lifetime_window(spec, cfg, norm, &views, pipe, verify);
+                let out = lifetime_window(spec, cfg, norm, &views, pipe, metadata, verify);
                 let elapsed = t.elapsed().as_nanos();
                 let (u1, s1, rss) = rusage();
                 #[cfg(feature = "alloc-stats")]
@@ -1197,6 +1228,10 @@ mod bench_impl {
                 assert_eq!(runs, 1, "use fresh processes for lifetime runs");
                 let mut spec = spec;
                 spec.native_map = flag("--native") == Some("1");
+                let mut norm_cfg = norm_cfg;
+                if spec.native_map {
+                    norm_cfg.map_encoding = MapEncoding::Mapping;
+                }
                 lifetime(&spec, &norm_cfg, flag("--consumer").unwrap_or("pipe"), mode != "lifetime");
             }
             "cand_ladder" => {
