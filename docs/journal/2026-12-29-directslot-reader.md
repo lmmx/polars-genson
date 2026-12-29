@@ -98,3 +98,11 @@ exponent. Only the summary opts in to using the classification directly.
 Every other sink receives the original number event. Both numeric callbacks
 check bailout. All eleven focused tests passed, including comparisons to
 `number_kind` around length and magnitude limits and invalid fraction syntax.
+
+**Provisional candidate.** The three mixed pairs save 9.14–9.15% Ir and
+1.61–1.76% stock Bm vs current S1. The wider diagnostic saves 5.40–5.83% Bm.
+All five screening slices save Ir and all 18 reference pairs agree. The
+recursive reader still has 27,116 misses vs S1's 18,259 on the first pair.
+The first-byte range test, indirect jump and quote test contribute
+4,951 + 2,764 + 2,349 misses. Try mapping the leading byte to a dense enum
+to make one dispatch decision while retaining the same grammar.
