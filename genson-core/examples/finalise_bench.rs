@@ -6,7 +6,7 @@
 //!   finalise_bench --mode census [--corpus NAME | --all]
 //!   finalise_bench --mode ladder --corpus NAME [--runs N]
 //!   finalise_bench --mode e2e --corpus NAME [--avro 0|1] [--runs N]
-//!   finalise_bench --mode cold_pipe --corpus NAME [--runs N]
+//!   finalise_bench --mode verify|lifetime --consumer json|avro|pipe --corpus NAME [--native 1]
 
 #[cfg(not(feature = "finalise-bench"))]
 fn main() {
@@ -16,6 +16,7 @@ fn main() {
 
 #[cfg(feature = "finalise-bench")]
 mod bench_impl {
+    use arrow::array::Array;
     use std::collections::HashSet;
     use std::fmt::Write as _;
     use std::fs;
@@ -23,7 +24,7 @@ mod bench_impl {
 
     use genson_core::finalise_probe::{
         build_merged, collect_census, run_candidate_ladder_once, run_fallback_schema_probe,
-        run_ladder_once, stage_cold_pipe_decode, stage_v_values_path,
+        run_ladder_once, stage_v_values_path,
     };
     use genson_core::normalise::{MapEncoding, NormaliseConfig};
     use genson_core::parquet::read_string_column_arrays;
@@ -856,6 +857,124 @@ mod bench_impl {
         }
     }
 
+    // Callgrind toggles this symbol on one worker. Verification is a separate
+    // invocation so neither schema emission nor IPC writing enters the timings.
+    #[inline(never)]
+    fn lifetime_window(
+        spec: &CorpusSpec,
+        cfg: SchemaInferenceConfig,
+        norm: &NormaliseConfig,
+        views: &[Option<&str>],
+        pipe: bool,
+        verify: bool,
+    ) -> (usize, usize, bool, Vec<u8>, Vec<u8>, Option<String>, u128) {
+        use genson_core::finalise_probe::{cold_pipe, drain};
+        let mut schema = Vec::new();
+        let mut evidence = Vec::new();
+        let mut error = None;
+        let mut decoded = 0;
+        let processed;
+        let mut direct = false;
+        if pipe {
+            let result = cold_pipe(
+                &spec.rows,
+                views,
+                cfg,
+                &spec.prune,
+                spec.native_map,
+                norm,
+                verify,
+            )
+            .unwrap();
+            processed = result.processed;
+            direct = result.direct;
+            schema = result.schema.unwrap_or_default();
+            match result.decoded {
+                Ok(data) => {
+                    for (array, _, _) in &data.batches {
+                        decoded += array.len();
+                    }
+                    if verify {
+                        evidence = data.evidence();
+                    }
+                    drop(std::hint::black_box(data));
+                }
+                Err(e) => error = Some(e),
+            }
+        } else {
+            let result = infer_json_schema_from_strings(&spec.rows, cfg).unwrap();
+            processed = result.processed_count;
+            if verify {
+                schema = serde_json::to_vec(&result.schema).unwrap();
+            }
+            drop(std::hint::black_box(result));
+        }
+        let tail = std::time::Instant::now();
+        drain();
+        (
+            processed,
+            decoded,
+            direct,
+            schema,
+            evidence,
+            error,
+            tail.elapsed().as_nanos(),
+        )
+    }
+
+    fn lifetime(spec: &CorpusSpec, norm: &NormaliseConfig, consumer: &str, verify: bool) {
+        let mut cfg = spec.config.clone();
+        cfg.avro = consumer != "json";
+        let pipe = consumer == "pipe";
+        assert!(matches!(consumer, "json" | "avro" | "pipe"));
+        let views: Vec<_> = if pipe {
+            spec.rows.iter().map(|s| Some(s.as_str())).collect()
+        } else {
+            Vec::new()
+        };
+        let pool = rayon::ThreadPoolBuilder::new().build().unwrap();
+        pool.broadcast(|_| ());
+        let ((processed, decoded, direct, schema, evidence, error, drain_ns), wall, cpu, rss, heap) =
+            pool.install(|| {
+                #[cfg(feature = "alloc-stats")]
+                let start = genson_core::phase::window_start();
+                let (u, s, _) = rusage();
+                let t = std::time::Instant::now();
+                let out = lifetime_window(spec, cfg, norm, &views, pipe, verify);
+                let elapsed = t.elapsed().as_nanos();
+                let (u1, s1, rss) = rusage();
+                #[cfg(feature = "alloc-stats")]
+                let heap = Some(genson_core::phase::window_end(start));
+                #[cfg(not(feature = "alloc-stats"))]
+                let heap: Option<[u64; 5]> = None;
+                (
+                    out,
+                    elapsed,
+                    ((u1 + s1 - u - s) * 1e6).round() as i64,
+                    rss,
+                    heap,
+                )
+            });
+        if verify {
+            if let Ok(path) = std::env::var("FINALISE_EVIDENCE") {
+                fs::write(format!("{path}.schema"), &schema).unwrap();
+                fs::write(format!("{path}.ipc"), &evidence).unwrap();
+            }
+        }
+        let hash =
+            |bytes: &[u8]| verify.then(|| format!("{:016x}", xxhash_rust::xxh64::xxh64(bytes, 0)));
+        println!(
+            "{}",
+            serde_json::json!({
+                "processed":processed, "decoded":decoded, "direct_arrow":direct,
+                "error":error, "threads":pool.current_num_threads(), "heap":heap,
+                "wall_ns":wall, "cpu_us":cpu, "rss_kib":rss, "drain_ns":drain_ns,
+                "schema_hash":hash(&schema), "decode_hash":hash(&evidence),
+                "schema_bytes":schema.len(), "decode_bytes":evidence.len()
+            })
+        );
+    }
+
     pub fn run_main() {
         let args: Vec<String> = std::env::args().collect();
         if args.iter().any(|a| a == "--list") {
@@ -1074,63 +1193,11 @@ mod bench_impl {
                     .unwrap()
                 );
             }
-            "cold_pipe" => {
-                let mut cfg = spec.config.clone();
-                cfg.avro = true;
-                let opt_rows: Vec<Option<&str>> = spec.rows.iter().map(|s| Some(s.as_str())).collect();
-                #[cfg(feature = "alloc-stats")]
-                genson_core::phase::take_stats();
-
-                let mut run_timings = Vec::new();
-                let mut last_schema_hash = 0u64;
-                let mut last_decode_hash = 0u64;
-                let mut last_decoded_rows = 0usize;
-                for _ in 0..runs {
-                    let rows = &spec.rows;
-                    let orows = &opt_rows;
-                    let c = cfg.clone();
-                    let prune = &spec.prune;
-                    let nc = &norm_cfg;
-                    let (u0, s0, _) = rusage();
-                    let t = std::time::Instant::now();
-                    let (infer_res, decode_res) = measured(|| {
-                        let res = infer_json_schema_from_strings(rows, c).unwrap();
-                        let dec =
-                            stage_cold_pipe_decode(orows, &res.schema, prune, spec.native_map, nc)
-                                .unwrap();
-                        (res, dec)
-                    });
-                    let wall = t.elapsed().as_secs_f64();
-                    let (u1, s1, _) = rusage();
-                    let txt = serde_json::to_string(&infer_res.schema).unwrap();
-                    last_schema_hash = xxhash_rust::xxh64::xxh64(txt.as_bytes(), 0);
-                    last_decoded_rows = decode_res.0;
-                    last_decode_hash = decode_res.1;
-                    run_timings.push(serde_json::json!({
-                        "wall": wall,
-                        "user": u1 - u0,
-                        "sys": s1 - s0,
-                    }));
-                }
-                let (_, _, rss_kb) = rusage();
-                let allocs: serde_json::Value = serde_json::from_str(&stages_json(runs)).unwrap();
-                println!(
-                    "{}",
-                    serde_json::to_string(&serde_json::json!({
-                        "mode": "cold_pipe",
-                        "corpus": corpus_name,
-                        "rows": spec.rows.len(),
-                        "bytes": bytes,
-                        "decoded_rows": last_decoded_rows,
-                        "schema_hash": format!("{last_schema_hash:016x}"),
-                        "decode_hash": format!("{last_decode_hash:016x}"),
-                        "threads": rayon::current_num_threads(),
-                        "peak_rss_kb": rss_kb,
-                        "runs": run_timings,
-                        "allocs": allocs,
-                    }))
-                    .unwrap()
-                );
+            "verify" | "lifetime" | "cold_pipe" | "cand_cold_pipe" => {
+                assert_eq!(runs, 1, "use fresh processes for lifetime runs");
+                let mut spec = spec;
+                spec.native_map = flag("--native") == Some("1");
+                lifetime(&spec, &norm_cfg, flag("--consumer").unwrap_or("pipe"), mode != "lifetime");
             }
             "cand_ladder" => {
                 let (builder, processed) = build_merged(&spec.rows, &spec.config).unwrap();
@@ -1172,83 +1239,6 @@ mod bench_impl {
                         "threads": rayon::current_num_threads(),
                         "peak_rss_kb": rss_kb,
                         "receipt": receipt,
-                        "runs": run_timings,
-                        "allocs": allocs,
-                    }))
-                    .unwrap()
-                );
-            }
-            "cand_cold_pipe" => {
-                let mut cfg = spec.config.clone();
-                cfg.avro = true;
-                #[cfg(feature = "alloc-stats")]
-                genson_core::phase::take_stats();
-
-                let mut run_timings = Vec::new();
-                let mut last_schema_hash = 0u64;
-                let mut last_decode_hash = 0u64;
-                let mut last_decoded_rows = 0usize;
-                for _ in 0..runs {
-                    let rows = &spec.rows;
-                    let c = cfg.clone();
-                    let prune = &spec.prune;
-                    let nc = &norm_cfg;
-                    let (u0, s0, _) = rusage();
-                    let t = std::time::Instant::now();
-                    #[cfg(feature = "compile-direct-arrow")]
-                    let (n, sh, dh) = measured(|| {
-                        genson_core::finalise_probe::stage_cold_pipe_direct_arrow(
-                            rows, &c, prune, spec.native_map, nc,
-                        )
-                        .unwrap()
-                    });
-                    #[cfg(not(feature = "compile-direct-arrow"))]
-                    let (n, sh, dh) = {
-                        let opt_rows: Vec<Option<&str>> =
-                            rows.iter().map(|s| Some(s.as_str())).collect();
-                        measured(|| {
-                            let res = infer_json_schema_from_strings(rows, c).unwrap();
-                            let dec = stage_cold_pipe_decode(
-                                &opt_rows,
-                                &res.schema,
-                                prune,
-                                spec.native_map,
-                                nc,
-                            )
-                            .unwrap();
-                            let txt = serde_json::to_string(&res.schema).unwrap();
-                            (
-                                dec.0,
-                                xxhash_rust::xxh64::xxh64(txt.as_bytes(), 0),
-                                dec.1,
-                            )
-                        })
-                    };
-                    let wall = t.elapsed().as_secs_f64();
-                    let (u1, s1, _) = rusage();
-                    last_decoded_rows = n;
-                    last_schema_hash = sh;
-                    last_decode_hash = dh;
-                    run_timings.push(serde_json::json!({
-                        "wall": wall,
-                        "user": u1 - u0,
-                        "sys": s1 - s0,
-                    }));
-                }
-                let (_, _, rss_kb) = rusage();
-                let allocs: serde_json::Value = serde_json::from_str(&stages_json(runs)).unwrap();
-                println!(
-                    "{}",
-                    serde_json::to_string(&serde_json::json!({
-                        "mode": "cand_cold_pipe",
-                        "corpus": corpus_name,
-                        "rows": spec.rows.len(),
-                        "bytes": bytes,
-                        "decoded_rows": last_decoded_rows,
-                        "schema_hash": format!("{last_schema_hash:016x}"),
-                        "decode_hash": format!("{last_decode_hash:016x}"),
-                        "threads": rayon::current_num_threads(),
-                        "peak_rss_kb": rss_kb,
                         "runs": run_timings,
                         "allocs": allocs,
                     }))

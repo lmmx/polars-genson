@@ -13,6 +13,31 @@ use rustc_hash::FxHashMap;
 use serde_json::{Map, Number, Value};
 use std::hash::Hasher;
 
+// IDs reserve u32::MAX for UNSET. Fail before mutating the arena.
+// The public inference panic boundary translates capacity failures to Err.
+#[inline]
+pub(crate) fn arena_id(index: usize) -> u32 {
+    assert!(index < UNSET as usize, "schema arena exhausted");
+    index as u32
+}
+
+#[inline]
+fn span_end(start: usize, len: usize) -> u32 {
+    start
+        .checked_add(len)
+        .and_then(|n| n.try_into().ok())
+        .expect("schema span overflow")
+}
+
+#[test]
+fn arena_limits() {
+    let max = u32::MAX as usize;
+    assert_eq!(arena_id(max - 1), u32::MAX - 1);
+    assert!(std::panic::catch_unwind(|| arena_id(max)).is_err());
+    assert_eq!(span_end(max - 1, 1), u32::MAX);
+    assert!(std::panic::catch_unwind(|| span_end(max, 1)).is_err());
+}
+
 /// A value in a `Dag`.
 pub(crate) type Id = u32;
 /// A string in a `Dag`: an object's key or a string value.
@@ -267,6 +292,9 @@ pub(crate) struct Dag {
     meta: Vec<TermMeta>,
     /// Flat string arena: all interned strings back-to-back.
     sym_buf: String,
+    // avrotize resolves definition pointers even in Avro field names.
+    #[cfg(feature = "compile-direct-avro")]
+    pub(crate) has_definition_pointer: bool,
     /// `(start, end)` into `sym_buf` for each `Sym`.
     sym_spans: Vec<(u32, u32)>,
     /// Open-addressed power-of-2 table mapping string hash -> `Sym` (`UNSET` = empty).
@@ -305,6 +333,8 @@ impl Dag {
             term_buckets: vec![UNSET; 512],
             meta: Vec::with_capacity(256),
             sym_buf: String::with_capacity(1024),
+            #[cfg(feature = "compile-direct-avro")]
+            has_definition_pointer: false,
             sym_spans: Vec::with_capacity(64),
             sym_buckets: vec![UNSET; 128],
             numbers: Vec::new(),
@@ -404,10 +434,15 @@ impl Dag {
         loop {
             let existing = self.sym_buckets[slot];
             if existing == UNSET {
-                let sym = self.sym_spans.len() as Sym;
-                let start = self.sym_buf.len() as u32;
+                let sym = arena_id(self.sym_spans.len());
+                #[cfg(feature = "compile-direct-avro")]
+                if s.starts_with("#/$defs/") || s.starts_with("#/definitions/") {
+                    self.has_definition_pointer = true;
+                }
+                let start = self.sym_buf.len();
+                let end = span_end(start, s.len());
+                let start = start as u32; // start <= checked end
                 self.sym_buf.push_str(s);
-                let end = self.sym_buf.len() as u32;
                 self.sym_spans.push((start, end));
                 self.sym_buckets[slot] = sym;
                 return sym;
@@ -514,7 +549,7 @@ impl Dag {
                     is_canon &= (cm.flags & F_IS_CANONICAL) != 0;
                     contains_ao |= (cm.flags & F_CONTAINS_ANYOF) != 0;
                     needs_reord |= (cm.flags & F_NEEDS_REORDER) != 0;
-                    values_exotic |= (cm.flags & F_SUBTREE_EXOTIC) != 0;
+                    values_exotic |= cm.tag != OBJECT as u8 || (cm.flags & F_SUBTREE_EXOTIC) != 0;
                     values_depth_exc |= (cm.flags & F_EXCEEDS_AVROTIZE_DEPTH) != 0;
                     if cm.max_non_rec_depth > max_vd {
                         max_vd = cm.max_non_rec_depth;
@@ -592,7 +627,7 @@ impl Dag {
                     is_canon &= (cm.flags & F_IS_CANONICAL) != 0;
                     contains_ao |= (cm.flags & F_CONTAINS_ANYOF) != 0;
                     needs_reord |= (cm.flags & F_NEEDS_REORDER) != 0;
-                    values_exotic |= (cm.flags & F_SUBTREE_EXOTIC) != 0;
+                    values_exotic |= cm.tag != OBJECT as u8 || (cm.flags & F_SUBTREE_EXOTIC) != 0;
                     values_depth_exc |= (cm.flags & F_EXCEEDS_AVROTIZE_DEPTH) != 0;
                     if cm.max_non_rec_depth > max_vd {
                         max_vd = cm.max_non_rec_depth;
@@ -783,7 +818,7 @@ impl Dag {
 
                 // Avrotize recursion_depth tracking (resets to 1 at record boundaries!)
                 let mut child_depth_exc = false;
-                let d: u8 = if m.props_id != UNSET && !type_is_multi_nonnull {
+                let d: u8 = if m.props_id != UNSET && m.base_type_sym == kw::OBJECT {
                     // Record resets recursion_depth=1 for its fields; check fields didn't exceed!
                     let pm = self.meta[m.props_id as usize];
                     child_depth_exc |=
@@ -840,11 +875,12 @@ impl Dag {
         loop {
             let existing = self.term_buckets[slot];
             if existing == UNSET {
-                let id = self.term_spans.len() as Id;
+                let id = arena_id(self.term_spans.len());
                 let meta = self.compute_meta(&self.scratch);
-                let start = self.term_pool.len() as u32;
+                let start = self.term_pool.len();
+                let end = span_end(start, self.scratch.len());
+                let start = start as u32; // start <= checked end
                 self.term_pool.extend_from_slice(&self.scratch);
-                let end = self.term_pool.len() as u32;
                 self.term_spans.push((start, end));
                 self.term_buckets[slot] = id;
                 let canon_id = if meta.is_canonical() { id } else { UNSET };
@@ -880,7 +916,7 @@ impl Dag {
         let index = match self.number_ids.get(&repr) {
             Some(&index) => index,
             None => {
-                let index = self.numbers.len() as u32;
+                let index = arena_id(self.numbers.len());
                 self.numbers.push(n.clone());
                 self.number_ids.insert(repr, index);
                 index

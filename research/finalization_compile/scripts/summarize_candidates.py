@@ -156,7 +156,8 @@ def main():
                 c_tot = ca_e2e["e2e"][arm][corpus]["avro1"]["total_ir"]
                 row[f"{arm}_ir"] = c_tot
                 row[f"{arm}_delta_pct"] = pct(c_tot, b_tot)
-        summary["e2e_avro"][corpus] = row
+        if all(f"{arm}_ir" in row for arm in ("c1", "c2", "c3")):
+            summary["e2e_avro"][corpus] = row
 
     # Cold pipe Ir deltas (incl. exact M5 disjoint composition: M5 cuts 46.8% of decode_ir)
     for corpus, brow in bl_e2e.items():
@@ -182,7 +183,8 @@ def main():
                     row["c3_plus_m5_ir"] = c_tot - m5_save
                     row["c3_plus_m5_delta_pct"] = pct(c_tot - m5_save, b_tot)
                     row["m5_only_delta_pct"] = pct(b_tot - m5_save, b_tot)
-        summary["cold_pipe"][corpus] = row
+        if all(f"{arm}_ir" in row for arm in ("c1", "c2", "c3")):
+            summary["cold_pipe"][corpus] = row
 
     # ABBA wall/RSS deltas
     for corpus, entry in ca_abba.items():
@@ -200,8 +202,8 @@ def main():
             out_c[thr] = out_t
         summary["abba_rss"][corpus] = out_c
 
-    (DATA / "candidate_summary.json").write_text(json.dumps(summary, indent=2))
-    print("Wrote", DATA / "candidate_summary.json")
+    (DIR / "matched_summary.json").write_text(json.dumps(summary, indent=2))
+    print("Wrote", DIR / "matched_summary.json")
     print("\n=== C1 (F1+F2+drop_dag) ===")
     for k, v in summary["c1"].items():
         print(f"  {k:24s} {v['base_f1f2dd_ir']/1e6:7.1f}M -> {v['cand_f1f2dd_ir']/1e6:6.1f}M ({v['delta_pct']:+6.1f}%, pred {v['pred_pct']:+5.1f}%, band {v['in_band']}) | F1:{v['f1_delta_pct']:+5.1f}% F2:{v['f2dd_delta_pct']:+5.1f}% | allocs:{v['alloc_delta_pct']:+6.1f}%")

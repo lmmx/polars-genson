@@ -6,7 +6,6 @@
 use std::collections::{HashMap, HashSet};
 use std::hint::black_box;
 
-use arrow::array::Array;
 use arrow::datatypes::{DataType as ArrowDataType, Fields as ArrowFields};
 use serde::Serialize;
 use serde_json::Value;
@@ -661,91 +660,6 @@ pub fn run_candidate_ladder_once(
     }
 }
 
-/// Direct `cold_pipe` path under `compile-direct-arrow`: skips JSON Schema & Avro `Value`
-/// completely between `F2` and Arrow decoding!
-#[cfg(feature = "compile-direct-arrow")]
-#[inline(never)]
-pub fn stage_cold_pipe_direct_arrow(
-    rows: &[String],
-    config: &SchemaInferenceConfig,
-    prune: &HashSet<String>,
-    native_map: bool,
-    norm_cfg: &NormaliseConfig,
-) -> Result<(usize, u64, u64), String> {
-    use crate::schema::direct_arrow::DirectAvroArtifact;
-    use rayon::prelude::*;
-
-    let (builder, _processed) = build_merged_builder(rows, config)?;
-    let forced_maps = config.force_field_types.values().any(|t| t == "map");
-    let mut on = MapOnDag::new(Dag::new(), config);
-    let dag_raw = stage_f1_to_dag(&builder, &mut on);
-    drop(builder);
-    let dag_pre = stage_f2a_preprocess(&mut on, dag_raw, forced_maps);
-    let dag_rew = stage_f2b_rewrite(&mut on, dag_pre);
-
-    let art_opt = record("c2_dag_to_avro_ir", || {
-        DirectAvroArtifact::compile_from_dag(&on.dag, dag_rew, "genson", "", false)
-    });
-    let Some(art) = art_opt else {
-        let mut json_val = on.dag.to_value_reordered(dag_rew);
-        drop(on);
-        type_empty_array_items_as_null(&mut json_val);
-        keep_empty_objects_as_records(&mut json_val);
-        let avro = stage_f6_avrotize(&json_val);
-        let avro_hash = hash_bytes(serde_json::to_string(&avro).unwrap().as_bytes());
-        let opt_rows: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
-        let (n, h) = stage_cold_pipe_decode(&opt_rows, &avro, prune, native_map, norm_cfg)?;
-        return Ok((n, avro_hash, h));
-    };
-    drop(on);
-
-    let opt_rows: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
-    let (total_rows, dec_hash) = record("cold_pipe_direct_decode", || -> Result<(usize, u64), String> {
-        let fields = art.compile_arrow_fields(prune, native_map)?;
-        let plan = art.compile_normalise_plan(norm_cfg, prune);
-        let arrow_plan = plan.to_arrow(&fields);
-        let batch_rows = opt_rows
-            .len()
-            .div_ceil(rayon::current_num_threads() * 4)
-            .max(1);
-        let batches: Vec<arrow::array::StructArray> = opt_rows
-            .par_chunks(batch_rows)
-            .enumerate()
-            .map(|(b, chunk)| -> Result<arrow::array::StructArray, String> {
-                if let Some((array, _pruned)) = arrow_plan
-                    .as_ref()
-                    .and_then(|p| p.normalise(chunk, b * batch_rows))
-                {
-                    return Ok(array);
-                }
-                let norm_rows: Vec<Value> = chunk
-                    .iter()
-                    .map(|s| match s {
-                        Some(text) => {
-                            let v = serde_json::from_str(text).unwrap_or(Value::Null);
-                            plan.normalise(v).0
-                        }
-                        None => Value::Null,
-                    })
-                    .collect();
-                crate::parquet::values_to_struct_array(&norm_rows, &fields)
-            })
-            .collect::<Result<Vec<_>, String>>()?;
-        let mut total_rows = 0usize;
-        let mut h = 0x1234_5678_9abc_def0u64;
-        for batch in &batches {
-            total_rows += batch.len();
-            h = h
-                .wrapping_mul(0x9e3779b97f4a7c15)
-                .wrapping_add(batch.num_columns() as u64)
-                .wrapping_add(batch.len() as u64);
-        }
-        Ok((total_rows, h))
-    })?;
-    let avro_hash = hash_bytes(art.ir.emit_json_string().as_bytes());
-    Ok((total_rows, avro_hash, dec_hash))
-}
-
 /// Measure matched fallback cost for a synthetic JSON Schema `Value`:
 /// compares shipped `F3..F6` path vs candidate admission + fallback path.
 #[inline(never)]
@@ -1090,58 +1004,221 @@ pub fn collect_census(
     (c, receipt)
 }
 
-/// Cold-pipe decode step matching `polars-genson-py/src/parquet_io.rs:509-551`.
-#[inline(never)]
-pub fn stage_cold_pipe_decode(
+use crate::normalise::PrunedValue;
+use arrow::array::StructArray;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+// One isolated operation per process. Yield to the same pool so that even a
+// single-worker run executes every deferred destructor before the timer stops.
+static PENDING: AtomicUsize = AtomicUsize::new(0);
+
+pub(crate) fn defer(builder: SchemaBuilder) {
+    PENDING.fetch_add(1, Ordering::Relaxed);
+    rayon::spawn(move || {
+        drop(builder);
+        PENDING.fetch_sub(1, Ordering::Release);
+    });
+}
+
+pub fn drain() {
+    while PENDING.load(Ordering::Acquire) != 0 {
+        rayon::yield_now();
+    }
+}
+
+pub struct Decoded {
+    pub batches: Vec<(StructArray, Vec<PrunedValue>, bool)>,
+    pub planned: bool,
+}
+
+impl Decoded {
+    // Preserve the outer validity bitmap by writing the struct as a column.
+    // Frame every batch and the ordered pruning side output separately.
+    pub fn evidence(&self) -> Vec<u8> {
+        use arrow::{array::RecordBatch, ipc::writer::StreamWriter};
+        use std::sync::Arc;
+        let mut bytes = vec![self.planned as u8];
+        for (array, removed, typed) in &self.batches {
+            let batch = RecordBatch::try_from_iter([(
+                "root",
+                Arc::new(array.clone()) as arrow::array::ArrayRef,
+            )])
+            .unwrap();
+            let mut ipc = Vec::new();
+            {
+                let mut writer = StreamWriter::try_new(&mut ipc, &batch.schema()).unwrap();
+                writer.write(&batch).unwrap();
+                writer.finish().unwrap();
+            }
+            bytes.push(*typed as u8);
+            for data in [ipc, serde_json::to_vec(removed).unwrap()] {
+                bytes.extend((data.len() as u64).to_le_bytes());
+                bytes.extend(data);
+            }
+        }
+        bytes
+    }
+}
+
+fn decode(
     rows: &[Option<&str>],
-    avro_schema: &Value,
+    fields: ArrowFields,
+    plan: NormalisePlan<'_>,
+) -> Result<Decoded, String> {
+    use rayon::prelude::*;
+    let arrow_plan = plan.to_arrow(&fields);
+    let batch_rows = rows.len().div_ceil(rayon::current_num_threads() * 4).max(1);
+    let batches = rows
+        .par_chunks(batch_rows)
+        .enumerate()
+        .map(|(b, chunk)| {
+            let start = b * batch_rows;
+            if let Some((array, removed)) =
+                arrow_plan.as_ref().and_then(|p| p.normalise(chunk, start))
+            {
+                return Ok((array, removed, true));
+            }
+            let mut removed = Vec::new();
+            let values: Vec<Value> = chunk
+                .iter()
+                .enumerate()
+                .map(|(i, row)| {
+                    let Some(text) = row else { return Value::Null };
+                    let (value, mut pruned) =
+                        plan.normalise(serde_json::from_str(text).unwrap_or(Value::Null));
+                    for item in &mut pruned {
+                        item.row = start + i;
+                    }
+                    removed.extend(pruned);
+                    value
+                })
+                .collect();
+            crate::parquet::values_to_struct_array(&values, &fields).map(|a| (a, removed, false))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(Decoded {
+        batches,
+        planned: arrow_plan.is_some(),
+    })
+}
+
+pub struct PipeOutput {
+    pub processed: usize,
+    pub direct: bool,
+    pub schema: Option<Vec<u8>>,
+    pub decoded: Result<Decoded, String>,
+}
+
+pub fn cold_pipe(
+    rows: &[String],
+    opt_rows: &[Option<&str>],
+    config: SchemaInferenceConfig,
     prune: &HashSet<String>,
     native_map: bool,
     norm_cfg: &NormaliseConfig,
-) -> Result<(usize, u64), String> {
-    use rayon::prelude::*;
-    record("cold_pipe_decode", || {
-        let mut out_schema = avro_schema.clone();
+    verify: bool,
+) -> Result<PipeOutput, String> {
+    let reference = |avro: Value, processed| {
+        let mut out_schema = avro.clone();
         prune_schema(&mut out_schema, prune);
-        let fields = avro_record_fields(&out_schema, native_map)?;
-        let plan = NormalisePlan::new(avro_schema, norm_cfg, prune);
-        let arrow_plan = plan.to_arrow(&fields);
-        let batch_rows = rows
-            .len()
-            .div_ceil(rayon::current_num_threads() * 4)
-            .max(1);
-        let batches: Vec<arrow::array::StructArray> = rows
-            .par_chunks(batch_rows)
-            .enumerate()
-            .map(|(b, chunk)| -> Result<arrow::array::StructArray, String> {
-                if let Some((array, _pruned)) = arrow_plan
-                    .as_ref()
-                    .and_then(|p| p.normalise(chunk, b * batch_rows))
-                {
-                    return Ok(array);
-                }
-                let norm_rows: Vec<Value> = chunk
-                    .iter()
-                    .map(|s| match s {
-                        Some(text) => {
-                            let v = serde_json::from_str(text).unwrap_or(Value::Null);
-                            plan.normalise(v).0
-                        }
-                        None => Value::Null,
-                    })
-                    .collect();
-                crate::parquet::values_to_struct_array(&norm_rows, &fields)
-            })
-            .collect::<Result<Vec<_>, String>>()?;
-        let mut total_rows = 0usize;
-        let mut h = 0x1234_5678_9abc_def0u64;
-        for batch in &batches {
-            total_rows += batch.len();
-            h = h
-                .wrapping_mul(0x9e3779b97f4a7c15)
-                .wrapping_add(batch.num_columns() as u64)
-                .wrapping_add(batch.len() as u64);
+        let decoded = avro_record_fields(&out_schema, native_map).and_then(|fields| {
+            decode(opt_rows, fields, NormalisePlan::new(&avro, norm_cfg, prune))
+        });
+        Ok(PipeOutput {
+            processed,
+            direct: false,
+            decoded,
+            schema: verify.then(|| serde_json::to_vec(&avro).unwrap()),
+        })
+    };
+    #[cfg(feature = "compile-direct-arrow")]
+    {
+        use crate::schema::direct_arrow::DirectAvroArtifact;
+        if config.debug {
+            let result = crate::infer_json_schema_from_strings(rows, config)?;
+            return reference(result.schema, result.processed_count);
         }
-        Ok((total_rows, h))
-    })
+        // Match the public panic boundary through inference only, leaving
+        // the Arrow conversion and decoder outside it in every arm.
+        let (processed, artifact) =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<_, String> {
+                let (builder, processed) = build_merged_builder(rows, &config)?;
+                let mut on = MapOnDag::new(Dag::new(), &config);
+                let raw = crate::phase::write_schema(|| builder.to_dag(&mut on.dag));
+                crate::schema::defer_builder(builder);
+                let root = crate::phase::rewrite(|| {
+                    let forced = config.force_field_types.values().any(|t| t == "map");
+                    let pre = if forced {
+                        on.preprocess_force_field_types(raw)
+                    } else {
+                        raw
+                    };
+                    on.rewrite_objects(pre, None, true)
+                });
+                let Some(art) =
+                    DirectAvroArtifact::compile_from_dag(&on.dag, root, "genson", "", false)
+                else {
+                    let schema = on.dag.to_value_reordered(root);
+                    drop(on);
+                    let avro = crate::SchemaInferenceResult {
+                        schema,
+                        processed_count: processed,
+                    }
+                    .to_avro_schema("genson", Some(""), Some(""), false);
+                    return Ok((processed, Err(avro)));
+                };
+                drop(on);
+                Ok((processed, Ok(art)))
+            }))
+            .map_err(|_| "JSON schema inference failed due to invalid JSON input".to_string())??;
+        let art = match artifact {
+            Ok(art) => art,
+            Err(value) => return reference(value, processed),
+        };
+        let decoded = art
+            .compile_arrow_fields(prune, native_map)
+            .and_then(|fields| {
+                decode(
+                    opt_rows,
+                    fields,
+                    art.compile_normalise_plan(norm_cfg, prune),
+                )
+            });
+        Ok(PipeOutput {
+            processed,
+            direct: true,
+            decoded,
+            schema: verify.then(|| art.ir.emit_json_string().into_bytes()),
+        })
+    }
+    #[cfg(not(feature = "compile-direct-arrow"))]
+    {
+        let result = crate::infer_json_schema_from_strings(rows, config)?;
+        reference(result.schema, result.processed_count)
+    }
+}
+
+#[test]
+fn evidence_detects_same_shape_changes() {
+    use arrow::array::{ArrayRef, Int64Array};
+    use std::sync::Arc;
+    let encode = |v| {
+        let a = StructArray::from(vec![(
+            Arc::new(arrow::datatypes::Field::new(
+                "x",
+                ArrowDataType::Int64,
+                true,
+            )),
+            Arc::new(Int64Array::from(v)) as ArrayRef,
+        )]);
+        Decoded {
+            batches: vec![(a, vec![], true)],
+            planned: true,
+        }
+        .evidence()
+    };
+    let a = encode(vec![Some(1i64), None]);
+    assert_ne!(a, encode(vec![Some(2i64), None]));
+    assert_ne!(a, encode(vec![None, Some(1i64)]));
+    assert_ne!(a, encode(vec![Some(1i64), Some(0i64)]));
 }

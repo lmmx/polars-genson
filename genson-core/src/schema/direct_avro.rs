@@ -172,7 +172,7 @@ impl AvroIr {
         if let Some(&id) = self.str_ids.get(s) {
             return id;
         }
-        let id = self.strings.len() as StrId;
+        let id = crate::dag::arena_id(self.strings.len());
         let owned = s.to_string();
         self.strings.push(owned.clone());
         self.str_ids.insert(owned, id);
@@ -205,7 +205,7 @@ impl AvroIr {
         if let Some(&id) = self.node_ids.get(&node) {
             return id;
         }
-        let id = self.nodes.len() as AvroTypeId;
+        let id = crate::dag::arena_id(self.nodes.len());
         self.node_ids.insert(node.clone(), id);
         self.nodes.push(node);
         id
@@ -304,7 +304,7 @@ impl AvroIr {
         };
 
         // Pass 1: collect `taken` set of all reachable (ns, name) pairs (pre-order).
-        let mut taken: FxHashSet<(StrId, StrId)> = FxHashSet::default();
+        let mut taken: FxHashSet<(StrId, FinalName)> = FxHashSet::default();
         self.collect_taken(root_id, &mut taken);
 
         // Pass 2: assign final names in exact document pre-order (`postprocess.rs:256-306`).
@@ -327,7 +327,7 @@ impl AvroIr {
         })
     }
 
-    fn collect_taken(&self, id: AvroTypeId, taken: &mut FxHashSet<(StrId, StrId)>) {
+    fn collect_taken(&self, id: AvroTypeId, taken: &mut FxHashSet<(StrId, FinalName)>) {
         match &self.nodes[id as usize] {
             AvroNode::Prim(_) | AvroNode::Generic => {}
             AvroNode::Array(items) => self.collect_taken(*items, taken),
@@ -338,7 +338,7 @@ impl AvroIr {
                 }
             }
             AvroNode::Record { ns, name, fields } => {
-                taken.insert((*ns, *name));
+                taken.insert((*ns, FinalName::Base(*name)));
                 for &(_, ft) in fields {
                     self.collect_taken(ft, taken);
                 }
@@ -349,7 +349,7 @@ impl AvroIr {
     fn assign_names(
         &self,
         id: AvroTypeId,
-        taken: &mut FxHashSet<(StrId, StrId)>,
+        taken: &mut FxHashSet<(StrId, FinalName)>,
         given: &mut FxHashMap<(StrId, StrId), Family>,
         extra_map: &mut FxHashMap<String, StrId>,
         extra_strings: &mut Vec<String>,
@@ -391,11 +391,11 @@ impl AvroIr {
                             let cand = loop {
                                 let s = format!("{base_str}_{i}");
                                 let already_taken = match self.str_ids.get(&s) {
-                                    Some(&sid) => taken.contains(&(*ns, sid)),
+                                    Some(&sid) => taken.contains(&(*ns, FinalName::Base(sid))),
                                     None => extra_map
                                         .get(&s)
                                         .is_some_and(|&eid| {
-                                            taken.contains(&(*ns, 0x8000_0000 | eid))
+                                            taken.contains(&(*ns, FinalName::Extra(eid)))
                                         }),
                                 };
                                 if !already_taken {
@@ -405,18 +405,18 @@ impl AvroIr {
                             };
                             family.next_suffix = i + 1;
                             if let Some(&sid) = self.str_ids.get(&cand) {
-                                taken.insert((*ns, sid));
+                                taken.insert((*ns, FinalName::Base(sid)));
                                 FinalName::Base(sid)
                             } else {
                                 let eid = if let Some(&eid) = extra_map.get(&cand) {
                                     eid
                                 } else {
-                                    let eid = extra_strings.len() as StrId;
+                                    let eid = crate::dag::arena_id(extra_strings.len());
                                     extra_strings.push(cand.clone());
                                     extra_map.insert(cand, eid);
                                     eid
                                 };
-                                taken.insert((*ns, 0x8000_0000 | eid));
+                                taken.insert((*ns, FinalName::Extra(eid)));
                                 FinalName::Extra(eid)
                             }
                         };
@@ -838,11 +838,9 @@ fn write_json_str(s: &str, out: &mut String) {
 /// Exact mirror of `avrotize::common::names::avro_name`.
 fn avro_name_into(name: &str, out: &mut String) {
     out.clear();
-    let needs_prefix = name.is_empty()
-        || !name
-            .as_bytes()
-            .first()
-            .is_some_and(|b| b.is_ascii_alphabetic() || *b == b'_');
+    // Invalid leading characters already become '_'. Only digits and
+    // the empty name still need a prefix after replacement.
+    let needs_prefix = name.is_empty() || name.as_bytes()[0].is_ascii_digit();
     let all_ok = name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
     if !needs_prefix && all_ok {
         out.push_str(name);
@@ -905,14 +903,11 @@ struct Lowerer<'a> {
     ns_buf: String,
     part_buf: String,
     ext_buf: String,
-    /// Reusable buffer for scalar atoms collected from `anyOf` branches.
-    null_str: StrId,
 }
 
 impl<'a> Lowerer<'a> {
     fn new(dag: &'a Dag, utility_ns: &'a str) -> Self {
-        let mut ir = AvroIr::new();
-        let null_str = ir.intern_str("null");
+        let ir = AvroIr::new();
         Lowerer {
             dag,
             ir,
@@ -922,7 +917,6 @@ impl<'a> Lowerer<'a> {
             ns_buf: String::with_capacity(128),
             part_buf: String::with_capacity(64),
             ext_buf: String::with_capacity(64),
-            null_str,
         }
     }
 
@@ -944,6 +938,16 @@ impl<'a> Lowerer<'a> {
             &mut self.part_buf,
         );
         self.ir.intern_str(&self.ns_buf)
+    }
+
+    // F4 runs before empty-array preparation. Both scalar collection and
+    // ordinary lowering must see the same branch-local stable type order.
+    fn ordered_types<'b>(&self, id: Id, types: &'b [Id]) -> std::borrow::Cow<'b, [Id]> {
+        let mut ordered = std::borrow::Cow::Borrowed(types);
+        if self.dag.meta(id).flags & crate::dag::F_ARR_NEEDS_REORDER != 0 {
+            ordered.to_mut().sort_by_key(|&item| self.dag.dag_type_rank(item));
+        }
+        ordered
     }
 
     /// Collect scalar atoms from an `anyOf` array BEFORE `keepEmptyObjectsAsRecords` (`core.rs:298-316`).
@@ -969,7 +973,7 @@ impl<'a> Lowerer<'a> {
                     scalars.push(s);
                 }
             } else if let Some(ts) = self.dag.as_array(t) {
-                for &elem in ts {
+                for &elem in self.ordered_types(t, ts).iter() {
                     if let Some(s) = self.dag.as_sym(elem) {
                         if matches!(s, kw::STRING | kw::INTEGER | kw::NUMBER | kw::BOOLEAN)
                             && !scalars.contains(&s)
@@ -1252,16 +1256,7 @@ impl<'a> Lowerer<'a> {
             if let Some(raw_types) = self.dag.as_array(m.type_id) {
                 // Apply exact F4 `reorder_unions` ordering when !(len == 2 && contains("null")).
                 let has_null = raw_types.iter().any(|&t| self.dag.is_sym(t, kw::NULL));
-                let mut sorted: Option<Vec<Id>> = None;
-                if (m.flags & crate::dag::F_NEEDS_REORDER) != 0
-                    && raw_types.len() >= 2
-                    && !(raw_types.len() == 2 && has_null)
-                {
-                    let mut v = raw_types.to_vec();
-                    v.sort_by_key(|&item| self.dag.dag_type_rank(item));
-                    sorted = Some(v);
-                }
-                let types = sorted.as_deref().unwrap_or(raw_types);
+                let types = self.ordered_types(m.type_id, raw_types);
 
                 if types.len() == 1 {
                     let only = self.dag.as_sym(types[0]).unwrap();
@@ -1364,7 +1359,7 @@ pub(crate) fn try_compile_dag_to_ir(
     utility_namespace: &str,
     split_top_level: bool,
 ) -> Option<AvroIr> {
-    if split_top_level || !dag.meta(root).can_direct_avro() {
+    if split_top_level || dag.has_definition_pointer || !dag.meta(root).can_direct_avro() {
         return None;
     }
     let mut lowerer = Lowerer::new(dag, utility_namespace);

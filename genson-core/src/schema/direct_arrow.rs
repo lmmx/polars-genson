@@ -191,29 +191,19 @@ impl DirectAvroArtifact {
                 Ok(map_to_arrow(vdt, native_map))
             }
             AvroNode::Union(members) => {
-                // `emit_value_resolved` walks every branch in order (advancing `cursor` and
-                // populating `seen`) and `arr.dedup()`s, while `avro_to_arrow_type` takes
-                // the first non-null branch after `prune_schema`.
-                // Note: if branch 0 is a duplicate record ref, it returns Err immediately;
-                // if branch 0 is valid and branch 1 is a duplicate ref, `avro_to_arrow_type`
-                // ignores branch 1! So we MUST advance `seen`/`cursor` accurately before
-                // deciding whether to error on the first non-null branch.
-                let mut first_non_null: Option<Result<ArrowDataType, String>> = None;
-                let mut prev_ref_or_prim: Option<RefOrPrimKey> = None;
+                // Adjacent dedup cannot change the first non-null member. Only
+                // lower that member. On failure unwind the entire traversal:
+                // a partially consumed occurrence cursor must never be reused.
+                // Ignored branches still define names visible to later fields.
+                let mut selected = None;
                 for &m in members {
-                    let is_null = m == null_id;
-                    let key_and_res =
-                        self.union_branch_resolved(m, prune, native_map, plan, cursor, seen);
-                    let (key, res) = key_and_res;
-                    if prev_ref_or_prim.is_some() && prev_ref_or_prim == key {
-                        continue;
-                    }
-                    prev_ref_or_prim = key;
-                    if !is_null && first_non_null.is_none() {
-                        first_non_null = Some(res);
+                    if selected.is_none() && m != null_id {
+                        selected = Some(self.type_resolved(m, prune, native_map, plan, cursor, seen)?);
+                    } else {
+                        self.visit_pruned_resolved(m, plan, cursor, seen);
                     }
                 }
-                first_non_null.unwrap_or(Ok(ArrowDataType::Null))
+                Ok(selected.unwrap_or(ArrowDataType::Null))
             }
             AvroNode::Record { ns, fields, .. } => {
                 let fname = plan.occ_names[*cursor];
@@ -239,57 +229,6 @@ impl DirectAvroArtifact {
                 }
                 Ok(ArrowDataType::Struct(out.into()))
             }
-        }
-    }
-
-    fn union_branch_resolved(
-        &self,
-        m: AvroTypeId,
-        prune: &HashSet<String>,
-        native_map: bool,
-        plan: &ResolvedPlan,
-        cursor: &mut usize,
-        seen: &mut FxHashSet<(StrId, FinalName)>,
-    ) -> (Option<RefOrPrimKey>, Result<ArrowDataType, String>) {
-        match &self.ir.nodes[m as usize] {
-            AvroNode::Prim(p) => (Some(RefOrPrimKey::Prim(*p)), prim_to_arrow(*p)),
-            AvroNode::Record { ns, fields, .. } => {
-                let fname = plan.occ_names[*cursor];
-                *cursor += 1;
-                let final_name = plan.name_str(&self.ir, fname);
-                if !seen.insert((*ns, fname)) {
-                    self.ir.skip_record_cursors(fields, cursor);
-                    return (
-                        Some(RefOrPrimKey::Ref(*ns, fname)),
-                        Err(format!(
-                            "Unsupported Avro type: {}.{}",
-                            self.ir.str_of(*ns),
-                            final_name
-                        )),
-                    );
-                }
-                let mut out = Vec::with_capacity(fields.len());
-                let mut first_err: Option<String> = None;
-                for &(fn_id, ft_id) in fields {
-                    let name = self.ir.str_of(fn_id);
-                    if prune.contains(name) || first_err.is_some() {
-                        self.visit_pruned_resolved(ft_id, plan, cursor, seen);
-                        continue;
-                    }
-                    match self.type_resolved(ft_id, prune, native_map, plan, cursor, seen) {
-                        Ok(dt) => out.push(ArrowField::new(name, dt, true)),
-                        Err(e) => first_err = Some(e),
-                    }
-                }
-                match first_err {
-                    Some(e) => (None, Err(e)),
-                    None => (None, Ok(ArrowDataType::Struct(out.into()))),
-                }
-            }
-            _ => (
-                None,
-                self.type_resolved(m, prune, native_map, plan, cursor, seen),
-            ),
         }
     }
 
@@ -542,6 +481,66 @@ mod tests {
     }
 
     #[test]
+    fn resolved_union_nested_error_and_ignored_definitions() {
+        use crate::schema::direct_avro::AvroIr;
+        for selected in [true, false] {
+            let mut ir = AvroIr::new();
+            let ns = ir.intern_str("genson");
+            let name = ir.intern_str("leaf");
+            let leaf = ir.intern_node(AvroNode::Record {
+                ns,
+                name,
+                fields: vec![],
+            });
+            let key = ir.intern_str("k");
+            let bytes = ir.prim(AvroPrim::Bytes);
+            let inner = ir.intern_str("inner");
+            let nested = ir.intern_node(AvroNode::Record {
+                ns,
+                name: inner,
+                fields: vec![(key, bytes), (inner, leaf)],
+            });
+            let outer = ir.intern_str("outer");
+            let branch = ir.intern_node(AvroNode::Record {
+                ns,
+                name: outer,
+                fields: vec![(key, nested), (inner, leaf)],
+            });
+            let mut members = vec![ir.prim(AvroPrim::Null)];
+            if !selected {
+                members.push(ir.prim(AvroPrim::String));
+            }
+            members.extend([branch, leaf]);
+            let union = ir.intern_node(AvroNode::Union(members));
+            let name = ir.intern_str("root");
+            ir.root = AvroRoot::Node(ir.intern_node(AvroNode::Record {
+                ns,
+                name,
+                fields: vec![(key, union), (inner, leaf)],
+            }));
+            ir.has_collision = true;
+            let art = DirectAvroArtifact {
+                resolved: ir.resolve(),
+                ir,
+            };
+            for native in [false, true] {
+                for prune in [HashSet::new(), HashSet::from(["k".into()])] {
+                    let mut avro = art.ir.emit_value();
+                    prune_schema(&mut avro, &prune);
+                    let expected = avro_record_fields(&avro, native);
+                    let ty = if selected && prune.is_empty() {
+                        "bytes"
+                    } else {
+                        "genson.leaf"
+                    };
+                    assert_eq!(expected, Err(format!("Unsupported Avro type: {ty}")));
+                    assert_eq!(art.compile_arrow_fields(&prune, native), expected);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn test_direct_c2_c3_adversarial_and_fallbacks() {
         let empty_prune = HashSet::new();
         let prune_first: HashSet<String> = ["first"].into_iter().map(String::from).collect();
@@ -624,7 +623,27 @@ mod tests {
         assert_direct_schema_parity("root_typelist", &json!({"type": ["string", "integer"]}), &empty_prune, false, &[]);
 
         // 8. Exact exotic keyword bailouts must return None
+        let mixed = json!({"type":"object","properties":{"f":{"anyOf":[
+            {"type":"array","items":{}},{"type":["string","integer"]}
+        ]}}});
+        let mut dag = Dag::new();
+        let root = dag.intern_value(&mixed);
+        assert!(try_compile_dag_to_avro(&dag, root, "genson", "", false).is_some());
+        assert_direct_schema_parity("scalar_order", &mixed, &empty_prune, false, &[json!({"f":[]})]);
+
+        let mut misleading = json!({"type":"integer"});
+        for _ in 0..41 {
+            misleading = json!({"type":"array", "items":misleading, "properties":{}});
+        }
         let exotics = [
+            json!({"type":"object","properties":{"a":misleading}}),
+            json!({"type":"object","properties":{"#/$defs/x":{"type":"integer"}}}),
+            json!({"type":"object","properties":{"a":{"type":"object","properties":{
+                "#/definitions/y":{"type":"integer"}
+            }}}}),
+            json!({"type":"object","properties":{"f":true}}),
+            json!({"type":"object","properties":{"f":[{"type":"integer"}]}}),
+            json!({"type":"object","properties":{"f":{"anyOf":[false]}}}),
             json!({"type": "object", "properties": {"a": {"type": "string", "description": "hi"}}}),
             json!({"type": "object", "properties": {"a": {"type": "string", "format": "uuid"}}}),
             json!({"type": "object", "properties": {"a": {"enum": ["x", "y"]}}}),

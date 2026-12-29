@@ -581,3 +581,171 @@ fn parity_direct_semantic_correction_segregation() {
         );
     }
 }
+
+/// Exercise actual C3 lowering (not a second conversion of C2's emitted Value).
+#[cfg(all(feature = "finalise-bench", feature = "compile-direct-arrow"))]
+#[test]
+fn decoded_direct_differential() {
+    use genson_core::finalise_probe::cold_pipe;
+    let names = [
+        "",
+        "a",
+        "a-",
+        "a_",
+        "a_1",
+        "9",
+        "é",
+        "中",
+        "type",
+        "anyOf",
+        "properties",
+        "items",
+        "null",
+        "required",
+        "document",
+        "additionalProperties",
+        "x.y",
+        "a b",
+    ];
+    let cases = std::env::var("DIRECT_CASES")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(200);
+    let mut hits = 0;
+    let mut successes = 0;
+    for seed in 1..=cases {
+        let mut rng = Rng(0x8d27_19c5_904e_4567 ^ seed);
+        let rows = (0..1 + rng.below(5))
+            .map(|_| {
+                format!(
+                    r#"{{"a":{},"a-":{},"a_":{}}}"#,
+                    gen_rand_value(&mut rng, &names, 4),
+                    gen_rand_value(&mut rng, &names, 3),
+                    gen_rand_value(&mut rng, &names, 3)
+                )
+            })
+            .collect::<Vec<_>>();
+        let cfg = SchemaInferenceConfig {
+            avro: true,
+            map_threshold: *rng.one(&[0, 1, 3, 20]),
+            unify_maps: rng.chance(2),
+            wrap_scalars: rng.chance(2),
+            coerce_strings: rng.chance(2),
+            no_root_map: rng.chance(2),
+            wrap_root: rng.chance(3).then(|| "document".to_owned()),
+            ..Default::default()
+        };
+        let norm = NormaliseConfig {
+            empty_as_null: rng.chance(2),
+            coerce_string: cfg.coerce_strings,
+            map_encoding: MapEncoding::KeyValueEntries,
+            wrap_root: cfg.wrap_root.clone(),
+        };
+        let prune = if rng.chance(2) {
+            HashSet::from([rng.one(&["a-", "a_", "a", "type"]).to_string()])
+        } else {
+            HashSet::new()
+        };
+        let mut reference = cfg.clone();
+        reference.debug = true;
+        let expected = infer_json_schema_from_strings(&rows, reference).unwrap();
+        let views = rows.iter().map(|s| Some(s.as_str())).collect::<Vec<_>>();
+        let mut pruned = expected.schema.clone();
+        prune_schema(&mut pruned, &prune);
+        for native in [false, true] {
+            let got = cold_pipe(&rows, &views, cfg.clone(), &prune, native, &norm, true).unwrap();
+            hits += usize::from(got.direct);
+            assert_eq!(got.processed, expected.processed_count);
+            assert_eq!(
+                String::from_utf8(got.schema.unwrap()).unwrap(),
+                expected.schema.to_string(),
+                "seed {seed} rows {rows:?} cfg {cfg:?}"
+            );
+            let fields = avro_record_fields(&pruned, native);
+            let plan = NormalisePlan::new(&expected.schema, &norm, &prune);
+            let result = fields.and_then(|fields| {
+                let typed = plan.to_arrow(&fields);
+                let size = views
+                    .len()
+                    .div_ceil(rayon::current_num_threads() * 4)
+                    .max(1);
+                let mut batches = Vec::new();
+                for (b, chunk) in views.chunks(size).enumerate() {
+                    if let Some((a, p)) = typed.as_ref().and_then(|t| t.normalise(chunk, b * size))
+                    {
+                        batches.push((a, p, true));
+                    } else {
+                        let mut removed = Vec::new();
+                        let mut values = Vec::new();
+                        for (i, text) in chunk.iter().enumerate() {
+                            let (v, p) =
+                                plan.normalise(serde_json::from_str(text.unwrap()).unwrap());
+                            values.push(v);
+                            for mut item in p {
+                                item.row = b * size + i;
+                                removed.push(item);
+                            }
+                        }
+                        batches.push((values_to_struct_array(&values, &fields)?, removed, false));
+                    }
+                }
+                Ok((typed.is_some(), batches))
+            });
+            let actual = got.decoded.map(|d| (d.planned, d.batches));
+            successes += usize::from(actual.is_ok());
+            assert_eq!(
+                actual, result,
+                "seed {seed} native {native} rows {rows:?} cfg {cfg:?}"
+            );
+        }
+    }
+    assert!(hits > 0 && successes > 0);
+    eprintln!(
+        "direct {hits}, successful decodes {successes} across {} cases",
+        cases * 2
+    );
+}
+
+#[cfg(all(feature = "finalise-bench", feature = "compile-direct-arrow"))]
+#[test]
+fn direct_reference_names_and_inference_errors() {
+    for rows in [
+        vec![r##"{"#/$defs/x":1}"##.to_string()],
+        vec![r##"{"a":{"#/definitions/y":1}}"##.to_string()],
+        vec!["1".to_string(), "2".to_string()],
+        vec!["bad".to_string()],
+        Vec::new(),
+    ] {
+        let mut cfg = SchemaInferenceConfig {
+            avro: true,
+            ..Default::default()
+        };
+        let refs: Vec<_> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let result = genson_core::finalise_probe::cold_pipe(
+            &rows,
+            &refs,
+            cfg.clone(),
+            &HashSet::new(),
+            false,
+            &NormaliseConfig {
+                empty_as_null: true,
+                coerce_string: false,
+                map_encoding: MapEncoding::KeyValueEntries,
+                wrap_root: None,
+            },
+            true,
+        );
+        cfg.debug = true;
+        let expected = infer_json_schema_from_strings(&rows, cfg);
+        assert_eq!(
+            result.map(|out| {
+                assert!(!out.direct);
+                (out.processed, out.schema.unwrap())
+            }),
+            expected.map(|out| (
+                out.processed_count,
+                serde_json::to_vec(&out.schema).unwrap()
+            ))
+        );
+    }
+}

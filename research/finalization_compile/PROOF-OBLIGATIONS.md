@@ -55,8 +55,9 @@ Every transformation in **C1 (`compile-typed-dag`)**, **C2 (`compile-direct-avro
   - `!split_top_level`
   - `root` is a DAG `Object`
   - `!dag.meta(root).has_exotic_kw()` (guarantees zero `$ref`, `$defs`, `definitions`, `allOf`, `oneOf`, `enum`, `const`, `default`, `format`, `description`, `title`, `patternProperties`, tuple `items`, bool `additionalProperties`, or non-object `properties` entries anywhere in the reachable DAG!)
-  - `dag.meta(root).max_non_record_depth() < 39` (guarantees `avrotize`'s `recursion_depth >= 40` generic cutoff cannot trigger; note even if we handle depth-40 directly, checking `< 39` in O(1) avoids any edge-case divergence on synthetic depth-40+ unions!)
-  - Cost of admission check: **O(1)** (2 bitwise reads on `dag.meta(root)`!).
+  - `dag.meta(root).max_non_record_depth() < 35` (guarantees `avrotize`'s `recursion_depth >= 40` generic cutoff cannot trigger; note even if we handle depth-40 directly, checking `< 35` in O(1) avoids any edge-case divergence on synthetic depth-40+ unions!)
+  - Reject any DAG containing a symbol prefixed by `#/$defs/` or `#/definitions/`. The external resolver can rewrite Avro field names too.
+  - Cost of admission check: **O(1)** (root flags and the symbol guard).
 - **Fallback behavior:** Whenever `!can_compile_direct_avro(...)`, fall back cleanly to shipped `dag_to_value_reordered` → `prepareForAvro` → `avrotize::jsons_to_avro`. Zero silent approximations!
 
 ### PO-2.3 — Exact `avrotize 0.2.0` Lowering Equivalence (Naming, Unions, Root Wrapping, Disambiguation, Refs)
@@ -71,7 +72,7 @@ Every single case on the admitted domain matches `avrotize 0.2.0` (`converter.rs
    - `"type": "object"` with empty `properties: {}` (incl. `is_empty_object` promoted to `properties: {}`) → `is_empty_type` is `true` → wrapped by `definitions.rs:172` into `create_wrapper_record("document", "genson", "document", [], inner)` where `inner` is record `("genson", "document", fields: [])`, which `disambiguate_named_types` renames to `"document_1"`!
    - `"type": "object"` with ONLY `additionalProperties` (root map, `no_root_map = false`) → `handle_additional_properties` (`field_name = "document_extensions"`, `parent_stack` popped so `record_stack` is empty!) returns `{"type": "map", "values": ...}`; `definitions.rs:148` inserts `"name": "document"` (key order: `type`, `values`, `name`); `is_standalone_avro_type` is `false` → wrapped into `record("document", "genson", [field("document", map)])`!
    - `"type": "array"` → `conversion.rs:241-284` creates `record("document_wrapper", utility_namespace, [field("items", array_type)])`!
-   - Root with `anyOf` → `conversion.rs:153-210` (`document_union` / `document_wrapper` in `utility_namespace`!).
+   - Root with only `anyOf` has no type. In avrotize 0.2.0 `definitions.rs:83-122` ignores those branches, defaults to string and returns None, yielding `[]` (`AvroRoot::EmptyArray`).
    - Root with `"type": [...]` (array of types) or scalar/empty → `definitions.rs:83` gets `ty = None` (or scalar) → `process_definition` returns `None` → `jsons_to_avro` returns `Value::Array([])` (wait: check `definitions.rs:83-122`! When `ty` is `Some("string"|"integer"|"number"|"boolean")` or `None`, `avro_schema_item_list` is a `Value::String`, so `definitions.rs:119` returns `None` and `avro_schema` stays empty, returning `Value::Array([])`! **EXACT MATCH verified by checking `definitions.rs:116-122`!** For root with `type: [...]` or bare scalar, fallback or exact `Value::Array([])`!).
 4. **Field lowering (`conversion.rs:307-422`):**
    - Properties iterated in exact `Dag` order; required checked via O(1) lookup (matching `required_fields.contains`).
@@ -104,5 +105,5 @@ Every single case on the admitted domain matches `avrotize 0.2.0` (`converter.rs
 
 Strictly opt-in, guarded by `compile_error!` against combining with `compile-typed-dag` / `compile-direct-avro` / `compile-direct-arrow`:
 1. Fixes `core.rs:289` (`ce_prepareForAvro_misses_nullable_empty_array`): matches `"type": ["null", "array"]` in `is_untyped_array` so nullable empty arrays get `"items": {"type": "null"}` (`List(Null)`) instead of leaking `{}` → `GENERIC_TYPE` (`List(Boolean)`).
-2. Fixes `on_dag/unification.rs:564` (`ce_makeNullable_shipped_drops_null_on_multitype`): prepends `"null"` to multi-type `"type": ["integer", "string"]` arrays when absent.
+2. Fixes `on_dag/unification.rs:868-890` (`ce_makeNullable_shipped_drops_null_on_multitype`): prepends `"null"` to multi-type `"type": ["integer", "string"]` arrays when absent.
 Never mixed into semantics-preserving speedups.
