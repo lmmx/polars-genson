@@ -84,7 +84,7 @@ def inject(tree):
     )
 
 
-def build(retire=False):
+def build(retire=False, wake=False):
     target = Path(os.environ.get("CARGO_TARGET_DIR", HERE / "target")).resolve()
     target.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target) as tmp:
@@ -95,7 +95,19 @@ def build(retire=False):
             check=True,
         )
         try:
-            inject(tree)
+            name = "retire" if retire else "schedule"
+            if wake:
+                name = "wake"
+                shutil.copyfile(
+                    HERE / "wake.rs", tree / "genson-core/examples/wake24.rs"
+                )
+                edit(
+                    tree / "genson-core/Cargo.toml",
+                    "[features]",
+                    "[features]\ncfar-wake = []",
+                )
+            else:
+                inject(tree)
             if retire:
                 from build_retire import add_retire_events
 
@@ -107,15 +119,13 @@ def build(retire=False):
                     "--release",
                     "--locked",
                     "--example",
-                    "retire24" if retire else "schedule24",
+                    name + "24",
                     "--target-dir",
                     target,
                     "--manifest-path",
                     tree / "genson-core/Cargo.toml",
                     "--features",
-                    "avro,parquet,cfar-retire"
-                    if retire
-                    else "avro,parquet,cfar-schedule",
+                    "avro,parquet,cfar-" + name,
                 ],
                 check=True,
             )
@@ -126,4 +136,4 @@ def build(retire=False):
 
 
 if __name__ == "__main__":
-    build()
+    build(wake="--wake" in sys.argv)

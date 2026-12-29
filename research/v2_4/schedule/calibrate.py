@@ -114,7 +114,7 @@ def check_granularity(raw, prices):
             if p == 1:
                 controls[n, budget] = median(s for _, s, _ in rows)
             demand = controls[n, budget]
-            projected = fork([[1] * n], demand, p, prices)
+            projected = fork([[1] * n], demand, p, prices, prior_ns=0)
             yield {
                 "p": p,
                 "n": n,

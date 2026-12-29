@@ -6,6 +6,7 @@ Costs outside these forks and pool installation belong to the caller.
 """
 
 import heapq
+import itertools
 import math
 from collections import deque
 
@@ -28,7 +29,7 @@ def _simulate(weights, p, starts, gap):
     """
     n = len(weights)
     if not n:
-        return 0.0, 0, 0.0
+        return 0.0, 0, 0.0, 0
     own = [deque() for _ in range(p)]
     own[0].append((0, n, p))
     free = [(t, i) for i, t in enumerate(starts)]
@@ -36,7 +37,7 @@ def _simulate(weights, p, starts, gap):
     active = set()
     loads = [0.0] * p
     end = 0.0
-    count = 0
+    count = remote = 0
     while free:
         t, worker = heapq.heappop(free)
         if own[worker]:
@@ -62,11 +63,13 @@ def _simulate(weights, p, starts, gap):
         t += demand + (b - a - int(worker not in active)) * gap
         active.add(worker)
         count += b - a
+        if worker:
+            remote += b - a
         end = max(t, end)
         heapq.heappush(free, (t, worker))
     if count != n:
         raise ValueError("incomplete fork simulation")
-    return end, len(active), max(loads)
+    return end, len(active), max(loads), remote
 
 
 def _primitive(n, p, prices):
@@ -86,13 +89,73 @@ def _primitive(n, p, prices):
     return starts, _ns(rate["gap_ns"], "task gap"), _ns(rate["tail_ns"], "tail")
 
 
-def fork(groups, task_ns, p, prices, stretch=1.0):
+def _bracket(points, value):
+    """Positive linear interpolation, clipping to the observed domain."""
+    for lo, hi in itertools.pairwise(points):
+        if value < hi:
+            fraction = max(0.0, (value - lo) / (hi - lo))
+            return [(lo, 1 - fraction), (hi, fraction)]
+    return [(points[-1], 1.0)]
+
+
+def _mix(weights):
+    """Blend flat and staggered work by the relative coefficient of variation."""
+    n = len(weights)
+    mean = sum(weights) / n
+    if n == 1 or not mean:
+        return [(0, 1.0)]
+    heavy_fraction = math.ceil(n / 4) / n
+    # Synthetic weights 5 and 1, one heavy task per four.
+    ref = (
+        4 * math.sqrt(heavy_fraction * (1 - heavy_fraction)) / (1 + 4 * heavy_fraction)
+    )
+    cv = math.sqrt(sum((w / mean - 1) ** 2 for w in weights) / n)
+    staggered = min(cv / ref, 1.0)
+    moment = sum(w * (n - 1 - 2 * i) for i, w in enumerate(weights))
+    return [(0, 1 - staggered), (1 if moment >= 0 else 2, staggered)]
+
+
+def _rates(weights, p, prices, pause):
+    n = len(weights)
+    if not n or prices["version"] == "2.4.0-schedule":
+        return _primitive(n, p, prices)
+    activation = prices["activation"]
+    mean = sum(weights) / n
+    starts = [0.0] * min(n, p)
+    tail = gap = 0.0
+    shapes = _mix(weights)
+    # Every count below the largest P is measured directly. Larger counts
+    # retain P launch slots independent of the worker ranks seen on one run.
+    for count, fn in _bracket(activation["counts"], n):
+        for body, fb in _bracket(activation["means"], mean):
+            for orient, fo in shapes:
+                for gap_ns, fg in _bracket([0, 64_000], pause):
+                    f = fn * fb * fo * fg
+                    if not f:
+                        continue
+                    key = f"{count}-{body}-{orient if body else 0}-{gap_ns}"
+                    arr, g, t = activation["table"][str(p)][key]
+                    if len(arr) != len(starts) or sorted(arr) != arr:
+                        raise ValueError("missing worker arrivals")
+                    for i, a in enumerate(arr):
+                        starts[i] += f * _ns(a, "worker arrival")
+                    gap += f * _ns(g, "gap")
+                    tail += f * _ns(t, "tail")
+    return starts, gap, tail
+
+
+def fork(groups, task_ns, p, prices, stretch=1.0, *, ordered_ns=0, prior_ns=64_000):
     """Return fork time in ns including coordination and incomplete overlap.
 
     [] is structural zero, [[]] a real dispatch of zero items. A missing
     group list or all-zero demand weights for positive service are errors.
-    idle_ns is worker capacity, not a component to add to wall time.
+    idle_ns is lost worker capacity. prior_ns is the initial opportunity
+    for worker parking (default, the idle control). ordered_ns is elapsed
+    outside the forks, spread equally over groups for readiness only.
+    Neither interval is charged as wall time here.
     """
+    if prices.get("version") not in ("2.4.0-schedule", "2.4.1-schedule"):
+        raise ValueError("unknown scheduling prices")
     if type(p) is not int or p not in (1, 2, 4):
         raise ValueError("unsupported pool")
     if not isinstance(groups, (tuple, list)) or any(
@@ -107,11 +170,20 @@ def fork(groups, task_ns, p, prices, stretch=1.0):
         raise ValueError("positive demand without task weights")
     factor = service / total if total else 0.0
     ns = critical = lower = 0.0
-    slots = 0
+    slots = remote = 0
+    pause = _ns(prior_ns, "preceding interval")
+    serial = _ns(ordered_ns, "serial service") / max(1, len(groups))
     for group in groups:
         weights = [factor * w for w in group]
-        starts, gap, tail = _primitive(len(group), p, prices)
-        duration, active, peak = _simulate(weights, p, starts, gap)
+        starts, gap, tail = _rates(weights, p, prices, pause)
+        duration, active, peak, other_items = _simulate(weights, p, starts, gap)
+        remote += other_items
+        # Idle opportunity before the next fork, excluding the charged body.
+        # Empty or singleton forks do not reactivate idle workers.
+        if active < 2:
+            pause += duration + tail + serial
+        else:
+            pause = serial + tail + max(0, peak - sum(weights) / p)
         bound = max(sum(weights) / p, max(weights, default=0.0))
         if duration + 1e-6 < bound:
             raise ValueError("capacity violation")
@@ -130,4 +202,21 @@ def fork(groups, task_ns, p, prices, stretch=1.0):
         "groups": len(groups),
         "tasks": sum(map(len, groups)),
         "worker_groups": slots,
+        "off_worker_items": remote,
     }
+
+
+def remote_drop(duplicates, topology_result, p, prices):
+    """Extra ns after local retirement of duplicate forced-map builders.
+
+    The private identities of discarded items are unknown. Use their
+    expected number under the projected item ownership proportions.
+    """
+    n = topology_result["tasks"]
+    remote = topology_result["off_worker_items"]
+    if not all(type(k) is int for k in (duplicates, n, remote, p)) or not (
+        0 <= duplicates <= n and 0 <= remote <= n and p in (1, 2, 4)
+    ):
+        raise ValueError("bad duplicate inventory")
+    price = _ns(prices["remote_drop_ns"][str(p)], "remote drop price")
+    return price * duplicates * remote / n if n else 0.0
