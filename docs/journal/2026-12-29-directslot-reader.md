@@ -149,3 +149,12 @@ locates 9,974 misses at a loop bound and 9,148 and 7,459 at the two whitespace
 bit tests. Remove both compact separators and the value table. Build a
 whitespace table from the four-byte grammar used by the ordinary sinks.
 Keep the decimal and grouped lookup work. The first eleven focused tests pass.
+
+**Advance.** All three mixed comparisons pass. Ir savings are 8.11% and
+stock Bm falls 6.98–7.19%. The wider diagnostic also saves over 6% Bm.
+The recursive reader now accounts for 23,776 misses in pair zero vs
+33,685 at HOLD, still above S1. On [the spaced check](2026-12-29-directslot-reader/05-whitespace/space-sites.jsonl)
+the result is 38,112 misses against 49,305, with 7,766,908 vs 8,529,635 Ir.
+All five Ir screens pass, though PHP empties has only about 0.6% headroom.
+Try retaining the original eight-byte slots and selecting the initial probe
+position arithmetically. Compare complexity, savings and sensitivity.
