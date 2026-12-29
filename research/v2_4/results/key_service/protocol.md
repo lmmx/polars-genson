@@ -40,3 +40,13 @@ the original gates for promotion. Lack of transfer or a decision
 failure blocks promotion. This is a narrow test of the one marginal
 price. It does not revalidate the unchanged mechanisms. End this line
 of iteration if independent evidence cannot support another mechanism.
+
+## Pre-freeze source amendment
+
+Independent review identified the probable shared Auto MPG lineage
+of the proposed mpg file and A's cars. Column names and serialization
+can hide this from whole-row hashes. Remove mpg unopened and substitute
+the unrelated restaurant tips CSV, selected from the same pinned tree
+by name, size and blob ID. The number of sources, generator, pair
+definitions, prices, hypotheses and criteria are unchanged. No C
+source has been opened or generated at the time of this amendment.
