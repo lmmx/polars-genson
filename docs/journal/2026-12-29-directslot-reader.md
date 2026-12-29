@@ -188,3 +188,19 @@ mixed reader, 3,090 come from scanning digits. Test a word-at-a-time
 whole-digit scan. Preserve the short integer and fractional grammar,
 continue into the scalar loop for long or truncated inputs and measure
 the impact on PHP's many one-digit numbers.
+
+Iteration 6 passed the [allocation controls](2026-12-29-directslot-reader/06-home/alloc.jsonl).
+The [five sensitivity cases](2026-12-29-directslot-reader/06-home/stress.jsonl)
+save both Ir and Bm vs current S1. For spaced input this was 7,661,716
+vs 8,530,247 instructions and 39,799 vs 49,387 misses.
+
+## 7 · Whole-digit prefix by machine word
+
+[Code 73c8f0f0](https://github.com/lmmx/polars-genson/commit/73c8f0f)
+· [receipts](2026-12-29-directslot-reader/07-digits)
+
+For the summary only, read the first eight bytes of a nonzero whole
+part when available. An ASCII digit maps to 0 through 9 after XOR with
+0x30. The high bit after adding 118 distinguishes the other low bytes.
+A carry cannot cross a digit-only prefix. The test covers every byte
+position, all 256 byte values and four tails. All thirteen focused tests pass.
