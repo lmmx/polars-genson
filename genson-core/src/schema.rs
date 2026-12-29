@@ -789,7 +789,11 @@ enum Rewritten {
 }
 
 /// The builder's schema, rewritten.
-fn rewrite_merged(builder: SchemaBuilder, config: &SchemaInferenceConfig, way: Rewrite) -> Rewritten {
+fn rewrite_merged(
+    builder: SchemaBuilder,
+    config: &SchemaInferenceConfig,
+    way: Rewrite,
+) -> Rewritten {
     // It changes only a field forced to be a map
     let forced_maps = config.force_field_types.values().any(|t| t == "map");
     match way {
