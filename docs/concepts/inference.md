@@ -53,8 +53,9 @@ reading all of their data into one tree.
   maps in each string's tree before the merge, so that their values are merged across
   strings as map values rather than as fields.
 
-**Reading in place (opt-in).** With `GENSON_IN_PLACE=1` in the environment, 10 or more
-strings are read into one tree per block of rows, each value added where it belongs as it
+**Reading in place.** The Python functions read 10 or more strings, unless
+`GENSON_IN_PLACE=0` is set in the environment, into one tree per block of rows, each value
+added where it belongs as it
 is read, with no tree for each string; the blocks' trees are then merged in order. The
 schema is the same, key order included. Most of the inputs measured took 0.2 to 0.8 of the
 time. What a new key holds is stored once however many keys hold the same, so a map from ids

@@ -917,17 +917,18 @@ fn is_on(value: &str) -> bool {
 
 /// The schema alone of `infer_json_schema_from_strings`: the same schema, or the same error.
 ///
-/// With `GENSON_IN_PLACE=1` in the environment (off by default), rows are read into one
-/// tree in place where that gives the same schema (`Summary`), rather than each into its
-/// own and those merged. That is faster and allocates less on most data, but does not count
-/// the rows' distinct schemas, which `SchemaInferenceResult::processed_count` gives: hence
-/// a function that returns no count. Rows and options it does not cover (a field forced to
-/// be a map, `debug`, too few strings to read on several threads) are inferred as without it.
+/// Rows are read into one tree in place where that gives the same schema (`Summary`), rather
+/// than each into its own and those merged. That is faster and takes less memory, but does
+/// not count the rows' distinct schemas, which `SchemaInferenceResult::processed_count`
+/// gives: hence a function that returns no count. Rows and options it does not cover (a field
+/// forced to be a map, `debug`, too few strings to read on several threads) are inferred as
+/// by `infer_json_schema_from_strings`, as all are with `GENSON_IN_PLACE=0` in the
+/// environment.
 pub fn infer_json_schema_only<S: AsRef<str> + Sync>(
     json_strings: &[S],
     config: SchemaInferenceConfig,
 ) -> Result<Value, String> {
-    if std::env::var("GENSON_IN_PLACE").is_ok_and(|v| is_on(&v)) {
+    if std::env::var("GENSON_IN_PLACE").map_or(true, |v| is_on(&v)) {
         if let Some(schema) = infer_in_place(json_strings, &config) {
             return Ok(schema);
         }

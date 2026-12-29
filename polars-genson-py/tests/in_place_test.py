@@ -1,5 +1,5 @@
-"""Rows read in place (`GENSON_IN_PLACE=1`) give the same results through each call that
-infers a schema."""
+"""Rows read in place, as they are by default, give the same results through each call that
+infers a schema as with `GENSON_IN_PLACE=0`."""
 
 import json
 
@@ -49,9 +49,9 @@ def results(path, out, options):
 def test_same_results_in_place(tmp_path, monkeypatch, options):
     path = tmp_path / "in.parquet"
     pl.DataFrame({"row": ROWS}).write_parquet(path)
-    monkeypatch.delenv("GENSON_IN_PLACE", raising=False)
+    monkeypatch.setenv("GENSON_IN_PLACE", "0")
     shipped = results(path, tmp_path, options)
-    monkeypatch.setenv("GENSON_IN_PLACE", "1")
+    monkeypatch.delenv("GENSON_IN_PLACE")
     assert [json.dumps(r, default=str) for r in results(path, tmp_path, options)] == [
         json.dumps(r, default=str) for r in shipped
     ]
@@ -60,19 +60,18 @@ def test_same_results_in_place(tmp_path, monkeypatch, options):
 def test_debug_still_counts_distinct_schemas(tmp_path, monkeypatch, capfd):
     path = tmp_path / "in.parquet"
     pl.DataFrame({"row": ['{"a": 1}', '{"b": 1}'] * 10}).write_parquet(path)
-    monkeypatch.setenv("GENSON_IN_PLACE", "1")
+    monkeypatch.delenv("GENSON_IN_PLACE", raising=False)
     polars_genson.infer_from_parquet(path, column="row", ndjson=True, debug=True)
     assert "Processed 2 JSON object(s)" in capfd.readouterr().err
 
 
 @pytest.mark.parametrize(
     ("setting", "in_place"),
-    [(None, False), ("0", False), ("", False), ("1", True), ("true", True)],
+    [(None, True), ("1", True), ("true", True), ("0", False), ("false", False)],
 )
-def test_only_the_switch_reads_in_place(
+def test_rows_are_read_in_place_unless_switched_off(
     tmp_path, monkeypatch, capfd, setting, in_place
 ):
-    """Rows are read in place if the switch is on, and not by default."""
     path = tmp_path / "rows.parquet"
     pl.DataFrame({"row": ROWS}).write_parquet(path)
     monkeypatch.delenv("GENSON_IN_PLACE", raising=False)
