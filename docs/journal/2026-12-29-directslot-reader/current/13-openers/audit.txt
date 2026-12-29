@@ -1,0 +1,4 @@
+13-openers mixed requested bytes 177028 168616
+13-openers aa8d75c9 cg mixed Ir 0.898367..0.898524 Bm 0.861811..0.862831
+13-openers aa8d75c9 wide-index mixed Ir 0.898491..0.898545 Bm 0.818073..0.819620
+stock misses []

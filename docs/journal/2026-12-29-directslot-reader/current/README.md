@@ -824,3 +824,39 @@ tree and both full-index patch digests. Its scope includes the generic
 tape and interned sink, the private summary sink, required-key tracking,
 the two numeric exits, held guard and lifetime behavior. It is separate
 from the independent review of the original handoff.
+
+### Offline checks
+
+Run [check.sh](check.sh) with Bash at the repository root. It uses
+Python 3.12 with assertions enabled and does not measure new samples.
+Have the current and first research branches plus the two archived
+experiment heads in the Git object store. Fetch any missing histories
+from `origin` using their full names.
+
+```sh
+git fetch origin refs/heads/research/directslot-l1-reader-current \
+    refs/heads/research/directslot-l1-reader \
+    refs/heads/research/exact-ir-discovery \
+    refs/heads/research/perf-swarm-5-cost-model
+bash docs/journal/2026-12-29-directslot-reader/current/check.sh
+```
+
+This replays the original score against the held raw observations and
+requires identical tables. It also compares the port and diff digests,
+the earlier wall flags, the eight controls and the historical subset.
+For 7, 11 and 12 it checks the 107 available route and hash records,
+the supplemental reports and all 96 archived profile totals. It checks
+the perturbation results, six-run controls, full-input profiles and
+available contract archives directly from the committed observations.
+
+Iteration 13 [passes all allocation comparisons](13-openers/audit.txt)
+with the same mixed 1T requests as the held port. Its [sensitivity
+results](13-openers/stress.tsv) show 12.34–31.45% lower mixed Bm, with
+the strongest result on added spaces. On each of the remaining four
+checks the boundary reader has fewer misses. The original decision stands.
+
+An unrestricted GitHub default-branch search for the original shuffled
+name, its generator directory and the unique and duplicate adverse file
+names returned only this project's published records. At master
+`ae35c7a0` the three shuffled hits are the report, forecast and census.
+No fixture, seed or generation recipe surfaced.
