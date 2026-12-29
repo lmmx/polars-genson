@@ -405,3 +405,11 @@ verified the four individual final summaries, the copied module digest
 and the Rust compilations for [iteration 6](2026-12-29-directslot-reader/contracts/00da00d1.txt)
 and [iteration 7](2026-12-29-directslot-reader/contracts/73c8f0f0.txt).
 The refreshed builds use the fixed script from the start.
+
+Using identical manifest feature names and a shared checkout location,
+the [old pair's single-stop result](2026-12-29-directslot-reader/common/07-digits/cg.jsonl)
+is 9.56–9.82% fewer total mixed misses on stock and 10.65–10.99%
+fewer on the [wider diagnostic](2026-12-29-directslot-reader/common/07-digits/wide-index.jsonl).
+All 18 routes match. Stock reader-only misses still exceed the reference
+by 15.63–15.64%. Ir falls 9.59–9.60%. Keep these separate from the
+per-revision feature results above.
