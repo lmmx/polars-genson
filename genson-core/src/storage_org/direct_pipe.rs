@@ -1802,38 +1802,54 @@ fn decode_direct_map<'r>(
     }
 }
 
-/// Fallback batch decoder using `NormalisePlan` + `TypedPlan` (Stream or Tape) + `Value` fallback,
-/// matching `parquet_io.rs:548-573`.
-pub(crate) fn decode_chunk_fallback(
-    avro_schema: &Value,
-    fields: &Fields,
-    cfg: &NormaliseConfig,
-    prune: &HashSet<String>,
-    streamed: bool,
-    chunk: &[Option<&str>],
-    first_row: usize,
-) -> Result<(StructArray, Vec<PrunedValue>), String> {
-    let plan = NormalisePlan::new(avro_schema, cfg, prune);
-    if let Some(typed) = plan.to_typed(fields, false, streamed) {
-        if let Some((array, pruned)) = typed.normalise(chunk, first_row) {
-            return Ok((array, pruned));
+/// Shared fallback batch decoder holding pre-compiled `TypedPlan` borrowing `&NormalisePlan`
+/// ONCE outside parallel chunk loops (eliminating redundant per-chunk schema compilation).
+pub(crate) struct FallbackDecoder<'a, 's> {
+    plan: &'a NormalisePlan<'s>,
+    typed: Option<crate::normalise::TypedPlan<'a>>,
+    fields: Fields,
+}
+
+impl<'a, 's> FallbackDecoder<'a, 's> {
+    pub(crate) fn new(
+        plan: &'a NormalisePlan<'s>,
+        fields: &Fields,
+        streamed: bool,
+    ) -> Self {
+        let typed = plan.to_typed(fields, false, streamed);
+        Self {
+            plan,
+            typed,
+            fields: fields.clone(),
         }
     }
-    let mut rows = Vec::with_capacity(chunk.len());
-    let mut all_pruned = Vec::new();
-    for (i, s) in chunk.iter().enumerate() {
-        let Some(s) = s else {
-            rows.push(Value::Null);
-            continue;
-        };
-        let v = serde_json::from_str(s).unwrap_or(Value::Null);
-        let (norm, mut pruned) = plan.normalise(v);
-        for p in &mut pruned {
-            p.row = first_row + i;
+
+    pub(crate) fn decode_chunk(
+        &self,
+        chunk: &[Option<&str>],
+        first_row: usize,
+    ) -> Result<(StructArray, Vec<PrunedValue>), String> {
+        if let Some(ref typed) = self.typed {
+            if let Some((array, pruned)) = typed.normalise(chunk, first_row) {
+                return Ok((array, pruned));
+            }
         }
-        all_pruned.extend(pruned);
-        rows.push(norm);
+        let mut rows = Vec::with_capacity(chunk.len());
+        let mut all_pruned = Vec::new();
+        for (i, s) in chunk.iter().enumerate() {
+            let Some(s) = s else {
+                rows.push(Value::Null);
+                continue;
+            };
+            let v = serde_json::from_str(s).unwrap_or(Value::Null);
+            let (norm, mut pruned) = self.plan.normalise(v);
+            for p in &mut pruned {
+                p.row = first_row + i;
+            }
+            all_pruned.extend(pruned);
+            rows.push(norm);
+        }
+        let array = values_to_struct_array(&rows, &self.fields)?;
+        Ok((array, all_pruned))
     }
-    let array = values_to_struct_array(&rows, fields)?;
-    Ok((array, all_pruned))
 }

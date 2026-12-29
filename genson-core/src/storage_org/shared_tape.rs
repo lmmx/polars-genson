@@ -8,8 +8,8 @@
 //! paying full S1 walk + full S4 tape walk.
 
 use super::direct_pipe::{
-    compile_from_dag, decode_chunk_fallback, materialize_avro_value_for_fallback,
-    push_offset_checked, push_str_builder, DirectCol, DirectNode, DirectRecord, StreamBail,
+    compile_from_dag, materialize_avro_value_for_fallback, push_offset_checked, push_str_builder,
+    DirectCol, DirectNode, DirectRecord, FallbackDecoder, StreamBail,
 };
 use super::{run_direct_pipe, ColdPipeOutput, OrgStats};
 use crate::dag::{kw, Dag, Id};
@@ -455,20 +455,12 @@ pub(crate) fn run_shared_tape(
         let avro_val = materialize_avro_value_for_fallback(Some((&dag, rewritten_root)), &compiled);
         drop(dag);
         drop(blocks);
+        let plan = crate::normalise::NormalisePlan::new(&avro_val, norm_cfg, prune);
+        let fb_decoder = FallbackDecoder::new(&plan, &compiled.fields, true);
         let res: Result<Vec<_>, String> = rows
             .par_chunks(batch_rows)
             .enumerate()
-            .map(|(b, chunk)| {
-                decode_chunk_fallback(
-                    &avro_val,
-                    &compiled.fields,
-                    norm_cfg,
-                    prune,
-                    true,
-                    chunk,
-                    b * batch_rows,
-                )
-            })
+            .map(|(b, chunk)| fb_decoder.decode_chunk(chunk, b * batch_rows))
             .collect();
         let (batches, pr): (Vec<_>, Vec<_>) = res?.into_iter().unzip();
         let nb = batches.len();
@@ -566,8 +558,14 @@ pub(crate) fn run_shared_tape(
         .collect();
 
     let need_fb = decoded_blocks.iter().any(|(a, _)| a.is_none());
-    let avro_val = need_fb
+    let fallback_avro_val = need_fb
         .then(|| materialize_avro_value_for_fallback(Some((&dag, rewritten_root)), &compiled));
+    let fallback_plan = fallback_avro_val
+        .as_ref()
+        .map(|avro_val| crate::normalise::NormalisePlan::new(avro_val, norm_cfg, prune));
+    let fb_decoder = fallback_plan
+        .as_ref()
+        .map(|plan| FallbackDecoder::new(plan, &compiled.fields, true));
     drop(dag);
 
     let mut batches = Vec::with_capacity(decoded_blocks.len());
@@ -582,15 +580,10 @@ pub(crate) fn run_shared_tape(
             fb_cnt += 1;
             let start = b_idx * batch_rows;
             let end = (start + batch_rows).min(rows.len());
-            let (arr, pr) = decode_chunk_fallback(
-                avro_val.as_ref().unwrap(),
-                &compiled.fields,
-                norm_cfg,
-                prune,
-                true,
-                &rows[start..end],
-                start,
-            )?;
+            let (arr, pr) = fb_decoder
+                .as_ref()
+                .unwrap()
+                .decode_chunk(&rows[start..end], start)?;
             batches.push(arr);
             all_pruned.extend(pr);
         }

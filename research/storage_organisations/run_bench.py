@@ -119,6 +119,7 @@ def run_callgrind(
     workloads: list[tuple[str, str]],
     orgs: list[str],
     cg_dir: Path,
+    reuse_cg: bool = False,
 ) -> dict:
     cg_dir.mkdir(parents=True, exist_ok=True)
     results: dict = {}
@@ -127,34 +128,54 @@ def run_callgrind(
         ref_hash = None
         for org in orgs:
             cg_out = cg_dir / f"{wl}__{org}.cg"
-            cmd = [
-                "valgrind",
-                "--tool=callgrind",
-                "--collect-atstart=no",
-                "--toggle-collect=*measured_window*",
-                f"--callgrind-out-file={cg_out}",
-                str(bench_rel),
-                "--mode",
-                "callgrind",
-                "--workload",
-                wl,
-                "--org",
-                org,
-                "--threads",
-                "1",
-            ]
-            t0 = time.monotonic()
-            res = subprocess.run(cmd, capture_output=True, text=True)
-            dt = time.monotonic() - t0
-            if res.returncode != 0:
-                raise RuntimeError(
-                    f"CALLGRIND FAILED on {wl} {org}:\n{res.stdout}\n{res.stderr}"
+            ir_cached = None
+            if reuse_cg and cg_out.exists():
+                try:
+                    val = parse_callgrind_ir(cg_out)
+                    if val > 0:
+                        ir_cached = val
+                except Exception:
+                    ir_cached = None
+            if ir_cached is not None:
+                res = subprocess.run(
+                    [str(bench_rel), "--mode", "callgrind", "--workload", wl, "--org", org, "--threads", "1"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
                 )
-            row = parse_json_line(res.stdout)
-            ir = parse_callgrind_ir(cg_out)
-            row["ir"] = ir
-            row["wall_under_valgrind_s"] = round(dt, 2)
-            row["callgrind_file"] = str(cg_out)
+                row = parse_json_line(res.stdout)
+                row["ir"] = ir_cached
+                row["wall_under_valgrind_s"] = 0.0
+                row["callgrind_file"] = str(cg_out)
+            else:
+                cmd = [
+                    "valgrind",
+                    "--tool=callgrind",
+                    "--collect-atstart=no",
+                    "--toggle-collect=*measured_window*",
+                    f"--callgrind-out-file={cg_out}",
+                    str(bench_rel),
+                    "--mode",
+                    "callgrind",
+                    "--workload",
+                    wl,
+                    "--org",
+                    org,
+                    "--threads",
+                    "1",
+                ]
+                t0 = time.monotonic()
+                res = subprocess.run(cmd, capture_output=True, text=True)
+                dt = time.monotonic() - t0
+                if res.returncode != 0:
+                    raise RuntimeError(
+                        f"CALLGRIND FAILED on {wl} {org}:\n{res.stdout}\n{res.stderr}"
+                    )
+                row = parse_json_line(res.stdout)
+                ir = parse_callgrind_ir(cg_out)
+                row["ir"] = ir
+                row["wall_under_valgrind_s"] = round(dt, 2)
+                row["callgrind_file"] = str(cg_out)
             if ref_hash is None:
                 ref_hash = row["hash"]
             elif row["hash"] != ref_hash:
@@ -278,6 +299,7 @@ def main() -> int:
     ap.add_argument("--outer-iters", type=int, default=3)
     ap.add_argument("--inner-rounds", type=int, default=3)
     ap.add_argument("--skip-callgrind", action="store_true")
+    ap.add_argument("--reuse-cg", action="store_true")
     ap.add_argument("--skip-verify", action="store_true")
     args = ap.parse_args()
 
@@ -296,7 +318,11 @@ def main() -> int:
 
     alloc_res = run_alloc(args.bench_alloc, workloads, ORGS)
     wall_res = run_wall(args.bench_rel, workloads, ORGS, args.outer_iters, args.inner_rounds)
-    cg_res = {} if args.skip_callgrind else run_callgrind(args.bench_rel, workloads, ORGS, args.cg_dir)
+    cg_res = (
+        {}
+        if args.skip_callgrind
+        else run_callgrind(args.bench_rel, workloads, ORGS, args.cg_dir, reuse_cg=args.reuse_cg)
+    )
 
     payload = {
         "meta": {

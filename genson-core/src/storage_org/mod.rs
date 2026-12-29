@@ -16,8 +16,7 @@ use crate::schema::{infer_json_schema_from_strings, infer_to_rewritten_dag};
 use arrow::array::StructArray;
 use arrow::datatypes::Fields;
 use direct_pipe::{
-    compile_from_dag, decode_chunk_direct, decode_chunk_fallback,
-    materialize_avro_value_for_fallback,
+    compile_from_dag, decode_chunk_direct, materialize_avro_value_for_fallback,
 };
 use rayon::prelude::*;
 use serde_json::Value;
@@ -209,8 +208,14 @@ pub(crate) fn run_direct_pipe(
             .collect();
 
         let need_fb = fast_res.iter().any(|(a, _)| a.is_none());
-        let avro_val = need_fb
+        let fallback_avro_val = need_fb
             .then(|| materialize_avro_value_for_fallback(Some((&dag, rewritten_root)), &compiled));
+        let fallback_plan = fallback_avro_val
+            .as_ref()
+            .map(|avro_val| NormalisePlan::new(avro_val, norm_cfg, prune));
+        let fb_decoder = fallback_plan
+            .as_ref()
+            .map(|plan| direct_pipe::FallbackDecoder::new(plan, &compiled.fields, true));
         drop(dag);
 
         let mut batches = Vec::with_capacity(fast_res.len());
@@ -225,15 +230,10 @@ pub(crate) fn run_direct_pipe(
                 fb_cnt += 1;
                 let start = b_idx * batch_rows;
                 let end = (start + batch_rows).min(rows.len());
-                let (arr, pr) = decode_chunk_fallback(
-                    avro_val.as_ref().unwrap(),
-                    &compiled.fields,
-                    norm_cfg,
-                    prune,
-                    true,
-                    &rows[start..end],
-                    start,
-                )?;
+                let (arr, pr) = fb_decoder
+                    .as_ref()
+                    .unwrap()
+                    .decode_chunk(&rows[start..end], start)?;
                 batches.push(arr);
                 pruned.extend(pr);
             }
@@ -254,23 +254,15 @@ pub(crate) fn run_direct_pipe(
         });
     }
 
-    // Exotic schema or active pruning: materialize Avro Value once and decode batches
+    // Exotic schema or active pruning: compile FallbackDecoder ONCE and decode batches in parallel
     let avro_val = materialize_avro_value_for_fallback(Some((&dag, rewritten_root)), &compiled);
     drop(dag);
+    let plan = NormalisePlan::new(&avro_val, norm_cfg, prune);
+    let fb_decoder = direct_pipe::FallbackDecoder::new(&plan, &compiled.fields, true);
     let res: Result<Vec<(StructArray, Vec<PrunedValue>)>, String> = rows
         .par_chunks(batch_rows)
         .enumerate()
-        .map(|(b, chunk)| {
-            decode_chunk_fallback(
-                &avro_val,
-                &compiled.fields,
-                norm_cfg,
-                prune,
-                true,
-                chunk,
-                b * batch_rows,
-            )
-        })
+        .map(|(b, chunk)| fb_decoder.decode_chunk(chunk, b * batch_rows))
         .collect();
     let (batches, pr_nested): (Vec<_>, Vec<_>) = res?.into_iter().unzip();
     let nb = batches.len();

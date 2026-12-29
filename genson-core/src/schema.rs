@@ -1019,6 +1019,41 @@ pub(crate) fn infer_to_rewritten_dag<S: AsRef<str> + Sync>(
     }
 }
 
+#[cfg(feature = "storage-org")]
+pub(crate) fn infer_to_builder<S: AsRef<str> + Sync>(
+    json_strings: &[S],
+    config: &SchemaInferenceConfig,
+) -> Result<crate::genson_rs::SchemaBuilder, String> {
+    if json_strings.is_empty() {
+        return Ok(get_builder(config.schema_uri.as_deref()));
+    }
+    let result = panic::catch_unwind(AssertUnwindSafe(
+        || -> Result<crate::genson_rs::SchemaBuilder, String> {
+            let mut builder = get_builder(config.schema_uri.as_deref());
+            let use_parallel = std::env::var("GENSON_PARALLEL")
+                .map(|v| v == "1" || v.to_lowercase() == "true")
+                .unwrap_or_else(|_| json_strings.len() >= PARALLEL_THRESHOLD);
+            if use_parallel {
+                if process_json_strings_interned(json_strings, config, &mut builder).is_none() {
+                    crate::phase::rows(|| {
+                        process_json_strings_parallel(json_strings, config, &mut builder)
+                    })?;
+                }
+            } else {
+                crate::phase::rows(|| {
+                    process_json_strings_sequential(json_strings, config, &mut builder)
+                })?;
+            }
+            Ok(builder)
+        },
+    ));
+    match result {
+        Ok(Ok(b)) => Ok(b),
+        Ok(Err(e)) => Err(e),
+        Err(_panic) => Err("JSON schema inference failed due to invalid JSON input".to_string()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     include!("tests/schema.rs");

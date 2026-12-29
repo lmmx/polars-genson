@@ -18,16 +18,15 @@
 //!      never re-running Stage 1 inference.
 
 use super::direct_pipe::{
-    compile_from_dag, decode_chunk_direct, decode_chunk_fallback,
-    materialize_avro_value_for_fallback, push_offset_checked, push_str_builder, DirectNode,
-    DirectRecord, FastScanner, StreamBail,
+    compile_from_dag, decode_chunk_direct, materialize_avro_value_for_fallback, push_offset_checked,
+    push_str_builder, DirectNode, DirectRecord, FallbackDecoder, FastScanner, StreamBail,
 };
 use super::{run_direct_pipe, ColdPipeOutput, OrgStats};
 use crate::dag::{kw, Dag, Id};
-use crate::genson_rs::{build_json_schema_into, get_builder, BuildConfig, SchemaBuilder};
+use crate::genson_rs::get_builder;
 use crate::normalise::{MapEncoding, NormaliseConfig, PrunedValue};
 use crate::schema::core::SchemaInferenceConfig;
-use crate::schema::{infer_to_rewritten_dag, rewrite_dag_root};
+use crate::schema::{infer_to_builder, infer_to_rewritten_dag, rewrite_dag_root};
 use crate::tape::{unescape_into, MAX_DEPTH};
 use arrow::array::builder::{
     ArrayBuilder, BooleanBuilder, Float64Builder, Int64Builder, NullBufferBuilder, StringBuilder,
@@ -42,45 +41,72 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 // ---------------------------------------------------------------------------
-// 1. Lightweight Map-Path Hint Tree (strictly advisory; verified by S2 + reconcile)
+// 1. Zero-Allocation Flat Map-Path Hint Arena (strictly advisory; verified by S2 + reconcile)
 // ---------------------------------------------------------------------------
 
-#[derive(Clone, Debug)]
-enum MapHint {
-    Any,
-    Map {
-        forced: bool,
-        values: Box<MapHint>,
-    },
-    List(Box<MapHint>),
-    Record(FxHashMap<Box<str>, MapHint>),
+const NO_HINT: u32 = u32::MAX;
+const FORCED_ANY_MAP_HINT: u32 = u32::MAX - 1;
+
+#[derive(Debug)]
+enum MapHintNode {
+    Map { forced: bool, values: u32 },
+    List(u32),
+    Record(FxHashMap<Box<str>, u32>),
 }
 
-impl MapHint {
+#[derive(Debug)]
+struct MapHintArena {
+    nodes: Vec<MapHintNode>,
+    root: u32,
+    has_forced_maps: bool,
+}
+
+impl MapHintArena {
+    fn empty(infer_cfg: &SchemaInferenceConfig) -> Self {
+        let has_forced_maps = infer_cfg.force_field_types.values().any(|v| v == "map");
+        Self {
+            nodes: Vec::new(),
+            root: NO_HINT,
+            has_forced_maps,
+        }
+    }
+
     fn from_direct_record(rec: &DirectRecord, infer_cfg: &SchemaInferenceConfig) -> Self {
-        let mut map = FxHashMap::default();
+        let mut arena = Self::empty(infer_cfg);
+        arena.root = arena.insert_record(rec, infer_cfg);
+        arena
+    }
+
+    fn insert_record(&mut self, rec: &DirectRecord, infer_cfg: &SchemaInferenceConfig) -> u32 {
+        let mut map: FxHashMap<Box<str>, u32> = FxHashMap::default();
         for f in &rec.fields {
             let forced = infer_cfg
                 .force_field_types
                 .get(f.name.as_ref())
                 .map(String::as_str)
                 == Some("map");
-            map.insert(
-                f.name.clone(),
-                Self::from_direct_node(&f.node, forced, infer_cfg),
-            );
+            let child = self.insert_node(&f.node, forced, infer_cfg);
+            if child != NO_HINT {
+                map.insert(f.name.clone(), child);
+            }
         }
-        MapHint::Record(map)
+        if map.is_empty() {
+            NO_HINT
+        } else {
+            let id = self.nodes.len() as u32;
+            self.nodes.push(MapHintNode::Record(map));
+            id
+        }
     }
 
-    fn from_direct_node(
+    fn insert_node(
+        &mut self,
         node: &DirectNode,
         forced: bool,
         infer_cfg: &SchemaInferenceConfig,
-    ) -> Self {
+    ) -> u32 {
         match node {
             DirectNode::Map { values, .. } => {
-                // Under unify_maps with complex record/array values, skip Map hint to respect SE-9
                 let complex_unify = infer_cfg.unify_maps
                     && !matches!(
                         values.as_ref(),
@@ -91,51 +117,91 @@ impl MapHint {
                             | DirectNode::NullOnly { .. }
                     );
                 if complex_unify {
-                    MapHint::Any
+                    NO_HINT
                 } else {
-                    MapHint::Map {
+                    let val_id = self.insert_node(values, false, infer_cfg);
+                    let id = self.nodes.len() as u32;
+                    self.nodes.push(MapHintNode::Map {
                         forced,
-                        values: Box::new(Self::from_direct_node(values, false, infer_cfg)),
-                    }
+                        values: val_id,
+                    });
+                    id
                 }
             }
             DirectNode::Array { items, .. } => {
-                MapHint::List(Box::new(Self::from_direct_node(items, false, infer_cfg)))
-            }
-            DirectNode::Record { record, .. } => Self::from_direct_record(record, infer_cfg),
-            _ => MapHint::Any,
-        }
-    }
-
-    fn child_for_field(&self, name: &str, infer_cfg: &SchemaInferenceConfig) -> MapHint {
-        if infer_cfg.force_field_types.get(name).map(String::as_str) == Some("map") {
-            if let MapHint::Record(m) = self {
-                if let Some(h) = m.get(name) {
-                    return h.clone();
+                let inner = self.insert_node(items, false, infer_cfg);
+                if inner == NO_HINT {
+                    NO_HINT
+                } else {
+                    let id = self.nodes.len() as u32;
+                    self.nodes.push(MapHintNode::List(inner));
+                    id
                 }
             }
-            return MapHint::Map {
-                forced: true,
-                values: Box::new(MapHint::Any),
-            };
-        }
-        match self {
-            MapHint::Record(m) => m.get(name).cloned().unwrap_or(MapHint::Any),
-            _ => MapHint::Any,
+            DirectNode::Record { record, .. } => self.insert_record(record, infer_cfg),
+            _ => NO_HINT,
         }
     }
 
-    fn child_for_list(&self) -> &MapHint {
-        match self {
-            MapHint::List(inner) => inner,
-            _ => &MapHint::Any,
+    /// Resolve child hint ID ONCE when a field is first discovered (zero per-row work).
+    #[inline]
+    fn resolve_field(&self, parent_hint: u32, name: &str, infer_cfg: &SchemaInferenceConfig) -> u32 {
+        if parent_hint < FORCED_ANY_MAP_HINT {
+            if let MapHintNode::Record(ref m) = self.nodes[parent_hint as usize] {
+                if let Some(&cid) = m.get(name) {
+                    return cid;
+                }
+            }
+        }
+        if self.has_forced_maps
+            && infer_cfg.force_field_types.get(name).map(String::as_str) == Some("map")
+        {
+            return FORCED_ANY_MAP_HINT;
+        }
+        NO_HINT
+    }
+
+    #[inline(always)]
+    fn list_item(&self, hint: u32) -> u32 {
+        if hint >= FORCED_ANY_MAP_HINT {
+            return NO_HINT;
+        }
+        match self.nodes[hint as usize] {
+            MapHintNode::List(inner) => inner,
+            _ => NO_HINT,
         }
     }
 
-    fn child_for_map(&self) -> &MapHint {
-        match self {
-            MapHint::Map { values, .. } => values,
-            _ => &MapHint::Any,
+    #[inline(always)]
+    fn map_info(&self, hint: u32) -> Option<(bool, u32)> {
+        if hint == NO_HINT {
+            return None;
+        }
+        if hint == FORCED_ANY_MAP_HINT {
+            return Some((true, NO_HINT));
+        }
+        match self.nodes[hint as usize] {
+            MapHintNode::Map { forced, values } => Some((forced, values)),
+            _ => None,
+        }
+    }
+}
+
+/// Per-block reusable scratch buffers (zero per-row heap allocations even on wide objects).
+struct IngestScratch<'r> {
+    key_buf: String,
+    map_keys: Vec<Cow<'r, str>>,
+    map_seen: Vec<FxHashSet<Cow<'r, str>>>,
+    seen_hi_stack: Vec<Vec<u64>>,
+}
+
+impl<'r> IngestScratch<'r> {
+    fn new() -> Self {
+        Self {
+            key_buf: String::new(),
+            map_keys: Vec::new(),
+            map_seen: Vec::new(),
+            seen_hi_stack: Vec::new(),
         }
     }
 }
@@ -157,6 +223,7 @@ enum DynNode {
         items: Box<DynNode>,
         saw_null: bool,
         saw_non_empty: bool,
+        item_hint: u32,
     },
     Map {
         offsets: Vec<i32>,
@@ -165,6 +232,7 @@ enum DynNode {
         values: Box<DynNode>,
         saw_null: bool,
         forced: bool,
+        val_hint: u32,
     },
     Struct {
         len: usize,
@@ -172,6 +240,8 @@ enum DynNode {
         saw_null: bool,
         field_names: Vec<Box<str>>,
         children: Vec<DynNode>,
+        /// Cached `MapHintArena` ID per field (resolved ONCE on field insertion).
+        child_hints: Vec<u32>,
         field_index: Option<FxHashMap<Box<str>, usize>>,
         req_lo: u64,
         req_hi: Vec<u64>,
@@ -192,6 +262,7 @@ impl DynNode {
             saw_null: false,
             field_names: Vec::new(),
             children: Vec::new(),
+            child_hints: Vec::new(),
             field_index: None,
             req_lo: 0,
             req_hi: Vec::new(),
@@ -200,7 +271,7 @@ impl DynNode {
         }
     }
 
-    fn new_map(forced: bool) -> Self {
+    fn new_map(forced: bool, val_hint: u32) -> Self {
         DynNode::Map {
             offsets: vec![0],
             valid: NullBufferBuilder::new(0),
@@ -208,6 +279,7 @@ impl DynNode {
             values: Box::new(DynNode::new_null(0, false)),
             saw_null: false,
             forced,
+            val_hint,
         }
     }
 
@@ -749,14 +821,12 @@ fn strip_empty_required(dag: &mut Dag, id: Id) -> Id {
 fn ingest_dyn_value<'r>(
     sc: &mut FastScanner<'r>,
     node: &mut DynNode,
-    hint: &MapHint,
+    arena: &MapHintArena,
+    hint: u32,
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
-    prune: &HashSet<String>,
     depth: usize,
-    key_buf: &mut String,
-    map_keys: &mut Vec<Cow<'r, str>>,
-    map_seen: &mut Vec<FxHashSet<Cow<'r, str>>>,
+    scratch: &mut IngestScratch<'r>,
     map_depth: usize,
 ) -> Result<(), StreamBail> {
     if depth > MAX_DEPTH {
@@ -906,6 +976,7 @@ fn ingest_dyn_value<'r>(
                     items: Box::new(DynNode::new_null(0, false)),
                     saw_null: sn,
                     saw_non_empty: false,
+                    item_hint: arena.list_item(hint),
                 };
             }
             let DynNode::List {
@@ -914,6 +985,7 @@ fn ingest_dyn_value<'r>(
                 items,
                 saw_null,
                 saw_non_empty,
+                item_hint,
             } = node
             else {
                 return Err(StreamBail);
@@ -936,21 +1008,19 @@ fn ingest_dyn_value<'r>(
                 return Ok(());
             }
             *saw_non_empty = true;
-            let item_hint = hint.child_for_list();
+            let ih = *item_hint;
             let mut count = 0usize;
             loop {
                 sc.ws();
                 ingest_dyn_value(
                     sc,
                     items,
-                    item_hint,
+                    arena,
+                    ih,
                     infer_cfg,
                     norm_cfg,
-                    prune,
                     depth + 1,
-                    key_buf,
-                    map_keys,
-                    map_seen,
+                    scratch,
                     map_depth,
                 )?;
                 count += 1;
@@ -972,8 +1042,8 @@ fn ingest_dyn_value<'r>(
             if let DynNode::NullOnly { len, saw_null } = node {
                 let l = *len;
                 let sn = *saw_null;
-                if let MapHint::Map { forced, .. } = hint {
-                    let mut m = DynNode::new_map(*forced);
+                if let Some((forced, val_hint)) = arena.map_info(hint) {
+                    let mut m = DynNode::new_map(forced, val_hint);
                     m.pad(l);
                     if let DynNode::Map { saw_null: msn, .. } = &mut m {
                         *msn = sn;
@@ -990,12 +1060,10 @@ fn ingest_dyn_value<'r>(
             }
             match node {
                 DynNode::Struct { .. } => ingest_dyn_struct(
-                    sc, node, hint, infer_cfg, norm_cfg, prune, depth, key_buf, map_keys, map_seen,
-                    map_depth,
+                    sc, node, arena, hint, infer_cfg, norm_cfg, depth, scratch, map_depth,
                 ),
                 DynNode::Map { .. } => ingest_dyn_map(
-                    sc, node, hint, infer_cfg, norm_cfg, prune, depth, key_buf, map_keys, map_seen,
-                    map_depth,
+                    sc, node, arena, infer_cfg, norm_cfg, depth, scratch, map_depth,
                 ),
                 _ => Err(StreamBail),
             }
@@ -1008,14 +1076,12 @@ fn ingest_dyn_value<'r>(
 fn ingest_dyn_struct<'r>(
     sc: &mut FastScanner<'r>,
     node: &mut DynNode,
-    hint: &MapHint,
+    arena: &MapHintArena,
+    hint: u32,
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
-    prune: &HashSet<String>,
     depth: usize,
-    key_buf: &mut String,
-    map_keys: &mut Vec<Cow<'r, str>>,
-    map_seen: &mut Vec<FxHashSet<Cow<'r, str>>>,
+    scratch: &mut IngestScratch<'r>,
     map_depth: usize,
 ) -> Result<(), StreamBail> {
     if depth + 1 > MAX_DEPTH {
@@ -1026,6 +1092,7 @@ fn ingest_dyn_struct<'r>(
         valid,
         field_names,
         children,
+        child_hints,
         field_index,
         req_lo,
         req_hi,
@@ -1054,29 +1121,28 @@ fn ingest_dyn_struct<'r>(
     }
 
     let mut seen_lo: u64 = 0;
-    let mut seen_hi: Vec<u64> = if field_names.len() > 64 {
-        vec![0u64; (field_names.len() - 64).div_ceil(64)]
-    } else {
-        Vec::new()
-    };
+    let mut wide_used = field_names.len() > 64;
+    if wide_used {
+        let words = (field_names.len() - 64).div_ceil(64);
+        if scratch.seen_hi_stack.len() <= depth {
+            scratch.seen_hi_stack.resize_with(depth + 1, Vec::new);
+        }
+        let sh = &mut scratch.seen_hi_stack[depth];
+        sh.clear();
+        sh.resize(words, 0);
+    }
     let mut pos_hint = 0usize;
 
     loop {
         sc.ws();
         let (ks, ke, kesc) = sc.scan_string()?;
         let key: &str = if kesc {
-            key_buf.clear();
-            unescape_into(&sc.row[ks..ke], key_buf);
-            key_buf.as_str()
+            scratch.key_buf.clear();
+            unescape_into(&sc.row[ks..ke], &mut scratch.key_buf);
+            scratch.key_buf.as_str()
         } else {
             &sc.row[ks..ke]
         };
-        if !prune.is_empty() && prune.contains(key) {
-            return Err(StreamBail); // Active prune field -> block fallback for exact PrunedValue
-        }
-        if key.starts_with("#/") {
-            return Err(StreamBail); // avrotize $defs pointer edge case
-        }
 
         // Fast positional check (0 hashes on in-order keys!)
         let found = if let Some(nm) = field_names.get(pos_hint) {
@@ -1105,25 +1171,38 @@ fn ingest_dyn_struct<'r>(
                 } else {
                     let wi = (i - 64) / 64;
                     let bit = 1u64 << ((i - 64) % 64);
-                    if seen_hi.len() <= wi {
-                        seen_hi.resize(wi + 1, 0);
+                    if !wide_used {
+                        wide_used = true;
+                        if scratch.seen_hi_stack.len() <= depth {
+                            scratch.seen_hi_stack.resize_with(depth + 1, Vec::new);
+                        }
+                        scratch.seen_hi_stack[depth].clear();
                     }
-                    if seen_hi[wi] & bit != 0 {
+                    let sh = &mut scratch.seen_hi_stack[depth];
+                    if sh.len() <= wi {
+                        sh.resize(wi + 1, 0);
+                    }
+                    if sh[wi] & bit != 0 {
                         return Err(StreamBail);
                     }
-                    seen_hi[wi] |= bit;
+                    sh[wi] |= bit;
                 }
                 i
             }
             None => {
+                if key.starts_with("#/") {
+                    return Err(StreamBail); // avrotize $defs pointer edge case
+                }
                 // Monotonic field addition! O(1) lazy pad via `target_row`!
                 let i = field_names.len();
                 let owned: Box<str> = key.into();
+                let ch_hint = arena.resolve_field(hint, key, infer_cfg);
                 if let Some(ref mut map) = field_index {
                     map.insert(owned.clone(), i);
                 }
                 field_names.push(owned);
                 children.push(DynNode::new_null(target_row, false));
+                child_hints.push(ch_hint);
                 if field_index.is_none() && field_names.len() > 8 {
                     *field_index = Some(
                         field_names
@@ -1142,10 +1221,18 @@ fn ingest_dyn_struct<'r>(
                 } else {
                     let wi = (i - 64) / 64;
                     let bit = 1u64 << ((i - 64) % 64);
-                    if seen_hi.len() <= wi {
-                        seen_hi.resize(wi + 1, 0);
+                    if !wide_used {
+                        wide_used = true;
+                        if scratch.seen_hi_stack.len() <= depth {
+                            scratch.seen_hi_stack.resize_with(depth + 1, Vec::new);
+                        }
+                        scratch.seen_hi_stack[depth].clear();
                     }
-                    seen_hi[wi] |= bit;
+                    let sh = &mut scratch.seen_hi_stack[depth];
+                    if sh.len() <= wi {
+                        sh.resize(wi + 1, 0);
+                    }
+                    sh[wi] |= bit;
                     if req_hi.len() <= wi {
                         req_hi.resize(wi + 1, 0);
                     }
@@ -1162,19 +1249,20 @@ fn ingest_dyn_struct<'r>(
         sc.expect(b':')?;
         sc.ws();
 
-        children[idx].pad(target_row);
-        let child_hint = hint.child_for_field(field_names[idx].as_ref(), infer_cfg);
+        let child = &mut children[idx];
+        if child.len() != target_row {
+            child.pad(target_row);
+        }
+        let ch_hint = child_hints[idx];
         ingest_dyn_value(
             sc,
-            &mut children[idx],
-            &child_hint,
+            child,
+            arena,
+            ch_hint,
             infer_cfg,
             norm_cfg,
-            prune,
             depth + 1,
-            key_buf,
-            map_keys,
-            map_seen,
+            scratch,
             map_depth,
         )?;
 
@@ -1191,9 +1279,20 @@ fn ingest_dyn_struct<'r>(
 
     if !is_first_obj {
         *req_lo &= seen_lo;
-        for (wi, w) in req_hi.iter_mut().enumerate() {
-            let sw = seen_hi.get(wi).copied().unwrap_or(0);
-            *w &= sw;
+        if !req_hi.is_empty() {
+            let sh = scratch
+                .seen_hi_stack
+                .get(depth)
+                .map(Vec::as_slice)
+                .unwrap_or(&[]);
+            for (wi, w) in req_hi.iter_mut().enumerate() {
+                let sw = if wide_used {
+                    sh.get(wi).copied().unwrap_or(0)
+                } else {
+                    0
+                };
+                *w &= sw;
+            }
         }
     }
     *obj_count += 1;
@@ -1206,14 +1305,11 @@ fn ingest_dyn_struct<'r>(
 fn ingest_dyn_map<'r>(
     sc: &mut FastScanner<'r>,
     node: &mut DynNode,
-    hint: &MapHint,
+    arena: &MapHintArena,
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
-    prune: &HashSet<String>,
     depth: usize,
-    key_buf: &mut String,
-    map_keys: &mut Vec<Cow<'r, str>>,
-    map_seen: &mut Vec<FxHashSet<Cow<'r, str>>>,
+    scratch: &mut IngestScratch<'r>,
     map_depth: usize,
 ) -> Result<(), StreamBail> {
     if depth + 1 > MAX_DEPTH {
@@ -1225,12 +1321,14 @@ fn ingest_dyn_map<'r>(
         keys,
         values,
         forced,
+        val_hint,
         ..
     } = node
     else {
         return Err(StreamBail);
     };
     let is_forced = *forced;
+    let vh = *val_hint;
     sc.i += 1;
     sc.ws();
     if sc.peek() == Some(b'}') {
@@ -1245,8 +1343,9 @@ fn ingest_dyn_map<'r>(
         return Ok(());
     }
 
-    let val_hint = hint.child_for_map();
-    let keys_start = map_keys.len();
+    let check_parent_force = !infer_cfg.force_parent_field_types.is_empty();
+    let check_no_unify = !infer_cfg.no_unify.is_empty();
+    let keys_start = scratch.map_keys.len();
     let mut using_set = false;
     let mut count = 0usize;
 
@@ -1261,41 +1360,41 @@ fn ingest_dyn_map<'r>(
         } else {
             Cow::Borrowed(raw_k)
         };
-        if !infer_cfg.force_parent_field_types.is_empty()
+        if check_parent_force
             && infer_cfg
                 .force_parent_field_types
                 .contains_key(k_cow.as_ref())
         {
-            map_keys.truncate(keys_start);
+            scratch.map_keys.truncate(keys_start);
             return Err(StreamBail);
         }
-        if !infer_cfg.no_unify.is_empty() && infer_cfg.no_unify.contains(k_cow.as_ref()) {
-            map_keys.truncate(keys_start);
+        if check_no_unify && infer_cfg.no_unify.contains(k_cow.as_ref()) {
+            scratch.map_keys.truncate(keys_start);
             return Err(StreamBail);
         }
         if using_set {
-            if !map_seen[map_depth].insert(k_cow.clone()) {
-                map_keys.truncate(keys_start);
+            if !scratch.map_seen[map_depth].insert(k_cow) {
+                scratch.map_keys.truncate(keys_start);
                 return Err(StreamBail);
             }
         } else if count < 16 {
-            if map_keys[keys_start..].iter().any(|p| *p == k_cow) {
-                map_keys.truncate(keys_start);
+            if scratch.map_keys[keys_start..].iter().any(|p| *p == k_cow) {
+                scratch.map_keys.truncate(keys_start);
                 return Err(StreamBail);
             }
-            map_keys.push(k_cow.clone());
+            scratch.map_keys.push(k_cow);
         } else {
-            if map_seen.len() <= map_depth {
-                map_seen.resize_with(map_depth + 1, FxHashSet::default);
+            if scratch.map_seen.len() <= map_depth {
+                scratch.map_seen.resize_with(map_depth + 1, FxHashSet::default);
             }
-            let set = &mut map_seen[map_depth];
+            let set = &mut scratch.map_seen[map_depth];
             set.clear();
-            for p in map_keys.drain(keys_start..) {
+            for p in scratch.map_keys.drain(keys_start..) {
                 set.insert(p);
             }
             using_set = true;
-            if !set.insert(k_cow.clone()) {
-                map_keys.truncate(keys_start);
+            if !set.insert(k_cow) {
+                scratch.map_keys.truncate(keys_start);
                 return Err(StreamBail);
             }
         }
@@ -1304,35 +1403,55 @@ fn ingest_dyn_map<'r>(
         sc.expect(b':')?;
         sc.ws();
 
-        // Soundness check for unforced maps when `unify_maps == false`:
-        // guard `null` value or `Int -> Float` widening (see STORAGE-EFFECTS.md §3)
-        let was_int = matches!(values.as_ref(), DynNode::Int { .. });
-        if !is_forced && sc.peek() == Some(b'n') {
-            map_keys.truncate(keys_start);
-            return Err(StreamBail);
-        }
-
         push_str_builder(keys, raw_k, kesc)?;
-        ingest_dyn_value(
-            sc,
-            values,
-            val_hint,
-            infer_cfg,
-            norm_cfg,
-            prune,
-            depth + 1,
-            key_buf,
-            map_keys,
-            map_seen,
-            map_depth + 1,
-        )?;
-        if !is_forced
-            && !infer_cfg.unify_maps
-            && was_int
-            && matches!(values.as_ref(), DynNode::Float { .. })
-        {
-            map_keys.truncate(keys_start);
-            return Err(StreamBail);
+
+        // Hot fast path for map-of-strings (e.g., Wikidata `labels`): zero recursion!
+        if let DynNode::Utf8 { b, .. } = values.as_mut() {
+            if sc.peek() == Some(b'"') {
+                let (vs, ve, vesc) = sc.scan_string()?;
+                push_str_builder(b, &sc.row[vs..ve], vesc)?;
+            } else {
+                if !is_forced && sc.peek() == Some(b'n') {
+                    scratch.map_keys.truncate(keys_start);
+                    return Err(StreamBail);
+                }
+                ingest_dyn_value(
+                    sc,
+                    values,
+                    arena,
+                    vh,
+                    infer_cfg,
+                    norm_cfg,
+                    depth + 1,
+                    scratch,
+                    map_depth + 1,
+                )?;
+            }
+        } else {
+            let was_int = matches!(values.as_ref(), DynNode::Int { .. });
+            if !is_forced && sc.peek() == Some(b'n') {
+                scratch.map_keys.truncate(keys_start);
+                return Err(StreamBail);
+            }
+            ingest_dyn_value(
+                sc,
+                values,
+                arena,
+                vh,
+                infer_cfg,
+                norm_cfg,
+                depth + 1,
+                scratch,
+                map_depth + 1,
+            )?;
+            if !is_forced
+                && !infer_cfg.unify_maps
+                && was_int
+                && matches!(values.as_ref(), DynNode::Float { .. })
+            {
+                scratch.map_keys.truncate(keys_start);
+                return Err(StreamBail);
+            }
         }
 
         count += 1;
@@ -1344,12 +1463,12 @@ fn ingest_dyn_map<'r>(
                 break;
             }
             _ => {
-                map_keys.truncate(keys_start);
+                scratch.map_keys.truncate(keys_start);
                 return Err(StreamBail);
             }
         }
     }
-    map_keys.truncate(keys_start);
+    scratch.map_keys.truncate(keys_start);
     push_offset_checked(offsets, count)?;
     valid.append_non_null();
     Ok(())
@@ -1619,65 +1738,11 @@ enum BlockOutcome {
         root: DynNode,
         schema: DynSchema,
     },
-    /// Block hit duplicate key, union, syntax error, active prune, or map-homogeneity bail.
-    /// Exact Layer-1 `SchemaBuilder` computed for ONLY this block (never re-inferring fast blocks).
-    Fallback { builder: Option<SchemaBuilder> },
+    /// Block hit duplicate key, union, syntax error, or map-homogeneity bail.
+    /// Partial buffers are dropped immediately; fast interned `infer_to_builder` runs
+    /// ONLY if at least one sibling block stayed fast (otherwise `run_direct_pipe` handles all).
+    Fallback,
 }
-
-fn infer_block_fallback_builder(
-    chunk: &[Option<&str>],
-    cfg: &SchemaInferenceConfig,
-) -> Result<Option<SchemaBuilder>, String> {
-    let present: Vec<&str> = chunk
-        .iter()
-        .flatten()
-        .copied()
-        .filter(|s| !s.trim().is_empty())
-        .collect();
-    if present.is_empty() {
-        return Ok(None);
-    }
-    let mut builder = get_builder(cfg.schema_uri.as_deref());
-    let bcfg = BuildConfig {
-        delimiter: cfg.delimiter,
-        ignore_outer_array: cfg.ignore_outer_array,
-    };
-    let ndjson = cfg.delimiter == Some(b'\n');
-    for s in present {
-        // Validate via serde_json (matching prepare_json_bytes)
-        if ndjson {
-            for line in s.lines() {
-                let t = line.trim();
-                if !t.is_empty() {
-                    let mut de = serde_json::Deserializer::from_str(t);
-                    serde::de::IgnoredAny::deserialize(&mut de).map_err(|e| e.to_string())?;
-                    de.end().map_err(|e| e.to_string())?;
-                }
-            }
-        } else {
-            let mut de = serde_json::Deserializer::from_str(s);
-            serde::de::IgnoredAny::deserialize(&mut de).map_err(|e| e.to_string())?;
-            de.end().map_err(|e| e.to_string())?;
-        }
-        let mut bytes = match &cfg.wrap_root {
-            Some(field) => {
-                let key = serde_json::to_string(field).unwrap();
-                let mut w = Vec::with_capacity(s.len() + key.len() + 4);
-                w.push(b'{');
-                w.extend_from_slice(key.as_bytes());
-                w.push(b':');
-                w.extend_from_slice(s.as_bytes());
-                w.push(b'}');
-                w
-            }
-            None => s.as_bytes().to_vec(),
-        };
-        build_json_schema_into(&mut builder, &mut bytes, &bcfg);
-    }
-    Ok(Some(builder))
-}
-
-use serde::Deserialize as _;
 
 /// Run Org 3 (`DynColOnePass`): single-pass schema-evolving columnar ingestion + late
 /// zero-copy reconciliation + `DirectPipeIR`.
@@ -1691,6 +1756,7 @@ pub(crate) fn run_dyn_col_one_pass(
 
     // Eligibility guard for single-pass ingestion
     let eligible = !rows.is_empty()
+        && prune.is_empty()
         && !infer_cfg.debug
         && matches!(infer_cfg.delimiter, None | Some(b'\n'))
         && norm_cfg.map_encoding != MapEncoding::Entries
@@ -1701,9 +1767,10 @@ pub(crate) fn run_dyn_col_one_pass(
         return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
     }
 
-    // Build advisory MapHint from static `force_field_types` + tiny 8-row sample probe
-    let mut map_hint = MapHint::Any;
-    {
+    // Build flat zero-allocation `MapHintArena` from static `force_field_types` + tiny 8-row probe
+    // (only when corpus is large enough that probing 8 rows is < 1/3 of the corpus).
+    let mut arena = MapHintArena::empty(infer_cfg);
+    if rows.len() >= 24 {
         let mut probe: Vec<&str> = Vec::with_capacity(8);
         for s in rows.iter().flatten() {
             if !s.trim().is_empty() {
@@ -1718,9 +1785,11 @@ pub(crate) fn run_dyn_col_one_pass(
             pcfg.avro = true;
             if let Ok((pdag, proot, _)) = infer_to_rewritten_dag(&probe, &pcfg) {
                 if let Ok(pcomp) = compile_from_dag(&pdag, proot, &HashSet::new(), native_map) {
-                    if pcomp.direct_admitted {
-                        map_hint = MapHint::from_direct_record(&pcomp.root, infer_cfg);
+                    if !pcomp.direct_admitted {
+                        // First 8 rows already contain a multi-type union or exotic schema
+                        return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
                     }
+                    arena = MapHintArena::from_direct_record(&pcomp.root, infer_cfg);
                 }
             }
         }
@@ -1733,13 +1802,11 @@ pub(crate) fn run_dyn_col_one_pass(
         .max(1);
 
     // PASS 1: Single parallel pass simultaneously inferring block schema AND building Arrow buffers!
-    let outcomes: Vec<Result<BlockOutcome, String>> = rows
+    let mut outcomes: Vec<BlockOutcome> = rows
         .par_chunks(batch_rows)
         .map(|chunk| {
             let mut root = DynNode::new_struct();
-            let mut key_buf = String::new();
-            let mut map_keys: Vec<Cow<'_, str>> = Vec::new();
-            let mut map_seen: Vec<FxHashSet<Cow<'_, str>>> = Vec::new();
+            let mut scratch = IngestScratch::new();
             let mut ok = true;
 
             for opt_row in chunk {
@@ -1760,6 +1827,7 @@ pub(crate) fn run_dyn_col_one_pass(
                         valid,
                         field_names,
                         children,
+                        child_hints,
                         req_lo,
                         obj_count,
                         ..
@@ -1769,23 +1837,25 @@ pub(crate) fn run_dyn_col_one_pass(
                     };
                     let target_row = *len;
                     if field_names.is_empty() {
+                        let ch_hint = arena.resolve_field(arena.root, field.as_str(), infer_cfg);
                         field_names.push(field.as_str().into());
                         children.push(DynNode::new_null(target_row, false));
+                        child_hints.push(ch_hint);
                         *req_lo = 1;
                     }
-                    children[0].pad(target_row);
-                    let ch_hint = map_hint.child_for_field(field.as_str(), infer_cfg);
+                    if children[0].len() != target_row {
+                        children[0].pad(target_row);
+                    }
+                    let ch_hint = child_hints[0];
                     let r = ingest_dyn_value(
                         &mut sc,
                         &mut children[0],
-                        &ch_hint,
+                        &arena,
+                        ch_hint,
                         infer_cfg,
                         norm_cfg,
-                        prune,
                         0,
-                        &mut key_buf,
-                        &mut map_keys,
-                        &mut map_seen,
+                        &mut scratch,
                         0,
                     )
                     .and_then(|_| sc.end());
@@ -1799,14 +1869,12 @@ pub(crate) fn run_dyn_col_one_pass(
                     ingest_dyn_struct(
                         &mut sc,
                         &mut root,
-                        &map_hint,
+                        &arena,
+                        arena.root,
                         infer_cfg,
                         norm_cfg,
-                        prune,
                         0,
-                        &mut key_buf,
-                        &mut map_keys,
-                        &mut map_seen,
+                        &mut scratch,
                         0,
                     )
                     .and_then(|_| sc.end())
@@ -1821,23 +1889,30 @@ pub(crate) fn run_dyn_col_one_pass(
 
             if ok {
                 let schema = root.extract_schema();
-                Ok(BlockOutcome::Fast { root, schema })
+                BlockOutcome::Fast { root, schema }
             } else {
-                // Drop partial buffers FIRST to keep peak live heap minimal!
+                // Drop partial buffers immediately to keep peak live heap minimal!
                 drop(root);
-                let builder = infer_block_fallback_builder(chunk, infer_cfg)?;
-                Ok(BlockOutcome::Fallback { builder })
+                BlockOutcome::Fallback
             }
         })
         .collect();
 
-    let mut outcomes: Vec<BlockOutcome> = outcomes.into_iter().collect::<Result<Vec<_>, _>>()?;
     let total_blocks = outcomes.len();
+    let fast_blocks_pass1 = outcomes
+        .iter()
+        .filter(|o| matches!(o, BlockOutcome::Fast { .. }))
+        .count();
+
+    // If ZERO blocks survived Pass 1 (e.g., corpus-wide union or deep exotic schema),
+    // delegate directly to `Org 1` (fast interned S1 + shared FallbackDecoder) with zero extra work!
+    if fast_blocks_pass1 == 0 {
+        drop(outcomes);
+        return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
+    }
 
     // STAGE 2: Merge ONLY the B tiny per-block schemas in exact order 0..B-1!
-    let all_fast = outcomes
-        .iter()
-        .all(|o| matches!(o, BlockOutcome::Fast { .. }));
+    let all_fast = fast_blocks_pass1 == total_blocks;
     let merged_dag_pair: Option<(Dag, Id)> = if all_fast {
         let mut merged = DynSchema::Empty;
         let mut merge_ok = true;
@@ -1851,7 +1926,9 @@ pub(crate) fn run_dyn_col_one_pass(
         }
         if merge_ok {
             let mut dag = Dag::new();
-            merged.to_dag(&mut dag).map(|raw_root| rewrite_dag_root(dag, raw_root, infer_cfg))
+            merged
+                .to_dag(&mut dag)
+                .map(|raw_root| rewrite_dag_root(dag, raw_root, infer_cfg))
         } else {
             None
         }
@@ -1859,14 +1936,14 @@ pub(crate) fn run_dyn_col_one_pass(
         None
     };
 
-    // If any block fell back OR cross-block merge hit a multi-type union, merge block schemas
-    // via exact `SchemaBuilder` (still O(schema) for fast blocks, never re-lexing them for S1!).
+    // If some blocks fell back OR cross-block merge hit a multi-type union, merge block schemas
+    // via exact `SchemaBuilder` using fast interned `infer_to_builder` ONLY for failed blocks!
     let (dag, rewritten_root) = match merged_dag_pair {
         Some(pair) => pair,
         None => {
             let mut builder = get_builder(infer_cfg.schema_uri.as_deref());
             let mut tmp_dag = Dag::new();
-            for o in &mut outcomes {
+            for (b_idx, o) in outcomes.iter_mut().enumerate() {
                 match o {
                     BlockOutcome::Fast { schema, .. } => {
                         if let Some(id) = schema.to_dag_for_merge(&mut tmp_dag) {
@@ -1874,9 +1951,18 @@ pub(crate) fn run_dyn_col_one_pass(
                             builder.add_schema(val);
                         }
                     }
-                    BlockOutcome::Fallback { builder: fb } => {
-                        if let Some(b) = fb.take() {
-                            builder.add_builder(b);
+                    BlockOutcome::Fallback => {
+                        let start = b_idx * batch_rows;
+                        let end = (start + batch_rows).min(rows.len());
+                        let present: Vec<&str> = rows[start..end]
+                            .iter()
+                            .flatten()
+                            .copied()
+                            .filter(|s| !s.trim().is_empty())
+                            .collect();
+                        if !present.is_empty() {
+                            let fb = infer_to_builder(&present, infer_cfg)?;
+                            builder.add_builder(fb);
                         }
                     }
                 }
@@ -1899,15 +1985,21 @@ pub(crate) fn run_dyn_col_one_pass(
     };
     let target_root_dt = DataType::Struct(compiled.fields.clone());
 
-    // Pre-check which blocks need fallback so we only materialize Avro Value lazily if needed!
+    // Pre-check which blocks need fallback so we compile FallbackDecoder ONCE lazily if needed!
     let needs_any_fallback = !compiled.direct_admitted
         || compiled.fields.is_empty()
         || outcomes.iter().any(|o| match o {
             BlockOutcome::Fast { root, .. } => !can_reconcile(root, &target_root_node),
-            BlockOutcome::Fallback { .. } => true,
+            BlockOutcome::Fallback => true,
         });
     let fallback_avro_val = needs_any_fallback
         .then(|| materialize_avro_value_for_fallback(Some((&dag, rewritten_root)), &compiled));
+    let fallback_plan = fallback_avro_val
+        .as_ref()
+        .map(|avro_val| crate::normalise::NormalisePlan::new(avro_val, norm_cfg, prune));
+    let fb_decoder = fallback_plan
+        .as_ref()
+        .map(|plan| FallbackDecoder::new(plan, &compiled.fields, true));
     drop(dag);
 
     // STAGE 4 (RECONCILE): Parallel zero-copy reconciliation for fast blocks, per-block fallback
@@ -1939,19 +2031,16 @@ pub(crate) fn run_dyn_col_one_pass(
             }
             // Per-block fallback decode using already-computed final schema!
             if compiled.direct_admitted && !compiled.root.has_pruning {
-                if let Some(arr) = decode_chunk_direct(&compiled.root, &compiled.fields, norm_cfg, chunk) {
+                if let Some(arr) =
+                    decode_chunk_direct(&compiled.root, &compiled.fields, norm_cfg, chunk)
+                {
                     return Ok((arr, Vec::new(), false));
                 }
             }
-            let (arr, pr) = decode_chunk_fallback(
-                fallback_avro_val.as_ref().unwrap(),
-                &compiled.fields,
-                norm_cfg,
-                prune,
-                true,
-                chunk,
-                b_idx * batch_rows,
-            )?;
+            let (arr, pr) = fb_decoder
+                .as_ref()
+                .unwrap()
+                .decode_chunk(chunk, b_idx * batch_rows)?;
             Ok((arr, pr, false))
         })
         .collect();
