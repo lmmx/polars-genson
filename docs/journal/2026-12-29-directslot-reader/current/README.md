@@ -894,3 +894,12 @@ the **separate stock jump sample**, changing from held to 12 saves
 Exclusive reader Ir falls from 2,469,445 to 2,359,081. These comparisons
 describe the change in the actual integrated reader more closely than
 a comparison of dissimilar S1 and L1 symbols alone.
+
+[Iteration 11's contract run](contracts/5f16347c.txt) passed 182 default
+Rust tests, six replays and 178 additional library tests. The default
+and additional runs ignored two and three tests respectively. The four
+Python configurations each had 722 passes, three skips and two expected
+failures. The [nine raw logs](contracts/5f16347c.tar.xz) identify a fresh
+extension build distinct from the earlier reader and verified by digest
+at import. The [matched-feature iteration 7 allocation run](common/07-digits/alloc.jsonl)
+also passes all 18 memory checks, with the same 168,616 bytes on mixed 1T.

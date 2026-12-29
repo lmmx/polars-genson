@@ -1,0 +1,8 @@
+contracts-5f16347c default 182 passed 2 ignored
+contracts-5f16347c replay 6 passed 0 ignored
+contracts-5f16347c extra 178 passed 3 ignored
+contracts-5f16347c extension 034a6649ed34093abd09a48dd75b2e28a3aca0694469837d8d0ea42cdc897981
+contracts-5f16347c python-0-0 722 passed, 3 skipped, 2 xfailed in 281.12s (0:04:41)
+contracts-5f16347c python-0-1 722 passed, 3 skipped, 2 xfailed in 271.48s (0:04:31)
+contracts-5f16347c python-1-0 722 passed, 3 skipped, 2 xfailed in 333.20s (0:05:33)
+contracts-5f16347c python-1-1 722 passed, 3 skipped, 2 xfailed in 249.08s (0:04:09)
