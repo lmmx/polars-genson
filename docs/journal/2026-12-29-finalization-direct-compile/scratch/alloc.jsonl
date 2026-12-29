@@ -1,0 +1,6 @@
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":1,"heap":[571406,231062237,15470820,138236728,15471136]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[982026,320911852,15491940,138257848,15492256]}
+{"corpus":"real_claims_pq","consumer":"avro","arm":"c1","native":0,"processed":4,"decoded":0,"direct_arrow":false,"threads":1,"heap":[122608,42439588,1198637,13168396,1198340]}
+{"corpus":"real_claims_pq","consumer":"avro","arm":"c1","native":0,"processed":4,"decoded":0,"direct_arrow":false,"threads":4,"heap":[122609,42441892,1238573,13208332,1240580]}
+{"corpus":"syn_sc_claims","consumer":"avro","arm":"c1","native":0,"processed":1976,"decoded":0,"direct_arrow":false,"threads":1,"heap":[2556442,270668339,22019435,177088268,22019134]}
+{"corpus":"syn_sc_claims","consumer":"avro","arm":"c1","native":0,"processed":1976,"decoded":0,"direct_arrow":false,"threads":4,"heap":[2646272,275733888,22040555,179190362,22040254]}

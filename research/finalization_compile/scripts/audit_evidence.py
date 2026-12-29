@@ -122,6 +122,26 @@ def check_trial(trial, research):
     )
 
 
+def check_alloc_repeat(folder):
+    samples = list(
+        map(json.loads, (folder / "alloc4-repeat.jsonl").read_text().splitlines())
+    )
+    assert [s["arm"] for s in samples] == ["base", "c1", "c1", "base"] * 4
+    for r in samples:
+        assert (
+            r["consumer"],
+            r["corpus"],
+            r["threads"],
+            r["native"],
+            r["processed"],
+        ) == ("avro", "real_x1818_l26_def", 4, 0, 1)
+    for arm in ["base", "c1"]:
+        sizes = [s["heap"][1] for s in samples if s["arm"] == arm]
+        print(
+            f"L26 4T {arm} bytes {min(sizes)} to {max(sizes)}, median {median(sizes)}"
+        )
+
+
 def main(folder):
     previous = json.loads(
         (ROOT / "research/finalization_compile/data/candidate_summary.json").read_text()
@@ -139,6 +159,7 @@ def main(folder):
                 hashlib.sha256((ROOT / line[66:]).read_bytes()).hexdigest() == line[:64]
             ), line
     assert len(bin_hashes(q) | bin_hashes(r)) == 12
+    check_alloc_repeat(q)
     validate_csv(q, compare)
     validate_csv(r, compare)
     validate_csv(folder / "public", check, r)

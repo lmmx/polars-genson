@@ -1,0 +1,2 @@
+{"arm": "c1", "sha256": "4a967e0d2e92a6eb7790fd704669f3fb48a17858a8311f09f413fe1ebfd610f6", "command": ["cargo", "rustc", "--locked", "--release", "-p", "genson-core", "--example", "finalise_bench", "--features", "finalise-bench,compile-typed-dag", "--", "-Cstrip=none"]}
+{"arm": "c1-alloc", "sha256": "5f618a76be126e6d516605eb7803b82a0b2f500818477d838cb5ccb9feee7ac0", "command": ["cargo", "rustc", "--locked", "--release", "-p", "genson-core", "--example", "finalise_bench", "--features", "finalise-bench,compile-typed-dag,alloc-stats", "--", "-Cstrip=none"]}

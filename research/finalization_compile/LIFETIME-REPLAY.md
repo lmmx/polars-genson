@@ -206,3 +206,17 @@ The checker requires the same four removals under both encodings, both
 worker counts and every implementation. The active metadata schema must be
 smaller, and pipe and metadata must produce the same decoded values within
 each treatment.
+
+## Allocation repeat
+
+The first four-worker L26 allocation reading was more than 5% higher for C1.
+Keep the original round. Repeat that single cell in forward/reverse order on
+an otherwise idle host and report the median along with the one-worker control.
+
+```bash
+for pass in 1 2 3 4
+do
+    python3 "$s/lifetime.py" alloc "$q" --consumers avro --corpora real_x1818_l26_def \
+        --threads 4 --arms base c1 c1 base >> "$q/alloc4-repeat.jsonl"
+done
+```

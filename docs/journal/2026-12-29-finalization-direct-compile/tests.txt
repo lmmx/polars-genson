@@ -1,0 +1,44 @@
+Research tests at 1c1eb82a8f004fc5d1a4a258209b82197fd289df
+$ CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 RAYON_NUM_THREADS=2 DIRECT_CASES=5000 cargo test --release --locked -p genson-core --features finalise-bench,compile-direct-arrow --lib --test finalise_compile_parity -- --test-threads=1
+test finalise_probe::evidence_detects_same_shape_changes ... ok
+test schema::direct_arrow::tests::resolved_union_nested_error_and_ignored_definitions ... ok
+test schema::direct_arrow::tests::test_direct_c2_c3_adversarial_and_fallbacks ... ok
+test result: ok. 152 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 207.83s
+test parity_direct_semantic_correction_segregation ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 262.56s
+
+Repeat of the differential test in the same release executable
+$ DIRECT_CASES=5000 RAYON_NUM_THREADS=1 <finalise_compile_parity binary> --exact decoded_direct_differential --nocapture
+direct 10000, successful decodes 9744 across 10000 cases
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 57.03s
+
+Expected build failure on the research tree
+$ cargo check --locked -p genson-core --features compile-typed-dag,compile-semantic-corrections
+error: compile-semantic-corrections is strictly segregated and cannot be combined with semantics-preserving direct compilers.
+error[E0592]: duplicate definitions with name `make_nullable`
+
+Opt-in integration at 27dd714e75ef560275b53cb0dced58986e1781c0
+$ CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 RAYON_NUM_THREADS=2 cargo test --release --locked -p genson-core --features record-avro,parquet --lib -- --test-threads=1
+test schema::record_avro::tests::maps_and_nullable_records ... ok
+test schema::record_avro::tests::record_bytes ... ok
+test schema::record_avro::tests::unsupported_shapes_use_the_converter ... ok
+test result: ok. 165 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 102.69s
+
+Standalone feature
+$ RAYON_NUM_THREADS=2 cargo test --locked -p genson-core --features record-avro --lib schema::record_avro -- --test-threads=1
+test schema::record_avro::tests::maps_and_nullable_records ... ok
+test schema::record_avro::tests::record_bytes ... ok
+test schema::record_avro::tests::unsupported_shapes_use_the_converter ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.12s
+
+Default build
+$ RAYON_NUM_THREADS=2 cargo test --locked -p genson-core --lib -- --test-threads=2
+test result: ok. 99 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 173.09s
+
+Combined functional check in a temporary L1 checkout with check_composition.py applied
+$ GENSON_IN_PLACE=1 RAYON_NUM_THREADS=2 cargo test --locked -p genson-core --features record-avro,parquet --lib in_place
+test schema::in_place_tests::test_in_place_matches_shipped ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 167 filtered out; finished in 137.28s
+
+The ignored library tests are the existing schema and simd-json determinism diagnostics
+and, with Parquet enabled, the large string-array test. No ignored test is counted as a pass.

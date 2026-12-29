@@ -1,0 +1,3 @@
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":1,"ir":1208492671}
+{"corpus":"real_claims_pq","consumer":"avro","arm":"c1","native":0,"processed":4,"decoded":0,"direct_arrow":false,"threads":1,"ir":173052961}
+{"corpus":"syn_sc_claims","consumer":"avro","arm":"c1","native":0,"processed":1976,"decoded":0,"direct_arrow":false,"threads":1,"ir":1739270792}
