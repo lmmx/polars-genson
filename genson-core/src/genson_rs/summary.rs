@@ -911,6 +911,16 @@ impl Sink for Reading<'_, '_> {
         Ok(())
     }
     #[inline]
+    fn decimal(&mut self, _: u32, _: u32) -> Result<(), Invalid> {
+        if self.bailed {
+            return Err(Invalid);
+        }
+        // Without an exponent, a 300-byte fraction has magnitude below
+        // 10^300. It always passes number_kind's strict 10^308 bound.
+        self.record_scalar(BIT_FLOAT);
+        Ok(())
+    }
+    #[inline]
     fn open_list(&mut self) -> OpenList {
         let nid = self.target_dynamic_node();
         let saved_mixed = self.mixed;
@@ -1494,5 +1504,42 @@ mod tests {
             );
         }
         assert_eq!(table.find_or_slot(&slab, &props, &[10], hash), Err(6));
+    }
+
+    #[test]
+    fn numeric_dispatch_matches_number_kind_at_boundaries() {
+        let mut cases = [
+            "-0.0",
+            "1.5",
+            "1e-320",
+            "1e308",
+            "-1.0e308",
+            "1e309",
+            "1.2E+03",
+            "0",
+            "-9223372036854775808",
+            "-9223372036854775809",
+            "18446744073709551616",
+        ]
+        .map(str::to_string)
+        .to_vec();
+        for digits in [297, 298, 299, 307, 308, 309] {
+            cases.push(format!("{}.0", "9".repeat(digits)));
+            cases.push(format!("-0.{}1", "0".repeat(digits)));
+        }
+        for token in cases {
+            let mut s = Summary::new();
+            let ok = s.ingest_row_text(&token, s.root).is_ok();
+            let expected = number_kind(&token);
+            assert_eq!(ok, expected.is_ok(), "{token}");
+            if let Ok(kind) = expected {
+                let bit = if kind == INTEGER { BIT_INT } else { BIT_FLOAT };
+                assert_eq!(s.nodes[s.root as usize].scalars, bit, "{token}");
+            }
+        }
+        for bad in ["1.", "01.0", "-.0", "1.2e", "1.0e+", "0.1.1"] {
+            let mut s = Summary::new();
+            assert!(s.ingest_row_text(bad, s.root).is_err(), "{bad}");
+        }
     }
 }

@@ -61,6 +61,10 @@ pub(crate) trait Sink {
     /// `i64` holds)
     fn number(&mut self, start: u32, end: u32, short_integer: bool)
         -> Result<Self::Value, Invalid>;
+    /// A validated fraction with no exponent and at most 300 token bytes.
+    fn decimal(&mut self, start: u32, end: u32) -> Result<Self::Value, Invalid> {
+        self.number(start, end, false)
+    }
     fn open_list(&mut self) -> Self::List;
     fn item(&mut self, list: &mut Self::List, item: Self::Value);
     fn close_list(&mut self, list: Self::List, len: u32) -> Result<Self::Value, Invalid>;
@@ -206,11 +210,7 @@ impl<S: Sink> Lexer<'_, S> {
                 self.literal(b"null")?;
                 Ok(self.sink.null())
             }
-            Some(b'-' | b'0'..=b'9') => {
-                let start = self.i;
-                let short_integer = self.number()?;
-                self.sink.number(start as u32, self.i as u32, short_integer)
-            }
+            Some(b'-' | b'0'..=b'9') => self.number(),
             _ => Err(Invalid),
         }
     }
@@ -301,8 +301,8 @@ impl<S: Sink> Lexer<'_, S> {
     }
 
     /// A number in JSON's grammar; one that might be out of `f64`'s range is checked with
-    /// `serde_json` itself. Whether it is an integer of 18 digits or fewer.
-    fn number(&mut self) -> Result<bool, Invalid> {
+    /// `serde_json` itself. Pass on the classification learned while scanning.
+    fn number(&mut self) -> Result<S::Value, Invalid> {
         let start = self.i;
         let digits = |s: &mut Self| {
             let from = s.i;
@@ -348,8 +348,11 @@ impl<S: Sink> Lexer<'_, S> {
             if serde_json::from_str::<Value>(token).is_err() {
                 return Err(Invalid);
             }
+        } else if !integer {
+            return self.sink.decimal(start as u32, self.i as u32);
         }
-        Ok(integer && whole <= 18)
+        self.sink
+            .number(start as u32, self.i as u32, integer && whole <= 18)
     }
 
     /// A string: the range of its text inside the quotes, and whether it holds an escape.
