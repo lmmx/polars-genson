@@ -1,0 +1,101 @@
+{
+  "frozen_at": "CP1 (before implementing any post-C1 typed-DAG candidate)",
+  "base_commit": "ae35c7a083bca502cd70203b94f80daa5fc5581a",
+  "c1_recovery_commit": "0abf164",
+  "untouched_contracts": {
+    "record_avro_diff_bytes": 0,
+    "directslot_touched": false,
+    "default_features": [],
+    "cargo_lock_diff_bytes": 0,
+    "unsafe_blocks_in_candidates": 0
+  },
+  "gate_0_exactness_veto": {
+    "ordered_json_and_avro_bytes": "100% exact byte-for-byte match vs base across all 22+ corpora and 4 guard schemas",
+    "decoded_arrow_ipc_and_pruning": "100% exact byte-for-byte StructArray IPC (incl. root null bitmap, offsets, nested values, nulls) + ordered pruned values with absolute row indexes across both map encodings (native=0 and native=1) + 7-row active claims_prune.jsonl control",
+    "differential_fuzz_min_seeds": 1000,
+    "differential_fuzz_map_encodings": 2,
+    "record_avro_composition_tests": "100% pass with --features <candidate>,record-avro"
+  },
+  "gate_1_stage_budget_f1_f2b_dd": {
+    "claims_corpora": [
+      "real_pp_claims_30",
+      "syn_sc_claims",
+      "real_x1818_l26_wiki",
+      "real_x1818_l12_wiki",
+      "real_claims_pq"
+    ],
+    "min_ir_reduction_vs_base_pct": 65.0,
+    "min_alloc_reduction_vs_base_pct": 75.0,
+    "min_further_ir_reduction_vs_c1_pct": 35.0,
+    "min_claims_corpora_clearing_c1_increment": 4,
+    "syn_sc_claims_f1_max_delta_vs_base_pct": 0.0,
+    "real_x1818_l26_def_f1_bytes_max_delta_vs_base_pct": 0.0
+  },
+  "gate_2_full_lifetime_claims": {
+    "protocol": "16 fresh processes per arm and width (8 forward/reverse pairs), 1T and 4T, including rows, merge, F1, F2, conversion, decode, and full destruction through worker drain",
+    "vs_base": {
+      "avro_min_ir_reduction_pct": 20.0,
+      "avro_min_wall_reduction_both_widths_pct": 20.0,
+      "avro_min_qualifying_claims_corpora": 3,
+      "pipe_min_ir_reduction_pct": 15.0,
+      "pipe_min_wall_reduction_both_widths_pct": 15.0,
+      "pipe_min_qualifying_claims_corpora": 2,
+      "max_peak_rss_increase_pct": 5.0
+    },
+    "vs_c1_incremental": {
+      "min_further_lifetime_ir_reduction_pct": 10.0,
+      "min_claims_corpora_ir": 3,
+      "min_further_lifetime_wall_reduction_both_widths_pct": 10.0,
+      "min_claims_corpora_wall_both_widths": 2,
+      "min_paired_wins_out_of_16": 12,
+      "max_peak_rss_increase_vs_c1_pct": 2.0
+    }
+  },
+  "gate_3_small_schema_and_fallback_guards": {
+    "real_prune_sensors": {
+      "consumers": ["avro", "pipe", "metadata"],
+      "max_lifetime_bytes_delta_vs_base_pct": 0.5,
+      "max_lifetime_ir_delta_vs_base_pct": 0.0,
+      "max_wall_delta_both_widths_primary_and_rotated_pct": 5.0
+    },
+    "non_claims_guards": [
+      "syn_sc_narrow",
+      "syn_sc_events",
+      "real_labels_pq_map",
+      "real_labels_pq_forced",
+      "real_x1818_l26_def",
+      "real_x1818_l12_def",
+      "syn_wide_norewrite_2000",
+      "guard_clean",
+      "guard_first",
+      "guard_last",
+      "guard_depth"
+    ],
+    "max_sustained_wall_regression_both_widths_pct": 5.0,
+    "max_lifetime_bytes_regression_pct": 2.0,
+    "real_x1818_l26_def_max_lifetime_bytes_delta_pct": 0.5,
+    "max_lifetime_ir_regression_pct": 1.0,
+    "fallback_exotic_max_ir_overhead_pct": 1.0,
+    "fallback_exotic_max_wall_overhead_pct": 5.0
+  },
+  "gate_4_independent_review": {
+    "required": true,
+    "scope": "fresh read-only audit of code safety, untouched contracts, proof obligations, differential/held-out evidence, and receipt arithmetic before isolated opt-in qualification"
+  },
+  "prospective_predictions": {
+    "R1_plus_U1_f1_f2b_dd_vs_base_pct": {
+      "real_pp_claims_30": [-78.0, -64.0],
+      "syn_sc_claims": [-80.0, -66.0],
+      "real_x1818_l26_wiki": [-76.0, -62.0],
+      "real_x1818_l12_wiki": [-77.0, -63.0],
+      "real_claims_pq": [-76.0, -62.0]
+    },
+    "R2_plus_U1_f1_f2b_dd_vs_base_pct": {
+      "real_pp_claims_30": [-86.0, -72.0],
+      "syn_sc_claims": [-86.0, -72.0],
+      "real_x1818_l26_wiki": [-84.0, -70.0],
+      "real_x1818_l12_wiki": [-84.0, -70.0],
+      "real_claims_pq": [-83.0, -69.0]
+    }
+  }
+}
