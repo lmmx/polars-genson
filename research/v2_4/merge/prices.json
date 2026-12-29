@@ -1,0 +1,216 @@
+{
+  "contrasts": {
+    "forced.expanded": {
+      "Ir": 26487295,
+      "delta": {
+        "expanded": 5632
+      },
+      "minus": [
+        "force_1"
+      ],
+      "plus": [
+        "force_12"
+      ],
+      "residual": 26487295.0
+    },
+    "forced.fixed": {
+      "Ir": 124108,
+      "delta": {
+        "expanded": 3,
+        "fixed": 1,
+        "force": 1,
+        "rows": 256
+      },
+      "minus": [],
+      "plus": [
+        "force_repeat_256"
+      ],
+      "residual": 32641.18283477775
+    },
+    "forced.force": {
+      "Ir": 18466965,
+      "delta": {
+        "expanded": 1533,
+        "force": 511,
+        "rows": 256
+      },
+      "minus": [
+        "force_repeat_256"
+      ],
+      "plus": [
+        "force_1"
+      ],
+      "residual": 11201829.843623172
+    },
+    "forced.rows": {
+      "Ir": 388055,
+      "delta": {
+        "rows": 1792
+      },
+      "minus": [
+        "force_repeat_256"
+      ],
+      "plus": [
+        "force_repeat_2048"
+      ],
+      "residual": 388055
+    },
+    "interned.absorbed": {
+      "Ir": 5401079,
+      "delta": {
+        "absorbed": 1792,
+        "properties": 14336,
+        "rows": 1792,
+        "skipped": 1792
+      },
+      "minus": [
+        "perm_8_256"
+      ],
+      "plus": [
+        "perm_8_2048"
+      ],
+      "residual": 1546307.1617021281
+    },
+    "interned.aliases": {
+      "Ir": 4081183,
+      "delta": {
+        "absorbed": 1792,
+        "aliases": 1792,
+        "properties": 1792,
+        "rows": 1792
+      },
+      "minus": [
+        "alias_256"
+      ],
+      "plus": [
+        "alias_2048"
+      ],
+      "residual": 1742498.063297872
+    },
+    "interned.fixed": {
+      "Ir": 56813,
+      "delta": {
+        "absorbed": 1,
+        "fixed": 1,
+        "fresh": 1,
+        "fresh_objects": 1,
+        "rows": 256
+      },
+      "minus": [],
+      "plus": [
+        "repeat_256"
+      ],
+      "residual": 504.22428089488676
+    },
+    "interned.fresh": {
+      "Ir": 7332982,
+      "delta": {
+        "absorbed": 5632,
+        "fresh": 5632,
+        "properties": 5632
+      },
+      "minus": [
+        "leaf_1"
+      ],
+      "plus": [
+        "leaf_12"
+      ],
+      "residual": 1162381.3417933118
+    },
+    "interned.fresh_objects": {
+      "Ir": 23809473,
+      "delta": {
+        "absorbed": 11264,
+        "fresh": 11264,
+        "fresh_objects": 5632,
+        "properties": 11264
+      },
+      "minus": [
+        "object_1"
+      ],
+      "plus": [
+        "object_12"
+      ],
+      "residual": 9143509.0
+    },
+    "interned.intersect": {
+      "Ir": 19735998,
+      "delta": {
+        "intersect": 86016
+      },
+      "minus": [
+        "intersect_256",
+        "perm_48_2048"
+      ],
+      "plus": [
+        "intersect_2048",
+        "perm_48_256"
+      ],
+      "residual": 19735998.0
+    },
+    "interned.properties": {
+      "Ir": 16682631,
+      "delta": {
+        "properties": 71680
+      },
+      "minus": [
+        "perm_48_256",
+        "perm_8_2048"
+      ],
+      "plus": [
+        "perm_48_2048",
+        "perm_8_256"
+      ],
+      "residual": 16682631.0
+    },
+    "interned.rows": {
+      "Ir": 375312,
+      "delta": {
+        "rows": 1792
+      },
+      "minus": [
+        "repeat_256"
+      ],
+      "plus": [
+        "repeat_2048"
+      ],
+      "residual": 375312
+    },
+    "interned.skipped": {
+      "Ir": 6717881,
+      "delta": {
+        "skipped": 84224
+      },
+      "minus": [
+        "skip_256",
+        "perm_48_2048"
+      ],
+      "plus": [
+        "skip_2048",
+        "perm_48_256"
+      ],
+      "residual": 6717881.0
+    }
+  },
+  "ir": {
+    "forced": {
+      "expanded": 4702.999822443182,
+      "fixed": 32641.18283477775,
+      "force": 21921.389126464135,
+      "rows": 216.54854910714286
+    },
+    "interned": {
+      "absorbed": 862.8946214855625,
+      "aliases": 972.3761513939018,
+      "fixed": 504.22428089488676,
+      "fresh": 206.3887325627329,
+      "fresh_objects": 1623.4923650568182,
+      "intersect": 229.44566127232142,
+      "properties": 232.73759765625,
+      "rows": 209.4375,
+      "skipped": 79.76207494300913
+    }
+  },
+  "source_sha256": "3eeae7c95ba954f7c11d0e5a8b1b8c55a3c7cf8584f5fef21cd34d34cf9f4b1c",
+  "version": "merge-prices-1"
+}
