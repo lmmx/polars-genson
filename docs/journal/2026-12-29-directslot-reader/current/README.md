@@ -142,3 +142,36 @@ of the release dependency cache excluding genson-core, Cargo locks and
 `l1_window`. There are no per-arm feature names in these builds. All four
 arms use the identical checkout path in turn. Preserve stock, alternate
 predictor and allocation controls independently.
+
+## Held L1 on the updated parent
+
+[Receipts](00-hold) · [directions](00-hold/directions.tsv) ·
+[stock jump dump](00-hold/jumps-stock.cg.xz) ·
+[alternative jump dump](00-hold/jumps-wider.cg.xz)
+
+| Order | S1 Ir | Held Ir | S1 Bm | Held Bm | Excess |
+|---|---:|---:|---:|---:|---:|
+| S1 first | 7,991,959 | 7,472,909 | 40,168 | 53,918 | 34.23% |
+| Held first | 7,991,880 | 7,472,712 | 40,249 | 53,959 | 34.06% |
+| S1 first | 7,991,820 | 7,472,799 | 40,198 | 53,962 | 34.24% |
+
+The 6.49% instruction saving remains. **All three G1 Bm comparisons fail.**
+The exclusive recursive reader contributes 33,130 vs 17,998 misses
+in pair zero. On the independent jump dump, `0x524d84` before the colon
+was taken 12,484/12,484 times and missed 8,739 times. The key equality
+site `0x50ef04` at the same low-seven-bit index took 0/9,626 and missed
+1,150 times. With wider indexing the two miss counts fell to 17 and
+zero. The post-value whitespace site fell from 1,745 to 12. This
+accounts for much of the gap without assuming just two colliding sites.
+
+The larger-index mixed excess is still about 2.2%. On the stock screen,
+the 40-key shuffle, sparse and required-drift slices show diagnostic
+increases of 40.14%, 12.54% and 27.82% Bm despite lower Ir. All 18 screen
+checks match on routes and hashes.
+
+To regenerate directions, add `--collect-jumps=yes` to the mixed screen
+twice as in the [original diagnostic](../README.md#predictor-sensitivity-diagnostic).
+Save the compressed stock and alternate profiles under the names used here.
+Run `python3 "$d/current/directions.py" "$d/current/00-hold" f82d65e0 0x50ef04`.
+The directions table includes zero-miss contexts for the listed conditional
+sites. The disassembly table lists only costs from contexts with misses.
