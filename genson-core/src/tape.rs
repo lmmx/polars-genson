@@ -167,6 +167,35 @@ impl Sink for Tape<'_> {
     }
 }
 
+const fn is_space(byte: u8) -> bool {
+    matches!(byte, b' ' | b'\n' | b'\t' | b'\r')
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Boundary {
+    Other,
+    Space,
+    Separator,
+}
+
+// Only whitespace, a comma or a closing bracket can follow a complete
+// number inside a row. The enclosing parser still checks which is valid.
+const BOUNDARY: [Boundary; 256] = {
+    let mut bytes = [Boundary::Other; 256];
+    let mut i = 0;
+    while i < bytes.len() {
+        bytes[i] = if is_space(i as u8) {
+            Boundary::Space
+        } else if matches!(i as u8, b',' | b']' | b'}') {
+            Boundary::Separator
+        } else {
+            Boundary::Other
+        };
+        i += 1;
+    }
+    bytes
+};
+
 /// A number starting with a nonzero digit, including its terminator
 /// in this chunk. Leave incomplete fractions and exponents to the grammar.
 #[inline]
@@ -186,7 +215,7 @@ fn short_number(word: [u8; 8]) -> Option<(usize, bool)> {
     let next = *word.get(end)?;
     // An integer ends at first, a fraction needs a digit after the dot.
     // The enclosing parser validates the separator after every value.
-    if (end == first + 1) | matches!(next, b'e' | b'E') {
+    if (end == first + 1) | (BOUNDARY[next as usize] == Boundary::Other) {
         return None;
     }
     Some((end, !fraction))
@@ -207,21 +236,9 @@ impl<S: Sink> Lexer<'_, S> {
 
     #[inline]
     fn ws(&mut self) {
-        const fn is_space(byte: u8) -> bool {
-            matches!(byte, b' ' | b'\n' | b'\t' | b'\r')
-        }
-        const SPACE: [bool; 256] = {
-            let mut bytes = [false; 256];
-            let mut i = 0;
-            while i < bytes.len() {
-                bytes[i] = is_space(i as u8);
-                i += 1;
-            }
-            bytes
-        };
         while let Some(byte) = self.peek() {
             let whitespace = if S::TABLE_WHITESPACE {
-                SPACE[byte as usize]
+                BOUNDARY[byte as usize] == Boundary::Space
             } else {
                 is_space(byte)
             };
@@ -596,8 +613,10 @@ fn word_digits_end_only_on_complete_tokens() {
                             .take_while(|b| b.is_ascii_digit())
                             .count();
                     let expected = if (dot && start == end)
-                        || matches!(word.get(end), None | Some(b'e' | b'E'))
-                    {
+                        || !matches!(
+                            word.get(end),
+                            Some(b',' | b']' | b'}' | b' ' | b'\n' | b'\r' | b'\t')
+                        ) {
                         None
                     } else {
                         Some((end, !dot))
