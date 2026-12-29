@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="786" viewBox="0 0 1480 786" role="img" aria-labelledby="title desc">
+<title id="title">Precision on held-out identical work</title>
+<desc id="desc">Each panel compares two labels with identical work. Zero of nine fresh-process results and two of nine warm-pool results pass. The accompanying CSV includes every interval and power estimate.</desc>
+<rect width="1480" height="786" fill="#fff"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#142D40">
+<text x="26" y="44" font-size="31" font-weight="700" fill="#142D40" text-anchor="start">Can repeated runs resolve a 5% change?</text>
+<text x="26" y="77" font-size="19" font-weight="400" fill="#4C6273" text-anchor="start">Identical inputs  ·  64 independent starts per arm or 64 paired pools  ·  Eight retained calls per label in each</text>
+<text x="26" y="150" font-size="16" font-weight="700" fill="#4C6273" text-anchor="start">Source</text>
+<text x="188" y="150" font-size="16" font-weight="700" fill="#4C6273" text-anchor="middle">Pool</text>
+<text x="452" y="120" font-size="21" font-weight="700" fill="#142D40" text-anchor="middle">Fresh processes</text>
+<text x="764" y="150" font-size="16" font-weight="700" fill="#4C6273" text-anchor="end">Change</text>
+<text x="848" y="150" font-size="16" font-weight="700" fill="#4C6273" text-anchor="end">Power</text>
+<rect x="424.25" y="165" width="55.5" height="497" fill="#DCF1E6"/>
+<text x="285.5" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">−30%</text>
+<path d="M285.50 165 L285.50 662" stroke="#DFE7EC" stroke-width="1" fill="none"/>
+<text x="368.75" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">−15%</text>
+<path d="M368.75 165 L368.75 662" stroke="#DFE7EC" stroke-width="1" fill="none"/>
+<text x="452.0" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">0%</text>
+<path d="M452.00 165 L452.00 662" stroke="#699289" stroke-width="1.6" fill="none"/>
+<text x="535.25" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">+15%</text>
+<path d="M535.25 165 L535.25 662" stroke="#DFE7EC" stroke-width="1" fill="none"/>
+<text x="618.5" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">+30%</text>
+<path d="M618.50 165 L618.50 662" stroke="#DFE7EC" stroke-width="1" fill="none"/>
+<text x="1060" y="120" font-size="21" font-weight="700" fill="#142D40" text-anchor="middle">Interleaved in a warmed pool</text>
+<text x="1372" y="150" font-size="16" font-weight="700" fill="#4C6273" text-anchor="end">Change</text>
+<text x="1456" y="150" font-size="16" font-weight="700" fill="#4C6273" text-anchor="end">Power</text>
+<rect x="1032.25" y="165" width="55.5" height="497" fill="#DCF1E6"/>
+<text x="893.5" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">−30%</text>
+<path d="M893.50 165 L893.50 662" stroke="#DFE7EC" stroke-width="1" fill="none"/>
+<text x="976.75" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">−15%</text>
+<path d="M976.75 165 L976.75 662" stroke="#DFE7EC" stroke-width="1" fill="none"/>
+<text x="1060.0" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">0%</text>
+<path d="M1060.00 165 L1060.00 662" stroke="#699289" stroke-width="1.6" fill="none"/>
+<text x="1143.25" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">+15%</text>
+<path d="M1143.25 165 L1143.25 662" stroke="#DFE7EC" stroke-width="1" fill="none"/>
+<text x="1226.5" y="150" font-size="15" font-weight="400" fill="#4C6273" text-anchor="middle">+30%</text>
+<path d="M1226.50 165 L1226.50 662" stroke="#DFE7EC" stroke-width="1" fill="none"/>
+<path d="M24.00 165 L1456.00 165" stroke="#B9C9D2" stroke-width="1.5" fill="none"/>
+<text x="26" y="252" font-size="18" font-weight="700" fill="#142D40" text-anchor="start">CO₂ records</text>
+<text x="188" y="198" font-size="17" font-weight="400" fill="#142D40" text-anchor="middle">1T</text>
+<path d="M356.37 192 L512.29 192" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M356.37 186 L356.37 198" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M512.29 186 L512.29 198" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M378.66 192 L483.82 192" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="428.65" cy="192" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="764" y="198" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">−4.21%</text>
+<text x="848" y="198" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">6.0%</text>
+<path d="M1023.78 192 L1123.22 192" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1023.78 186 L1023.78 198" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1123.22 186 L1123.22 198" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1039.53 192 L1105.00 192" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="1071.32" cy="192" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="1372" y="198" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">+2.04%</text>
+<text x="1456" y="198" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">37.3%</text>
+<text x="188" y="253" font-size="17" font-weight="400" fill="#142D40" text-anchor="middle">2T</text>
+<path d="M329.92 247 L547.53 247" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M329.92 241 L329.92 253" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M547.53 241 L547.53 253" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M361.05 247 L503.89 247" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="427.69" cy="247" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="764" y="253" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">−4.38%</text>
+<text x="848" y="253" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">3.4%</text>
+<path d="M1005.67 247 L1149.50 247" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1005.67 241 L1005.67 253" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1149.50 241 L1149.50 253" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1027.70 247 L1122.33 247" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="1073.05" cy="247" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="1372" y="253" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">+2.35%</text>
+<text x="1456" y="253" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">20.1%</text>
+<text x="188" y="308" font-size="17" font-weight="400" fill="#142D40" text-anchor="middle">4T</text>
+<path d="M300.44 302 L643.71 302" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M300.44 296 L300.44 308" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M643.71 296 L643.71 308" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M345.09 302 L569.29 302" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="445.86" cy="302" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="764" y="308" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">−1.11%</text>
+<text x="848" y="308" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">5.4%</text>
+<path d="M1017.49 302 L1139.34 302" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1017.49 296 L1017.49 308" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1139.34 296 L1139.34 308" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1036.28 302 L1116.91 302" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="1075.17" cy="302" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="1372" y="308" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">+2.73%</text>
+<text x="1456" y="308" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">24.4%</text>
+<path d="M24.00 331 L1456.00 331" stroke="#B9C9D2" stroke-width="1.5" fill="none"/>
+<text x="26" y="418" font-size="18" font-weight="700" fill="#142D40" text-anchor="start">verse</text>
+<text x="188" y="364" font-size="17" font-weight="400" fill="#142D40" text-anchor="middle">1T</text>
+<path d="M384.56 358 L501.95 358" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M384.56 352 L384.56 364" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M501.95 352 L501.95 364" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M402.83 358 L480.10 358" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="440.09" cy="358" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="764" y="364" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">−2.15%</text>
+<text x="848" y="364" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">22.4%</text>
+<path d="M1044.30 358 L1103.37 358" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1044.30 352 L1044.30 364" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1103.37 352 L1103.37 364" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1052.89 358 L1093.99 358" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="1073.07" cy="358" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="1372" y="364" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">+2.35%</text>
+<text x="1456" y="364" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">80.5%</text>
+<text x="188" y="419" font-size="17" font-weight="400" fill="#142D40" text-anchor="middle">2T</text>
+<path d="M421.09 413 L533.80 413" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M421.09 407 L421.09 419" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M533.80 407 L533.80 419" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M438.79 413 L512.99 413" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="474.70" cy="413" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="764" y="419" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">+4.09%</text>
+<text x="848" y="419" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">30.4%</text>
+<path d="M1036.39 413 L1085.21 413" stroke="#076749" stroke-width="2" fill="none"/>
+<path d="M1036.39 407 L1036.39 419" stroke="#076749" stroke-width="2" fill="none"/>
+<path d="M1085.21 407 L1085.21 419" stroke="#076749" stroke-width="2" fill="none"/>
+<path d="M1044.41 413 L1076.58 413" stroke="#076749" stroke-width="6" fill="none"/>
+<rect x="1053.26" y="406" width="14" height="14" fill="#076749" stroke="white" stroke-width="1.8"/>
+<text x="1372" y="419" font-size="17" font-weight="700" fill="#076749" text-anchor="end">+0.05%</text>
+<text x="1456" y="419" font-size="17" font-weight="700" fill="#076749" text-anchor="end">92.2%</text>
+<text x="188" y="474" font-size="17" font-weight="400" fill="#142D40" text-anchor="middle">4T</text>
+<path d="M344.64 468 L538.36 468" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M344.64 462 L344.64 474" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M538.36 462 L538.36 474" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M372.95 468 L500.21 468" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="432.81" cy="468" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="764" y="474" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">−3.46%</text>
+<text x="848" y="474" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">11.7%</text>
+<path d="M1023.44 468 L1104.69 468" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1023.44 462 L1023.44 474" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1104.69 462 L1104.69 474" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1036.47 468 L1089.99 468" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="1062.59" cy="468" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="1372" y="474" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">+0.47%</text>
+<text x="1456" y="474" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">50.9%</text>
+<path d="M24.00 497 L1456.00 497" stroke="#B9C9D2" stroke-width="1.5" fill="none"/>
+<text x="26" y="584" font-size="18" font-weight="700" fill="#142D40" text-anchor="start">ledgerlines</text>
+<text x="188" y="530" font-size="17" font-weight="400" fill="#142D40" text-anchor="middle">1T</text>
+<path d="M384.23 524 L483.77 524" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M384.23 518 L384.23 530" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M483.77 518 L483.77 530" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M397.97 524 L467.68 524" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="431.69" cy="524" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="764" y="530" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">−3.66%</text>
+<text x="848" y="530" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">27.6%</text>
+<path d="M1029.59 524 L1085.48 524" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1029.59 518 L1029.59 530" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1085.48 518 L1085.48 530" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1038.72 524 L1075.54 524" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="1056.83" cy="524" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="1372" y="530" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">−0.57%</text>
+<text x="1456" y="530" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">84.4%</text>
+<text x="188" y="585" font-size="17" font-weight="400" fill="#142D40" text-anchor="middle">2T</text>
+<path d="M412.29 579 L536.32 579" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M412.29 573 L412.29 585" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M536.32 573 L536.32 585" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M431.59 579 L513.23 579" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="470.96" cy="579" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="764" y="585" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">+3.42%</text>
+<text x="848" y="585" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">20.1%</text>
+<path d="M1042.95 579 L1081.61 579" stroke="#076749" stroke-width="2" fill="none"/>
+<path d="M1042.95 573 L1042.95 585" stroke="#076749" stroke-width="2" fill="none"/>
+<path d="M1081.61 573 L1081.61 585" stroke="#076749" stroke-width="2" fill="none"/>
+<path d="M1049.35 579 L1074.82 579" stroke="#076749" stroke-width="6" fill="none"/>
+<rect x="1054.94" y="572" width="14" height="14" fill="#076749" stroke="white" stroke-width="1.8"/>
+<text x="1372" y="585" font-size="17" font-weight="700" fill="#076749" text-anchor="end">+0.35%</text>
+<text x="1456" y="585" font-size="17" font-weight="700" fill="#076749" text-anchor="end">99.1%</text>
+<text x="188" y="640" font-size="17" font-weight="400" fill="#142D40" text-anchor="middle">4T</text>
+<path d="M362.44 634 L557.21 634" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M362.44 628 L362.44 640" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M557.21 628 L557.21 640" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M391.03 634 L519.01 634" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="451.34" cy="634" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="764" y="640" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">−0.12%</text>
+<text x="848" y="640" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">9.9%</text>
+<path d="M1030.24 634 L1097.61 634" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1030.24 628 L1030.24 640" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1097.61 628 L1097.61 640" stroke="#365C82" stroke-width="2" fill="none"/>
+<path d="M1041.16 634 L1085.54 634" stroke="#365C82" stroke-width="6" fill="none"/>
+<circle cx="1062.91" cy="634" r="6.5" fill="#365C82" stroke="white" stroke-width="1.8"/>
+<text x="1372" y="640" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">+0.52%</text>
+<text x="1456" y="640" font-size="17" font-weight="400" fill="#365C82" text-anchor="end">66.1%</text>
+<path d="M24.00 663 L1456.00 663" stroke="#B9C9D2" stroke-width="1.5" fill="none"/>
+<path d="M28.00 700 L106.00 700" stroke="#142D40" stroke-width="2" fill="none"/>
+<path d="M28.00 694 L28.00 706" stroke="#142D40" stroke-width="2" fill="none"/>
+<path d="M106.00 694 L106.00 706" stroke="#142D40" stroke-width="2" fill="none"/>
+<path d="M43.00 700 L91.00 700" stroke="#142D40" stroke-width="6" fill="none"/>
+<text x="122" y="706" font-size="17" font-weight="400" fill="#142D40" text-anchor="start">95% intervals, individual (thick) and across nine tests (thin)</text>
+<rect x="764" y="690" width="28" height="20" fill="#DCF1E6"/>
+<text x="805" y="706" font-size="17" font-weight="400" fill="#142D40" text-anchor="start">±5% band</text>
+<rect x="956" y="693" width="14" height="14" fill="#076749"/>
+<text x="984" y="706" font-size="17" font-weight="400" fill="#142D40" text-anchor="start">Meets interval and power requirements</text>
+<text x="26" y="753" font-size="18" font-weight="400" fill="#4C6273" text-anchor="start">Power is the lower estimate for a −5% or +5% shift from zero. Each contract required all nine results to pass.</text>
+</g></svg>
