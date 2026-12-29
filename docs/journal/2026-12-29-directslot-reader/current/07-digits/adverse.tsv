@@ -1,0 +1,39 @@
+file	mode	limit	threads	status	rows	bytes	json_hash	avro_hash	arrow_hash	S1_fast	L1_fast
+cal_syn_wide_record.ndjson	default_ndjson	500	1	ok	500	991460	692f34dff46a5699	972bb9370a763b8c	08d9adb2265d5f34	True	True
+cal_syn_wide_record.ndjson	default_ndjson	500	4	ok	500	991460	692f34dff46a5699	972bb9370a763b8c	08d9adb2265d5f34	True	True
+cal_syn_deep_escaped.ndjson	default_ndjson	500	1	ok	500	180563	40c3ca43f778e269	a984eba1d31e81d7	86e75a92013381f9	True	True
+cal_syn_deep_escaped.ndjson	default_ndjson	500	4	ok	500	180563	40c3ca43f778e269	a984eba1d31e81d7	86e75a92013381f9	True	True
+cal_syn_hetero_unions.ndjson	default_ndjson	500	1	ok	500	37126	bc335e5ea105750e	c24c430e227c685c	d1a536e48a73a983	True	True
+cal_syn_hetero_unions.ndjson	default_ndjson	500	4	ok	500	37126	bc335e5ea105750e	c24c430e227c685c	d1a536e48a73a983	True	True
+ho_github_events_and_usual.ndjson	default_ndjson	500	1	ok	500	198082	0a667069f2e7bc8e	ec71f0324fa86b68	0b8be52c92c6d61e	True	True
+ho_github_events_and_usual.ndjson	default_ndjson	500	4	ok	500	198082	0a667069f2e7bc8e	ec71f0324fa86b68	0b8be52c92c6d61e	True	True
+ho_adversarial_map_churn.ndjson	default_ndjson	500	1	ok	500	454434	6ea80534c8aa2aaa	05c7e23dc9a1f082	e7a24f8d1e1eaf3d	True	True
+ho_adversarial_map_churn.ndjson	default_ndjson	500	4	ok	500	454434	6ea80534c8aa2aaa	05c7e23dc9a1f082	e7a24f8d1e1eaf3d	True	True
+adv_unique_keys_per_row.ndjson	default_ndjson	500	1	MISSING
+adv_unique_keys_per_row.ndjson	default_ndjson	500	4	MISSING
+adv_shuffled_key_order.ndjson	default_ndjson	500	1	MISSING
+adv_shuffled_key_order.ndjson	default_ndjson	500	4	MISSING
+adv_dup_null_num.ndjson	default_ndjson	500	1	MISSING
+adv_dup_null_num.ndjson	default_ndjson	500	4	MISSING
+adv_late_drift.ndjson	default_ndjson	500	1	MISSING
+adv_late_drift.ndjson	default_ndjson	500	4	MISSING
+r50.parquet	claims_infer	500	1	ok	500	1704058	d895bd543c940d77	75ab20557d5dfccf	e49c10e2eddebc49	True	True
+r50.parquet	claims_infer	500	4	ok	500	1704058	d895bd543c940d77	75ab20557d5dfccf	e49c10e2eddebc49	True	True
+r90.parquet	claims_infer	500	1	ok	500	1617532	cc73b2e277f72429	5b17eeb6802fb8e9	cc069fcae1b1eed3	True	True
+r90.parquet	claims_infer	500	4	ok	500	1617532	cc73b2e277f72429	5b17eeb6802fb8e9	cc069fcae1b1eed3	True	True
+c0.parquet	claims_infer	200	1	ok	200	26459935	4f883882f4a948ce	13eee1a16097bac6	ce414e6b58e9eedd	True	True
+c0.parquet	claims_infer	200	4	ok	200	26459935	4f883882f4a948ce	13eee1a16097bac6	ce414e6b58e9eedd	True	True
+s30.parquet	claims_infer	500	1	ok	500	12912164	e6599a31a181c041	4a9bb826bf4b474e	f9c2abebfea96fca	True	True
+s30.parquet	claims_infer	500	4	ok	500	12912164	e6599a31a181c041	4a9bb826bf4b474e	f9c2abebfea96fca	True	True
+claims_fixture_x30.jsonl	claims_infer	10	1	ok	10	25530512	57dd70c9c49b1104	7de9f18d331164a7	07c2fd50bcc9d7ff	True	True
+claims_fixture_x30.jsonl	claims_infer	10	4	ok	10	25530512	57dd70c9c49b1104	7de9f18d331164a7	07c2fd50bcc9d7ff	True	True
+c0.parquet	map_labels	1000	1	ok	1000	2384394	040c58c5c95f8fe8	b70f902b216c073e	b0b21d81714ff45f	True	True
+c0.parquet	map_labels	1000	4	ok	1000	2384394	040c58c5c95f8fe8	b70f902b216c073e	b0b21d81714ff45f	True	True
+c0.parquet	map_descriptions	1000	1	ok	1000	2082244	95b1277947f8028b	af91f4bd248a8592	25120f7b6e20db1e	True	True
+c0.parquet	map_descriptions	1000	4	ok	1000	2082244	95b1277947f8028b	af91f4bd248a8592	25120f7b6e20db1e	True	True
+c0.parquet	map_aliases	1000	1	ok	1000	555802	fe15ffdaf8c17cf5	a54c74c867b6f2fd	1a2f9639624dea72	True	True
+c0.parquet	map_aliases	1000	4	ok	1000	555802	fe15ffdaf8c17cf5	a54c74c867b6f2fd	1a2f9639624dea72	True	True
+c0.parquet	sitelinks_unforced	1000	1	ok	1000	6458965	f8e5b36e91afd8a0	5bd902b59046a264	f6e5a1db51667558	True	True
+c0.parquet	sitelinks_unforced	1000	4	ok	1000	6458965	f8e5b36e91afd8a0	5bd902b59046a264	f6e5a1db51667558	True	True
+c0.parquet	sitelinks_forced	1000	1	ok	1000	6458965	44676d3d1f8febad	5bd902b59046a264	f6e5a1db51667558	False	False
+c0.parquet	sitelinks_forced	1000	4	ok	1000	6458965	44676d3d1f8febad	5bd902b59046a264	f6e5a1db51667558	False	False

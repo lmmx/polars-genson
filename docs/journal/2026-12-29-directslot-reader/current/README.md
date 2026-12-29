@@ -361,3 +361,24 @@ The [single-stop allocation screen](07-digits/alloc.jsonl) passes. Mixed
 bytes. Giant requests fell from 88,257,936 to 73,535,137 bytes at 1T
 and from 150,436,289 to 90,784,401 at 4T. Both probes report the same
 giant peak live usage in each pair. All 18 routes and memory checks passed.
+
+The [six-run control](07-digits/self.tsv) for 0ddd1893 spans 7,225,127
+to 7,225,575 Ir and 36,295 to 36,374 Bm on mixed. The 1T requested bytes
+are identical across runs for both workloads. At 4T all six giant
+observations are between 90,776,753 and 90,784,401 bytes. These are
+sensitivity data only. [All 30 available supplemental pairs](07-digits/adverse.tsv)
+match HOLD, including forced sitelinks, with [separate executables](07-digits/parity-binaries.sha256).
+The other eight entries are missing, including the three additional
+historical inputs outside the standard matrix.
+
+[All five perturbations](07-digits/stress.tsv) save 9.59–10.33% Ir
+and 8.93–21.74% Bm. Requested and peak live bytes are unchanged from
+held L1 on each input. This includes the two additional blocks of rows,
+reverse row order, whitespace around separators and sorted keys.
+To audit [the observations](07-digits/stress.jsonl) run
+`python3 "$d/current/stress_report.py" "$d/current/07-digits"`. This
+[check](stress_report.py) matches the input digests and output hashes
+against the first series and the binaries against the current screen.
+
+The [decimal-mask state comparison](10-dot-mask/differential.txt) also
+matches the held reader, including all tape offsets, on the same groups.

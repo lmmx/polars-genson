@@ -1,0 +1,7 @@
+   Compiling genson-core v1.4.1 (/tmp/measure/differential-26cdb83c/genson-core)
+running 2 tests
+keys Counts { groups: 288, rows: 3600, accepted: 144, tape_ok: 3456 }
+test genson_rs::differential::state_after_key_permutations ... ok
+numeric Counts { groups: 29952, rows: 29952, accepted: 4148, tape_ok: 4340 }
+test genson_rs::differential::numeric_terminators ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 22.32s
