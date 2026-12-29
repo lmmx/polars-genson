@@ -7,15 +7,17 @@ from shared import P, check
 def layout(path, sz, sched):
     meta = pq.ParquetFile(path).metadata
     check(
-        meta.num_rows == len(sz)
-        and meta.num_columns == 1
-        and meta.row_group(0).column(0).path_in_schema == "labels",
-        "unsupported reader input",
+        meta.num_rows == len(sz) and meta.num_row_groups > 0, "unsupported reader input"
     )
+    (index,) = [
+        i
+        for i in range(meta.num_columns)
+        if meta.row_group(0).column(i).path_in_schema == "labels"
+    ]
     groups = []
     for i in range(meta.num_row_groups):
         group = meta.row_group(i)
-        col = group.column(0)
+        col = group.column(index)
         groups.append(
             dict(
                 rows=group.num_rows,
