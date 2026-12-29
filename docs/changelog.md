@@ -5,6 +5,15 @@ Release notes for earlier versions are on
 
 ## Unreleased
 
+- **Schema inference is faster, most of all on nested claims.** The Python
+  package and the CLI now merge record schemas in a form made for records, and write
+  simple Avro schemas without converting a JSON Schema first (except with `debug=True`). The
+  schemas are unchanged, key order included. Inferring the Avro schema of Wikidata claims
+  takes 28 to 52% less time (97 MB of claims on 4 threads: 372 ms to 180 ms), a few
+  small records 12 to 31% less, and flat or event rows about the same or less. In Rust,
+  these are `genson-core`'s `dag-typed-ir` feature, now on by default, and
+  `record-avro`.
+
 - **`write_parquet` writes Arrow data with genson's Parquet writer.** Any object with
   `__arrow_c_stream__` (a pyarrow table or record batch reader, a Polars frame, genson's
   Arrow stream) is written as genson writes its own output, each row group's leaf columns
