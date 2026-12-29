@@ -10,4 +10,3 @@ test schema::in_place_tests::wide_keys_change_type_and_order ... ok
 test schema::in_place_tests::churn_across_small_blocks_retries_the_whole_input ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 2.68s
-

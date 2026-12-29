@@ -49,9 +49,23 @@ Mixed Ir improved 8.10–8.11% vs S1. All three stock Bm pairs still fail
 (+6.18%, +6.32%, +6.43%). The wider predictor gave +4.73% to +5.18%,
 worse than HOLD in that diagnostic. Retain the reduction in actual work as
 a starting point. All 18 parity and route pairs and nine targeted tests passed.
-The separate allocation builds are pending.
+Both HOLD and this variant allocated 168,616 bytes on mixed 1T vs 177,028
+for S1. Giant 1T requested 73,535,137 vs 88,257,936 bytes. All measured
+allocation and live bounds passed in the screen. See [HOLD](2026-12-29-directslot-reader/00-hold/alloc.jsonl)
+and [separator allocations](2026-12-29-directslot-reader/01-separators/alloc.jsonl).
 
 The old jump dump shows a second opportunity. The wide tag comparison
 at `0x50eea7` missed 5,325 times over 15,284 visits. Test four tags in one
 bucket before comparing key bytes. Keep exact comparisons and the same
 slot budget, then check memory independently.
+
+## 2 · Four-lane bucket lookup
+
+[Code 245b5854](https://github.com/lmmx/polars-genson/commit/245b5854)
+· [receipts](2026-12-29-directslot-reader/02-buckets)
+
+This experiment retains separator dispatch. A bit mask selects candidate
+lanes in each four-entry bucket. A full key equality check confirms each hit.
+Empty lanes terminate a search because insertion always fills the first free
+lane and there is no deletion. Ten targeted tests passed, including a forced
+zero-tag collision spanning three buckets and wrapping around the table.
