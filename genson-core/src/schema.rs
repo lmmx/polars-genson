@@ -784,6 +784,7 @@ pub(crate) enum Rewrite {
 }
 
 enum Rewritten {
+    /// Its unions in order
     Json(Value),
     #[cfg(feature = "record-avro")]
     Avro(Value),
@@ -814,7 +815,7 @@ fn rewrite_merged(
                 profile!(config, "Rewriting objects ({})", current_time_hms());
                 rewrite_objects(&mut schema, None, config, true);
             });
-            Rewritten::Json(schema)
+            Rewritten::Json(unions_in_order(schema, config))
         }
         Rewrite::Dag => {
             let mut on = OnDag::new(crate::dag::Dag::new(), config);
@@ -845,27 +846,45 @@ fn rewrite_on_dag(
         profile!(config, "Rewriting objects ({})", current_time_hms());
         on.rewrite_objects(schema, None, true)
     });
-    crate::phase::materialise(|| {
-        #[cfg(feature = "record-avro")]
-        if config.avro {
-            if let Some(record) = record_avro::compile(&on.dag, schema) {
-                return Rewritten::Avro(record);
-            }
+    #[cfg(feature = "record-avro")]
+    if config.avro {
+        let record = crate::phase::materialise(|| {
+            #[cfg(feature = "dag-typed-ir")]
+            let schema = on.dag.materialize_tree_for_avro(schema);
+            record_avro::compile(&on.dag, schema)
+        });
+        if let Some(record) = record {
+            return Rewritten::Avro(record);
         }
-        Rewritten::Json(on.dag.to_value(schema))
-    })
+    }
+    #[cfg(feature = "dag-typed-ir")]
+    let schema = crate::phase::materialise(|| on.dag.to_value_reordered(schema));
+    #[cfg(not(feature = "dag-typed-ir"))]
+    let schema = unions_in_order(
+        crate::phase::materialise(|| on.dag.to_value(schema)),
+        config,
+    );
+    Rewritten::Json(schema)
 }
 
-/// The rewritten schema with its unions in order, converted to Avro if the config asks.
+fn unions_in_order(mut schema: Value, config: &SchemaInferenceConfig) -> Value {
+    profile!(config, "Reordering unions ({})", current_time_hms());
+    crate::phase::reorder(|| reorder_unions(&mut schema));
+    schema
+}
+
+/// The rewritten schema, converted to Avro if the config asks.
 fn finish(rewritten: Rewritten, config: &SchemaInferenceConfig) -> Value {
-    let mut schema = match rewritten {
+    // Without `record-avro` the match has only one arm
+    #[cfg_attr(
+        not(feature = "record-avro"),
+        allow(clippy::infallible_destructuring_match)
+    )]
+    let schema = match rewritten {
         Rewritten::Json(schema) => schema,
         #[cfg(feature = "record-avro")]
         Rewritten::Avro(schema) => return schema,
     };
-    profile!(config, "Reordering unions ({})", current_time_hms());
-    crate::phase::reorder(|| reorder_unions(&mut schema));
-
     #[cfg(feature = "avro")]
     if config.avro {
         return crate::phase::avro(|| {

@@ -234,6 +234,14 @@ impl SchemaBuilder {
             let uri = dag.str(uri);
             schema.insert(kw::SCHEMA, uri);
         }
+        #[cfg(feature = "dag-typed-ir")]
+        let node = {
+            if schema.0.is_empty() {
+                assert!(dag.is_object(node), "node schema must be an object");
+                return node;
+            }
+            dag.materialize_record_shallow(node)
+        };
         let Some(node) = dag.as_object(node) else {
             panic!("node schema must be an object")
         };

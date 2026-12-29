@@ -40,8 +40,20 @@ impl Rng {
 /// Field names: some that the configs below force, promote or keep from unifying, some
 /// that are keywords, and some made only of digits.
 const NAMES: [&str; 14] = [
-    "a", "b", "k1", "k2", "k3", "k4", "value", "datavalue", "mainsnak", "qualifiers", "type",
-    "properties", "anyOf", "7",
+    "a",
+    "b",
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "value",
+    "datavalue",
+    "mainsnak",
+    "qualifiers",
+    "type",
+    "properties",
+    "anyOf",
+    "7",
 ];
 const SCALARS: [&str; 5] = ["string", "integer", "number", "boolean", "null"];
 
@@ -113,7 +125,11 @@ fn names(rng: &mut Rng) -> Vec<String> {
 /// Any schema, adversarial ones included: legacy nullable wrappers, `anyOf`s, maps with
 /// properties too, tuples, empty records and items, schemas without a type.
 fn schema(rng: &mut Rng, depth: u32) -> Value {
-    let pick = if depth == 0 { rng.below(3) } else { rng.below(22) };
+    let pick = if depth == 0 {
+        rng.below(3)
+    } else {
+        rng.below(22)
+    };
     match pick {
         0..=2 => scalar(rng),
         3..=8 => {
@@ -146,7 +162,9 @@ fn schema(rng: &mut Rng, depth: u32) -> Value {
             _ => json!([schema(rng, depth - 1), "null"]),
         },
         14 | 15 => {
-            let branches: Vec<Value> = (0..2 + rng.below(2)).map(|_| schema(rng, depth - 1)).collect();
+            let branches: Vec<Value> = (0..2 + rng.below(2))
+                .map(|_| schema(rng, depth - 1))
+                .collect();
             json!({ "anyOf": branches })
         }
         16 => json!({ "anyOf": [scalar(rng), schema(rng, depth - 1)] }),
@@ -166,7 +184,11 @@ fn vary(rng: &mut Rng, schema: &Value, depth: u32) -> Value {
         3 => return json!(["null", schema]),
         // A map of values typed null, beside a map or anything else
         10 | 11 => {
-            let t = if rng.chance(3) { json!(["null", "object"]) } else { json!("object") };
+            let t = if rng.chance(3) {
+                json!(["null", "object"])
+            } else {
+                json!("object")
+            };
             return json!({ "type": t, "additionalProperties": { "type": "null" } });
         }
         _ => {}
@@ -232,10 +254,16 @@ fn map_candidate(rng: &mut Rng, depth: u32) -> Value {
     } else {
         schema(rng, depth)
     };
-    let mut family: Vec<Value> = (0..1 + rng.below(4)).map(|_| vary(rng, &base, depth)).collect();
+    let mut family: Vec<Value> = (0..1 + rng.below(4))
+        .map(|_| vary(rng, &base, depth))
+        .collect();
     if base["properties"].get("m").is_some() {
         let mut empty = base.clone();
-        let t = if rng.chance(3) { json!(["null", "object"]) } else { json!("object") };
+        let t = if rng.chance(3) {
+            json!(["null", "object"])
+        } else {
+            json!("object")
+        };
         empty["properties"]["m"] = json!({ "type": t, "additionalProperties": { "type": "null" } });
         family.push(empty);
     }
@@ -263,13 +291,14 @@ fn random_config(rng: &mut Rng) -> SchemaInferenceConfig {
             .map(|s| s.to_string())
             .collect()
     };
-    let forced = |rng: &mut Rng, pairs: &[(&str, &str)]| -> std::collections::HashMap<String, String> {
-        pairs
-            .iter()
-            .filter(|_| rng.chance(4))
-            .map(|(k, v)| (k.to_string(), v.to_string()))
-            .collect()
-    };
+    let forced =
+        |rng: &mut Rng, pairs: &[(&str, &str)]| -> std::collections::HashMap<String, String> {
+            pairs
+                .iter()
+                .filter(|_| rng.chance(4))
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect()
+        };
     SchemaInferenceConfig {
         map_threshold: *rng.one(&[0, 0, 1, 2, 3, 5, 20]),
         map_max_required_keys: *rng.one(&[None, None, Some(0), Some(1), Some(3)]),
@@ -278,7 +307,13 @@ fn random_config(rng: &mut Rng) -> SchemaInferenceConfig {
         no_root_map: !rng.chance(3),
         force_field_types: forced(
             rng,
-            &[("mainsnak", "record"), ("qualifiers", "map"), ("k1", "map"), ("k2", "record"), ("a", "other")],
+            &[
+                ("mainsnak", "record"),
+                ("qualifiers", "map"),
+                ("k1", "map"),
+                ("k2", "record"),
+                ("a", "other"),
+            ],
         ),
         force_parent_field_types: forced(rng, &[("k3", "record"), ("k4", "map")]),
         force_scalar_promotion: subset(rng, &["datavalue", "value", "k2", "mainsnak"]),
@@ -289,7 +324,10 @@ fn random_config(rng: &mut Rng) -> SchemaInferenceConfig {
 
 /// `rewrite_objects` as inference runs it, `Value`s rewritten in place, on `threads`.
 fn rewrite_with_values(schema: &Value, config: &SchemaInferenceConfig, threads: usize) -> String {
-    let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(threads)
+        .build()
+        .unwrap();
     pool.install(|| {
         let mut schema = schema.clone();
         if config.force_field_types.values().any(|t| t == "map") {
@@ -345,22 +383,37 @@ fn test_rewrite_on_dag_matches_rewrite_objects() {
         let maps = |s: &str| s.matches("additionalProperties").count();
         mapped += usize::from(maps(&by_values) > maps(&input));
     }
-    assert!(changed > cases / 2 && mapped > cases / 4, "{changed} changed, {mapped} mapped");
+    assert!(
+        changed > cases / 2 && mapped > cases / 4,
+        "{changed} changed, {mapped} mapped"
+    );
 }
 
 /// Random JSON for the row phase, as `random_document` in the schema tests, less hostile.
 fn document(rng: &mut Rng, depth: u32, out: &mut String) {
-    let pick = if depth == 0 { 3 + rng.below(5) } else { rng.below(8) };
+    let pick = if depth == 0 {
+        3 + rng.below(5)
+    } else {
+        rng.below(8)
+    };
     match pick {
         0 | 1 => {
             out.push('{');
-            let n = if rng.chance(8) { 15 + rng.below(10) } else { rng.below(5) };
+            let n = if rng.chance(8) {
+                15 + rng.below(10)
+            } else {
+                rng.below(5)
+            };
             for i in 0..n {
                 if i > 0 {
                     out.push(',');
                 }
                 let key = rng.one(&NAMES).to_string();
-                let key = if n > 12 { format!("{key}{}", rng.below(40)) } else { key };
+                let key = if n > 12 {
+                    format!("{key}{}", rng.below(40))
+                } else {
+                    key
+                };
                 out.push_str(&format!("{key:?}:"));
                 document(rng, depth - 1, out);
             }
@@ -410,7 +463,9 @@ fn test_to_dag_matches_to_schema() {
             for input in inputs {
                 match input {
                     Ok(schema) => builder.add_schema(schema),
-                    Err(row) => build_single_json_object_schema(&mut builder, &mut row.into_bytes()),
+                    Err(row) => {
+                        build_single_json_object_schema(&mut builder, &mut row.into_bytes())
+                    }
                 }
             }
             builder
@@ -432,13 +487,20 @@ fn test_to_dag_matches_to_schema() {
 /// then, not), with qualifiers and references of other properties.
 fn statement(rng: &mut Rng, property: u64, out: &mut String) {
     let value = |rng: &mut Rng, property: u64| -> String {
-        let kind = if rng.chance(25) { rng.below(5) } else { property % 5 };
+        let kind = if rng.chance(25) {
+            rng.below(5)
+        } else {
+            property % 5
+        };
         match kind {
             0 => "\"s\"".to_string(),
             1 => format!("{{\"time\":\"+2001\",\"precision\":{}}}", rng.below(12)),
             2 => format!("{{\"id\":\"Q{0}\",\"numeric-id\":{0}}}", rng.below(99)),
             3 => "{\"amount\":\"+1\",\"unit\":\"1\"}".to_string(),
-            _ => format!("{{\"latitude\":1.5,\"longitude\":{},\"precision\":0.1}}", rng.below(3)),
+            _ => format!(
+                "{{\"latitude\":1.5,\"longitude\":{},\"precision\":0.1}}",
+                rng.below(3)
+            ),
         }
     };
     let snak = |rng: &mut Rng, property: u64| -> String {
@@ -451,7 +513,10 @@ fn statement(rng: &mut Rng, property: u64, out: &mut String) {
             )
         }
     };
-    out.push_str(&format!("{{\"mainsnak\":{},\"type\":\"statement\"", snak(rng, property)));
+    out.push_str(&format!(
+        "{{\"mainsnak\":{},\"type\":\"statement\"",
+        snak(rng, property)
+    ));
     if rng.chance(2) {
         let qualifiers: Vec<String> = (0..1 + rng.below(3))
             .map(|_| {
@@ -513,7 +578,13 @@ fn claims_config() -> SchemaInferenceConfig {
         map_threshold: 0,
         unify_maps: true,
         force_field_types: [("mainsnak".to_string(), "record".to_string())].into(),
-        force_scalar_promotion: set(&["mainsnak", "datavalue", "precision", "latitude", "longitude"]),
+        force_scalar_promotion: set(&[
+            "mainsnak",
+            "datavalue",
+            "precision",
+            "latitude",
+            "longitude",
+        ]),
         no_unify: set(&["qualifiers"]),
         wrap_root: Some("claims".to_string()),
         ..Default::default()
@@ -529,7 +600,9 @@ fn test_inference_on_dag_matches_values() {
     let mut rng = Rng(0x6a09_e667_f3bc_c908);
     let (mut compared, n) = (0, cases(240));
     for case in 0..n {
-        let rows: Vec<String> = (0..5 + rng.below(40)).map(|_| claims_row(&mut rng)).collect();
+        let rows: Vec<String> = (0..5 + rng.below(40))
+            .map(|_| claims_row(&mut rng))
+            .collect();
         let mut config = match case % 3 {
             0 => claims_config(),
             1 => SchemaInferenceConfig::default(),
@@ -545,7 +618,10 @@ fn test_inference_on_dag_matches_values() {
             config.wrap_root = Some("claims".to_string());
         }
         let threads = [1, 2, 4][rng.below(3) as usize];
-        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .unwrap();
         let (by_values, on_dag) = pool.install(|| {
             let infer = |way| {
                 infer_json_schema_from_strings_by(&rows, config.clone(), way)
@@ -554,7 +630,10 @@ fn test_inference_on_dag_matches_values() {
             (infer(Rewrite::Values), infer(Rewrite::Dag))
         });
         compared += usize::from(by_values.is_ok());
-        assert_eq!(by_values, on_dag, "case {case}: {threads} threads, config {config:?}");
+        assert_eq!(
+            by_values, on_dag,
+            "case {case}: {threads} threads, config {config:?}"
+        );
     }
     assert!(compared > n * 5 / 6, "{compared} of {n} compared");
 }
@@ -592,7 +671,11 @@ fn test_rewrite_on_dag_matches_on_maps_of_null_values() {
                 true => rng.one(&ms[..2]).clone(),
                 false => typed.clone(),
             };
-            let m = if rng.chance(2) { null_values.clone() } else { m };
+            let m = if rng.chance(2) {
+                null_values.clone()
+            } else {
+                m
+            };
             json!({ "type": "object", "properties": { "id": { "type": "string" }, "m": m } })
         });
         // Under a field, which can become a map where the document's root cannot
@@ -611,5 +694,178 @@ fn test_rewrite_on_dag_matches_on_maps_of_null_values() {
     assert!(
         changed > cases(600) / 2 && nullable > cases(600) / 20,
         "{changed} changed, {nullable} nullable"
+    );
+}
+
+#[test]
+fn test_rewrite_on_dag_edge_cases_audit() {
+    let base_cfg = SchemaInferenceConfig {
+        map_threshold: 2,
+        unify_maps: true,
+        ..Default::default()
+    };
+    let cases_json = [
+        // 1. >= 6 distinct non-standard type names in type union (kinds_clash must not panic).
+        json!({"type": ["a", "b", "c", "d", "e", "f"]}),
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": ["a", "b", "c", "d", "e", "f", "g", "null", "string"]},
+                "k2": {"type": ["a", "b", "c", "d", "e", "f", "g", "null", "integer"]}
+            }
+        }),
+        // 2. Bare IMM_TAG nullable-array wrappers (["null", "string"], nested, and all 6 types).
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {"x": ["null", "string"]}},
+                "k2": {"type": "object", "properties": {"x": "string"}}
+            }
+        }),
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {"x": ["null", ["null", "string"]]}},
+                "k2": {"type": "object", "properties": {"x": "string"}}
+            }
+        }),
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {"x": ["null", "string"]}},
+                "k2": {"type": "object", "properties": {"x": ["null", "string"], "y": {"type": "integer"}}}
+            }
+        }),
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {
+                    "o": ["null", "object"], "a": ["null", "array"], "s": ["null", "string"],
+                    "n": ["null", "number"], "i": ["null", "integer"], "b": ["null", "boolean"]
+                }},
+                "k2": {"type": "object", "properties": {
+                    "o": "object", "a": "array", "s": "string",
+                    "n": "number", "i": "integer", "b": "boolean"
+                }}
+            }
+        }),
+        // 3. Property literally named "anyOf" inside unified records.
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {"anyOf": {"type": "integer"}}},
+                "k2": {"type": "object", "properties": {"anyOf": {"type": "string"}}}
+            }
+        }),
+        // 4. Dotted and empty property names under promotion / quotient path homomorphism.
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {
+                    "a.b": {"type": "integer"}, ".items": {"type": "string"}, "...": {"type": "boolean"}, "": {"type": "integer"}
+                }},
+                "k2": {"type": "object", "properties": {
+                    "a.b": {"type": "object", "properties": {"v": {"type": "integer"}}},
+                    ".items": {"type": "object", "properties": {"v": {"type": "string"}}},
+                    "...": {"type": "string"},
+                    "": {"type": "object", "properties": {"v": {"type": "integer"}}}
+                }}
+            }
+        }),
+    ];
+
+    for (idx, root) in cases_json.iter().enumerate() {
+        for coerce in [false, true] {
+            let mut cfg = base_cfg.clone();
+            cfg.coerce_strings = coerce;
+            cfg.force_scalar_promotion = ["b", "items", ""].iter().map(|s| s.to_string()).collect();
+            let by_values = rewrite_with_values(root, &cfg, 1);
+            let on_dag = rewrite_on_dag(root, &cfg);
+            assert_eq!(
+                by_values, on_dag,
+                "audit case {idx} (coerce={coerce}) diverged:\nroot={root}\nby_values={by_values}\non_dag={on_dag}"
+            );
+        }
+    }
+}
+
+#[cfg(all(feature = "avro", feature = "parquet"))]
+#[test]
+fn test_dag_decoded_arrow_and_pruning_parity() {
+    use crate::normalise::{MapEncoding, NormaliseConfig, NormalisePlan};
+    use crate::parquet::avro_record_fields;
+    use arrow::array::Array;
+    use std::collections::HashSet;
+
+    let decode_both = |rows: &[String], cfg: &SchemaInferenceConfig, prune: &HashSet<String>| {
+        let mut cfg = cfg.clone();
+        cfg.avro = true;
+        let res_v = infer_json_schema_from_strings_by(rows, cfg.clone(), Rewrite::Values).unwrap();
+        let res_d = infer_json_schema_from_strings_by(rows, cfg.clone(), Rewrite::Dag).unwrap();
+        assert_eq!(res_v.processed_count, res_d.processed_count);
+        assert_eq!(res_v.schema.to_string(), res_d.schema.to_string());
+
+        let mut pruned_total = 0usize;
+        for (encoding, native_map) in [
+            (MapEncoding::KeyValueEntries, false),
+            (MapEncoding::Mapping, true),
+        ] {
+            let norm_cfg = NormaliseConfig {
+                empty_as_null: true,
+                coerce_string: cfg.coerce_strings,
+                map_encoding: encoding,
+                wrap_root: cfg.wrap_root.clone(),
+            };
+            let run_decode = |schema: &Value| {
+                let mut pruned_avro = schema.clone();
+                if !prune.is_empty() {
+                    crate::normalise::prune_schema(&mut pruned_avro, prune);
+                }
+                let fields = avro_record_fields(&pruned_avro, native_map).unwrap();
+                let plan = NormalisePlan::new(schema, &norm_cfg, prune);
+                let typed = plan.to_typed(&fields, false, true).unwrap();
+                let opt_rows: Vec<Option<&str>> = rows
+                    .iter()
+                    .map(|r| if r.is_empty() { None } else { Some(r.as_str()) })
+                    .collect();
+                let (arr, pruned) = typed.normalise(&opt_rows, 0).unwrap();
+                let pruned_tuples: Vec<(usize, String, String)> = pruned
+                    .into_iter()
+                    .map(|p| (p.row, format!("{:?}", p.path), p.value.to_string()))
+                    .collect();
+                (arr, pruned_tuples)
+            };
+            let (arr_v, pruned_v) = run_decode(&res_v.schema);
+            let (arr_d, pruned_d) = run_decode(&res_d.schema);
+            assert_eq!(
+                arr_v.to_data(),
+                arr_d.to_data(),
+                "Arrow StructArray mismatch (native={native_map})"
+            );
+            assert_eq!(
+                pruned_v, pruned_d,
+                "Pruned values mismatch (native={native_map})"
+            );
+            pruned_total += pruned_d.len();
+        }
+        pruned_total
+    };
+
+    // 1. Randomized claims rows with and without active pruning.
+    let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+    let prune_quals: HashSet<String> = ["qualifiers".to_string()].into_iter().collect();
+    let empty_prune: HashSet<String> = HashSet::new();
+    let mut total_pruned = 0usize;
+    for _ in 0..24 {
+        let mut rows: Vec<String> = (0..6 + rng.below(10))
+            .map(|_| claims_row(&mut rng))
+            .collect();
+        rows.push(String::new()); // exercise root null bitmap
+        decode_both(&rows, &claims_config(), &empty_prune);
+        total_pruned += decode_both(&rows, &claims_config(), &prune_quals);
+    }
+    assert!(
+        total_pruned > 0,
+        "expected active pruning in claims control"
     );
 }

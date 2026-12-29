@@ -435,6 +435,15 @@ impl Summary {
             let schema = self.write(prop.node, keys, dag);
             dag.entries.push((keys[prop.key as usize], schema));
         }
+        #[cfg(feature = "dag-typed-ir")]
+        return Some(Self::write_record(object, start, keys, dag));
+        #[cfg(not(feature = "dag-typed-ir"))]
+        Some(Self::write_generic(object, start, keys, dag))
+    }
+
+    /// The schema of an object whose properties' are `dag.entries` from `start`.
+    #[cfg(not(feature = "dag-typed-ir"))]
+    fn write_generic(object: &Object, start: usize, keys: &[Sym], dag: &mut Dag) -> Id {
         let properties = dag.object_from(start);
         let start = dag.items.len();
         for prop in object.props.iter().filter(|p| p.run == object.count) {
@@ -450,7 +459,38 @@ impl Summary {
         dag.entries.extend(required.map(|r| (kw::REQUIRED, r)));
         let name = dag.string(kw::OBJECT);
         dag.entries.push((kw::TYPE, name));
-        Some(dag.object_from(start))
+        dag.object_from(start)
+    }
+
+    /// `write_generic` as a record of the typed DAG, as `ObjectStrategy::to_dag` writes one, its
+    /// keywords in the order properties, required, type.
+    #[cfg(feature = "dag-typed-ir")]
+    fn write_record(object: &Object, start: usize, keys: &[Sym], dag: &mut Dag) -> Id {
+        use crate::dag::{REQ_ALL_SORTED, REQ_MASK64_SORTED, REQ_NONE, REQ_SLICE_SORTED};
+        const ORDER: u8 = 1;
+        let is_required = |p: &&Prop| p.run == object.count;
+        let props = &object.props;
+        let required = props.iter().filter(is_required).count();
+        let (kind, a, b) = if required == 0 {
+            (REQ_NONE, 0, 0)
+        } else if required == props.len() {
+            (REQ_ALL_SORTED, 0, 0)
+        } else if props.len() <= 64 {
+            let mask = (props.iter().enumerate())
+                .filter(|(_, p)| is_required(p))
+                .fold(0u64, |mask, (i, _)| mask | 1 << i);
+            (REQ_MASK64_SORTED, mask as u32, (mask >> 32) as u32)
+        } else {
+            let from = dag.rec_req_scratch.len();
+            (dag.rec_req_scratch).extend(
+                props
+                    .iter()
+                    .filter(is_required)
+                    .map(|p| keys[p.key as usize]),
+            );
+            (REQ_SLICE_SORTED, from as u32, required as u32)
+        };
+        dag.intern_record_from_entries(start, kind, a, b, ORDER, false)
     }
 }
 

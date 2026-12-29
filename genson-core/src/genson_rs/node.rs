@@ -593,17 +593,54 @@ impl SchemaNode {
     pub(crate) fn to_dag(&self, dag: &mut Dag) -> Id {
         // A node of one strategy (most are) is that strategy's schema
         if let [strategy] = self.active_strategies.as_slice() {
+            #[cfg(feature = "dag-typed-ir")]
+            {
+                use super::strategy::base::SchemaStrategy;
+                use super::strategy::is_empty_object;
+                match strategy {
+                    BasicSchemaStrategy::String(s) if is_empty_object(s.get_extra_keywords()) => {
+                        return dag.typed(kw::STRING);
+                    }
+                    BasicSchemaStrategy::Number(n) if is_empty_object(n.get_extra_keywords()) => {
+                        return dag.typed(match n.number_type() {
+                            "integer" => kw::INTEGER,
+                            _ => kw::NUMBER,
+                        });
+                    }
+                    BasicSchemaStrategy::Boolean(b) if is_empty_object(b.get_extra_keywords()) => {
+                        return dag.typed(kw::BOOLEAN);
+                    }
+                    BasicSchemaStrategy::Null(n) if is_empty_object(n.get_extra_keywords()) => {
+                        return dag.typed(kw::NULL);
+                    }
+                    BasicSchemaStrategy::Object(obj) => return obj.to_dag(dag),
+                    _ => {}
+                }
+            }
             let schema = strategy.to_dag(dag);
-            if dag.as_object(schema).is_none() {
+            #[cfg(feature = "dag-typed-ir")]
+            let is_obj = dag.is_object(schema);
+            #[cfg(not(feature = "dag-typed-ir"))]
+            let is_obj = dag.as_object(schema).is_some();
+            if !is_obj {
                 panic!("Invalid schema type for strategy {:?}", strategy);
             }
             return schema;
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        if self.active_strategies.is_empty() {
+            return dag.empty_object();
         }
         // Scalar schemas (only a type) apart, so they collapse into one type or a type list
         let start = dag.items.len();
         let mut scalar_schemas: Vec<Id> = vec![];
         for strategy in &self.active_strategies {
             let schema = strategy.to_dag(dag);
+            #[cfg(feature = "dag-typed-ir")]
+            if crate::dag::Dag::is_rec_id(schema) {
+                dag.items.push(schema);
+                continue;
+            }
             let Some(keywords) = dag.as_object(schema) else {
                 panic!("Invalid schema type for strategy {:?}", strategy);
             };
@@ -616,23 +653,51 @@ impl SchemaNode {
         if scalar_schemas.len() == 1 {
             dag.items.push(scalar_schemas[0]);
         } else if !scalar_schemas.is_empty() {
-            let mut types: Vec<&str> = scalar_schemas
-                .iter()
-                .map(|&schema| {
-                    let js_type = dag.get(schema, kw::TYPE).and_then(|t| dag.as_sym(t));
-                    dag.name(js_type.unwrap())
-                })
-                .collect();
-            types.sort();
-            types.dedup();
-            if types.len() == 1 {
-                dag.items.push(scalar_schemas[0]);
-            } else {
-                let types: Vec<String> = types.into_iter().map(str::to_string).collect();
-                let types: Vec<Id> = types.iter().map(|t| dag.str(t)).collect();
-                let types = dag.array(&types);
-                let schema = dag.object(&[(kw::TYPE, types)]);
-                dag.items.push(schema);
+            #[cfg(feature = "dag-typed-ir")]
+            {
+                let mut syms: Vec<crate::dag::Sym> = scalar_schemas
+                    .iter()
+                    .map(|&schema| {
+                        dag.get(schema, kw::TYPE)
+                            .and_then(|t| dag.as_sym(t))
+                            .unwrap()
+                    })
+                    .collect();
+                syms.sort_unstable_by(|&a, &b| dag.name(a).cmp(dag.name(b)));
+                syms.dedup();
+                if syms.len() == 1 {
+                    dag.items.push(scalar_schemas[0]);
+                } else {
+                    let t_start = dag.items.len();
+                    for sym in syms {
+                        let id = dag.string(sym);
+                        dag.items.push(id);
+                    }
+                    let types = dag.array_from(t_start);
+                    let schema = dag.object(&[(kw::TYPE, types)]);
+                    dag.items.push(schema);
+                }
+            }
+            #[cfg(not(feature = "dag-typed-ir"))]
+            {
+                let mut types: Vec<&str> = scalar_schemas
+                    .iter()
+                    .map(|&schema| {
+                        let js_type = dag.get(schema, kw::TYPE).and_then(|t| dag.as_sym(t));
+                        dag.name(js_type.unwrap())
+                    })
+                    .collect();
+                types.sort();
+                types.dedup();
+                if types.len() == 1 {
+                    dag.items.push(scalar_schemas[0]);
+                } else {
+                    let types: Vec<String> = types.into_iter().map(str::to_string).collect();
+                    let types: Vec<Id> = types.iter().map(|t| dag.str(t)).collect();
+                    let types = dag.array(&types);
+                    let schema = dag.object(&[(kw::TYPE, types)]);
+                    dag.items.push(schema);
+                }
             }
         }
         match dag.items.len() - start {
