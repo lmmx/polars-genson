@@ -1572,8 +1572,13 @@ fn test_interned_forced_maps_match_the_builders() {
                     "rows {rows:?}, config {config:?}"
                 );
                 // And so the same rewritten schema
-                let interned = rewrite_merged(interned, &config, Rewrite::Dag);
-                let usual = rewrite_merged(usual, &config, Rewrite::Dag);
+                let json = |builder| match rewrite_merged(builder, &config, Rewrite::Dag) {
+                    Rewritten::Json(schema) => schema,
+                    #[cfg(feature = "record-avro")]
+                    Rewritten::Avro(_) => panic!("expected JSON Schema"),
+                };
+                let interned = json(interned);
+                let usual = json(usual);
                 assert_eq!(
                     keywords_sorted(&interned).to_string(),
                     keywords_sorted(&usual).to_string(),

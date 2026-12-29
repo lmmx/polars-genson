@@ -32,6 +32,8 @@ alloc-stats = []
 avro = ["avrotize"]
 default = []
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
+# Compile simple inferred records directly to Avro on the DAG path.
+record-avro = ["avro"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 
 [package]

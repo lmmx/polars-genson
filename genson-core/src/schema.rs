@@ -15,6 +15,8 @@ use crate::value::object;
 pub(crate) mod core;
 pub use core::*;
 mod map_inference;
+#[cfg(feature = "record-avro")]
+mod record_avro;
 use map_inference::*;
 
 /// Maximum length of JSON string to include in error messages before truncating
@@ -780,8 +782,18 @@ pub(crate) enum Rewrite {
     Dag,
 }
 
+enum Rewritten {
+    Json(Value),
+    #[cfg(feature = "record-avro")]
+    Avro(Value),
+}
+
 /// The builder's schema, rewritten.
-fn rewrite_merged(builder: SchemaBuilder, config: &SchemaInferenceConfig, way: Rewrite) -> Value {
+fn rewrite_merged(
+    builder: SchemaBuilder,
+    config: &SchemaInferenceConfig,
+    way: Rewrite,
+) -> Rewritten {
     // It changes only a field forced to be a map
     let forced_maps = config.force_field_types.values().any(|t| t == "map");
     match way {
@@ -801,7 +813,7 @@ fn rewrite_merged(builder: SchemaBuilder, config: &SchemaInferenceConfig, way: R
                 profile!(config, "Rewriting objects ({})", current_time_hms());
                 rewrite_objects(&mut schema, None, config, true);
             });
-            schema
+            Rewritten::Json(schema)
         }
         Rewrite::Dag => {
             let mut on = OnDag::new(crate::dag::Dag::new(), config);
@@ -820,7 +832,15 @@ fn rewrite_merged(builder: SchemaBuilder, config: &SchemaInferenceConfig, way: R
                 profile!(config, "Rewriting objects ({})", current_time_hms());
                 on.rewrite_objects(schema, None, true)
             });
-            crate::phase::materialise(|| on.dag.to_value(schema))
+            crate::phase::materialise(|| {
+                #[cfg(feature = "record-avro")]
+                if config.avro {
+                    if let Some(record) = record_avro::compile(&on.dag, schema) {
+                        return Rewritten::Avro(record);
+                    }
+                }
+                Rewritten::Json(on.dag.to_value(schema))
+            })
         }
     }
 }
@@ -881,7 +901,16 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
             };
 
             // Get final schema
-            let mut final_schema = rewrite_merged(builder, &config, way);
+            let mut final_schema = match rewrite_merged(builder, &config, way) {
+                Rewritten::Json(schema) => schema,
+                #[cfg(feature = "record-avro")]
+                Rewritten::Avro(schema) => {
+                    return Ok(SchemaInferenceResult {
+                        schema,
+                        processed_count,
+                    });
+                }
+            };
             profile!(config, "Reordering unions ({})", current_time_hms());
             crate::phase::reorder(|| reorder_unions(&mut final_schema));
 
