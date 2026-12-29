@@ -81,3 +81,20 @@ In the first mixed profile, [inclusive costs](2026-12-29-directslot-reader/02-bu
 for `number_kind` account for 424,320 Ir. A plain fraction of at most 300
 bytes cannot violate the strict magnitude limit of 10^308. Preserve the
 lexer’s grammar and range checks, and pass this fact directly to the sink.
+
+The [bucket allocation control](2026-12-29-directslot-reader/02-buckets/alloc.jsonl)
+passed the applicable live and allocation limits. Mixed 1T requested 168,616
+bytes again. [Audit the screens](2026-12-29-directslot-reader/audit.py)
+with Python 3.12 to check pair order, probe identities, hashes, routes,
+coverage and allocation bounds and print all counter failures.
+
+## 3 · Pass validated decimals to the summary
+
+[Code 3db59cb6](https://github.com/lmmx/polars-genson/commit/3db59cb6)
+· [receipts](2026-12-29-directslot-reader/03-decimal)
+
+The lexer distinguishes a bounded fraction from a long number, integer or
+exponent. Only the summary opts in to using the classification directly.
+Every other sink receives the original number event. Both numeric callbacks
+check bailout. All eleven focused tests passed, including comparisons to
+`number_kind` around length and magnitude limits and invalid fraction syntax.
