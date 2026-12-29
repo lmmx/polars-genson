@@ -473,3 +473,36 @@ Regenerate with the `times` argument and the path of the archived
 qualification folder. The `priority` argument on the new results will
 list first-pass and follow-up cells without counting a previous loss
 as recovered by an unrelated cloud run.
+
+## Which conditional branches still miss?
+
+The additional [jump samples](attribution.tsv) distinguish conditional
+instructions that went only one way from those observed going both
+ways. Include all recursion contexts at each PC, even those with zero
+misses. An invariant direction here describes one particular input
+window. It is not a property asserted of the source. The [reference
+dumps](references/directions.tsv) have the same window and row limit
+as the other jump samples. These are separate from primary qualification.
+
+| Arm | Window Bm | Reader Bm | One-way Bcm | Two-way Bcm | Reader Bim |
+|---|---:|---:|---:|---:|---:|
+| Current S1 | 40,187 | 17,998 | 76 | 15,156 | 2,766 |
+| Held | 53,952 | 33,148 | 10,579 | 19,298 | 3,271 |
+| Single-stop | 36,387 | 20,814 | 640 | 17,404 | 2,770 |
+| Decimal mask | 39,723 | 23,475 | 6,266 | 14,439 | 2,770 |
+| Shared separators | 35,836 | 19,975 | 2,147 | 15,058 | 2,770 |
+
+The 1,977 residual reader misses in iteration 11 decompose into +2,071
+at one-way sites, −98 at two-way sites and +4 indirect. The 2,013 depth
+misses alone exceed that residual. The single-stop design has more
+misses on sites actually taking both paths. In the [reconciliation](attribution.py),
+require equal visits and taken counts under both predictors and agreement
+of profile summaries with totals. The wider index changes conflicts and
+training. Its contribution to the decision score is zero. Neither profile
+establishes the behavior of a physical predictor.
+
+[Single-stop lint log](07-digits/lint.txt.xz) includes the inherited
+rustfmt diff followed by the separate Clippy run. Clippy succeeds with
+a single-pattern match warning in the unchanged upstream rewrite at
+`schema.rs:861`, plus manifest warnings. The gated arm is disabled.
+Do not rewrite the inherited output conversion in this investigation.
