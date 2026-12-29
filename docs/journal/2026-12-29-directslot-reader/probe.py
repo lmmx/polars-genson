@@ -14,6 +14,10 @@ Q = HERE.with_name("2026-12-29-directslot-qualification")
 sys.path.insert(0, str(Q))
 import build
 from panel import panels, locate
+from subjects import S1_FULL, HELD_FULL
+
+# Reuse the archived instrumentation, workload inventory and guards verbatim.
+build.S1, build.L1 = S1_FULL, HELD_FULL
 
 S1, HOLD = build.S1[:8], build.L1[:8]
 ENV = dict(os.environ, GENSON_IN_PLACE="1")

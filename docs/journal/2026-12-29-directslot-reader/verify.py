@@ -5,6 +5,8 @@ from pathlib import Path
 from statistics import geometric_mean, median
 import sys
 
+from subjects import S1
+
 Q = Path(__file__).resolve().parent.with_name("2026-12-29-directslot-qualification")
 MIB = 1 << 20
 
@@ -18,7 +20,7 @@ def audit(folder, arm):
     entries = [json.loads(line) for line in (folder / "raw.jsonl").read_text().splitlines()]
     data = dict(entries)
     assert len(data) == len(entries)
-    ids = ["43610e93", arm]
+    ids = [S1, arm]
     assert ids[0] != ids[1]
     old = dict(map(json.loads, (Q / "raw.jsonl").read_text().splitlines()))
     assert set(data) == set(old)

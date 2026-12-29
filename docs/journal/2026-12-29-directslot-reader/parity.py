@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 import sys
+
+from subjects import S1
 from collections import Counter
 
 here = Path(__file__).resolve().parent
@@ -17,7 +19,7 @@ data = dict(map(json.loads, out.read_text().splitlines()))
 assert __debug__ and len(data) == 107 and data.keys() == old.keys()
 routes = Counter()
 for k, records in data.items():
-    assert [r["arm"] for r in records] == ["43610e93", sys.argv[2]]
+    assert [r["arm"] for r in records] == [S1, sys.argv[2]]
     for r, ref in zip(records, old[k], strict=True):
         assert dict(r, arm=ref["arm"]) == ref
     assert records[0]["route"] == records[1]["route"]

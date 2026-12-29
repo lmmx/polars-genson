@@ -3,6 +3,8 @@ from collections import Counter
 import json
 from pathlib import Path
 import sys
+
+from subjects import S1
 import tarfile
 
 
@@ -15,7 +17,7 @@ def check(folder):
     repeats = read(folder / "repeats.jsonl")
     assert len(panel) == 12 and len(repeats) == 8
     hashes = {r["arm"]: r["binary"] for r in read(folder / "cg.jsonl")}
-    assert len(hashes) == 2 and "43610e93" in hashes
+    assert len(hashes) == 2 and S1 in hashes
     primary = {}
     profiles = {}
     for key, pair in panel.items():

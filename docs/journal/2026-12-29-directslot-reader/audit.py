@@ -3,6 +3,8 @@ from pathlib import Path
 import json
 import sys
 
+from subjects import S1
+
 HERE = Path(__file__).resolve().parent
 Q = HERE.with_name("2026-12-29-directslot-qualification")
 REF = dict(map(json.loads, (Q / "raw.jsonl").read_text().splitlines()))
@@ -28,7 +30,7 @@ def audit(folder):
             expected.remove((name, t, i))
             if i % 2:
                 a, b = b, a
-            assert a["arm"] == "43610e93" and b["arm"] != a["arm"]
+            assert a["arm"] == S1 and b["arm"] != a["arm"]
             arms.add(b["arm"])
             ref = REF[f"{'wall' if action == 'alloc' else action}-{name}-{t}"][0]
             for r in (a, b):
@@ -72,5 +74,6 @@ def audit(folder):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
-    for p in sys.argv[1:] or sorted(HERE.glob("[0-9][0-9]-*")):
+    root = HERE if S1 == "43610e93" else HERE / "current"
+    for p in sys.argv[1:] or sorted(root.glob("[0-9][0-9]-*")):
         audit(Path(p))

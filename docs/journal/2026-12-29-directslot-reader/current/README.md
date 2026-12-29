@@ -36,3 +36,35 @@ before deciding. Compare using the same screens, additionally checking
 that stock behavior survives the change of binary. Revisit a design if
 these controls expose a regression. Preserve every miss. The wider index
 is diagnostic only. No historic ablation is rerun.
+
+## Running each side
+
+Run from the repository root. Use the [original setup](../../2026-12-29-directslot-qualification/README.md#collect-independently)
+through verification of the input manifest. Have both research branches,
+the historical objects listed there and #336 available locally. Use a fresh
+scratch path at least three levels deep for the old cost-model generator,
+for example `q=$(mktemp -d)/study` followed by `mkdir "$q"`.
+Set the baseline explicitly. Leaving the selector unset reproduces the
+first series. [subjects.py](../subjects.py) only accepts the two pinned pairs.
+It redirects the two source identities. The frozen build helpers, runner,
+panels and score functions are unchanged.
+
+```sh
+set -eu
+export DIRECTSLOT_BASE=b07d875a CPUS=0-3 PYTHONDONTWRITEBYTECODE=1
+d=docs/journal/2026-12-29-directslot-reader
+for rev in b07d875a f82d65e0 0ddd1893 26cdb83c; do
+  python3 "$d/probe.py" "$q" "$rev" plain
+  python3 "$d/probe.py" "$q" "$rev" alloc-build
+done
+```
+
+For each experiment use the [screen](../README.md#method-fixed-before-measuring-the-alternatives)
+with the already built executables and new, distinct output directories.
+Keep the alternative predictor out of the physical plan and frozen gates.
+The same JSON, Avro and two Arrow comparisons, panel membership, route
+expectations, guard thresholds and absence checks apply on this head.
+The compiled-in feature names are distinguished per revision to protect
+against stale Cargo outputs. A separate matched-feature diagnostic checks
+the effects of those names. Independent wall results will use the new
+pair only, in a fresh runs directory.

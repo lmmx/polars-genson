@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import sys
 
+from subjects import S1
+
 HERE = Path(__file__).resolve().parent
 Q = HERE.with_name("2026-12-29-directslot-qualification")
 old = dict(map(json.loads, (Q / "raw.jsonl").read_text().splitlines()))
@@ -23,7 +25,7 @@ for row in csv.DictReader((Q / "counters.tsv").read_text().splitlines(), delimit
         continue
     key = f"cg-{n}-1"
     pair = data.pop(key)
-    assert pair[0]["arm"] == "43610e93" and {r["arm"] for r in pair} == arms
+    assert pair[0]["arm"] == S1 and {r["arm"] for r in pair} == arms
     for r, ref in zip(pair, old[key], strict=True):
         assert all(r[k] == ref[k] for k in ("hashes", "rows", "bytes", "action", "pair"))
         assert r["samples"][0][0] == ref["samples"][0][0]

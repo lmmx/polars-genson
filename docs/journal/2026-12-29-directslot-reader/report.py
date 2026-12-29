@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import sys
 
+from subjects import S1
+
 def read(path):
     pairs = defaultdict(list)
     for line in Path(path).read_text().splitlines():
@@ -11,7 +13,7 @@ def read(path):
         pairs[r["name"], r["t"], r["pair"], r["action"]].append(r)
     for (name, t, idx, action), rows in pairs.items():
         a, b = rows[::(-1) ** idx]
-        assert a["arm"] == "43610e93" and b["arm"] != a["arm"]
+        assert a["arm"] == S1 and b["arm"] != a["arm"]
         assert all(a[key] == b[key] for key in ("rows", "bytes", "hashes"))
         if action == "check":
             assert a["route"] == b["route"]
