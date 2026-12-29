@@ -32,6 +32,10 @@ alloc-stats = []
 avro = ["avrotize"]
 # Recovered C1 typed-DAG baseline from c2560f0 (opt-in research feature)
 compile-typed-dag = []
+# Representation R1: lazy tagged-immediate compact flat DAG + canon_hash (opt-in research)
+dag-compact = []
+# Representation R2: split typed-schema record arena + deferred required (opt-in research)
+dag-typed-ir = []
 default = []
 # Opt-in benchmark and verification probe harness
 finalise-bench = ["avro", "parquet"]
@@ -39,6 +43,8 @@ parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 # Compile simple inferred records directly to Avro on the DAG path.
 record-avro = ["avro"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
+# Composable U1 dense-slab unification engine (opt-in research, pairs with dag-compact or dag-typed-ir)
+unify-dense-slab = []
 
 [package]
 authors.workspace = true

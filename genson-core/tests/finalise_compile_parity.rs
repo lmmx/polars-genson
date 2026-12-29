@@ -752,3 +752,466 @@ fn direct_reference_names_and_inference_errors() {
         );
     }
 }
+
+#[cfg(feature = "finalise-bench")]
+#[test]
+fn claims_adversarial_and_wide_unification_parity() {
+    use genson_core::finalise_probe::cold_pipe;
+    use std::collections::HashMap;
+
+    // 1. Wide records (>32 and >64 properties crossing Mask64Sorted/SliceSorted boundary)
+    //    and N >= 50 map branches triggering halves-split unification (`len >= 50`).
+    let make_wide_obj = |n_fields: usize, offset: usize, include_opt: bool| -> String {
+        let mut s = String::from("{");
+        for i in 0..n_fields {
+            if i > 0 {
+                s.push(',');
+            }
+            if i % 3 == 0 {
+                let _ = write!(s, r#""f{:03}":"v{}""#, offset + i, i);
+            } else if i % 3 == 1 {
+                let _ = write!(s, r#""f{:03}":{}"#, offset + i, i);
+            } else {
+                let _ = write!(s, r#""f{:03}":{{"k":"x","n":{}}}"#, offset + i, i);
+            }
+        }
+        if include_opt {
+            let _ = write!(s, r#","opt_{}":true"#, offset);
+        }
+        s.push('}');
+        s
+    };
+
+    // Two wide records (70 fields each, overlapping + partial required) unified as a map
+    let wide_rows = vec![
+        format!(
+            r#"{{"m":{{"P1":{},"P2":{},"P3":{}}}}}"#,
+            make_wide_obj(70, 0, true),
+            make_wide_obj(70, 5, false),
+            make_wide_obj(40, 0, true),
+        ),
+        format!(
+            r#"{{"m":{{"P1":{},"P2":{},"P4":{}}}}}"#,
+            make_wide_obj(68, 0, false),
+            make_wide_obj(65, 5, true),
+            make_wide_obj(70, 0, true),
+        ),
+    ];
+    let wide_cfg = SchemaInferenceConfig {
+        map_threshold: 2,
+        unify_maps: true,
+        wrap_scalars: true,
+        no_root_map: true,
+        map_max_required_keys: Some(0),
+        ..Default::default()
+    };
+    assert_json_avro_arrow_parity(
+        "wide_70_fields_partial_req",
+        &wide_rows,
+        &wide_cfg,
+        &HashSet::new(),
+        false,
+        true,
+    );
+    assert_json_avro_arrow_parity(
+        "wide_70_fields_partial_req_native",
+        &wide_rows,
+        &wide_cfg,
+        &HashSet::new(),
+        true,
+        true,
+    );
+
+    // 2. N = 60 map branches (>= 50 halves-split threshold) with duplicate & varied records,
+    //    nested anyOf fields, scalar promotion, and identical-pair optional-field regression (STOP-1 & STOP-2).
+    let mut halves_row = String::from(r#"{"claims":{"#);
+    for p in 0..60usize {
+        if p > 0 {
+            halves_row.push(',');
+        }
+        let stmt = match p % 5 {
+            0 => r#"[{"mainsnak":{"property":"P1","datavalue":{"id":"Q1"}},"rank":"normal"}]"#,
+            1 => r#"[{"mainsnak":{"property":"P2","datavalue":{"time":"+2020"}},"rank":"preferred","opt_a":1}]"#,
+            2 => r#"[{"mainsnak":{"property":"P3","datavalue":"raw_scalar"},"rank":"normal"}]"#,
+            3 => r#"[{"mainsnak":{"property":"P1","datavalue":{"id":"Q1"}},"rank":"normal"}]"#,
+            _ => r#"[{"mainsnak":{"property":"P4","datavalue":{"amount":"+42","unit":"1"}},"rank":"normal","opt_b":"z"}]"#,
+        };
+        let _ = write!(halves_row, r#""P{p}":{stmt}"#);
+    }
+    halves_row.push_str("}}");
+    let halves_row2 = r#"{"claims":{"P0":[{"mainsnak":{"property":"P1","datavalue":{"id":"Q2"}},"rank":"normal","extra":true}],"P2":[{"mainsnak":{"property":"P3","datavalue":{"id":"Q3"}},"rank":"normal"}]}}"#.to_string();
+    let halves_rows = vec![halves_row, halves_row2];
+    let halves_cfg = wikidata_claims_config();
+    assert_json_avro_arrow_parity(
+        "halves_60_branches",
+        &halves_rows,
+        &halves_cfg,
+        &HashSet::new(),
+        false,
+        true,
+    );
+    assert_json_avro_arrow_parity(
+        "halves_60_branches_native",
+        &halves_rows,
+        &halves_cfg,
+        &HashSet::new(),
+        true,
+        true,
+    );
+
+    // 3. Config override edge cases: force_field_types ("map", "record"),
+    //    force_parent_field_types, force_scalar_promotion, no_unify, coerce_strings.
+    let override_rows = vec![
+        r#"{"forced_map":{"k1":{"a":1,"b":"x"},"k2":{"a":2,"c":true}},"forced_rec":{"p1":{"x":1},"p2":{"x":2},"p3":{"x":3}},"parent_rec":{"marker":1,"q1":{"v":"a"},"q2":{"v":"b"},"q3":{"v":"c"}},"promo":"hello","nu":{"n1":{"x":1},"n2":{"y":"s"},"n3":{"z":true}}}"#.to_string(),
+        r#"{"forced_map":{"k1":{"a":3},"k3":"scalar"},"forced_rec":{"p1":{"x":4},"p2":{"x":5},"p3":{"x":6}},"parent_rec":{"marker":2,"q1":{"v":"c"},"q2":{"v":"d"},"q3":{"v":"e"}},"promo":{"inner":1},"nu":{"n1":{"x":2},"n2":{"y":"t"},"n3":{"z":false}}}"#.to_string(),
+    ];
+    let override_cfg = SchemaInferenceConfig {
+        map_threshold: 2,
+        unify_maps: true,
+        wrap_scalars: true,
+        coerce_strings: true,
+        no_root_map: true,
+        force_field_types: HashMap::from([
+            ("forced_map".to_string(), "map".to_string()),
+            ("forced_rec".to_string(), "record".to_string()),
+        ]),
+        force_parent_field_types: HashMap::from([("marker".to_string(), "record".to_string())]),
+        force_scalar_promotion: HashSet::from(["promo".to_string()]),
+        no_unify: HashSet::from(["n1".to_string()]),
+        ..Default::default()
+    };
+    assert_json_avro_arrow_parity(
+        "config_overrides_all",
+        &override_rows,
+        &override_cfg,
+        &HashSet::new(),
+        false,
+        true,
+    );
+
+    // 4. Deferral order of top-level `anyOf` fields inside records (PO-5) + identical-record
+    //    pair with optional fields (STOP-2).
+    let anyof_defer_rows = vec![
+        r#"{"m":{"k1":{"a":{"x":1},"b":"s","opt":1},"k2":{"b":"t","c":2},"k3":{"a":"raw","b":"u"}}}"#.to_string(),
+        r#"{"m":{"k1":{"a":"raw2","b":"s"},"k2":{"b":"t","c":3},"k3":{"a":{"x":2},"b":"u"}}}"#.to_string(),
+    ];
+    let anyof_cfg = SchemaInferenceConfig {
+        map_threshold: 2,
+        unify_maps: true,
+        wrap_scalars: true,
+        no_root_map: true,
+        map_max_required_keys: Some(0),
+        ..Default::default()
+    };
+    assert_json_avro_arrow_parity(
+        "anyof_deferral_and_identical_opt",
+        &anyof_defer_rows,
+        &anyof_cfg,
+        &HashSet::new(),
+        false,
+        true,
+    );
+    assert_json_avro_arrow_parity(
+        "anyof_deferral_and_identical_opt_native",
+        &anyof_defer_rows,
+        &anyof_cfg,
+        &HashSet::new(),
+        true,
+        true,
+    );
+
+    // 5. Active 7-row `claims_prune.jsonl` control: verify active pruning (`pruned_values > 0`),
+    //    exact ordered pruned values with absolute row indices, and exact StructArray + Avro bytes.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let prune_rel = "genson-cli/tests/data/claims_prune.jsonl";
+    if root.join(prune_rel).exists() {
+        let rows = read_jsonl_lines(prune_rel);
+        assert_eq!(rows.len(), 7, "claims_prune.jsonl control must be 7 rows");
+        let cfg = SchemaInferenceConfig {
+            map_threshold: 0,
+            unify_maps: true,
+            force_field_types: HashMap::from([("mainsnak".to_string(), "record".to_string())]),
+            force_scalar_promotion: ["mainsnak", "datavalue"]
+                .into_iter()
+                .map(String::from)
+                .collect(),
+            no_unify: HashSet::from(["qualifiers".to_string()]),
+            wrap_scalars: true,
+            wrap_root: Some("claims".to_string()),
+            no_root_map: true,
+            avro: true,
+            ..Default::default()
+        };
+        let prune: HashSet<String> = ["mainsnak__string", "P450__string", "value", "error"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+        let mut ref_cfg = cfg.clone();
+        ref_cfg.debug = true;
+        let expected = infer_json_schema_from_strings(&rows, ref_cfg).unwrap();
+        let views: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let mut pruned_schema = expected.schema.clone();
+        prune_schema(&mut pruned_schema, &prune);
+
+        for native in [false, true] {
+            let norm = NormaliseConfig {
+                empty_as_null: true,
+                coerce_string: false,
+                map_encoding: if native {
+                    MapEncoding::Mapping
+                } else {
+                    MapEncoding::KeyValueEntries
+                },
+                wrap_root: Some("claims".to_string()),
+            };
+            let got = cold_pipe(
+                &rows,
+                &views,
+                cfg.clone(),
+                &prune,
+                native,
+                &norm,
+                false,
+                true,
+            )
+            .unwrap();
+            assert_eq!(
+                String::from_utf8(got.schema.unwrap()).unwrap(),
+                expected.schema.to_string(),
+                "claims_prune.jsonl native={native}: schema bytes mismatch"
+            );
+            let fields = avro_record_fields(&pruned_schema, native).unwrap();
+            let plan = NormalisePlan::new(&expected.schema, &norm, &prune);
+            let typed = plan.to_arrow(&fields);
+            let size = views
+                .len()
+                .div_ceil(rayon::current_num_threads() * 4)
+                .max(1);
+            let mut ref_batches = Vec::new();
+            for (b, chunk) in views.chunks(size).enumerate() {
+                if let Some((a, p)) = typed.as_ref().and_then(|t| t.normalise(chunk, b * size)) {
+                    ref_batches.push((a, p, true));
+                } else {
+                    let mut removed = Vec::new();
+                    let mut values = Vec::new();
+                    for (i, text) in chunk.iter().enumerate() {
+                        let (v, p) = plan.normalise(serde_json::from_str(text.unwrap()).unwrap());
+                        values.push(v);
+                        for mut item in p {
+                            item.row = b * size + i;
+                            removed.push(item);
+                        }
+                    }
+                    ref_batches.push((
+                        values_to_struct_array(&values, &fields).unwrap(),
+                        removed,
+                        false,
+                    ));
+                }
+            }
+            let decoded = got.decoded.unwrap();
+            let total_pruned: usize = decoded.batches.iter().map(|(_, p, _)| p.len()).sum();
+            assert!(
+                total_pruned > 0,
+                "claims_prune.jsonl native={native} must actively prune values"
+            );
+            assert_eq!(
+                (decoded.planned, decoded.batches),
+                (typed.is_some(), ref_batches),
+                "claims_prune.jsonl native={native}: decoded StructArray or pruned values mismatch"
+            );
+        }
+    }
+}
+
+#[cfg(feature = "finalise-bench")]
+#[test]
+fn claims_randomized_differential_1000_seeds() {
+    use genson_core::finalise_probe::cold_pipe;
+    use std::collections::HashMap;
+
+    let cases: u64 = std::env::var("CLAIMS_CASES")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1000); // 1,000 seeds x 2 map encodings = 2,000 full decoded cases
+    let prop_names: Vec<String> = (0..68).map(|i| format!("P{i}")).collect();
+    let field_names = [
+        "mainsnak",
+        "rank",
+        "id",
+        "type",
+        "qualifiers",
+        "references",
+        "datavalue",
+        "datatype",
+        "value",
+        "time",
+        "amount",
+        "unit",
+        "language",
+        "text",
+    ];
+    let mut successes = 0usize;
+    for seed in 1..=cases {
+        let mut rng = Rng(0x51a7_c1a1_9e37_79b9 ^ seed.wrapping_mul(0x9e37_79b9_7f4a_7c15));
+        let n_rows = 2 + (rng.below(4) as usize);
+        let n_claims = if rng.chance(16) {
+            65 + (rng.below(4) as usize)
+        } else {
+            2 + (rng.below(24) as usize)
+        };
+        let mut rows = Vec::with_capacity(n_rows);
+        for _ in 0..n_rows {
+            let mut s = String::from(r#"{"id":"Q1","claims":{"#);
+            let mut first_p = true;
+            for p_idx in 0..n_claims {
+                if rng.chance(3) {
+                    continue;
+                }
+                if !first_p {
+                    s.push(',');
+                }
+                first_p = false;
+                let _ = write!(s, r#""{}":["#, prop_names[p_idx]);
+                let n_stmts = 1 + (rng.below(2) as usize);
+                for st in 0..n_stmts {
+                    if st > 0 {
+                        s.push(',');
+                    }
+                    let shape = rng.below(6);
+                    match shape {
+                        0 => s.push_str(
+                            r#"{"mainsnak":{"property":"P1","datavalue":{"id":"Q5"},"datatype":"item"},"rank":"normal"}"#,
+                        ),
+                        1 => s.push_str(
+                            r#"{"mainsnak":{"property":"P2","datavalue":{"time":"+2020","precision":11},"datatype":"time"},"rank":"preferred","qualifiers":{"P580":[{"datavalue":"t"}]}}"#,
+                        ),
+                        2 => s.push_str(r#"{"mainsnak":"raw","rank":"normal"}"#),
+                        3 => s.push_str(
+                            r#"{"mainsnak":{"property":"P3","datavalue":42,"datatype":"quantity"},"rank":"deprecated","references":[{"P854":["u"]}]}"#,
+                        ),
+                        4 => {
+                            let f1 = rng.one(&field_names);
+                            let f2 = rng.one(&field_names);
+                            let _ = write!(s, r#"{{"{f1}":"s","{f2}":{}}}"#, rng.below(10));
+                        }
+                        _ => s.push_str(r#"{"mainsnak":{"property":"P4","datavalue":null},"rank":"normal"}"#),
+                    }
+                }
+                s.push(']');
+            }
+            s.push_str("}}");
+            rows.push(s);
+        }
+        let mut force_field_types = HashMap::new();
+        if rng.chance(4) {
+            force_field_types.insert("claims".to_string(), "map".to_string());
+        } else if rng.chance(5) {
+            force_field_types.insert("claims".to_string(), "record".to_string());
+        }
+        let no_unify = if rng.chance(2) {
+            ["qualifiers", "references"]
+                .into_iter()
+                .map(String::from)
+                .collect()
+        } else {
+            HashSet::new()
+        };
+        let force_scalar_promotion = if rng.chance(4) {
+            HashSet::from(["mainsnak".to_string(), "datavalue".to_string()])
+        } else {
+            HashSet::new()
+        };
+        let cfg = SchemaInferenceConfig {
+            avro: true,
+            map_threshold: *rng.one(&[2, 4, 8, 20]),
+            unify_maps: !rng.chance(5),
+            wrap_scalars: rng.chance(2),
+            coerce_strings: rng.chance(3),
+            no_root_map: rng.chance(2),
+            map_max_required_keys: if rng.chance(2) { Some(0) } else { None },
+            force_field_types,
+            force_scalar_promotion,
+            no_unify,
+            ..Default::default()
+        };
+        let prune = if rng.chance(2) {
+            HashSet::from(["mainsnak__string".to_string(), "datavalue__integer".to_string()])
+        } else {
+            HashSet::new()
+        };
+        let mut reference = cfg.clone();
+        reference.debug = true;
+        let expected = infer_json_schema_from_strings(&rows, reference).unwrap();
+        let views: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let mut pruned = expected.schema.clone();
+        prune_schema(&mut pruned, &prune);
+        for native in [false, true] {
+            let norm = NormaliseConfig {
+                empty_as_null: rng.chance(2),
+                coerce_string: cfg.coerce_strings,
+                map_encoding: if native {
+                    MapEncoding::Mapping
+                } else {
+                    MapEncoding::KeyValueEntries
+                },
+                wrap_root: None,
+            };
+            let got = cold_pipe(
+                &rows,
+                &views,
+                cfg.clone(),
+                &prune,
+                native,
+                &norm,
+                false,
+                true,
+            )
+            .unwrap();
+            assert_eq!(got.processed, expected.processed_count);
+            assert_eq!(
+                String::from_utf8(got.schema.unwrap()).unwrap(),
+                expected.schema.to_string(),
+                "claims seed {seed} cfg {cfg:?}"
+            );
+            let fields = avro_record_fields(&pruned, native);
+            let plan = NormalisePlan::new(&expected.schema, &norm, &prune);
+            let result = fields.and_then(|fields| {
+                let typed = plan.to_arrow(&fields);
+                let size = views
+                    .len()
+                    .div_ceil(rayon::current_num_threads() * 4)
+                    .max(1);
+                let mut batches = Vec::new();
+                for (b, chunk) in views.chunks(size).enumerate() {
+                    if let Some((a, p)) = typed.as_ref().and_then(|t| t.normalise(chunk, b * size))
+                    {
+                        batches.push((a, p, true));
+                    } else {
+                        let mut removed = Vec::new();
+                        let mut values = Vec::new();
+                        for (i, text) in chunk.iter().enumerate() {
+                            let (v, p) =
+                                plan.normalise(serde_json::from_str(text.unwrap()).unwrap());
+                            values.push(v);
+                            for mut item in p {
+                                item.row = b * size + i;
+                                removed.push(item);
+                            }
+                        }
+                        batches.push((values_to_struct_array(&values, &fields)?, removed, false));
+                    }
+                }
+                Ok((typed.is_some(), batches))
+            });
+            let actual = got.decoded.map(|d| (d.planned, d.batches));
+            successes += usize::from(actual.is_ok());
+            assert_eq!(
+                actual, result,
+                "claims seed {seed} native={native} cfg {cfg:?}"
+            );
+        }
+    }
+    assert!(successes > 0);
+    eprintln!("claims differential successes: {successes} across {} cases", cases * 2);
+}

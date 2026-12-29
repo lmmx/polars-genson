@@ -399,12 +399,20 @@ pub fn run_candidate_ladder_once(
     native_map: bool,
     norm_cfg: &NormaliseConfig,
 ) -> LadderReceipt {
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     {
         return run_ladder_once(builder, config, prune, native_map, norm_cfg);
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     {
         let mut stage_times_us = Vec::with_capacity(16);
         macro_rules! timed {

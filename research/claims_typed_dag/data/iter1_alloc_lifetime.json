@@ -1,0 +1,3060 @@
+{
+  "real_pp_claims_30": {
+    "base": {
+      "avro": {
+        "processed": 30,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          3050226,
+          532176872,
+          96893842,
+          332467019,
+          96893545
+        ],
+        "wall_ns": 971216916,
+        "cpu_us": 967047,
+        "rss_kib": 384692,
+        "drain_ns": 35767626,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 30,
+        "decoded": 30,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          3057116,
+          830656682,
+          96894322,
+          413426826,
+          96894025
+        ],
+        "wall_ns": 2437754836,
+        "cpu_us": 2398385,
+        "rss_kib": 461156,
+        "drain_ns": 35939620,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 30,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2545538,
+          513755502,
+          96893840,
+          329757057,
+          96893543
+        ],
+        "wall_ns": 892106264,
+        "cpu_us": 876524,
+        "rss_kib": 383312,
+        "drain_ns": 40870937,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 30,
+        "decoded": 30,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2552428,
+          812235312,
+          96894320,
+          413426824,
+          96894023
+        ],
+        "wall_ns": 2097764283,
+        "cpu_us": 2064217,
+        "rss_kib": 463844,
+        "drain_ns": 40114009,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 30,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2526107,
+          479606810,
+          96893840,
+          329757057,
+          96893543
+        ],
+        "wall_ns": 855711029,
+        "cpu_us": 831296,
+        "rss_kib": 380680,
+        "drain_ns": 41542328,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 30,
+        "decoded": 30,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2532997,
+          778086620,
+          96894320,
+          413426824,
+          96894023
+        ],
+        "wall_ns": 2444597330,
+        "cpu_us": 2317887,
+        "rss_kib": 459452,
+        "drain_ns": 42935195,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 30,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2178514,
+          398694606,
+          96893842,
+          329757059,
+          96893545
+        ],
+        "wall_ns": 787312120,
+        "cpu_us": 768560,
+        "rss_kib": 380444,
+        "drain_ns": 38958007,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 30,
+        "decoded": 30,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2185404,
+          697174416,
+          96894322,
+          413426826,
+          96894025
+        ],
+        "wall_ns": 1977418208,
+        "cpu_us": 1947063,
+        "rss_kib": 463004,
+        "drain_ns": 40017569,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 30,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2485538,
+          476555370,
+          96893840,
+          329757057,
+          96893543
+        ],
+        "wall_ns": 768439299,
+        "cpu_us": 768181,
+        "rss_kib": 380536,
+        "drain_ns": 35976832,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 30,
+        "decoded": 30,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2492428,
+          775035180,
+          96894320,
+          413426824,
+          96894023
+        ],
+        "wall_ns": 2042487950,
+        "cpu_us": 2037619,
+        "rss_kib": 458024,
+        "drain_ns": 38419602,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 30,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2137505,
+          396034326,
+          96893842,
+          329757059,
+          96893545
+        ],
+        "wall_ns": 913673854,
+        "cpu_us": 871307,
+        "rss_kib": 380548,
+        "drain_ns": 53421525,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 30,
+        "decoded": 30,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2144395,
+          694514136,
+          96894322,
+          413426826,
+          96894025
+        ],
+        "wall_ns": 2416298886,
+        "cpu_us": 2345358,
+        "rss_kib": 463008,
+        "drain_ns": 54940141,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "syn_sc_claims": {
+    "base": {
+      "avro": {
+        "processed": 1976,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          3234493,
+          319264097,
+          22019385,
+          177088218,
+          22019084
+        ],
+        "wall_ns": 674694395,
+        "cpu_us": 643108,
+        "rss_kib": 210724,
+        "drain_ns": 34481468,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1976,
+        "decoded": 2000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          3242788,
+          361101646,
+          22051385,
+          177120218,
+          22051084
+        ],
+        "wall_ns": 2242576741,
+        "cpu_us": 2222306,
+        "rss_kib": 213104,
+        "drain_ns": 36798285,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 1976,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2602114,
+          274528091,
+          22019383,
+          177088216,
+          22019082
+        ],
+        "wall_ns": 524229842,
+        "cpu_us": 521077,
+        "rss_kib": 210516,
+        "drain_ns": 33090444,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1976,
+        "decoded": 2000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2610409,
+          316365640,
+          22051383,
+          177120216,
+          22051082
+        ],
+        "wall_ns": 677030427,
+        "cpu_us": 658719,
+        "rss_kib": 211032,
+        "drain_ns": 34424949,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 1976,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2508132,
+          269286697,
+          22019383,
+          177088216,
+          22019082
+        ],
+        "wall_ns": 534439432,
+        "cpu_us": 517542,
+        "rss_kib": 210796,
+        "drain_ns": 34065556,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1976,
+        "decoded": 2000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2516427,
+          311124246,
+          22051383,
+          177120216,
+          22051082
+        ],
+        "wall_ns": 660050763,
+        "cpu_us": 635468,
+        "rss_kib": 211076,
+        "drain_ns": 32399038,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 1976,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2432388,
+          253458493,
+          22019385,
+          177088218,
+          22019084
+        ],
+        "wall_ns": 588172081,
+        "cpu_us": 544210,
+        "rss_kib": 210680,
+        "drain_ns": 36772428,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1976,
+        "decoded": 2000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2440683,
+          295296042,
+          22051385,
+          177120218,
+          22051084
+        ],
+        "wall_ns": 632734500,
+        "cpu_us": 611937,
+        "rss_kib": 211200,
+        "drain_ns": 37010086,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 1976,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2507391,
+          262130813,
+          22019383,
+          177088216,
+          22019082
+        ],
+        "wall_ns": 535531470,
+        "cpu_us": 528512,
+        "rss_kib": 210864,
+        "drain_ns": 34140301,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1976,
+        "decoded": 2000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2515686,
+          303968362,
+          22051383,
+          177120216,
+          22051082
+        ],
+        "wall_ns": 626673061,
+        "cpu_us": 620212,
+        "rss_kib": 211204,
+        "drain_ns": 34105478,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 1976,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2431641,
+          245313525,
+          22019385,
+          177088218,
+          22019084
+        ],
+        "wall_ns": 496734627,
+        "cpu_us": 481298,
+        "rss_kib": 210692,
+        "drain_ns": 33883841,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1976,
+        "decoded": 2000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2439936,
+          287151074,
+          22051385,
+          177120218,
+          22051084
+        ],
+        "wall_ns": 602264342,
+        "cpu_us": 598949,
+        "rss_kib": 211272,
+        "drain_ns": 33281551,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "real_x1818_l26_wiki": {
+    "base": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          589885,
+          256778638,
+          15472003,
+          138238081,
+          15471706
+        ],
+        "wall_ns": 296829076,
+        "cpu_us": 288008,
+        "rss_kib": 126028,
+        "drain_ns": 7726609,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          592357,
+          316603552,
+          15472019,
+          138238097,
+          15471722
+        ],
+        "wall_ns": 1089563832,
+        "cpu_us": 1081169,
+        "rss_kib": 144164,
+        "drain_ns": 7328989,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          456911,
+          250620359,
+          15472001,
+          138238079,
+          15471704
+        ],
+        "wall_ns": 276767129,
+        "cpu_us": 273224,
+        "rss_kib": 125932,
+        "drain_ns": 7396217,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          459383,
+          310445273,
+          15472017,
+          138238095,
+          15471720
+        ],
+        "wall_ns": 380896442,
+        "cpu_us": 363478,
+        "rss_kib": 145460,
+        "drain_ns": 7970419,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          454569,
+          243339370,
+          15472001,
+          138238079,
+          15471704
+        ],
+        "wall_ns": 258595787,
+        "cpu_us": 240594,
+        "rss_kib": 125916,
+        "drain_ns": 7204968,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          457041,
+          303164284,
+          15472017,
+          138238095,
+          15471720
+        ],
+        "wall_ns": 699341786,
+        "cpu_us": 600204,
+        "rss_kib": 145588,
+        "drain_ns": 7541133,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          358376,
+          221507854,
+          15472003,
+          138238081,
+          15471706
+        ],
+        "wall_ns": 254469061,
+        "cpu_us": 222497,
+        "rss_kib": 125980,
+        "drain_ns": 7464871,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          360848,
+          281332768,
+          15472019,
+          138238097,
+          15471722
+        ],
+        "wall_ns": 502533864,
+        "cpu_us": 433581,
+        "rss_kib": 142296,
+        "drain_ns": 7575982,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          439942,
+          243385550,
+          15472001,
+          138238079,
+          15471704
+        ],
+        "wall_ns": 791966140,
+        "cpu_us": 740659,
+        "rss_kib": 125936,
+        "drain_ns": 7350869,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          442414,
+          303210464,
+          15472017,
+          138238095,
+          15471720
+        ],
+        "wall_ns": 436799652,
+        "cpu_us": 431285,
+        "rss_kib": 145420,
+        "drain_ns": 7324834,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          343730,
+          220753810,
+          15472003,
+          138238081,
+          15471706
+        ],
+        "wall_ns": 239962824,
+        "cpu_us": 228430,
+        "rss_kib": 125980,
+        "drain_ns": 7389119,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          346202,
+          280578724,
+          15472019,
+          138238097,
+          15471722
+        ],
+        "wall_ns": 386621558,
+        "cpu_us": 371439,
+        "rss_kib": 142824,
+        "drain_ns": 7394971,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "real_x1818_l12_wiki": {
+    "base": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          153456,
+          40013292,
+          1433205,
+          16882561,
+          1432908
+        ],
+        "wall_ns": 63144774,
+        "cpu_us": 63144,
+        "rss_kib": 32196,
+        "drain_ns": 1854652,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          155147,
+          44886052,
+          1433221,
+          16882577,
+          1432924
+        ],
+        "wall_ns": 57093172,
+        "cpu_us": 57094,
+        "rss_kib": 32448,
+        "drain_ns": 1814818,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          103090,
+          36723088,
+          1433203,
+          16882559,
+          1432906
+        ],
+        "wall_ns": 38040859,
+        "cpu_us": 38044,
+        "rss_kib": 30244,
+        "drain_ns": 1824391,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          104781,
+          41595848,
+          1433219,
+          16882575,
+          1432922
+        ],
+        "wall_ns": 58904872,
+        "cpu_us": 55167,
+        "rss_kib": 32628,
+        "drain_ns": 3560220,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          102458,
+          35116839,
+          1433203,
+          16882559,
+          1432906
+        ],
+        "wall_ns": 34238519,
+        "cpu_us": 34158,
+        "rss_kib": 30224,
+        "drain_ns": 1667514,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          104149,
+          39989599,
+          1433219,
+          16882575,
+          1432922
+        ],
+        "wall_ns": 44862690,
+        "cpu_us": 44865,
+        "rss_kib": 32676,
+        "drain_ns": 1788561,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          75458,
+          29149063,
+          1433205,
+          16882561,
+          1432908
+        ],
+        "wall_ns": 90920388,
+        "cpu_us": 79577,
+        "rss_kib": 30356,
+        "drain_ns": 1822065,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          77149,
+          34021823,
+          1433221,
+          16882577,
+          1432924
+        ],
+        "wall_ns": 57213063,
+        "cpu_us": 41585,
+        "rss_kib": 32480,
+        "drain_ns": 3982142,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          102431,
+          34704291,
+          1433203,
+          16882559,
+          1432906
+        ],
+        "wall_ns": 37673758,
+        "cpu_us": 33698,
+        "rss_kib": 30224,
+        "drain_ns": 1721037,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          104122,
+          39577051,
+          1433219,
+          16882575,
+          1432922
+        ],
+        "wall_ns": 42817412,
+        "cpu_us": 42819,
+        "rss_kib": 32804,
+        "drain_ns": 1777457,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          75425,
+          28165303,
+          1433205,
+          16882561,
+          1432908
+        ],
+        "wall_ns": 28335712,
+        "cpu_us": 28257,
+        "rss_kib": 30272,
+        "drain_ns": 1855375,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          77116,
+          33038063,
+          1433221,
+          16882577,
+          1432924
+        ],
+        "wall_ns": 39860105,
+        "cpu_us": 39576,
+        "rss_kib": 32808,
+        "drain_ns": 2603570,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "real_claims_pq": {
+    "base": {
+      "avro": {
+        "processed": 4,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          160431,
+          44736034,
+          1198587,
+          14735621,
+          1198290
+        ],
+        "wall_ns": 48400840,
+        "cpu_us": 48383,
+        "rss_kib": 41780,
+        "drain_ns": 1891430,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 4,
+        "decoded": 4,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          163762,
+          50121481,
+          1198651,
+          14735685,
+          1198354
+        ],
+        "wall_ns": 65526358,
+        "cpu_us": 57357,
+        "rss_kib": 41636,
+        "drain_ns": 1760271,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 4,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          123034,
+          42863876,
+          1198585,
+          13168344,
+          1198288
+        ],
+        "wall_ns": 42915892,
+        "cpu_us": 41831,
+        "rss_kib": 37392,
+        "drain_ns": 2292583,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 4,
+        "decoded": 4,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          126365,
+          48249323,
+          1198649,
+          13933190,
+          1198352
+        ],
+        "wall_ns": 49414879,
+        "cpu_us": 47790,
+        "rss_kib": 39688,
+        "drain_ns": 1661877,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 4,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          122400,
+          41154516,
+          1198585,
+          13168344,
+          1198288
+        ],
+        "wall_ns": 42521793,
+        "cpu_us": 41317,
+        "rss_kib": 37644,
+        "drain_ns": 1737297,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 4,
+        "decoded": 4,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          125731,
+          46539963,
+          1198649,
+          13933190,
+          1198352
+        ],
+        "wall_ns": 44499414,
+        "cpu_us": 44387,
+        "rss_kib": 39688,
+        "drain_ns": 1633659,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 4,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          91903,
+          34092432,
+          1198587,
+          13168346,
+          1198290
+        ],
+        "wall_ns": 31245159,
+        "cpu_us": 29908,
+        "rss_kib": 37504,
+        "drain_ns": 1345440,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 4,
+        "decoded": 4,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          95234,
+          39477879,
+          1198651,
+          13933192,
+          1198354
+        ],
+        "wall_ns": 43063334,
+        "cpu_us": 40243,
+        "rss_kib": 39644,
+        "drain_ns": 1866028,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 4,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          122412,
+          41243552,
+          1198585,
+          13168344,
+          1198288
+        ],
+        "wall_ns": 39679429,
+        "cpu_us": 38728,
+        "rss_kib": 37568,
+        "drain_ns": 1728568,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 4,
+        "decoded": 4,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          125743,
+          46628999,
+          1198649,
+          13933190,
+          1198352
+        ],
+        "wall_ns": 48088992,
+        "cpu_us": 45802,
+        "rss_kib": 39872,
+        "drain_ns": 1823189,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 4,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          91899,
+          33989168,
+          1198587,
+          13168346,
+          1198290
+        ],
+        "wall_ns": 31790681,
+        "cpu_us": 30112,
+        "rss_kib": 37708,
+        "drain_ns": 1516101,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 4,
+        "decoded": 4,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          95230,
+          39374615,
+          1198651,
+          13933192,
+          1198354
+        ],
+        "wall_ns": 41041374,
+        "cpu_us": 39529,
+        "rss_kib": 39616,
+        "drain_ns": 1651593,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "real_prune_sensors": {
+    "base": {
+      "avro": {
+        "processed": 3,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          973,
+          76921,
+          13208,
+          41772,
+          13524
+        ],
+        "wall_ns": 459996,
+        "cpu_us": 463,
+        "rss_kib": 10880,
+        "drain_ns": 2824,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 3,
+        "decoded": 3,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1370,
+          254341,
+          13256,
+          193870,
+          13572
+        ],
+        "wall_ns": 587118,
+        "cpu_us": 590,
+        "rss_kib": 10880,
+        "drain_ns": 2757,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 3,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          725,
+          89829,
+          13206,
+          54098,
+          13522
+        ],
+        "wall_ns": 839339,
+        "cpu_us": 844,
+        "rss_kib": 11688,
+        "drain_ns": 4364,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 3,
+        "decoded": 3,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1122,
+          267249,
+          13254,
+          193868,
+          13570
+        ],
+        "wall_ns": 936726,
+        "cpu_us": 942,
+        "rss_kib": 12008,
+        "drain_ns": 3447,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 3,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          746,
+          69011,
+          13206,
+          41610,
+          13522
+        ],
+        "wall_ns": 493342,
+        "cpu_us": 404,
+        "rss_kib": 11008,
+        "drain_ns": 3453,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 3,
+        "decoded": 3,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1143,
+          246431,
+          13254,
+          193868,
+          13570
+        ],
+        "wall_ns": 676716,
+        "cpu_us": 681,
+        "rss_kib": 11008,
+        "drain_ns": 3273,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 3,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          732,
+          68407,
+          13208,
+          41612,
+          13524
+        ],
+        "wall_ns": 380113,
+        "cpu_us": 384,
+        "rss_kib": 11008,
+        "drain_ns": 3557,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 3,
+        "decoded": 3,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1129,
+          245827,
+          13256,
+          193870,
+          13572
+        ],
+        "wall_ns": 993912,
+        "cpu_us": 576,
+        "rss_kib": 11008,
+        "drain_ns": 3052,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 3,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          753,
+          68703,
+          13206,
+          41610,
+          13522
+        ],
+        "wall_ns": 405996,
+        "cpu_us": 409,
+        "rss_kib": 11008,
+        "drain_ns": 3161,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 3,
+        "decoded": 3,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1150,
+          246123,
+          13254,
+          193868,
+          13570
+        ],
+        "wall_ns": 568604,
+        "cpu_us": 573,
+        "rss_kib": 11008,
+        "drain_ns": 3170,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 3,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          734,
+          65907,
+          13208,
+          41612,
+          13524
+        ],
+        "wall_ns": 389972,
+        "cpu_us": 393,
+        "rss_kib": 11008,
+        "drain_ns": 3042,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 3,
+        "decoded": 3,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1131,
+          243327,
+          13256,
+          193870,
+          13572
+        ],
+        "wall_ns": 523620,
+        "cpu_us": 527,
+        "rss_kib": 11008,
+        "drain_ns": 3044,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "syn_sc_narrow": {
+    "base": {
+      "avro": {
+        "processed": 8,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1947,
+          8018031,
+          15216769,
+          19994011,
+          15217085
+        ],
+        "wall_ns": 62826138,
+        "cpu_us": 61902,
+        "rss_kib": 30648,
+        "drain_ns": 4129,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 8,
+        "decoded": 100000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2626,
+          23173852,
+          16816769,
+          24489602,
+          16817085
+        ],
+        "wall_ns": 254044391,
+        "cpu_us": 223282,
+        "rss_kib": 38024,
+        "drain_ns": 6840,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 8,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1808,
+          8036993,
+          15216767,
+          19994009,
+          15217083
+        ],
+        "wall_ns": 68219356,
+        "cpu_us": 64134,
+        "rss_kib": 30492,
+        "drain_ns": 3738,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 8,
+        "decoded": 100000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2487,
+          23192814,
+          16816767,
+          24489600,
+          16817083
+        ],
+        "wall_ns": 176683286,
+        "cpu_us": 158127,
+        "rss_kib": 39152,
+        "drain_ns": 6829,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 8,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1823,
+          8012151,
+          15216767,
+          19994009,
+          15217083
+        ],
+        "wall_ns": 66360461,
+        "cpu_us": 64789,
+        "rss_kib": 30648,
+        "drain_ns": 4432,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 8,
+        "decoded": 100000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2502,
+          23167972,
+          16816767,
+          24489600,
+          16817083
+        ],
+        "wall_ns": 161795497,
+        "cpu_us": 160490,
+        "rss_kib": 39416,
+        "drain_ns": 7332,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 8,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1823,
+          8012151,
+          15216769,
+          19994011,
+          15217085
+        ],
+        "wall_ns": 63252503,
+        "cpu_us": 62883,
+        "rss_kib": 30280,
+        "drain_ns": 4296,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 8,
+        "decoded": 100000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2502,
+          23167972,
+          16816769,
+          24489602,
+          16817085
+        ],
+        "wall_ns": 249623109,
+        "cpu_us": 196521,
+        "rss_kib": 37916,
+        "drain_ns": 7558,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 8,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1825,
+          8012151,
+          15216767,
+          19994009,
+          15217083
+        ],
+        "wall_ns": 60608088,
+        "cpu_us": 60513,
+        "rss_kib": 30860,
+        "drain_ns": 3247,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 8,
+        "decoded": 100000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2504,
+          23167972,
+          16816767,
+          24489600,
+          16817083
+        ],
+        "wall_ns": 165499518,
+        "cpu_us": 155144,
+        "rss_kib": 39508,
+        "drain_ns": 6527,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 8,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1825,
+          8012151,
+          15216769,
+          19994011,
+          15217085
+        ],
+        "wall_ns": 67144283,
+        "cpu_us": 65758,
+        "rss_kib": 30796,
+        "drain_ns": 4923,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 8,
+        "decoded": 100000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          2504,
+          23167972,
+          16816769,
+          24489602,
+          16817085
+        ],
+        "wall_ns": 166880992,
+        "cpu_us": 158321,
+        "rss_kib": 39444,
+        "drain_ns": 5857,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "syn_sc_events": {
+    "base": {
+      "avro": {
+        "processed": 147,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          20189,
+          3440944,
+          10445553,
+          11938808,
+          10445869
+        ],
+        "wall_ns": 40416013,
+        "cpu_us": 40260,
+        "rss_kib": 26432,
+        "drain_ns": 10112,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 147,
+        "decoded": 20000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          24745,
+          23327162,
+          10765553,
+          21440423,
+          10765869
+        ],
+        "wall_ns": 106103475,
+        "cpu_us": 105219,
+        "rss_kib": 37204,
+        "drain_ns": 19594,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 147,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          19869,
+          3447508,
+          10445551,
+          11938806,
+          10445867
+        ],
+        "wall_ns": 74745514,
+        "cpu_us": 41916,
+        "rss_kib": 26356,
+        "drain_ns": 8797,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 147,
+        "decoded": 20000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          24425,
+          23333726,
+          10765551,
+          21440421,
+          10765867
+        ],
+        "wall_ns": 107156010,
+        "cpu_us": 106531,
+        "rss_kib": 37052,
+        "drain_ns": 18015,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 147,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          19881,
+          3434662,
+          10445551,
+          11938806,
+          10445867
+        ],
+        "wall_ns": 50202133,
+        "cpu_us": 42296,
+        "rss_kib": 26492,
+        "drain_ns": 9301,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 147,
+        "decoded": 20000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          24437,
+          23320880,
+          10765551,
+          21440421,
+          10765867
+        ],
+        "wall_ns": 107924785,
+        "cpu_us": 107562,
+        "rss_kib": 37272,
+        "drain_ns": 17881,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 147,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          19881,
+          3434662,
+          10445553,
+          11938808,
+          10445869
+        ],
+        "wall_ns": 42133140,
+        "cpu_us": 41095,
+        "rss_kib": 26444,
+        "drain_ns": 9252,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 147,
+        "decoded": 20000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          24437,
+          23320880,
+          10765553,
+          21440423,
+          10765869
+        ],
+        "wall_ns": 119531967,
+        "cpu_us": 106405,
+        "rss_kib": 37244,
+        "drain_ns": 18070,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 147,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          19882,
+          3427186,
+          10445551,
+          11938806,
+          10445867
+        ],
+        "wall_ns": 52459555,
+        "cpu_us": 42658,
+        "rss_kib": 26580,
+        "drain_ns": 11688,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 147,
+        "decoded": 20000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          24438,
+          23313404,
+          10765551,
+          21440421,
+          10765867
+        ],
+        "wall_ns": 121213314,
+        "cpu_us": 119916,
+        "rss_kib": 37412,
+        "drain_ns": 17641,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 147,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          19882,
+          3427186,
+          10445553,
+          11938808,
+          10445869
+        ],
+        "wall_ns": 40855921,
+        "cpu_us": 40587,
+        "rss_kib": 26584,
+        "drain_ns": 8935,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 147,
+        "decoded": 20000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          24438,
+          23313404,
+          10765553,
+          21440423,
+          10765869
+        ],
+        "wall_ns": 111611867,
+        "cpu_us": 107782,
+        "rss_kib": 37160,
+        "drain_ns": 18415,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "real_labels_pq_map": {
+    "base": {
+      "avro": {
+        "processed": 996,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          51384,
+          26338151,
+          6171256,
+          12876646,
+          6171570
+        ],
+        "wall_ns": 66277089,
+        "cpu_us": 65973,
+        "rss_kib": 43632,
+        "drain_ns": 11775,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 996,
+        "decoded": 1000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          51971,
+          44751425,
+          6187256,
+          15381618,
+          6187570
+        ],
+        "wall_ns": 96494964,
+        "cpu_us": 95554,
+        "rss_kib": 51752,
+        "drain_ns": 17721,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 996,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50326,
+          26287605,
+          6171254,
+          12876644,
+          6171568
+        ],
+        "wall_ns": 114235497,
+        "cpu_us": 113082,
+        "rss_kib": 43708,
+        "drain_ns": 11759,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 996,
+        "decoded": 1000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50913,
+          44700879,
+          6187254,
+          15381616,
+          6187568
+        ],
+        "wall_ns": 104650970,
+        "cpu_us": 96771,
+        "rss_kib": 51932,
+        "drain_ns": 17424,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 996,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50351,
+          26288497,
+          6171254,
+          12876644,
+          6171568
+        ],
+        "wall_ns": 56898196,
+        "cpu_us": 55314,
+        "rss_kib": 43764,
+        "drain_ns": 12096,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 996,
+        "decoded": 1000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50938,
+          44701771,
+          6187254,
+          15381616,
+          6187568
+        ],
+        "wall_ns": 100623710,
+        "cpu_us": 99558,
+        "rss_kib": 51992,
+        "drain_ns": 17525,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 996,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50351,
+          26288497,
+          6171256,
+          12876646,
+          6171570
+        ],
+        "wall_ns": 98049024,
+        "cpu_us": 97846,
+        "rss_kib": 43736,
+        "drain_ns": 12326,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 996,
+        "decoded": 1000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50938,
+          44701771,
+          6187256,
+          15381618,
+          6187570
+        ],
+        "wall_ns": 171919668,
+        "cpu_us": 171357,
+        "rss_kib": 50116,
+        "drain_ns": 18939,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 996,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50345,
+          26283517,
+          6171254,
+          12876644,
+          6171568
+        ],
+        "wall_ns": 50870048,
+        "cpu_us": 50870,
+        "rss_kib": 43880,
+        "drain_ns": 11467,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 996,
+        "decoded": 1000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50932,
+          44696791,
+          6187254,
+          15381616,
+          6187568
+        ],
+        "wall_ns": 98924603,
+        "cpu_us": 96710,
+        "rss_kib": 52112,
+        "drain_ns": 17033,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 996,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50345,
+          26283517,
+          6171256,
+          12876646,
+          6171570
+        ],
+        "wall_ns": 68050302,
+        "cpu_us": 67524,
+        "rss_kib": 43700,
+        "drain_ns": 11089,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 996,
+        "decoded": 1000,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          50932,
+          44696791,
+          6187256,
+          15381618,
+          6187570
+        ],
+        "wall_ns": 95355714,
+        "cpu_us": 95351,
+        "rss_kib": 51964,
+        "drain_ns": 19094,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "real_x1818_l26_def": {
+    "base": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          586912,
+          230842450,
+          15470770,
+          138236678,
+          15471086
+        ],
+        "wall_ns": 297348269,
+        "cpu_us": 270504,
+        "rss_kib": 125896,
+        "drain_ns": 7277911,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          739516,
+          326833174,
+          15470786,
+          138236694,
+          15471102
+        ],
+        "wall_ns": 530594481,
+        "cpu_us": 523888,
+        "rss_kib": 175304,
+        "drain_ns": 7310831,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          573551,
+          232876481,
+          15470768,
+          138236676,
+          15471084
+        ],
+        "wall_ns": 278486929,
+        "cpu_us": 259693,
+        "rss_kib": 125672,
+        "drain_ns": 9524792,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          726155,
+          328867205,
+          15470784,
+          138236692,
+          15471100
+        ],
+        "wall_ns": 588409842,
+        "cpu_us": 564065,
+        "rss_kib": 172612,
+        "drain_ns": 7687508,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          571195,
+          231008815,
+          15470768,
+          138236676,
+          15471084
+        ],
+        "wall_ns": 259024316,
+        "cpu_us": 252251,
+        "rss_kib": 125900,
+        "drain_ns": 7070085,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          723799,
+          326999539,
+          15470784,
+          138236692,
+          15471100
+        ],
+        "wall_ns": 398247474,
+        "cpu_us": 397237,
+        "rss_kib": 173256,
+        "drain_ns": 7144208,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          571201,
+          231017927,
+          15470770,
+          138236678,
+          15471086
+        ],
+        "wall_ns": 266273299,
+        "cpu_us": 253587,
+        "rss_kib": 125724,
+        "drain_ns": 7251273,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          723805,
+          327008651,
+          15470786,
+          138236694,
+          15471102
+        ],
+        "wall_ns": 778015835,
+        "cpu_us": 770803,
+        "rss_kib": 174660,
+        "drain_ns": 7249493,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          571190,
+          229316543,
+          15470768,
+          138236676,
+          15471084
+        ],
+        "wall_ns": 300613955,
+        "cpu_us": 256394,
+        "rss_kib": 125868,
+        "drain_ns": 7323881,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          723794,
+          325307267,
+          15470784,
+          138236692,
+          15471100
+        ],
+        "wall_ns": 469185105,
+        "cpu_us": 436909,
+        "rss_kib": 173632,
+        "drain_ns": 7368306,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 1,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          571196,
+          229325655,
+          15470770,
+          138236678,
+          15471086
+        ],
+        "wall_ns": 275175663,
+        "cpu_us": 255459,
+        "rss_kib": 125856,
+        "drain_ns": 7376723,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 1,
+        "decoded": 1,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          723800,
+          325316379,
+          15470786,
+          138236694,
+          15471102
+        ],
+        "wall_ns": 1162442222,
+        "cpu_us": 1148217,
+        "rss_kib": 175068,
+        "drain_ns": 7221168,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  },
+  "syn_wide_norewrite_2000": {
+    "base": {
+      "avro": {
+        "processed": 20,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          623128,
+          51587795,
+          5256219,
+          33072854,
+          5256535
+        ],
+        "wall_ns": 135955156,
+        "cpu_us": 134279,
+        "rss_kib": 49024,
+        "drain_ns": 854307,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 20,
+        "decoded": 20,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1204171,
+          375758000,
+          5256539,
+          316838329,
+          5256855
+        ],
+        "wall_ns": 1551457612,
+        "cpu_us": 1472780,
+        "rss_kib": 362120,
+        "drain_ns": 867294,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "c1": {
+      "avro": {
+        "processed": 20,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          610787,
+          51325805,
+          5256217,
+          33072852,
+          5256533
+        ],
+        "wall_ns": 131317809,
+        "cpu_us": 117664,
+        "rss_kib": 48928,
+        "drain_ns": 946044,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 20,
+        "decoded": 20,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1191830,
+          375496010,
+          5256537,
+          316838327,
+          5256853
+        ],
+        "wall_ns": 417714340,
+        "cpu_us": 416151,
+        "rss_kib": 362696,
+        "drain_ns": 943601,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1": {
+      "avro": {
+        "processed": 20,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          609328,
+          50926759,
+          5256217,
+          33072852,
+          5256533
+        ],
+        "wall_ns": 129826006,
+        "cpu_us": 129786,
+        "rss_kib": 49164,
+        "drain_ns": 912189,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 20,
+        "decoded": 20,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1190371,
+          375096964,
+          5256537,
+          316838327,
+          5256853
+        ],
+        "wall_ns": 345630818,
+        "cpu_us": 334575,
+        "rss_kib": 362816,
+        "drain_ns": 905111,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r1u1": {
+      "avro": {
+        "processed": 20,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          609328,
+          50926759,
+          5256219,
+          33072854,
+          5256535
+        ],
+        "wall_ns": 123116704,
+        "cpu_us": 116744,
+        "rss_kib": 49104,
+        "drain_ns": 832729,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 20,
+        "decoded": 20,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1190371,
+          375096964,
+          5256539,
+          316838329,
+          5256855
+        ],
+        "wall_ns": 1790498680,
+        "cpu_us": 1756544,
+        "rss_kib": 362108,
+        "drain_ns": 860814,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2": {
+      "avro": {
+        "processed": 20,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          609335,
+          50894839,
+          5256217,
+          33072852,
+          5256533
+        ],
+        "wall_ns": 115368610,
+        "cpu_us": 114964,
+        "rss_kib": 49360,
+        "drain_ns": 874460,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 20,
+        "decoded": 20,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1190378,
+          375065044,
+          5256537,
+          316838327,
+          5256853
+        ],
+        "wall_ns": 395278419,
+        "cpu_us": 385890,
+        "rss_kib": 362952,
+        "drain_ns": 878650,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    },
+    "r2u1": {
+      "avro": {
+        "processed": 20,
+        "decoded": 0,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          609335,
+          50894839,
+          5256219,
+          33072854,
+          5256535
+        ],
+        "wall_ns": 125734852,
+        "cpu_us": 117728,
+        "rss_kib": 49028,
+        "drain_ns": 1043762,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      },
+      "pipe": {
+        "processed": 20,
+        "decoded": 20,
+        "direct_arrow": false,
+        "error": null,
+        "threads": 1,
+        "heap": [
+          1190378,
+          375065044,
+          5256539,
+          316838329,
+          5256855
+        ],
+        "wall_ns": 426750884,
+        "cpu_us": 419358,
+        "rss_kib": 362736,
+        "drain_ns": 907015,
+        "schema_hash": null,
+        "decode_hash": null,
+        "schema_bytes": 0,
+        "decode_bytes": 0
+      }
+    }
+  }
+}

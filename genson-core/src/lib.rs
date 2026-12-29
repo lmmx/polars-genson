@@ -1,14 +1,41 @@
 #[cfg(not(panic = "unwind"))]
 compile_error!("genson-core requires panic=unwind to catch genson-rs panics. Set [profile.*].panic = \"unwind\" in Cargo.toml.");
 
+#[cfg(any(
+    all(feature = "compile-typed-dag", feature = "dag-compact"),
+    all(feature = "compile-typed-dag", feature = "dag-typed-ir"),
+    all(feature = "dag-compact", feature = "dag-typed-ir")
+))]
+compile_error!(
+    "DAG representations (compile-typed-dag, dag-compact, dag-typed-ir) are mutually exclusive."
+);
+
+#[cfg(all(
+    feature = "unify-dense-slab",
+    not(any(feature = "dag-compact", feature = "dag-typed-ir"))
+))]
+compile_error!("unify-dense-slab requires either dag-compact or dag-typed-ir.");
+
 #[cfg(feature = "parquet")]
 pub mod conform;
-#[cfg(not(feature = "compile-typed-dag"))]
+#[cfg(not(any(
+    feature = "compile-typed-dag",
+    feature = "dag-compact",
+    feature = "dag-typed-ir"
+)))]
 mod dag;
 #[cfg(feature = "compile-typed-dag")]
 mod dag_typed;
 #[cfg(feature = "compile-typed-dag")]
 use dag_typed as dag;
+#[cfg(feature = "dag-compact")]
+mod dag_compact;
+#[cfg(feature = "dag-compact")]
+use dag_compact as dag;
+#[cfg(feature = "dag-typed-ir")]
+mod dag_typed_ir;
+#[cfg(feature = "dag-typed-ir")]
+use dag_typed_ir as dag;
 pub mod extract;
 #[cfg(feature = "finalise-bench")]
 pub mod finalise_probe;

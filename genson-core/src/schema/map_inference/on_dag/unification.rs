@@ -7,10 +7,23 @@
 
 use super::OnDag;
 use crate::dag::{kw, Id, ObjBuf, Sym};
+#[cfg(not(feature = "unify-dense-slab"))]
 use rustc_hash::FxHashMap;
 
 /// The scalar types, as in `unification.rs`.
 const SCALAR_TYPES: [Sym; 4] = [kw::STRING, kw::NUMBER, kw::INTEGER, kw::BOOLEAN];
+
+#[cfg(feature = "unify-dense-slab")]
+#[inline(always)]
+fn normalise_nullable_dag(dag: &crate::dag::Dag, mut schema: Id) -> Id {
+    loop {
+        let m = dag.meta(schema);
+        if !m.is_nullable_wrapper() {
+            return schema;
+        }
+        schema = m.nullable_inner;
+    }
+}
 
 impl OnDag<'_> {
     fn is_null(&self, id: Id) -> bool {
@@ -18,7 +31,11 @@ impl OnDag<'_> {
     }
 
     /// `normalise_nullable`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     pub(super) fn normalise_nullable(&self, mut schema: Id) -> Id {
         while let Some(&[a, b]) = self.dag.as_array(schema) {
             if self.is_null(a) {
@@ -32,7 +49,11 @@ impl OnDag<'_> {
         schema
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     pub(super) fn normalise_nullable(&self, mut schema: Id) -> Id {
         loop {
@@ -45,7 +66,11 @@ impl OnDag<'_> {
     }
 
     /// `nullable_type`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     fn nullable_type(&self, schema: Id) -> Option<Id> {
         let types = self.dag.as_array(self.dag.get(schema, kw::TYPE)?)?;
         if types.len() == 2 && types.iter().any(|&t| self.is_null(t)) {
@@ -55,7 +80,11 @@ impl OnDag<'_> {
         }
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     fn nullable_type(&self, schema: Id) -> Option<Id> {
         let m = self.dag.meta(schema);
@@ -63,7 +92,11 @@ impl OnDag<'_> {
     }
 
     /// `base_type`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     fn base_type(&self, schema: Id) -> Option<Sym> {
         let t = self.dag.get(schema, kw::TYPE)?;
         match self.dag.as_sym(t) {
@@ -72,7 +105,11 @@ impl OnDag<'_> {
         }
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     fn base_type(&self, schema: Id) -> Option<Sym> {
         let b = self.dag.meta(schema).base_type_sym;
@@ -86,13 +123,21 @@ impl OnDag<'_> {
     }
 
     /// `is_scalar_schema`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     pub(super) fn is_scalar(&self, schema: Id) -> bool {
         self.scalar_type_name(self.normalise_nullable(schema))
             .is_some()
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     pub(super) fn is_scalar(&self, schema: Id) -> bool {
         self.dag
@@ -101,12 +146,20 @@ impl OnDag<'_> {
     }
 
     /// `is_array_schema`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     fn is_array(&self, schema: Id) -> bool {
         self.base_type(self.normalise_nullable(schema)) == Some(kw::ARRAY)
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     fn is_array(&self, schema: Id) -> bool {
         self.dag
@@ -115,32 +168,52 @@ impl OnDag<'_> {
     }
 
     /// `is_object_schema`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     pub(super) fn is_record(&self, schema: Id) -> bool {
         self.base_type(schema) == Some(kw::OBJECT) && self.dag.get(schema, kw::PROPERTIES).is_some()
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     pub(super) fn is_record(&self, schema: Id) -> bool {
         self.dag.meta(schema).is_record()
     }
 
     /// `is_map_schema`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     fn is_map(&self, schema: Id) -> bool {
         self.base_type(schema) == Some(kw::OBJECT)
             && self.dag.get(schema, kw::ADDITIONAL_PROPERTIES).is_some()
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     fn is_map(&self, schema: Id) -> bool {
         self.dag.meta(schema).is_map()
     }
 
     /// `is_empty_record_schema`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     fn is_empty_record(&self, schema: Id) -> bool {
         if self.base_type(schema) != Some(kw::OBJECT) {
             return false;
@@ -158,14 +231,22 @@ impl OnDag<'_> {
         }
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     fn is_empty_record(&self, schema: Id) -> bool {
         self.dag.meta(schema).is_empty_record()
     }
 
     /// A schema with its `type` replaced (in place) by `t`.
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     fn with_type(&mut self, schema: Id, t: Id) -> Id {
         let Some(obj) = self.dag.as_object(schema) else {
             return schema;
@@ -175,7 +256,11 @@ impl OnDag<'_> {
         obj.build(&mut self.dag)
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     fn with_type(&mut self, schema: Id, t: Id) -> Id {
         self.dag.with_key_direct(schema, kw::TYPE, t)
@@ -196,7 +281,11 @@ impl OnDag<'_> {
 
     /// `NonNullView::to_value` of `non_null_view`: two schemas' views are equal when these
     /// are the same, as `Value`s.
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     pub(super) fn non_null(&mut self, schema: Id) -> Id {
         if let Some(&known) = self.non_null.get(&schema) {
             return known;
@@ -244,12 +333,51 @@ impl OnDag<'_> {
         view
     }
 
+    #[cfg(any(feature = "dag-compact", feature = "dag-typed-ir"))]
+    pub(super) fn non_null(&mut self, schema: Id) -> Id {
+        if let Some(imm) = crate::dag::Dag::try_non_null_imm(schema) {
+            return imm;
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        if let Some(rec) = self.dag.try_non_null_record(schema) {
+            return rec;
+        }
+        debug_assert!(crate::dag::Dag::is_arena_id(schema));
+        let idx = schema as usize;
+        if let Some(&known) = self.non_null_vec.get(idx) {
+            if known != crate::dag::UNSET {
+                return known;
+            }
+        }
+        let m = self.dag.meta(schema);
+        let view = if m.tag == 5
+            && m.is_nullable_wrapper()
+            && m.nullable_inner != self.dag.str_null()
+        {
+            m.nullable_inner
+        } else if let Some(t) = self.nullable_type(schema) {
+            self.with_type(schema, t)
+        } else {
+            schema
+        };
+        if self.non_null_vec.len() <= idx {
+            self.non_null_vec.resize(idx + 1, crate::dag::UNSET);
+        }
+        self.non_null_vec[idx] = view;
+        view
+    }
+
     /// `try_make_nullable_union`
     fn try_make_nullable_union(&mut self, a: Id, b: Id) -> Option<Id> {
         if !self.is_null(self.dag.get(a, kw::TYPE)?) {
             return None;
         }
         let other = self.dag.get(b, kw::TYPE).filter(|&t| !self.is_null(t))?;
+        #[cfg(feature = "dag-typed-ir")]
+        if !self.dag.is_object(b) {
+            return None;
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
         self.dag.as_object(b)?;
         let types = self.null_and(other);
         Some(self.with_type(b, types))
@@ -314,9 +442,17 @@ impl OnDag<'_> {
     }
 
     /// `{"type": t}`
+    #[inline]
     pub(super) fn typed(&mut self, t: Sym) -> Id {
-        let t = self.dag.string(t);
-        self.dag.object(&[(kw::TYPE, t)])
+        #[cfg(any(feature = "dag-compact", feature = "dag-typed-ir"))]
+        {
+            self.dag.typed(t)
+        }
+        #[cfg(not(any(feature = "dag-compact", feature = "dag-typed-ir")))]
+        {
+            let t = self.dag.string(t);
+            self.dag.object(&[(kw::TYPE, t)])
+        }
     }
 
     /// `promotion_field_name`
@@ -344,6 +480,10 @@ impl OnDag<'_> {
         let promoted = self.record_of(key, scalar_schema);
         let field_path = self.join(path, field);
         let result = self.check_unifiable_schemas(&[object_schema, promoted], field_path)?;
+        #[cfg(feature = "dag-typed-ir")]
+        if crate::dag::Dag::is_rec_id(result) {
+            return Some(self.dag.without_required_record(result));
+        }
         Some(match self.dag.as_object(result) {
             Some(obj) => {
                 let mut obj = ObjBuf::of(obj);
@@ -367,7 +507,16 @@ impl OnDag<'_> {
         let items: Vec<Id> = schemas
             .iter()
             .filter_map(|&schema| self.extract(schema, kw::ITEMS))
-            .filter(|&items| self.dag.as_object(items).is_none_or(|o| !o.is_empty()))
+            .filter(|&items| {
+                #[cfg(feature = "dag-typed-ir")]
+                {
+                    !self.dag.is_empty_object(items)
+                }
+                #[cfg(not(feature = "dag-typed-ir"))]
+                {
+                    self.dag.as_object(items).is_none_or(|o| !o.is_empty())
+                }
+            })
             .collect();
         let array = self.dag.string(kw::ARRAY);
         let items = match items.as_slice() {
@@ -426,6 +575,7 @@ impl OnDag<'_> {
     }
 
     /// `unify_field_schemas_sequential`
+    #[cfg(not(feature = "unify-dense-slab"))]
     fn unify_field_schemas_sequential(
         &mut self,
         field: Sym,
@@ -433,18 +583,34 @@ impl OnDag<'_> {
         path: Sym,
     ) -> Option<Id> {
         let (&first, rest) = schemas.split_first()?;
-        #[cfg(not(feature = "compile-typed-dag"))]
+        #[cfg(not(any(
+            feature = "compile-typed-dag",
+            feature = "dag-compact",
+            feature = "dag-typed-ir"
+        )))]
         let field_path = self.join(path, field);
-        #[cfg(feature = "compile-typed-dag")]
+        #[cfg(any(
+            feature = "compile-typed-dag",
+            feature = "dag-compact",
+            feature = "dag-typed-ir"
+        ))]
         let mut field_path: Option<Sym> = None;
         let mut unified = first;
         for &new in rest {
             if self.dag.same(unified, new) {
                 continue;
             }
-            #[cfg(feature = "compile-typed-dag")]
+            #[cfg(any(
+                feature = "compile-typed-dag",
+                feature = "dag-compact",
+                feature = "dag-typed-ir"
+            ))]
             let fp = *field_path.get_or_insert_with(|| self.join(path, field));
-            #[cfg(not(feature = "compile-typed-dag"))]
+            #[cfg(not(any(
+                feature = "compile-typed-dag",
+                feature = "dag-compact",
+                feature = "dag-typed-ir"
+            )))]
             let fp = field_path;
             unified = self.unify_field_pair(unified, new, field, fp, path)?;
         }
@@ -475,9 +641,15 @@ impl OnDag<'_> {
 
     /// `unify_forced_maps`
     fn unify_forced_maps(&mut self, a: Id, b: Id, field: Sym) -> Option<Id> {
-        let config = self.config;
-        let forced = config.force_field_types.get(self.dag.name(field));
-        if !forced.is_some_and(|t| t == "map") || !(self.is_map(a) && self.is_map(b)) {
+        #[cfg(feature = "unify-dense-slab")]
+        let is_forced_map = self.force_field_type_sym(field) == Some("map");
+        #[cfg(not(feature = "unify-dense-slab"))]
+        let is_forced_map = self
+            .config
+            .force_field_types
+            .get(self.dag.name(field))
+            .is_some_and(|t| t == "map");
+        if !is_forced_map || !(self.is_map(a) && self.is_map(b)) {
             return None;
         }
         let values = [
@@ -546,6 +718,7 @@ impl OnDag<'_> {
     }
 
     /// `unify_field_schemas_parallel`, here in turn: the same halves, the same result.
+    #[cfg(not(feature = "unify-dense-slab"))]
     fn unify_field_schemas_halves(&mut self, field: Sym, schemas: &[Id], path: Sym) -> Option<Id> {
         if schemas.len() < 10 {
             return self.unify_field_schemas_sequential(field, schemas, path);
@@ -558,6 +731,7 @@ impl OnDag<'_> {
     }
 
     /// `unify_field_schemas`
+    #[cfg(not(feature = "unify-dense-slab"))]
     fn unify_field_schemas(&mut self, field: Sym, schemas: &[Id], path: Sym) -> Option<Id> {
         let needs_scalar_promo = self.config.wrap_scalars
             && ((schemas.iter().any(|&s| self.is_scalar(s))
@@ -574,19 +748,46 @@ impl OnDag<'_> {
     /// Exact specialized 2-record unification reusing `pair_scratch` and `dag` stack frames.
     /// Falls back to general `unify_record_schemas` if any field contains `anyOf` (preserving
     /// `unified_anyofs` deferral order) or if a record has > 32 properties (avoiding quadratic scan).
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(all(
+        any(
+            feature = "compile-typed-dag",
+            feature = "dag-compact",
+            feature = "dag-typed-ir"
+        ),
+        not(feature = "unify-dense-slab")
+    ))]
     fn unify_two_records(&mut self, a: Id, b: Id, path: Sym) -> Option<Id> {
+        #[cfg(feature = "dag-typed-ir")]
+        let (na, nb, len_a, len_b) = {
+            let na = self.normalise_nullable(a);
+            let nb = self.normalise_nullable(b);
+            let la = match self.dag.record_props(na) {
+                Some(pv) => pv.len(),
+                None if self.is_empty_record(a) => 0,
+                None => return None,
+            };
+            let lb = match self.dag.record_props(nb) {
+                Some(pv) => pv.len(),
+                None if self.is_empty_record(b) => 0,
+                None => return None,
+            };
+            (na, nb, la, lb)
+        };
+        #[cfg(not(feature = "dag-typed-ir"))]
         let props_a_id = match self.extract(a, kw::PROPERTIES) {
             Some(p) if self.dag.as_object(p).is_some() => Some(p),
             _ if self.is_empty_record(a) => None,
             _ => return None,
         };
+        #[cfg(not(feature = "dag-typed-ir"))]
         let props_b_id = match self.extract(b, kw::PROPERTIES) {
             Some(p) if self.dag.as_object(p).is_some() => Some(p),
             _ if self.is_empty_record(b) => None,
             _ => return None,
         };
+        #[cfg(not(feature = "dag-typed-ir"))]
         let len_a = props_a_id.and_then(|p| self.dag.as_object(p)).map_or(0, |o| o.len());
+        #[cfg(not(feature = "dag-typed-ir"))]
         let len_b = props_b_id.and_then(|p| self.dag.as_object(p)).map_or(0, |o| o.len());
         if len_a > 32 && len_b > 32 {
             return self.unify_record_schemas_general(&[a, b], path);
@@ -594,6 +795,28 @@ impl OnDag<'_> {
 
         let frame_a = self.pair_scratch.len();
         let mut has_anyof = false;
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            if let Some(pv) = self.dag.record_props(na) {
+                let dag = &self.dag;
+                let ps = &mut self.pair_scratch;
+                pv.for_each(|k, v| {
+                    if has_anyof {
+                        return;
+                    }
+                    let mut nv = v;
+                    while dag.meta(nv).is_nullable_wrapper() {
+                        nv = dag.meta(nv).nullable_inner;
+                    }
+                    if dag.meta(nv).any_of_id != crate::dag::UNSET {
+                        has_anyof = true;
+                        return;
+                    }
+                    ps.push((k, nv));
+                });
+            }
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
         if let Some(pa) = props_a_id {
             if let Some(obj) = self.dag.as_object(pa) {
                 for (k, v) in obj.iter() {
@@ -611,6 +834,28 @@ impl OnDag<'_> {
             return self.unify_record_schemas_general(&[a, b], path);
         }
         let end_a = self.pair_scratch.len();
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            if let Some(pv) = self.dag.record_props(nb) {
+                let dag = &self.dag;
+                let ps = &mut self.pair_scratch;
+                pv.for_each(|k, v| {
+                    if has_anyof {
+                        return;
+                    }
+                    let mut nv = v;
+                    while dag.meta(nv).is_nullable_wrapper() {
+                        nv = dag.meta(nv).nullable_inner;
+                    }
+                    if dag.meta(nv).any_of_id != crate::dag::UNSET {
+                        has_anyof = true;
+                        return;
+                    }
+                    ps.push((k, nv));
+                });
+            }
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
         if let Some(pb) = props_b_id {
             if let Some(obj) = self.dag.as_object(pb) {
                 for (k, v) in obj.iter() {
@@ -629,8 +874,6 @@ impl OnDag<'_> {
         }
         let end_b = self.pair_scratch.len();
 
-        // Reserve space for `in_all` (starting at end_b) and `in_some`? We can emit in two
-        // clean passes into `self.pair_scratch` starting at `end_b` (in_all first, then in_some).
         let out_start = end_b;
         let mut in_all_count = 0usize;
         for i in frame_a..end_a {
@@ -660,7 +903,6 @@ impl OnDag<'_> {
             }
         }
         let in_all_end = out_start + in_all_count;
-        // `in_some` from A (preserving first-seen order)
         for i in frame_a..end_a {
             let (name, fa) = self.pair_scratch[i];
             let mut in_b = false;
@@ -674,7 +916,6 @@ impl OnDag<'_> {
                 self.pair_scratch.push((name, fa));
             }
         }
-        // `in_some` from B (preserving first-seen order)
         for j in end_a..end_b {
             let (name, fb) = self.pair_scratch[j];
             let mut in_a = false;
@@ -690,9 +931,11 @@ impl OnDag<'_> {
         }
         let out_end = self.pair_scratch.len();
 
-        // Check `required_by_all(name)` matching `required_in.get(&name) == Some(&2)`.
+        #[cfg(not(feature = "dag-typed-ir"))]
         let req_a = self.extract(a, kw::REQUIRED);
+        #[cfg(not(feature = "dag-typed-ir"))]
         let req_b = self.extract(b, kw::REQUIRED);
+        #[cfg(not(feature = "dag-typed-ir"))]
         let req_count_in = |req_id: Option<Id>, name: Sym, dag: &crate::dag::Dag| -> usize {
             let Some(rid) = req_id else { return 0 };
             let Some(arr) = dag.as_array(rid) else { return 0 };
@@ -706,13 +949,37 @@ impl OnDag<'_> {
         };
 
         let props_start = self.dag.entries.len();
+        #[cfg(feature = "dag-typed-ir")]
+        let req_items_start = self.dag.rec_req_scratch.len();
+        #[cfg(not(feature = "dag-typed-ir"))]
         let req_items_start = self.dag.items.len();
         for idx in out_start..in_all_end {
             let (name, fs) = self.pair_scratch[idx];
+            #[cfg(feature = "dag-typed-ir")]
+            let rc = {
+                let mut c = 0usize;
+                self.dag.for_each_record_req(na, |s| {
+                    if s == name {
+                        c += 1;
+                    }
+                });
+                self.dag.for_each_record_req(nb, |s| {
+                    if s == name {
+                        c += 1;
+                    }
+                });
+                c
+            };
+            #[cfg(not(feature = "dag-typed-ir"))]
             let rc = req_count_in(req_a, name, &self.dag) + req_count_in(req_b, name, &self.dag);
             if rc == 2 {
-                let name_str_id = self.dag.string(name);
-                self.dag.items.push(name_str_id);
+                #[cfg(feature = "dag-typed-ir")]
+                self.dag.rec_req_scratch.push(name);
+                #[cfg(not(feature = "dag-typed-ir"))]
+                {
+                    let name_str_id = self.dag.string(name);
+                    self.dag.items.push(name_str_id);
+                }
                 self.dag.entries.push((name, fs));
             } else {
                 let nulled = self.make_nullable(fs);
@@ -726,32 +993,731 @@ impl OnDag<'_> {
         }
         self.pair_scratch.truncate(frame_a);
 
-        let has_req = self.dag.items.len() > req_items_start;
-        let req_arr_id = if has_req {
-            Some(self.dag.array_from(req_items_start))
-        } else {
-            None
-        };
-        let properties = self.dag.object_from(props_start);
-        let object = self.dag.string(kw::OBJECT);
-        let obj_start = self.dag.entries.len();
-        self.dag.entries.push((kw::TYPE, object));
-        self.dag.entries.push((kw::PROPERTIES, properties));
-        if let Some(ra) = req_arr_id {
-            self.dag.entries.push((kw::REQUIRED, ra));
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            Some(self.dag.intern_record_explicit(props_start, req_items_start))
         }
-        Some(self.dag.object_from(obj_start))
+        #[cfg(not(feature = "dag-typed-ir"))]
+        {
+            let has_req = self.dag.items.len() > req_items_start;
+            let req_arr_id = if has_req {
+                Some(self.dag.array_from(req_items_start))
+            } else {
+                None
+            };
+            let properties = self.dag.object_from(props_start);
+            let object = self.dag.string(kw::OBJECT);
+            let obj_start = self.dag.entries.len();
+            self.dag.entries.push((kw::TYPE, object));
+            self.dag.entries.push((kw::PROPERTIES, properties));
+            if let Some(ra) = req_arr_id {
+                self.dag.entries.push((kw::REQUIRED, ra));
+            }
+            Some(self.dag.object_from(obj_start))
+        }
+    }
+
+    #[cfg(feature = "unify-dense-slab")]
+    #[inline]
+    fn begin_sym_stamp(&mut self) -> u32 {
+        let need = self.dag.num_syms();
+        if self.sym_slot.len() < need {
+            self.sym_slot.resize(need, (0, 0));
+        }
+        self.stamp = self.stamp.wrapping_add(1);
+        if self.stamp == 0 {
+            self.sym_slot.fill((0, 0));
+            self.stamp = 1;
+        }
+        self.stamp
+    }
+
+    /// U1 O(|props_a| + |props_b| + |req_a| + |req_b|) zero-allocation stamped 2-record unification.
+    /// Delegates to `unify_record_schemas_slab` if either record contains `anyOf` or synthetic duplicate keys.
+    #[cfg(feature = "unify-dense-slab")]
+    fn unify_two_records_slab(&mut self, a: Id, b: Id, path: Sym) -> Option<Id> {
+        if self.dag.meta(a).contains_anyof() || self.dag.meta(b).contains_anyof() {
+            return self.unify_record_schemas_slab(&[a, b], path);
+        }
+        let na = normalise_nullable_dag(&self.dag, a);
+        let nb = normalise_nullable_dag(&self.dag, b);
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            if self.dag.record_props(na).is_none() && !self.is_empty_record(a) {
+                return None;
+            }
+            if self.dag.record_props(nb).is_none() && !self.is_empty_record(b) {
+                return None;
+            }
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
+        let props_a_id = match self.dag.get(na, kw::PROPERTIES) {
+            Some(p) if self.dag.as_object(p).is_some() => Some(p),
+            _ if self.is_empty_record(a) => None,
+            _ => return None,
+        };
+        #[cfg(not(feature = "dag-typed-ir"))]
+        let props_b_id = match self.dag.get(nb, kw::PROPERTIES) {
+            Some(p) if self.dag.as_object(p).is_some() => Some(p),
+            _ if self.is_empty_record(b) => None,
+            _ => return None,
+        };
+
+        let my_stamp = self.begin_sym_stamp();
+        let frame = self.u_pair2.len();
+        let mut dup_key = false;
+        let end_a;
+        {
+            let dag = &self.dag;
+            let sym_slot = &mut self.sym_slot;
+            let u_pair2 = &mut self.u_pair2;
+            #[cfg(feature = "dag-typed-ir")]
+            {
+                if let Some(pv) = dag.record_props(na) {
+                    pv.for_each(|k, v| {
+                        if dup_key {
+                            return;
+                        }
+                        let ks = k as usize;
+                        if sym_slot[ks].0 == my_stamp {
+                            dup_key = true;
+                            return;
+                        }
+                        let idx = u_pair2.len() as u32;
+                        sym_slot[ks] = (my_stamp, idx);
+                        let nv = normalise_nullable_dag(dag, v);
+                        u_pair2.push((k, nv, crate::dag::UNSET, 0));
+                    });
+                }
+                end_a = u_pair2.len();
+                if !dup_key {
+                    if let Some(pv) = dag.record_props(nb) {
+                        pv.for_each(|k, v| {
+                            if dup_key {
+                                return;
+                            }
+                            let ks = k as usize;
+                            let nv = normalise_nullable_dag(dag, v);
+                            if sym_slot[ks].0 == my_stamp {
+                                let idx = sym_slot[ks].1 as usize;
+                                if u_pair2[idx].2 != crate::dag::UNSET {
+                                    dup_key = true;
+                                    return;
+                                }
+                                u_pair2[idx].2 = nv;
+                            } else {
+                                let idx = u_pair2.len() as u32;
+                                sym_slot[ks] = (my_stamp, idx);
+                                u_pair2.push((k, crate::dag::UNSET, nv, 0));
+                            }
+                        });
+                    }
+                }
+                if !dup_key {
+                    for rec in [na, nb] {
+                        dag.for_each_record_req(rec, |sym| {
+                            let ss = sym as usize;
+                            if sym_slot[ss].0 == my_stamp {
+                                let idx = sym_slot[ss].1 as usize;
+                                u_pair2[idx].3 += 1;
+                            }
+                        });
+                    }
+                }
+            }
+            #[cfg(not(feature = "dag-typed-ir"))]
+            {
+                if let Some(pa) = props_a_id {
+                    if let Some(obj) = dag.as_object(pa) {
+                        for (k, v) in obj.iter() {
+                            let ks = k as usize;
+                            if sym_slot[ks].0 == my_stamp {
+                                dup_key = true;
+                                break;
+                            }
+                            let idx = u_pair2.len() as u32;
+                            sym_slot[ks] = (my_stamp, idx);
+                            let nv = normalise_nullable_dag(dag, v);
+                            u_pair2.push((k, nv, crate::dag::UNSET, 0));
+                        }
+                    }
+                }
+                end_a = u_pair2.len();
+                if !dup_key {
+                    if let Some(pb) = props_b_id {
+                        if let Some(obj) = dag.as_object(pb) {
+                            for (k, v) in obj.iter() {
+                                let ks = k as usize;
+                                let nv = normalise_nullable_dag(dag, v);
+                                if sym_slot[ks].0 == my_stamp {
+                                    let idx = sym_slot[ks].1 as usize;
+                                    if u_pair2[idx].2 != crate::dag::UNSET {
+                                        dup_key = true;
+                                        break;
+                                    }
+                                    u_pair2[idx].2 = nv;
+                                } else {
+                                    let idx = u_pair2.len() as u32;
+                                    sym_slot[ks] = (my_stamp, idx);
+                                    u_pair2.push((k, crate::dag::UNSET, nv, 0));
+                                }
+                            }
+                        }
+                    }
+                }
+                if !dup_key {
+                    for req_opt in [dag.get(na, kw::REQUIRED), dag.get(nb, kw::REQUIRED)] {
+                        if let Some(rid) = req_opt {
+                            if let Some(arr) = dag.as_array(rid) {
+                                for &item in arr {
+                                    if let Some(sym) = dag.as_sym(item) {
+                                        let ss = sym as usize;
+                                        if sym_slot[ss].0 == my_stamp {
+                                            let idx = sym_slot[ss].1 as usize;
+                                            u_pair2[idx].3 += 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if dup_key {
+            self.u_pair2.truncate(frame);
+            return self.unify_record_schemas_slab(&[a, b], path);
+        }
+        let end = self.u_pair2.len();
+
+        // `sym_slot` is no longer read after this point; recursive calls are safe.
+        for i in frame..end_a {
+            let (name, fa, fb, _) = self.u_pair2[i];
+            if fb == crate::dag::UNSET {
+                continue;
+            }
+            if !self.dag.same(fa, fb) {
+                let fp = self.join(path, name);
+                match self.unify_field_pair(fa, fb, name, fp, path) {
+                    Some(u) => self.u_pair2[i].1 = u,
+                    None => {
+                        self.u_pair2.truncate(frame);
+                        return None;
+                    }
+                }
+            }
+        }
+
+        let props_start = self.dag.entries.len();
+        #[cfg(feature = "dag-typed-ir")]
+        let req_start = self.dag.rec_req_scratch.len();
+        #[cfg(not(feature = "dag-typed-ir"))]
+        let req_start = self.dag.items.len();
+        for i in frame..end_a {
+            let (name, fs, fb, rc) = self.u_pair2[i];
+            if fb == crate::dag::UNSET {
+                continue;
+            }
+            if rc == 2 {
+                #[cfg(feature = "dag-typed-ir")]
+                self.dag.rec_req_scratch.push(name);
+                #[cfg(not(feature = "dag-typed-ir"))]
+                {
+                    let s = self.dag.string(name);
+                    self.dag.items.push(s);
+                }
+                self.dag.entries.push((name, fs));
+            } else {
+                let nulled = self.make_nullable(fs);
+                self.dag.entries.push((name, nulled));
+            }
+        }
+        for i in frame..end_a {
+            let (name, fs, fb, _) = self.u_pair2[i];
+            if fb == crate::dag::UNSET {
+                let nulled = self.make_nullable(fs);
+                self.dag.entries.push((name, nulled));
+            }
+        }
+        for i in end_a..end {
+            let (name, _, fb, _) = self.u_pair2[i];
+            let nulled = self.make_nullable(fb);
+            self.dag.entries.push((name, nulled));
+        }
+        self.u_pair2.truncate(frame);
+
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            Some(self.dag.intern_record_explicit(props_start, req_start))
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
+        {
+            let req_arr_id = if self.dag.items.len() > req_start {
+                Some(self.dag.array_from(req_start))
+            } else {
+                None
+            };
+            let properties = self.dag.object_from(props_start);
+            let object = self.dag.string(kw::OBJECT);
+            let obj_start = self.dag.entries.len();
+            self.dag.entries.push((kw::TYPE, object));
+            self.dag.entries.push((kw::PROPERTIES, properties));
+            if let Some(ra) = req_arr_id {
+                self.dag.entries.push((kw::REQUIRED, ra));
+            }
+            Some(self.dag.object_from(obj_start))
+        }
+    }
+
+    #[cfg(feature = "unify-dense-slab")]
+    fn unify_field_schemas_seq_slab(
+        &mut self,
+        field: Sym,
+        off: usize,
+        len: usize,
+        path: Sym,
+    ) -> Option<Id> {
+        if len == 0 {
+            return None;
+        }
+        let mut field_path: Option<Sym> = None;
+        let mut unified = self.u_slab[off];
+        for k in 1..len {
+            let new = self.u_slab[off + k];
+            if self.dag.same(unified, new) {
+                continue;
+            }
+            let fp = *field_path.get_or_insert_with(|| self.join(path, field));
+            unified = self.unify_field_pair(unified, new, field, fp, path)?;
+        }
+        Some(unified)
+    }
+
+    #[cfg(feature = "unify-dense-slab")]
+    fn unify_field_schemas_halves_slab(
+        &mut self,
+        field: Sym,
+        off: usize,
+        len: usize,
+        path: Sym,
+    ) -> Option<Id> {
+        if len < 10 {
+            return self.unify_field_schemas_seq_slab(field, off, len, path);
+        }
+        let mid = len / 2;
+        let left = self.unify_field_schemas_halves_slab(field, off, mid, path);
+        let right = self.unify_field_schemas_halves_slab(field, off + mid, len - mid, path);
+        let field_path = self.join(path, field);
+        self.unify_pair(left?, right?, field_path)
+    }
+
+    #[cfg(feature = "unify-dense-slab")]
+    fn unify_field_schemas_slab(
+        &mut self,
+        field: Sym,
+        off: usize,
+        len: usize,
+        path: Sym,
+    ) -> Option<Id> {
+        if len < 50 {
+            return self.unify_field_schemas_seq_slab(field, off, len, path);
+        }
+        if self.config.wrap_scalars {
+            let (mut has_scalar, mut has_record, mut has_array, mut has_non_array) =
+                (false, false, false, false);
+            for k in 0..len {
+                let s = self.u_slab[off + k];
+                has_scalar |= self.is_scalar(s);
+                has_record |= self.is_record(s);
+                let arr = self.is_array(s);
+                has_array |= arr;
+                has_non_array |= !arr;
+                if (has_scalar && has_record) || (has_array && has_non_array) {
+                    return self.unify_field_schemas_seq_slab(field, off, len, path);
+                }
+            }
+        }
+        self.unify_field_schemas_halves_slab(field, off, len, path)
+    }
+
+    /// U1 zero-`FxHashMap` two-pass CSR dense-slab record unification for arbitrary `N`.
+    #[cfg(feature = "unify-dense-slab")]
+    fn unify_record_schemas_slab(&mut self, schemas: &[Id], path: Sym) -> Option<Id> {
+        // Pass 0 (only if any input schema contains anyOf): pre-resolve top-level field anyOfs
+        // BEFORE acquiring `sym_slot` stamp, preserving exact deferral order and recursion safety.
+        let anyofs_frame = self.u_anyofs.len();
+        let any_has_anyof = schemas.iter().any(|&s| self.dag.meta(s).contains_anyof());
+        if any_has_anyof {
+            for (s_idx, &schema) in schemas.iter().enumerate() {
+                let ns = normalise_nullable_dag(&self.dag, schema);
+                #[cfg(feature = "dag-typed-ir")]
+                let scratch_frame = {
+                    let Some(pv) = self.dag.record_props(ns) else {
+                        if self.is_empty_record(schema) {
+                            continue;
+                        }
+                        self.u_anyofs.truncate(anyofs_frame);
+                        return None;
+                    };
+                    if !self.dag.meta(ns).contains_anyof() {
+                        continue;
+                    }
+                    let sf = self.pair_scratch.len();
+                    pv.for_each(|k, v| self.pair_scratch.push((k, v)));
+                    sf
+                };
+                #[cfg(not(feature = "dag-typed-ir"))]
+                let scratch_frame = {
+                    let props_id = match self.dag.get(ns, kw::PROPERTIES) {
+                        Some(p) if self.dag.as_object(p).is_some() => p,
+                        _ if self.is_empty_record(schema) => continue,
+                        _ => {
+                            self.u_anyofs.truncate(anyofs_frame);
+                            return None;
+                        }
+                    };
+                    if !self.dag.meta(props_id).contains_anyof() {
+                        continue;
+                    }
+                    let sf = self.pair_scratch.len();
+                    self.pair_scratch
+                        .extend(self.dag.as_object(props_id).unwrap().iter());
+                    sf
+                };
+                let scratch_end = self.pair_scratch.len();
+                for p_idx in 0..(scratch_end - scratch_frame) {
+                    let (name, field_schema) = self.pair_scratch[scratch_frame + p_idx];
+                    let nv = self.normalise_nullable(field_schema);
+                    let ao_id = self.dag.meta(nv).any_of_id;
+                    if ao_id != crate::dag::UNSET {
+                        if let Some(arr) = self.dag.as_array(ao_id).map(<[Id]>::to_vec) {
+                            if let Some(unified) = self.unify_anyof_schemas(&arr, name) {
+                                self.u_anyofs
+                                    .push((s_idx as u32, p_idx as u32, name, unified));
+                            }
+                        }
+                    }
+                }
+                self.pair_scratch.truncate(scratch_frame);
+            }
+        }
+        let anyofs_end = self.u_anyofs.len();
+
+        let my_stamp = self.begin_sym_stamp();
+        let fields_frame = self.u_fields.len();
+        let mut invalid = false;
+        let mut slab_frame = self.u_slab.len();
+        {
+            let dag = &self.dag;
+            let sym_slot = &mut self.sym_slot;
+            let u_fields = &mut self.u_fields;
+            let u_slab = &mut self.u_slab;
+            let u_anyofs = &self.u_anyofs;
+
+            // Pass 1a: discover non-anyOf fields in first-seen order and count occurrences.
+            let mut ao_cur = anyofs_frame;
+            for (s_idx, &schema) in schemas.iter().enumerate() {
+                let ns = normalise_nullable_dag(dag, schema);
+                #[cfg(feature = "dag-typed-ir")]
+                {
+                    let Some(props) = dag.record_props(ns) else {
+                        if dag.meta(schema).is_empty_record() {
+                            continue;
+                        }
+                        invalid = true;
+                        break;
+                    };
+                    let s_u32 = s_idx as u32;
+                    props.for_each_indexed(|p_idx, name, _| {
+                        if ao_cur < anyofs_end
+                            && u_anyofs[ao_cur].0 == s_u32
+                            && u_anyofs[ao_cur].1 == (p_idx as u32)
+                        {
+                            ao_cur += 1;
+                            return;
+                        }
+                        let ns_idx = name as usize;
+                        if sym_slot[ns_idx].0 == my_stamp {
+                            let slot = sym_slot[ns_idx].1 as usize;
+                            u_fields[slot].len += 1;
+                        } else {
+                            let slot = u_fields.len() as u32;
+                            sym_slot[ns_idx] = (my_stamp, slot);
+                            u_fields.push(super::UField {
+                                name,
+                                req_count: 0,
+                                len: 1,
+                                slab_offset: 0,
+                                slab_cursor: 0,
+                                unified: crate::dag::UNSET,
+                            });
+                        }
+                    });
+                }
+                #[cfg(not(feature = "dag-typed-ir"))]
+                {
+                    let props_opt = match dag.get(ns, kw::PROPERTIES) {
+                        Some(p) => match dag.as_object(p) {
+                            Some(obj) => Some(obj),
+                            None if dag.meta(schema).is_empty_record() => None,
+                            None => {
+                                invalid = true;
+                                break;
+                            }
+                        },
+                        None if dag.meta(schema).is_empty_record() => None,
+                        None => {
+                            invalid = true;
+                            break;
+                        }
+                    };
+                    if let Some(props) = props_opt {
+                        let s_u32 = s_idx as u32;
+                        for (p_idx, (name, _)) in props.iter().enumerate() {
+                            if ao_cur < anyofs_end
+                                && u_anyofs[ao_cur].0 == s_u32
+                                && u_anyofs[ao_cur].1 == (p_idx as u32)
+                            {
+                                ao_cur += 1;
+                                continue;
+                            }
+                            let ns_idx = name as usize;
+                            if sym_slot[ns_idx].0 == my_stamp {
+                                let slot = sym_slot[ns_idx].1 as usize;
+                                u_fields[slot].len += 1;
+                            } else {
+                                let slot = u_fields.len() as u32;
+                                sym_slot[ns_idx] = (my_stamp, slot);
+                                u_fields.push(super::UField {
+                                    name,
+                                    req_count: 0,
+                                    len: 1,
+                                    slab_offset: 0,
+                                    slab_cursor: 0,
+                                    unified: crate::dag::UNSET,
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            if !invalid {
+                // Pass 1b: deferred unified anyOf fields (preserves exact `unified_anyofs` order).
+                for k in anyofs_frame..anyofs_end {
+                    let name = u_anyofs[k].2;
+                    let ns_idx = name as usize;
+                    if sym_slot[ns_idx].0 == my_stamp {
+                        let slot = sym_slot[ns_idx].1 as usize;
+                        u_fields[slot].len += 1;
+                    } else {
+                        let slot = u_fields.len() as u32;
+                        sym_slot[ns_idx] = (my_stamp, slot);
+                        u_fields.push(super::UField {
+                            name,
+                            req_count: 0,
+                            len: 1,
+                            slab_offset: 0,
+                            slab_cursor: 0,
+                            unified: crate::dag::UNSET,
+                        });
+                    }
+                }
+                // Pass 1c: accumulate `required_in` counts in O(sum |required|).
+                for &schema in schemas {
+                    let ns = normalise_nullable_dag(dag, schema);
+                    #[cfg(feature = "dag-typed-ir")]
+                    dag.for_each_record_req(ns, |sym| {
+                        let ss = sym as usize;
+                        if sym_slot[ss].0 == my_stamp {
+                            let slot = sym_slot[ss].1 as usize;
+                            u_fields[slot].req_count += 1;
+                        }
+                    });
+                    #[cfg(not(feature = "dag-typed-ir"))]
+                    if let Some(req_id) = dag.get(ns, kw::REQUIRED) {
+                        if let Some(arr) = dag.as_array(req_id) {
+                            for &item in arr {
+                                if let Some(sym) = dag.as_sym(item) {
+                                    let ss = sym as usize;
+                                    if sym_slot[ss].0 == my_stamp {
+                                        let slot = sym_slot[ss].1 as usize;
+                                        u_fields[slot].req_count += 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Prefix-sum slab offsets for CSR layout.
+                slab_frame = u_slab.len();
+                let mut total = 0usize;
+                for uf in &mut u_fields[fields_frame..] {
+                    let off = (slab_frame + total) as u32;
+                    uf.slab_offset = off;
+                    uf.slab_cursor = off;
+                    total += uf.len as usize;
+                }
+                u_slab.resize(slab_frame + total, crate::dag::UNSET);
+
+                // Pass 2a: scatter non-anyOf normalized schemas into CSR slab.
+                let mut ao_cur = anyofs_frame;
+                for (s_idx, &schema) in schemas.iter().enumerate() {
+                    let ns = normalise_nullable_dag(dag, schema);
+                    #[cfg(feature = "dag-typed-ir")]
+                    if let Some(props) = dag.record_props(ns) {
+                        let s_u32 = s_idx as u32;
+                        props.for_each_indexed(|p_idx, name, field_schema| {
+                            if ao_cur < anyofs_end
+                                && u_anyofs[ao_cur].0 == s_u32
+                                && u_anyofs[ao_cur].1 == (p_idx as u32)
+                            {
+                                ao_cur += 1;
+                                return;
+                            }
+                            let slot = sym_slot[name as usize].1 as usize;
+                            let pos = u_fields[slot].slab_cursor as usize;
+                            u_fields[slot].slab_cursor += 1;
+                            u_slab[pos] = normalise_nullable_dag(dag, field_schema);
+                        });
+                    }
+                    #[cfg(not(feature = "dag-typed-ir"))]
+                    if let Some(props) = dag.get(ns, kw::PROPERTIES).and_then(|p| dag.as_object(p))
+                    {
+                        let s_u32 = s_idx as u32;
+                        for (p_idx, (name, field_schema)) in props.iter().enumerate() {
+                            if ao_cur < anyofs_end
+                                && u_anyofs[ao_cur].0 == s_u32
+                                && u_anyofs[ao_cur].1 == (p_idx as u32)
+                            {
+                                ao_cur += 1;
+                                continue;
+                            }
+                            let slot = sym_slot[name as usize].1 as usize;
+                            let pos = u_fields[slot].slab_cursor as usize;
+                            u_fields[slot].slab_cursor += 1;
+                            u_slab[pos] = normalise_nullable_dag(dag, field_schema);
+                        }
+                    }
+                }
+                // Pass 2b: scatter deferred unified anyOf schemas at tail of each field's slice.
+                for k in anyofs_frame..anyofs_end {
+                    let (_, _, name, unified) = u_anyofs[k];
+                    let slot = sym_slot[name as usize].1 as usize;
+                    let pos = u_fields[slot].slab_cursor as usize;
+                    u_fields[slot].slab_cursor += 1;
+                    u_slab[pos] = unified;
+                }
+            }
+        }
+        self.u_anyofs.truncate(anyofs_frame);
+        if invalid {
+            self.u_fields.truncate(fields_frame);
+            return None;
+        }
+        let fields_end = self.u_fields.len();
+
+        // Pass 3: unify each field's slice (`sym_slot` is no longer read; recursion is safe).
+        let merge_start = (self.config.profile && schemas.len() > 50)
+            .then(std::time::Instant::now);
+        for i in fields_frame..fields_end {
+            let name = self.u_fields[i].name;
+            let off = self.u_fields[i].slab_offset as usize;
+            let len = self.u_fields[i].len as usize;
+            let Some(u) = self.unify_field_schemas_slab(name, off, len, path) else {
+                self.u_fields.truncate(fields_frame);
+                self.u_slab.truncate(slab_frame);
+                return None;
+            };
+            self.u_fields[i].unified = u;
+        }
+        if let Some(ms) = merge_start {
+            anstream::eprintln!("  Merge loop took {:?}", ms.elapsed());
+        }
+
+        // Pass 4: emit `in_all` then `in_some` directly.
+        let n = schemas.len() as u32;
+        let props_start = self.dag.entries.len();
+        #[cfg(feature = "dag-typed-ir")]
+        let req_start = self.dag.rec_req_scratch.len();
+        #[cfg(not(feature = "dag-typed-ir"))]
+        let req_start = self.dag.items.len();
+        for i in fields_frame..fields_end {
+            let f = self.u_fields[i];
+            if f.len == n {
+                if f.req_count == n {
+                    #[cfg(feature = "dag-typed-ir")]
+                    self.dag.rec_req_scratch.push(f.name);
+                    #[cfg(not(feature = "dag-typed-ir"))]
+                    {
+                        let s = self.dag.string(f.name);
+                        self.dag.items.push(s);
+                    }
+                    self.dag.entries.push((f.name, f.unified));
+                } else {
+                    let nulled = self.make_nullable(f.unified);
+                    self.dag.entries.push((f.name, nulled));
+                }
+            }
+        }
+        for i in fields_frame..fields_end {
+            let f = self.u_fields[i];
+            if f.len != n {
+                let nulled = self.make_nullable(f.unified);
+                self.dag.entries.push((f.name, nulled));
+            }
+        }
+        self.u_fields.truncate(fields_frame);
+        self.u_slab.truncate(slab_frame);
+
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            Some(self.dag.intern_record_explicit(props_start, req_start))
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
+        {
+            let req_arr_id = if self.dag.items.len() > req_start {
+                Some(self.dag.array_from(req_start))
+            } else {
+                None
+            };
+            let properties = self.dag.object_from(props_start);
+            let object = self.dag.string(kw::OBJECT);
+            let obj_start = self.dag.entries.len();
+            self.dag.entries.push((kw::TYPE, object));
+            self.dag.entries.push((kw::PROPERTIES, properties));
+            if let Some(ra) = req_arr_id {
+                self.dag.entries.push((kw::REQUIRED, ra));
+            }
+            Some(self.dag.object_from(obj_start))
+        }
     }
 
     /// `unify_record_schemas`
     fn unify_record_schemas(&mut self, schemas: &[Id], path: Sym) -> Option<Id> {
-        #[cfg(feature = "compile-typed-dag")]
+        #[cfg(feature = "unify-dense-slab")]
+        {
+            if let &[a, b] = schemas {
+                return self.unify_two_records_slab(a, b, path);
+            }
+            return self.unify_record_schemas_slab(schemas, path);
+        }
+        #[cfg(all(
+            any(
+                feature = "compile-typed-dag",
+                feature = "dag-compact",
+                feature = "dag-typed-ir"
+            ),
+            not(feature = "unify-dense-slab")
+        ))]
         if let &[a, b] = schemas {
             return self.unify_two_records(a, b, path);
         }
+        #[cfg(not(feature = "unify-dense-slab"))]
         self.unify_record_schemas_general(schemas, path)
     }
 
+    #[cfg(not(feature = "unify-dense-slab"))]
     fn unify_record_schemas_general(&mut self, schemas: &[Id], path: Sym) -> Option<Id> {
         // Each field's schemas in order of first appearance, and where each field is
         let mut fields: Vec<(Sym, Vec<Id>)> = Vec::new();
@@ -768,19 +1734,34 @@ impl OnDag<'_> {
                 fields[i].1.push(schema);
             };
         for &schema in schemas {
-            if let Some(required) = self.extract(schema, kw::REQUIRED) {
-                if let Some(names) = self.dag.as_array(required) {
-                    for name in names.iter().filter_map(|&n| self.dag.as_sym(n)) {
-                        *required_in.entry(name).or_default() += 1;
+            #[cfg(feature = "dag-typed-ir")]
+            let properties = {
+                let ns = self.normalise_nullable(schema);
+                self.dag.for_each_record_req(ns, |name| {
+                    *required_in.entry(name).or_default() += 1;
+                });
+                match self.dag.record_props(ns) {
+                    Some(pv) => pv.to_vec(),
+                    None if self.is_empty_record(schema) => Vec::new(),
+                    None => return None,
+                }
+            };
+            #[cfg(not(feature = "dag-typed-ir"))]
+            let properties = {
+                if let Some(required) = self.extract(schema, kw::REQUIRED) {
+                    if let Some(names) = self.dag.as_array(required) {
+                        for name in names.iter().filter_map(|&n| self.dag.as_sym(n)) {
+                            *required_in.entry(name).or_default() += 1;
+                        }
                     }
                 }
-            }
-            let properties = match self.extract(schema, kw::PROPERTIES) {
-                Some(properties) if self.dag.as_object(properties).is_some() => {
-                    self.dag.as_object(properties).unwrap().to_vec()
+                match self.extract(schema, kw::PROPERTIES) {
+                    Some(properties) if self.dag.as_object(properties).is_some() => {
+                        self.dag.as_object(properties).unwrap().to_vec()
+                    }
+                    _ if self.is_empty_record(schema) => Vec::new(),
+                    _ => return None,
                 }
-                _ if self.is_empty_record(schema) => Vec::new(),
-                _ => return None,
             };
             for (name, field_schema) in properties {
                 *counts.entry(name).or_default() += 1;
@@ -846,7 +1827,11 @@ impl OnDag<'_> {
     }
 
     /// `make_nullable`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     pub(super) fn make_nullable(&mut self, schema: Id) -> Id {
         match self.dag.get(schema, kw::TYPE) {
             Some(t) if self.dag.as_sym(t).is_some_and(|t| t != kw::NULL) => {
@@ -886,6 +1871,52 @@ impl OnDag<'_> {
             self.make_nullable_vec.resize(idx + 1, crate::dag::UNSET);
         }
         self.make_nullable_vec[idx] = out;
+        out
+    }
+
+    #[cfg(any(feature = "dag-compact", feature = "dag-typed-ir"))]
+    pub(super) fn make_nullable(&mut self, schema: Id) -> Id {
+        if let Some(imm) = crate::dag::Dag::try_make_nullable_imm(schema) {
+            return imm;
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        if let Some(rec) = self.dag.try_make_nullable_record(schema) {
+            return rec;
+        }
+        let is_arena = crate::dag::Dag::is_arena_id(schema);
+        if is_arena {
+            let idx = schema as usize;
+            if let Some(&known) = self.make_nullable_vec.get(idx) {
+                if known != crate::dag::UNSET {
+                    return known;
+                }
+            }
+        }
+        let m = self.dag.meta(schema);
+        let out = if m.tag == 6 && m.type_id != crate::dag::UNSET {
+            let t = m.type_id;
+            if self.dag.as_sym(t).is_some_and(|s| s != kw::NULL) {
+                let types = self.null_and(t);
+                self.with_type(schema, types)
+            } else if self.dag.as_sym(t).is_some() || self.dag.as_array(t).is_some() {
+                schema
+            } else {
+                let null = self.typed(kw::NULL);
+                let any_of = self.dag.array(&[null, schema]);
+                self.dag.object(&[(kw::ANY_OF, any_of)])
+            }
+        } else {
+            let null = self.typed(kw::NULL);
+            let any_of = self.dag.array(&[null, schema]);
+            self.dag.object(&[(kw::ANY_OF, any_of)])
+        };
+        if is_arena {
+            let idx = schema as usize;
+            if self.make_nullable_vec.len() <= idx {
+                self.make_nullable_vec.resize(idx + 1, crate::dag::UNSET);
+            }
+            self.make_nullable_vec[idx] = out;
+        }
         out
     }
 
@@ -971,7 +2002,16 @@ impl OnDag<'_> {
         for items_of in arrays
             .iter()
             .filter_map(|&schema| self.dag.get(schema, kw::ITEMS))
-            .filter(|&items| self.dag.as_object(items).is_none_or(|o| !o.is_empty()))
+            .filter(|&items| {
+                #[cfg(feature = "dag-typed-ir")]
+                {
+                    !self.dag.is_empty_object(items)
+                }
+                #[cfg(not(feature = "dag-typed-ir"))]
+                {
+                    self.dag.as_object(items).is_none_or(|o| !o.is_empty())
+                }
+            })
         {
             if self.is_null_schema(items_of) {
                 null_items = true;
@@ -1003,7 +2043,11 @@ impl OnDag<'_> {
     }
 
     /// `type_union_clashes`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     pub(super) fn type_union_clashes(&self, schema: Id) -> bool {
         let Some(types) = self
             .dag
@@ -1016,7 +2060,11 @@ impl OnDag<'_> {
         self.kinds_clash(kinds)
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     pub(super) fn type_union_clashes(&self, schema: Id) -> bool {
         let m = self.dag.meta(schema);
         if m.type_id == crate::dag::UNSET {
@@ -1029,7 +2077,11 @@ impl OnDag<'_> {
     }
 
     /// `kinds_clash`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     fn kinds_clash(&self, kinds: impl IntoIterator<Item = Sym>) -> bool {
         let kinds: std::collections::BTreeSet<Sym> = kinds.into_iter().collect();
         let coerced = self.config.coerce_strings
@@ -1043,7 +2095,11 @@ impl OnDag<'_> {
         kinds.len() >= 2 && !kinds.iter().all(|&t| t == kw::INTEGER || t == kw::NUMBER)
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     fn kinds_clash(&self, kinds: impl IntoIterator<Item = Sym>) -> bool {
         // Bit assignments: NULL skipped, STRING=0, INTEGER=1, NUMBER=2, BOOLEAN=3, ARRAY=4, OBJECT=5.
         let mut mask: u8 = 0;
@@ -1110,14 +2166,22 @@ impl OnDag<'_> {
     }
 
     /// `is_null_schema`
-    #[cfg(not(feature = "compile-typed-dag"))]
+    #[cfg(not(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    )))]
     pub(super) fn is_null_schema(&self, schema: Id) -> bool {
         self.dag
             .get(schema, kw::TYPE)
             .is_some_and(|t| self.is_null(t))
     }
 
-    #[cfg(feature = "compile-typed-dag")]
+    #[cfg(any(
+        feature = "compile-typed-dag",
+        feature = "dag-compact",
+        feature = "dag-typed-ir"
+    ))]
     #[inline(always)]
     pub(super) fn is_null_schema(&self, schema: Id) -> bool {
         self.dag.meta(schema).is_null_schema()

@@ -599,12 +599,20 @@ impl SchemaNode {
         // A node of one strategy (most are) is that strategy's schema
         if let [strategy] = self.active_strategies.as_slice() {
             let schema = strategy.to_dag(dag);
-            if dag.as_object(schema).is_none() {
+            #[cfg(feature = "dag-typed-ir")]
+            let is_obj = dag.is_object(schema);
+            #[cfg(not(feature = "dag-typed-ir"))]
+            let is_obj = dag.as_object(schema).is_some();
+            if !is_obj {
                 panic!("Invalid schema type for strategy {:?}", strategy);
             }
             return schema;
         }
-        #[cfg(feature = "compile-typed-dag")]
+        #[cfg(any(
+            feature = "compile-typed-dag",
+            feature = "dag-compact",
+            feature = "dag-typed-ir"
+        ))]
         if self.active_strategies.is_empty() {
             return dag.empty_object();
         }
@@ -613,6 +621,11 @@ impl SchemaNode {
         let mut scalar_schemas: Vec<Id> = vec![];
         for strategy in &self.active_strategies {
             let schema = strategy.to_dag(dag);
+            #[cfg(feature = "dag-typed-ir")]
+            if crate::dag::Dag::is_rec_id(schema) {
+                dag.items.push(schema);
+                continue;
+            }
             let Some(keywords) = dag.as_object(schema) else {
                 panic!("Invalid schema type for strategy {:?}", strategy);
             };
@@ -625,7 +638,11 @@ impl SchemaNode {
         if scalar_schemas.len() == 1 {
             dag.items.push(scalar_schemas[0]);
         } else if !scalar_schemas.is_empty() {
-            #[cfg(feature = "compile-typed-dag")]
+            #[cfg(any(
+                feature = "compile-typed-dag",
+                feature = "dag-compact",
+                feature = "dag-typed-ir"
+            ))]
             {
                 let mut syms: Vec<crate::dag::Sym> = scalar_schemas
                     .iter()
@@ -650,7 +667,11 @@ impl SchemaNode {
                     dag.items.push(schema);
                 }
             }
-            #[cfg(not(feature = "compile-typed-dag"))]
+            #[cfg(not(any(
+                feature = "compile-typed-dag",
+                feature = "dag-compact",
+                feature = "dag-typed-ir"
+            )))]
             {
                 let mut types: Vec<&str> = scalar_schemas
                     .iter()
