@@ -551,7 +551,7 @@ path in the log against that revision's checkout.
 · [routes](12-boundaries/check.jsonl) · [differential](12-boundaries/differential.txt)
 
 This is the first refreshed implementation below the reference for
-both the full mixed window and the two exclusive reader contexts.
+both the full mixed window and the sum of the two exclusive reader contexts.
 The three stock pairs save 9.32–9.33% Ir, preserving the 6.49% held
 saving with additional headroom. Whole-window Bm falls 20.19–20.24%.
 Reader-only misses fall from 17,998 to 16,793, 16,794 and 16,793.
@@ -566,3 +566,22 @@ Both [iteration 12](12-boundaries/lint.txt.xz) and
 [iteration 13](13-openers/lint.txt.xz) complete Clippy successfully
 with the same inherited diagnostics. Their reader files are clean
 under rustfmt. The test-file formatting exception above remains.
+
+**Context clarification for 641906d.** The reader result is the sum over
+both contexts. They did not both decline individually. In [stock pair
+zero](12-boundaries/cg.jsonl) the outer `value` is 3,344 vs 1,702 Bm and
+`value'2` is 13,449 vs 16,296. The outer context contains a slot
+eligibility check with 1,603 misses. S1's separate lookup code and
+different inlining matter here. Never compare just the better context.
+The [alternative index](12-boundaries/wide-index.jsonl) has 18.92–19.10%
+lower full-window Bm and 5.19% lower combined reader Bm. In the [jump
+dump](12-boundaries/directions.tsv) only 137 conditional misses came
+from sites going one way, vs 10,579 for the held reader.
+
+Try one more materially different dispatch based on iteration 12.
+Select a key reader once in the open object frame instead of testing
+slot eligibility on every key. Preserve the same eligibility policy
+and switch that frame to general lookup on a wide miss. Account for
+the extra stack word, indirect call and work moved outside the compiled
+reader. Require a meaningful whole-window improvement over 12 to
+justify this added state. A smaller reader symbol alone cannot win.
