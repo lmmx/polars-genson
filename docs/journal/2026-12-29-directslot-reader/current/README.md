@@ -276,3 +276,29 @@ tests the legal boundary bytes directly.
 rustc --edition 2021 --test -O -C overflow-checks=yes "$q/boundary_words.rs" -o "$q/boundary_words"
 "$q/boundary_words"
 ```
+
+## Identical-binary and allocation controls
+
+The [reference-only allocations](references/alloc.jsonl) for `43610e93`
+then `b07d875a` are identical at 1T on mixed (177,028 bytes) and giant
+(88,257,936). The 4T giant request rose by 9,752 bytes, from 150,432,289
+to 150,442,041. **Applying the strict G3 rule to this cross-parent
+diagnostic fails**, as the [unaltered audit](references/audit.txt) shows.
+Neither arm is L1. Do not fold this into a candidate pair or adjust G3.
+
+[Six fresh processes](references/self.jsonl) per cell of unchanged
+`b07d875a` quantify [repeatability](references/self.tsv). The single-worker
+allocation calls, requested bytes and peak tracked live usage were identical
+for both mixed and giant. The range of requested bytes at 4T was 9,952
+on mixed and 15,648 on giant. The earlier difference fits inside this
+range, which is insufficient to identify a cause. Even at 1T the observed
+mixed Ir range was 622 instructions (0.0078% of the lowest count) and Bm
+varied by 161 (0.40%). Report counts separately and avoid claims of exact
+process-to-process determinism. The 4T allocator results retain their
+strict original thresholds.
+
+Run [repeatability.py](repeatability.py) with output JSONL path, arm and
+scratch path, in that order. Omit the scratch path to audit existing
+records. Keep these checks separate from the ordinary primary collection.
+The cross-parent audit can be reproduced by running
+`env -u DIRECTSLOT_BASE python3 -u "$d/audit.py" "$d/current/references"`.

@@ -1,0 +1,8 @@
+references mixed requested bytes 177028 177028
+Traceback (most recent call last):
+  File "docs/journal/2026-12-29-directslot-reader/audit.py", line 79, in <module>
+    audit(Path(p))
+  File "docs/journal/2026-12-29-directslot-reader/audit.py", line 50, in audit
+    assert name != "churn_giant" or y[1] <= x[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
