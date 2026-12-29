@@ -1,0 +1,12 @@
+1T p50-13   infer 135 -> 78 ms x1.73
+1T p50-7    infer 99 -> 69 ms x1.43
+1T p50-8    infer 99 -> 52 ms x1.90
+1T tail-1   infer 228 -> 154 ms x1.48
+1T tail-10  infer 71 -> 50 ms x1.42
+1T tail-5   infer 67 -> 48 ms x1.40
+4T p50-13   infer 45 -> 33 ms x1.36
+4T p50-7    infer 41 -> 37 ms x1.11
+4T p50-8    infer 39 -> 29 ms x1.34
+4T tail-1   infer 96 -> 66 ms x1.45
+4T tail-10  infer 42 -> 27 ms x1.56
+4T tail-5   infer 33 -> 21 ms x1.57
