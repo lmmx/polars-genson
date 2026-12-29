@@ -903,3 +903,35 @@ failures. The [nine raw logs](contracts/5f16347c.tar.xz) identify a fresh
 extension build distinct from the earlier reader and verified by digest
 at import. The [matched-feature iteration 7 allocation run](common/07-digits/alloc.jsonl)
 also passes all 18 memory checks, with the same 168,616 bytes on mixed 1T.
+
+### Iteration 15 decision
+
+Reject the separate first member. [PHP Bm](15-first/cg.jsonl) falls
+18.06% but **G2 Ir fails** at 6,166,959 vs 5,769,756 (+6.88%).
+Mixed saves just 5.00–5.01% Ir vs the held saving of 6.49%.
+The three mixed Bm increases are 0.70%, 0.41% and 0.49%. All three
+are inside the original 2% limit. [All 18 parity pairs](15-first/check.jsonl)
+agree. The wider predictor [also shows the G2 failure](15-first/wide-index.jsonl)
+despite improving mixed Bm by 23.29–23.42%. In the
+[stock jump profile](15-first/directions.tsv) the one-way site
+`0x52522c` alone misses 5,434 times in 9,974 visits.
+
+LLVM emits a separate [read_member routine](15-first/member.txt).
+Together the two `value` contexts cost 21,091 mixed Bm and the two
+`read_member` contexts cost another 3,640. The combined 24,731
+compares to 16,793 for iteration 12. Reproduce using the exclusive
+annotation command above on the [mixed profile](15-first/pr336_mixed_500-0ac6bcad.cg.xz)
+and the PHP profiles for [12](15-first/php_empties_500-f74dbb59.cg.xz)
+and [15](15-first/php_empties_500-0ac6bcad.cg.xz). Run `nm -SC` on
+the matching executables for function sizes.
+
+Keep the original object loop. A further opportunity in 12's full
+PHP profile is the word-length check, which misses 19,998 times in
+110,000 visits. Try a two-byte test for a single integral digit and a
+verified numeric terminator after any sign. Widths, fractional syntax,
+malformed prefixes, exponents and truncation must still pass through
+the usual grammar when this positive proof fails. Check mixed as well
+as PHP against 12, with the same conditions on instructions and misses.
+
+[Matched-feature allocation probes for 10](common/10-dot-mask/alloc.jsonl)
+also agree on all 18 routes and pass the memory screen.

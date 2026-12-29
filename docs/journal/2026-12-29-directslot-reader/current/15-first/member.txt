@@ -1,0 +1,21 @@
+f74dbb59 compiled sizes in hexadecimal
+0000000000524290 0000000000001038 t <genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value
+f74dbb59 pr336_mixed_500 Bcm / Bim / Ir
+10,847 (38.17%) 2,602 (70.34%) 1,330,797 (18.36%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value'2 [/tmp/measure/plain-f74dbb59]
+ 3,176 (11.18%)   168 ( 4.54%) 1,028,284 (14.19%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value [/tmp/measure/plain-f74dbb59]
+f74dbb59 php_empties_500 Bcm / Bim / Ir
+18,096 (76.71%) 6,755 (91.41%) 3,825,976 (67.49%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value'2 [/tmp/measure/plain-f74dbb59]
+    16 ( 0.07%)   253 ( 3.42%)   126,951 ( 2.24%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value [/tmp/measure/plain-f74dbb59]
+0ac6bcad compiled sizes in hexadecimal
+0000000000524380 00000000000002c6 t <genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::read_member
+0000000000524700 0000000000000e2a t <genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value
+0ac6bcad pr336_mixed_500 Bcm / Bim / Ir
+11,676 (31.74%) 2,604 (70.32%) 1,096,003 (14.44%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value'2 [/tmp/measure/plain-0ac6bcad]
+ 6,645 (18.07%)   166 ( 4.48%)   383,677 ( 5.05%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value [/tmp/measure/plain-0ac6bcad]
+ 1,993 ( 5.42%)     2 ( 0.05%)   896,727 (11.81%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::read_member [/tmp/measure/plain-0ac6bcad]
+ 1,645 ( 4.47%)     .            268,900 ( 3.54%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::read_member'2 [/tmp/measure/plain-0ac6bcad]
+0ac6bcad php_empties_500 Bcm / Bim / Ir
+11,340 (67.83%) 6,754 (91.36%) 2,499,072 (40.52%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value'2 [/tmp/measure/plain-0ac6bcad]
+    13 ( 0.08%)     1 ( 0.01%) 1,607,890 (26.07%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::read_member'2 [/tmp/measure/plain-0ac6bcad]
+     7 ( 0.04%)   252 ( 3.41%)    68,498 ( 1.11%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value [/tmp/measure/plain-0ac6bcad]
+     4 ( 0.02%)     1 ( 0.01%)    66,945 ( 1.09%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::read_member [/tmp/measure/plain-0ac6bcad]
