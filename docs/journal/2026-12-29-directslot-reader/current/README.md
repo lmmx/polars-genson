@@ -103,3 +103,27 @@ results directory and omit `"$q/runs"` on the scoring line. Compare
 tables. The verification script independently evaluates the original
 limits using unrounded samples. It requires the same missing-data
 inventory as the preserved comparison.
+
+## Reference change
+
+All [29 input digests](inputs.txt) passed again in the [recorded environment](environment.txt).
+The [reference-only comparison](references/cg.jsonl) holds reader design
+constant. The older head went first, then second, then first. Stock
+mixed Bm changed from 42,191 to 40,287, 42,117 to 40,187 and 42,100 to
+40,140. Ir changed by less than 0.005% in each pair. The [two compiled
+reader contexts](references/sites.tsv) together fell from 18,259 to 17,998
+misses. The parent revision and probe fingerprint both changed, so the
+cause cannot be assigned to a particular upstream line. This difference
+justifies fresh pairs. The 1.02× limit still uses the actual S1 of each
+pair. No substitution of older, more favorable counts.
+
+Run the reference-only comparison as a separate initial-series screen
+with `DIRECTSLOT_BASE` unset and `rev=b07d875a`. For the new reader
+screens restore `DIRECTSLOT_BASE=b07d875a`.
+
+Prefer an implementation that keeps or improves the held instruction
+saving and reduces mixed misses across the two builds. Look at both
+the compiled reader and the full inference window. Prefer the smaller
+grammar change if the extra work in the mask version has no consistent
+benefit. Only the stock, current-head full comparison decides gates.
+Keep paired exploratory and sensitivity data separate from the primary.
