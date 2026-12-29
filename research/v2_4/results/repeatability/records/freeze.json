@@ -1,0 +1,126 @@
+{
+  "base": "06785e622003eeeaf6c7cfb8b6fd4826f27e1d81",
+  "binaries": {
+    "aa_repeat": "be94fe827650ff08f85f572b9618801e37baacc92482bccaddd9cb05d39751f9",
+    "aa_traced": "f49e00a59d1a83b3950b911de2e88f72150446eef4c5861cebd6ca528741412b"
+  },
+  "core": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+  "host": {
+    "GENSON_PARALLEL": null,
+    "allowed": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cpu_max": "400000 100000",
+    "kernel": "6.18.64",
+    "machine": "x86_64",
+    "mimalloc_purge_delay": "-1",
+    "model": "AMD EPYC 9V74 80-Core Processor",
+    "rayon": "explicit P per process"
+  },
+  "inputs": {
+    "co2-concentration": {
+      "bytes": 41324,
+      "distinct": 741,
+      "file": "co2-concentration-plain.parquet",
+      "logical": "c6ddaa63fe34874b362b81ab9908e9cc75f6c1d49a76267677f38750dc056d4b",
+      "ordered": "75eb7356d6c5c5385615fa7e0ced827b777d07cac7412bcac0602bf9874486f8",
+      "rows": 741,
+      "schema": "56f479e87d122c21",
+      "sha256": "ae6311486dc17e5d44ba9c47fb09f49aa29bf200268aa3190c937dddf3cc39c6",
+      "trace": "d1088954feebd0f6e741e412a6721980e1aaa35590f488900a22cad9ec7eeb09"
+    },
+    "disasters": {
+      "bytes": 41306,
+      "distinct": 803,
+      "file": "disasters-plain.parquet",
+      "logical": "a5e591b19a74b0b9e17360ebf68f3fb40c1e30783d8ca0c24de893a5dda24b2d",
+      "ordered": "393e348dd14ff92c49ff88cdf6eb69dfca07a25b29735ca5c0cab3ea163be3a6",
+      "rows": 803,
+      "schema": "bbf24a9c8163cd11",
+      "sha256": "5130b7a982584d1eea17fac8b2827ec95deb728b5e4cf78372c715f03c61cdf8",
+      "trace": "459e096d44854459a1cddeb1fd4696a716c89e6a5d9ddecabc530ab6de1a0ce6"
+    },
+    "ledgerlines": {
+      "bytes": 1878399,
+      "distinct": 10993,
+      "file": "ledgerlines-plain.parquet",
+      "logical": "109a04ec32d8f28ab657b127834dd46f9e4373cc29375a3b123f273318ba106c",
+      "ordered": "8de8f0ca306799bc22901b6f17ae0f5d38241e3365b6f2d11334567bc9ab47d9",
+      "rows": 10993,
+      "schema": "5cd80baebd472240",
+      "sha256": "bd4416d63f9e0eb511e79120a04e3d8a0d16172570783f5c12ba0421c109c218",
+      "trace": "68bb477a25bc4109df9ccb97101047db81be9d09dddb2366ae978f56ffefdd63"
+    },
+    "parcel": {
+      "bytes": 497941,
+      "distinct": 2511,
+      "file": "parcel-plain.parquet",
+      "logical": "84b933382b0d7d373d47c4d28d16cbc970f9d8abf08554e0c25cd702fb50e9cf",
+      "ordered": "0337846933c740f5eb0e3c53b38d708ef53b1433c884c629da12df8be669a786",
+      "rows": 2511,
+      "schema": "011ef496b2271cea",
+      "sha256": "9021ff9e5d2270672423494837d74b36cde5d213a5db26829373dbc27398d172",
+      "trace": "af6ca244567b45eeb5d07b59c3b415f6df86f543368ff33303fb174cbb9ff3ca"
+    },
+    "sequence": {
+      "bytes": 3716988,
+      "distinct": 19217,
+      "file": "sequence-plain.parquet",
+      "logical": "b52af718b2164a982a3a34066f55cfdfeaf26b5771cf074a8d369228e129f956",
+      "ordered": "1af7acbc30e4633b128ece6691392c926b41a5e61b561db2000b9c032446101e",
+      "rows": 19217,
+      "schema": "e3f597cfa4d8c4fc",
+      "sha256": "5989fd5a0306688b3b63bfd3667232c54f3cd2a357986bef300a97bb1abe7f42",
+      "trace": "c590c8791651957eb10dc9a3d8fa5fea41e4cb09500fb08136dd96096a8a7826"
+    },
+    "verse": {
+      "bytes": 569190,
+      "distinct": 1233,
+      "file": "verse-plain.parquet",
+      "logical": "6a4559d981ca74b64c310d7d354f8d7727d16c51294f6c67171c6fefbaee5902",
+      "ordered": "aae24947ccd4215f0adff79c661c3465f2081b35c4fd86aa56ce68e8889e661a",
+      "rows": 1233,
+      "schema": "82693c3837366006",
+      "sha256": "183170d8555308b600c2774fe9dc4146547b0c66503ebefa481693fac5193a54",
+      "trace": "0bbddf04886547325e728105514fc1f72224c13fd3fd2f8420b6b529a3c6ad4f"
+    }
+  },
+  "old_research_tree": "6790897aa27b439cc25a00cb14df948e25452a9b",
+  "parent": "4ffc284d3554f322e3ba4c84e1bac1dc95e0eaeb",
+  "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)\nbinary: rustc\ncommit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25\ncommit-date: 2026-12-22\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0\nLLVM version: 23.1.8\n",
+  "schedules": {
+    "confirmation": "0c2a35c599ce9c859034b495af3a68bfdb560f09b4d80f8d0488da0ec2d9bf22",
+    "nested": "0612ef1c1558c38878a0f412ecb020137c0497669a6c7a0cea6b0cf48c16c434",
+    "sizing": "c2e73c14de9b88edc7a117c91d75ef303fcfb0a7541e3d6e295a221de4cfb749"
+  },
+  "software": {
+    "numpy": "2.2.4",
+    "python": "3.13.5",
+    "scipy": "1.15.3"
+  },
+  "sources": {
+    "research/distillate/recorder/distill_driver.rs": "aa3d563b81c68698384fa9f0f5da49d95990d99806ad8697f9b163dac30276f1",
+    "research/distillate/recorder/patch.py": "df66aaefe6de747b942822b8b6143fefa432400eaeb56fb29a0c8a0f7603ff39",
+    "research/v2_3/build.py": "cb88846cdbec49d9bc2739d53c87a0ec2723007c31ef44608eb6b96101b73f0c",
+    "research/v2_4/results/repeatability/build_repeat.py": "0e54dd85788ca9da21e68866d98be845683b907e8d014db148f11b990008d293",
+    "research/v2_4/results/repeatability/capture.py": "dac7c519e10bdf724b1ced73564898c55f9993f6802423069c38425f1408b7f1",
+    "research/v2_4/results/repeatability/design.py": "a7c8de69760223092319cd28e367197134a2c726e5b03a665179ee65c410e2d5",
+    "research/v2_4/results/repeatability/precision.py": "062e0c0a243a9c20a32b174159f97e7b51fbc486e3aa4a99cd98400f80c3aed2",
+    "research/v2_4/results/repeatability/protocol.md": "3d62fbfa38d04e622b53bc6ce7c43c3435147e0d235aa0bb084ee92cf39ede03",
+    "research/v2_4/results/repeatability/recover.py": "929fff922ad8e49094ea2912d7bf865a6995950d3342d0815eaed5a4b4992c21",
+    "research/v2_4/results/repeatability/repeat.rs": "f28006c6cafd27492d08f061e7d8c5812cce634e6e888993833d1f850c8cf759",
+    "research/v2_4/results/repeatability/study.py": "7b1094048ed491937d15c48213f800fad907f79398b3cea1d88340124b240491",
+    "research/v2_4/results/repeatability/test_aa.py": "f5fab5a582f153617c9a9f5f1990932b0117ccd0ef44c12e71138c454419ed74",
+    "research/v2_4/results/repeatability/variance.py": "26ed50941af6da0519211ebaae34cc5006d56b795768b378dcdf647809ad910e",
+    "research/v2_4/results/row_fork/validation/manifest.json": "798e5854036b533a6821583ef485dd844da5d33c7c551b758a955a2493a80502",
+    "research/v2_4/results/row_fork/validation/score.json": "cbeb4da6c06eda93c1080ee4f5b2b8fd29dc559f198bb2e9638d34f1eeee80f9",
+    "research/v2_4/schedule/account.py": "61a9ea2566b8e39abe1e157af435bf1be4c71fa294b0229cf92dbbbde9f420af",
+    "research/v2_4/schedule/build_probe.py": "810af24743e5005559790dca8f75df60c88a9ff09abebbc243d5da737116c8c6",
+    "research/v2_4/schedule/events.rs": "74f706b3aba41899de20ac8a0583998d74e1d2df6b29df90d3c7f73a7069b81b"
+  },
+  "version": "AA1"
+}
