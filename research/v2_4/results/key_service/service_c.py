@@ -14,12 +14,14 @@ from projector_b import project as project_b, loadings as previous_loadings
 from uncertainty import interval
 from evaluate import decide
 import key_order
+from verify_prices import validate_control
 
 MODEL = HERE / "prices.json"
 
 
 def calibrate(driver=None):
     records = read(key_order.RAW)
+    validate_control(records)
     summary = key_order.analyze(records)
     check(
         summary == read(key_order.REPORT) and summary["warrants_trial"],
@@ -124,11 +126,14 @@ def validate(out, book):
     for p in P:
         histograms = record["histograms"][p]
         check(len(histograms) == len(blocks[p]), "missing worker")
-        for frequencies, b in zip(histograms, blocks[p], strict=True):
+        for frequencies, b, size in zip(
+            histograms, blocks[p], t["chunks"][p], strict=True
+        ):
             check(
                 isinstance(frequencies, list)
                 and len(frequencies) == 32
                 and all(type(n) is int and n >= 0 for n in frequencies)
+                and sum(i * n for i, n in enumerate(frequencies)) <= size
                 and sum(frequencies) + b["keys"] + b["key_hits"] == b["key_visits"],
                 "key coverage",
             )
