@@ -66,5 +66,7 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Lint genson-core and the CLI as they ship
+        run: cargo clippy --locked -p genson-core -p genson-cli --all-targets -- -D warnings
       - name: Lint genson-core and the CLI with every feature
         run: cargo clippy --locked -p genson-core -p genson-cli --all-targets --all-features -- -D warnings
