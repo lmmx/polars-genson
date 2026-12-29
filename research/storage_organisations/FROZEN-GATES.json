@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "branch": "research/storage-organisations",
+  "base_commit": "ae35c7a083bca502cd70203b94f80daa5fc5581a",
+  "frozen_before_implementation": true,
+  "gates": {
+    "G0_exactness": {
+      "avro_schema_exact": true,
+      "arrow_struct_array_buffer_exact": true,
+      "pruned_values_order_exact": true,
+      "min_fuzz_seeds": 1000,
+      "default_features_unchanged": true,
+      "unsafe_blocks": 0,
+      "new_cargo_deps": 0
+    },
+    "G1_cross_stage_work_ir": {
+      "r1_r2_r3_vs_base_min_reduction_pct": 40.0,
+      "r1_r2_r3_vs_stream_ra_min_reduction_pct": 25.0,
+      "r1_r2_r3_alloc_count_vs_base_min_reduction_pct": 50.0
+    },
+    "G2_monotonic_late_drift": {
+      "late_field_and_widening_vs_base_min_reduction_pct": 35.0,
+      "no_full_corpus_relex_on_monotonic_drift": true
+    },
+    "G3_full_lifetime_memory_and_wall": {
+      "peak_live_heap_max_ratio_vs_base": 1.05,
+      "interleaved_wall_rounds_min": 7,
+      "measure_through_worker_drain": true
+    },
+    "G4_adverse_fallback_and_rejected_control": {
+      "worst_case_structural_fallback_max_ir_overhead_pct": 20.0,
+      "org4_shared_tape_predicted_peak_live_bloat_min_pct": 40.0,
+      "preserve_rejected_designs": true
+    },
+    "G5_independent_review": {
+      "fresh_readonly_auditor": true,
+      "blocking_findings_allowed": 0
+    }
+  },
+  "frozen_predictions_ir_delta_vs_base_pct": {
+    "org1_direct_pipe_ir_plus_stream": {
+      "R1_flat_narrow": [-30.0, -18.0],
+      "R2_homog_maps": [-24.0, -12.0],
+      "R3_wide_uncollapsed": [-52.0, -36.0],
+      "R4_monotonic_late_drift": [-30.0, -18.0]
+    },
+    "org2_spec_infer_decode": {
+      "R1_flat_narrow": [-68.0, -52.0],
+      "R2_homog_maps": [-66.0, -50.0],
+      "R3_wide_uncollapsed": [-73.0, -57.0],
+      "R4_monotonic_late_drift": [15.0, 45.0]
+    },
+    "org3_dyn_col_one_pass": {
+      "R1_flat_narrow": [-66.0, -50.0],
+      "R2_homog_maps": [-64.0, -48.0],
+      "R3_wide_uncollapsed": [-72.0, -56.0],
+      "R4_monotonic_late_drift": [-63.0, -47.0],
+      "R5_adverse_structural_fallback": [-5.0, 20.0]
+    },
+    "org4_shared_tape_rejected": {
+      "R1_flat_narrow": [-15.0, -5.0],
+      "peak_live_heap_delta_pct": [50.0, 250.0]
+    }
+  }
+}
