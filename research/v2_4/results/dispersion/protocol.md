@@ -62,3 +62,19 @@ upper median of tasks in the last five of seven 2,048-iteration pilot
 forks in each fresh process. In each mode compute median task time as
 the median of the 12 fork means. The two mode tables have their own
 time axes. For the primary contrast require both modes above 64 µs.
+
+### Transfer readout
+
+Use three schema families of width 3, 9, 17 with block lengths 16,
+64, 256, 1,024 and 3,072. Trim the final task by either zero or
+12 rows, keeping 16 tasks under the actual ceiling partition rule.
+One warm installed fork per call. Nine fresh processes each with a
+separate last-call trace, randomized by round. For each case take the
+median of the nine observed total worker times divided by four. Give
+each estimator exactly four times this value in worker demand, in
+proportion to rows per task. Compare predicted slot loss to the
+median of the nine observed losses and predicted stage span to
+the median of the nine measured row spans. These conditional checks
+isolate schedule effects. They do not test a worker price or end-to-end
+prediction. The previous scheduler uses its own original interpolation
+including saturation, idle default and measured tails.
