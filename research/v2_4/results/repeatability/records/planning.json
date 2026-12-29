@@ -1,0 +1,2882 @@
+{
+  "contracts": {
+    "fresh": {
+      "cells": {
+        "disasters/1T": {
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -9.004918638,
+              10.672800231
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.31396484375,
+            "null_rejection": 0.01220703125,
+            "power_minus": 0.01904296875,
+            "power_plus": 0.0703125,
+            "sd_epoch_q10_q90": [
+              0.16744478145,
+              0.35997404492
+            ],
+            "sd_unit_q10_q90": [
+              0.28260532467,
+              0.42892611214
+            ],
+            "seed": 590091
+          },
+          "budget": {
+            "detect80_epoch": 308,
+            "detect80_unit": 456,
+            "family_half95": 448,
+            "half95": 224
+          },
+          "budget_q90": {
+            "detect80_epoch": 436,
+            "detect80_unit": 612,
+            "family_half95": 600,
+            "half95": 300
+          },
+          "cpu_per_wall_median": 0.97688403895,
+          "df_epoch": 7,
+          "df_unit": 59.983080766,
+          "epoch_lag1": -0.22159737263,
+          "family_95": [
+            -16.644411676,
+            26.715661881
+          ],
+          "first_to_retained_median": 1.635520492,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.22370875975,
+            0.22991404317
+          ],
+          "half_deltas_pct": [
+            5.8505236924,
+            -0.2134502737
+          ],
+          "half_logs_95": [
+            0.13101210328,
+            0.12546934386,
+            0.13101210328
+          ],
+          "half_logs_family": [
+            0.18841968229,
+            0.20941502008,
+            0.20941502008
+          ],
+          "log_sd_arms": [
+            0.28499328608,
+            0.23674821636
+          ],
+          "log_sd_epoch_sqrt_n": 0.30015838268,
+          "log_sd_unit": 0.37050086513,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 1,
+              "pct": [
+                5.8505236924,
+                -0.2134502737
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                2.7738222797
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 4,
+              "pct": [
+                -18.505146866,
+                34.652788494,
+                17.413753499,
+                -2.5666714651,
+                -0.098453624058,
+                -4.2938048643,
+                -2.7410296725,
+                6.6218213203
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 1,
+              "pct": [
+                4.7545188637,
+                6.9579955834,
+                -2.2186270714,
+                1.8328461551
+              ],
+              "total": 4
+            }
+          },
+          "pct": 2.7738222797,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -9.8460675188,
+            17.160264176
+          ],
+          "processes": 64,
+          "raw_mean_log_design_effect": 2.5306914967,
+          "raw_median_ms": 0.2135385,
+          "stress": {
+            "drop_epoch_pct_range": [
+              -1.1172185532,
+              6.2369755641
+            ],
+            "merged_epoch_95": [
+              -10.604547532,
+              18.154316068
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.61588857753,
+                0.37694408863
+              ],
+              "4": [
+                0.44219671618,
+                0.5407210549
+              ],
+              "8": [
+                0.37050086513,
+                0.30015838268
+              ]
+            }
+          },
+          "warm_log_correlation": null,
+          "within_pool_log_sd": 0.38914528262
+        },
+        "disasters/2T": {
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -10.180041831,
+              12.533353234
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.41748046875,
+            "null_rejection": 0.04296875,
+            "power_minus": 0.096435546875,
+            "power_plus": 0.003173828125,
+            "sd_epoch_q10_q90": [
+              0.18895246136,
+              0.43749793016
+            ],
+            "sd_unit_q10_q90": [
+              0.27417784097,
+              0.9179830754
+            ],
+            "seed": 590092
+          },
+          "budget": {
+            "detect80_epoch": 448,
+            "detect80_unit": 1628,
+            "family_half95": 1596,
+            "half95": 800
+          },
+          "budget_q90": {
+            "detect80_epoch": 640,
+            "detect80_unit": 2784,
+            "family_half95": 2728,
+            "half95": 1364
+          },
+          "cpu_per_wall_median": 1.4649920179,
+          "df_epoch": 7,
+          "df_unit": 60.357998496,
+          "epoch_lag1": 0.16913666187,
+          "family_95": [
+            -24.266287225,
+            54.596540025
+          ],
+          "first_to_retained_median": 1.7840038498,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.24197623471,
+            0.26182868445
+          ],
+          "half_deltas_pct": [
+            17.026438049,
+            0.047221409529
+          ],
+          "half_logs_95": [
+            0.24811465945,
+            0.15211516563,
+            0.24811465945
+          ],
+          "half_logs_family": [
+            0.35679767366,
+            0.25388831633,
+            0.35679767366
+          ],
+          "log_sd_arms": [
+            0.45345085716,
+            0.5355771518
+          ],
+          "log_sd_epoch_sqrt_n": 0.3639027725,
+          "log_sd_unit": 0.70175534582,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 1,
+              "pct": [
+                17.026438049,
+                0.047221409529
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 1,
+              "pct": [
+                8.2042973188
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 5,
+              "pct": [
+                28.794268504,
+                52.371085479,
+                -6.9177608959,
+                2.6762564843,
+                1.5597377614,
+                9.5094286048,
+                4.9741450495,
+                -14.184705685
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 3,
+              "pct": [
+                40.087552964,
+                -2.2383722702,
+                5.4597025006,
+                -5.0874763115
+              ],
+              "total": 4
+            }
+          },
+          "pct": 8.2042973188,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -15.571381775,
+            38.675371035
+          ],
+          "processes": 64,
+          "raw_mean_log_design_effect": 4.4113974816,
+          "raw_median_ms": 0.226818,
+          "stress": {
+            "drop_epoch_pct_range": [
+              3.0404257414,
+              11.847772528
+            ],
+            "merged_epoch_95": [
+              -42.870729431,
+              104.94170224
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.89957049498,
+                0.87401849993
+              ],
+              "4": [
+                0.81466086097,
+                0.68318759703
+              ],
+              "8": [
+                0.70175534582,
+                0.3639027725
+              ]
+            }
+          },
+          "warm_log_correlation": null,
+          "within_pool_log_sd": 0.45359027152
+        },
+        "disasters/4T": {
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -12.358683749,
+              13.493857633
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.4599609375,
+            "null_rejection": 0.00927734375,
+            "power_minus": 0.005615234375,
+            "power_plus": 0.035400390625,
+            "sd_epoch_q10_q90": [
+              0.2932277828,
+              0.43523963477
+            ],
+            "sd_unit_q10_q90": [
+              0.45965131581,
+              0.72729305046
+            ],
+            "seed": 590094
+          },
+          "budget": {
+            "detect80_epoch": 528,
+            "detect80_unit": 1268,
+            "family_half95": 1244,
+            "half95": 624
+          },
+          "budget_q90": {
+            "detect80_epoch": 636,
+            "detect80_unit": 1748,
+            "family_half95": 1716,
+            "half95": 860
+          },
+          "cpu_per_wall_median": 1.9861146616,
+          "df_epoch": 7,
+          "df_unit": 55.993850223,
+          "epoch_lag1": -0.23599531275,
+          "family_95": [
+            -28.315087147,
+            34.764997194
+          ],
+          "first_to_retained_median": 1.8302674302,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.30246274754,
+            0.29728591062
+          ],
+          "half_deltas_pct": [
+            7.7885783077,
+            -10.374390022
+          ],
+          "half_logs_95": [
+            0.21919874334,
+            0.16586264969,
+            0.21919874334
+          ],
+          "half_logs_family": [
+            0.31562609751,
+            0.27683359972,
+            0.31562609751
+          ],
+          "log_sd_arms": [
+            0.50429327092,
+            0.35892685988
+          ],
+          "log_sd_epoch_sqrt_n": 0.39679066731,
+          "log_sd_unit": 0.6189831935,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 2,
+              "pct": [
+                7.7885783077,
+                -10.374390022
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                -1.7115618222
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 8,
+              "pct": [
+                9.7381683322,
+                13.77388544,
+                -13.266049517,
+                24.652660052,
+                -10.156170421,
+                20.649145231,
+                -20.038084053,
+                -25.555468464
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 2,
+              "pct": [
+                11.737808249,
+                3.9789288484,
+                4.1133096342,
+                -22.846079987
+              ],
+              "total": 4
+            }
+          },
+          "pct": -1.7115618222,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -21.058453634,
+            22.376841147
+          ],
+          "processes": 64,
+          "raw_mean_log_design_effect": 2.7760778559,
+          "raw_median_ms": 0.277889,
+          "stress": {
+            "drop_epoch_pct_range": [
+              -4.9921034213,
+              2.2682802923
+            ],
+            "merged_epoch_95": [
+              -45.63999483,
+              77.715529077
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                1.047342751,
+                1.1050553823
+              ],
+              "4": [
+                0.74306938704,
+                0.65311644381
+              ],
+              "8": [
+                0.6189831935,
+                0.39679066731
+              ]
+            }
+          },
+          "warm_log_correlation": null,
+          "within_pool_log_sd": 0.61495980171
+        },
+        "parcel/1T": {
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -9.9786852905,
+              10.999061034
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.35888671875,
+            "null_rejection": 0.0361328125,
+            "power_minus": 0.11791992188,
+            "power_plus": 0.09521484375,
+            "sd_epoch_q10_q90": [
+              0.18938044089,
+              0.38600516635
+            ],
+            "sd_unit_q10_q90": [
+              0.22777543766,
+              0.33531271704
+            ],
+            "seed": 590101
+          },
+          "budget": {
+            "detect80_epoch": 352,
+            "detect80_unit": 288,
+            "family_half95": 352,
+            "half95": 180
+          },
+          "budget_q90": {
+            "detect80_epoch": 500,
+            "detect80_unit": 376,
+            "family_half95": 500,
+            "half95": 252
+          },
+          "cpu_per_wall_median": 0.98953858798,
+          "df_epoch": 7,
+          "df_unit": 61.421948381,
+          "epoch_lag1": 0.11439300943,
+          "family_95": [
+            -18.411381346,
+            27.764819783
+          ],
+          "first_to_retained_median": 1.3022063215,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            1.1551888565,
+            1.1794334056
+          ],
+          "half_deltas_pct": [
+            -1.5896112835,
+            5.9253529494
+          ],
+          "half_logs_95": [
+            0.10369411601,
+            0.13435803953,
+            0.13435803953
+          ],
+          "half_logs_family": [
+            0.14907277676,
+            0.22425072676,
+            0.22425072676
+          ],
+          "log_sd_arms": [
+            0.19713665811,
+            0.21728597931
+          ],
+          "log_sd_epoch_sqrt_n": 0.3214226727,
+          "log_sd_unit": 0.29338721645,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 1,
+              "pct": [
+                -1.5896112835,
+                5.9253529494
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                2.0987519938
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 7,
+              "pct": [
+                5.5487368141,
+                -21.168985393,
+                5.9656103702,
+                6.3772327505,
+                35.451161589,
+                9.2291262475,
+                -3.1893025578,
+                -12.106828266
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 4,
+              "pct": [
+                -8.7831484122,
+                6.1712220797,
+                21.635570577,
+                -7.7557630202
+              ],
+              "total": 4
+            }
+          },
+          "pct": 2.0987519938,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -10.737411156,
+            16.780784578
+          ],
+          "processes": 64,
+          "raw_mean_log_design_effect": 2.9026068506,
+          "raw_median_ms": 1.087032,
+          "stress": {
+            "drop_epoch_pct_range": [
+              -1.9420155891,
+              5.94162294
+            ],
+            "merged_epoch_95": [
+              -37.279773552,
+              66.200853361
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.51264587246,
+                0.44167732382
+              ],
+              "4": [
+                0.36004024428,
+                0.27897965548
+              ],
+              "8": [
+                0.29338721645,
+                0.3214226727
+              ]
+            }
+          },
+          "warm_log_correlation": null,
+          "within_pool_log_sd": 0.31087172609
+        },
+        "parcel/2T": {
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -10.256325226,
+              9.1446516326
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.32373046875,
+            "null_rejection": 0.00732421875,
+            "power_minus": 0.051513671875,
+            "power_plus": 0.010498046875,
+            "sd_epoch_q10_q90": [
+              0.14632689605,
+              0.37514365836
+            ],
+            "sd_unit_q10_q90": [
+              0.32733436529,
+              0.44773899229
+            ],
+            "seed": 590102
+          },
+          "budget": {
+            "detect80_epoch": 320,
+            "detect80_unit": 548,
+            "family_half95": 536,
+            "half95": 272
+          },
+          "budget_q90": {
+            "detect80_epoch": 472,
+            "detect80_unit": 664,
+            "family_half95": 652,
+            "half95": 328
+          },
+          "cpu_per_wall_median": 1.707810737,
+          "df_epoch": 7,
+          "df_unit": 60.362019471,
+          "epoch_lag1": -0.22674619172,
+          "family_95": [
+            -12.871508076,
+            33.810708491
+          ],
+          "first_to_retained_median": 1.5931839985,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.8713094148,
+            0.94080136832
+          ],
+          "half_deltas_pct": [
+            12.174822093,
+            3.933529973
+          ],
+          "half_logs_95": [
+            0.14343224612,
+            0.12852862011,
+            0.14343224612
+          ],
+          "half_logs_family": [
+            0.20626042422,
+            0.21452111515,
+            0.21452111515
+          ],
+          "log_sd_arms": [
+            0.26216768588,
+            0.30958386225
+          ],
+          "log_sd_epoch_sqrt_n": 0.30747704223,
+          "log_sd_unit": 0.40567728959,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 1,
+              "pct": [
+                12.174822093,
+                3.933529973
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 1,
+              "pct": [
+                7.9755770263
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 8,
+              "pct": [
+                9.6239781254,
+                15.069038579,
+                32.371069338,
+                -5.1746535995,
+                9.3835504287,
+                18.176671805,
+                13.263262523,
+                -20.301550337
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 3,
+              "pct": [
+                12.313515518,
+                12.036299936,
+                13.695135955,
+                -4.9899667045
+              ],
+              "total": 4
+            }
+          },
+          "pct": 7.9755770263,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -6.4521736962,
+            24.628499612
+          ],
+          "processes": 64,
+          "raw_mean_log_design_effect": 3.5106462285,
+          "raw_median_ms": 0.863864,
+          "stress": {
+            "drop_epoch_pct_range": [
+              4.8787042451,
+              12.762556557
+            ],
+            "merged_epoch_95": [
+              -20.586555696,
+              46.810471908
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.66318019276,
+                0.56224819006
+              ],
+              "4": [
+                0.51524633749,
+                0.39635751727
+              ],
+              "8": [
+                0.40567728959,
+                0.30747704223
+              ]
+            }
+          },
+          "warm_log_correlation": null,
+          "within_pool_log_sd": 0.39325070272
+        },
+        "parcel/4T": {
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -16.101981306,
+              24.697381857
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.6318359375,
+            "null_rejection": 0.01806640625,
+            "power_minus": 0.045166015625,
+            "power_plus": 0.01416015625,
+            "sd_epoch_q10_q90": [
+              0.31660232695,
+              0.76694430233
+            ],
+            "sd_unit_q10_q90": [
+              0.56935203638,
+              0.78353666346
+            ],
+            "seed": 590104
+          },
+          "budget": {
+            "detect80_epoch": 1228,
+            "detect80_unit": 1604,
+            "family_half95": 1576,
+            "half95": 788
+          },
+          "budget_q90": {
+            "detect80_epoch": 1948,
+            "detect80_unit": 2028,
+            "family_half95": 1988,
+            "half95": 996
+          },
+          "cpu_per_wall_median": 2.4473016066,
+          "df_epoch": 7,
+          "df_unit": 48.355009831,
+          "epoch_lag1": 0.40013715736,
+          "family_95": [
+            -21.725731468,
+            82.919085097
+          ],
+          "first_to_retained_median": 1.1582765513,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.78526318747,
+            0.93962433897
+          ],
+          "half_deltas_pct": [
+            25.542894094,
+            14.047534828
+          ],
+          "half_logs_95": [
+            0.24769396165,
+            0.25428336659,
+            0.25428336659
+          ],
+          "half_logs_family": [
+            0.35767786598,
+            0.4244124874,
+            0.4244124874
+          ],
+          "log_sd_arms": [
+            0.33745352262,
+            0.6098765063
+          ],
+          "log_sd_epoch_sqrt_n": 0.6083181892,
+          "log_sd_unit": 0.69701092736,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 2,
+              "pct": [
+                25.542894094,
+                14.047534828
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 1,
+              "pct": [
+                19.657250455
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 7,
+              "pct": [
+                122.17370436,
+                30.476070715,
+                -15.584964233,
+                1.5138291227,
+                -9.9159449921,
+                8.4592685487,
+                32.399905716,
+                30.780000614
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 3,
+              "pct": [
+                70.259660406,
+                -7.4295213569,
+                -1.1544097389,
+                31.587460462
+              ],
+              "total": 4
+            }
+          },
+          "pct": 19.657250455,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -7.2091493189,
+            54.302471434
+          ],
+          "processes": 64,
+          "raw_mean_log_design_effect": 3.9842731103,
+          "raw_median_ms": 0.7360515,
+          "stress": {
+            "drop_epoch_pct_range": [
+              9.5331663925,
+              25.772189293
+            ],
+            "merged_epoch_95": [
+              -56.29560325,
+              227.60680049
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.79313698758,
+                0.87749524406
+              ],
+              "4": [
+                0.72118496773,
+                0.65193715351
+              ],
+              "8": [
+                0.69701092736,
+                0.6083181892
+              ]
+            }
+          },
+          "warm_log_correlation": null,
+          "within_pool_log_sd": 0.49184379262
+        },
+        "sequence/1T": {
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -2.7487076073,
+              2.1827099727
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.000244140625,
+            "null_rejection": 0.0,
+            "power_minus": 0.09912109375,
+            "power_plus": 0.024658203125,
+            "sd_epoch_q10_q90": [
+              0.033202587898,
+              0.094334371627
+            ],
+            "sd_unit_q10_q90": [
+              0.17025301469,
+              0.34788313548
+            ],
+            "seed": 590111
+          },
+          "budget": {
+            "detect80_epoch": 32,
+            "detect80_unit": 260,
+            "family_half95": 256,
+            "half95": 128
+          },
+          "budget_q90": {
+            "detect80_epoch": 40,
+            "detect80_unit": 404,
+            "family_half95": 396,
+            "half95": 200
+          },
+          "cpu_per_wall_median": 0.99758474905,
+          "df_epoch": 7,
+          "df_unit": 57.873435923,
+          "epoch_lag1": 0.11871680028,
+          "family_95": [
+            -13.708535038,
+            14.634594822
+          ],
+          "first_to_retained_median": 1.0501562423,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            5.7371343379,
+            5.7060659962
+          ],
+          "half_deltas_pct": [
+            -0.65185477438,
+            -0.43108404265
+          ],
+          "half_logs_95": [
+            0.098681695469,
+            0.032146745322,
+            0.098681695469
+          ],
+          "half_logs_family": [
+            0.14200946985,
+            0.053654630765,
+            0.14200946985
+          ],
+          "log_sd_arms": [
+            0.22195578555,
+            0.16881758037
+          ],
+          "log_sd_epoch_sqrt_n": 0.076904164694,
+          "log_sd_unit": 0.27886151793,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 0,
+              "pct": [
+                -0.65185477438,
+                -0.43108404265
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                -0.54153066486
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 1,
+              "pct": [
+                2.5239661501,
+                1.3279293922,
+                1.9303609161,
+                -8.001462091,
+                -4.1434875754,
+                2.5530890483,
+                0.45815610478,
+                -0.47331419656
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 0,
+              "pct": [
+                1.9241934139,
+                -3.1627955132,
+                -0.85171986094,
+                -0.0086636801298
+              ],
+              "total": 4
+            }
+          },
+          "pct": -0.54153066486,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -9.8875380081,
+            9.77379714
+          ],
+          "processes": 64,
+          "raw_mean_log_design_effect": 3.6737891539,
+          "raw_median_ms": 5.4540135,
+          "stress": {
+            "drop_epoch_pct_range": [
+              -0.97592946783,
+              0.57245114339
+            ],
+            "merged_epoch_95": [
+              -7.8429864101,
+              7.3384079752
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.381947941,
+                0.30592388488
+              ],
+              "4": [
+                0.3165010834,
+                0.16185093189
+              ],
+              "8": [
+                0.27886151793,
+                0.076904164694
+              ]
+            }
+          },
+          "warm_log_correlation": null,
+          "within_pool_log_sd": 0.23403812283
+        },
+        "sequence/2T": {
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -5.177783743,
+              5.3484470514
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.064208984375,
+            "null_rejection": 0.000244140625,
+            "power_minus": 0.031494140625,
+            "power_plus": 0.01953125,
+            "sd_epoch_q10_q90": [
+              0.10086946204,
+              0.1919631595
+            ],
+            "sd_unit_q10_q90": [
+              0.25210885309,
+              0.48006273236
+            ],
+            "seed": 590112
+          },
+          "budget": {
+            "detect80_epoch": 96,
+            "detect80_unit": 504,
+            "family_half95": 496,
+            "half95": 248
+          },
+          "budget_q90": {
+            "detect80_epoch": 132,
+            "detect80_unit": 764,
+            "family_half95": 752,
+            "half95": 376
+          },
+          "cpu_per_wall_median": 1.7743691652,
+          "df_epoch": 7,
+          "df_unit": 61.956419134,
+          "epoch_lag1": -0.51358267292,
+          "family_95": [
+            -14.443396427,
+            27.006335484
+          ],
+          "first_to_retained_median": 1.1274149275,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            4.0517013304,
+            4.2235426545
+          ],
+          "half_deltas_pct": [
+            8.6449781037,
+            0.015949985863
+          ],
+          "half_logs_95": [
+            0.13741964259,
+            0.067842374989,
+            0.13741964259
+          ],
+          "half_logs_family": [
+            0.19752939196,
+            0.11323253859,
+            0.19752939196
+          ],
+          "log_sd_arms": [
+            0.27130588491,
+            0.27859943708
+          ],
+          "log_sd_epoch_sqrt_n": 0.16229827085,
+          "log_sd_unit": 0.38887598219,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 1,
+              "pct": [
+                8.6449781037,
+                0.015949985863
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                4.2412140002
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 6,
+              "pct": [
+                5.9440538035,
+                10.913750899,
+                -0.32846871879,
+                18.961249533,
+                -3.1426291649,
+                6.2675138993,
+                -8.3132163301,
+                6.0320414025
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 2,
+              "pct": [
+                8.4004261651,
+                8.8900817528,
+                1.4533981761,
+                -1.4011316386
+              ],
+              "total": 4
+            }
+          },
+          "pct": 4.2412140002,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -9.1429005653,
+            19.59693589
+          ],
+          "processes": 64,
+          "raw_mean_log_design_effect": 5.0203640156,
+          "raw_median_ms": 3.9799555,
+          "stress": {
+            "drop_epoch_pct_range": [
+              2.2926217325,
+              6.1698681566
+            ],
+            "merged_epoch_95": [
+              -12.651061045,
+              24.400259765
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.53052510284,
+                0.41547205401
+              ],
+              "4": [
+                0.44835613854,
+                0.22858587986
+              ],
+              "8": [
+                0.38887598219,
+                0.16229827085
+              ]
+            }
+          },
+          "warm_log_correlation": null,
+          "within_pool_log_sd": 0.23053763744
+        },
+        "sequence/4T": {
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -16.267506928,
+              19.611314898
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.59204101562,
+            "null_rejection": 0.053466796875,
+            "power_minus": 0.0693359375,
+            "power_plus": 0.0517578125,
+            "sd_epoch_q10_q90": [
+              0.39649076893,
+              0.6062432108
+            ],
+            "sd_unit_q10_q90": [
+              0.38188457263,
+              0.51710080969
+            ],
+            "seed": 590114
+          },
+          "budget": {
+            "detect80_epoch": 1004,
+            "detect80_unit": 728,
+            "family_half95": 992,
+            "half95": 496
+          },
+          "budget_q90": {
+            "detect80_epoch": 1220,
+            "detect80_unit": 884,
+            "family_half95": 1208,
+            "half95": 604
+          },
+          "cpu_per_wall_median": 2.7822219352,
+          "df_epoch": 7,
+          "df_unit": 45.371192318,
+          "epoch_lag1": -0.24537336781,
+          "family_95": [
+            -11.450329826,
+            90.429831912
+          ],
+          "first_to_retained_median": 1.325129255,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            2.6219651607,
+            3.4047708078
+          ],
+          "half_deltas_pct": [
+            47.854969409,
+            14.047562111
+          ],
+          "half_logs_95": [
+            0.16679234069,
+            0.2293875694,
+            0.2293875694
+          ],
+          "half_logs_family": [
+            0.24118745599,
+            0.38286007541,
+            0.38286007541
+          ],
+          "log_sd_arms": [
+            0.20812892118,
+            0.41980117642
+          ],
+          "log_sd_epoch_sqrt_n": 0.54876035626,
+          "log_sd_unit": 0.4685623497,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 2,
+              "pct": [
+                47.854969409,
+                14.047562111
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 1,
+              "pct": [
+                29.855684539
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 6,
+              "pct": [
+                77.81238187,
+                85.114787636,
+                -10.484779354,
+                62.197331121,
+                17.142231177,
+                2.5612512801,
+                34.69435152,
+                4.5436932925
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 4,
+              "pct": [
+                81.426848368,
+                20.495352124,
+                9.6095516243,
+                18.665264393
+              ],
+              "total": 4
+            }
+          },
+          "pct": 29.855684539,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            3.2379115418,
+            63.336303062
+          ],
+          "processes": 64,
+          "raw_mean_log_design_effect": 4.2954957269,
+          "raw_median_ms": 2.6912265,
+          "stress": {
+            "drop_epoch_pct_range": [
+              23.442242332,
+              36.943539541
+            ],
+            "merged_epoch_95": [
+              -42.503549433,
+              193.27895271
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.63776565774,
+                0.48718702358
+              ],
+              "4": [
+                0.5508938011,
+                0.60428686712
+              ],
+              "8": [
+                0.4685623497,
+                0.54876035626
+              ]
+            }
+          },
+          "warm_log_correlation": null,
+          "within_pool_log_sd": 0.32481001098
+        }
+      },
+      "failures": {
+        "disasters/1T": [
+          "inside_band",
+          "power"
+        ],
+        "disasters/2T": [
+          "inside_band",
+          "power"
+        ],
+        "disasters/4T": [
+          "inside_band",
+          "power"
+        ],
+        "parcel/1T": [
+          "inside_band",
+          "power"
+        ],
+        "parcel/2T": [
+          "inside_band",
+          "power"
+        ],
+        "parcel/4T": [
+          "inside_band",
+          "power"
+        ],
+        "sequence/1T": [
+          "inside_band",
+          "power"
+        ],
+        "sequence/2T": [
+          "inside_band",
+          "power"
+        ],
+        "sequence/4T": [
+          "inside_band",
+          "power"
+        ]
+      },
+      "max_n": {
+        "detect80_epoch": 1228,
+        "detect80_unit": 1628,
+        "family_half95": 1596,
+        "half95": 800
+      },
+      "max_n_q90": {
+        "detect80_epoch": 1948,
+        "detect80_unit": 2784,
+        "family_half95": 2728,
+        "half95": 1364
+      },
+      "precision_verdict": "sizing only",
+      "under_cap": false
+    },
+    "warm": {
+      "cells": {
+        "disasters/1T": {
+          "a_loaded_first_last_pct": [
+            -0.81213479826,
+            -3.5632098341
+          ],
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -4.7374682045,
+              4.7961283322
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.03955078125,
+            "null_rejection": 0.020751953125,
+            "power_minus": 0.30346679688,
+            "power_plus": 0.3154296875,
+            "sd_epoch_q10_q90": [
+              0.10576865365,
+              0.16877004284
+            ],
+            "sd_unit_q10_q90": [
+              0.1370983311,
+              0.18415000964
+            ],
+            "seed": 590191
+          },
+          "budget": {
+            "detect80_epoch": 84,
+            "detect80_unit": 92,
+            "family_half95": 96,
+            "half95": 48
+          },
+          "budget_q90": {
+            "detect80_epoch": 104,
+            "detect80_unit": 116,
+            "family_half95": 116,
+            "half95": 60
+          },
+          "cpu_per_wall_median": 0.98298571952,
+          "df_epoch": 7,
+          "df_unit": 31.0,
+          "epoch_lag1": -0.51475897181,
+          "family_95": [
+            -11.934071575,
+            8.6158916908
+          ],
+          "first_to_retained_median": 1.3236582651,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.2325315336,
+            0.22742201379
+          ],
+          "half_deltas_pct": [
+            -1.2538932425,
+            -3.1317825324
+          ],
+          "half_logs_95": [
+            0.059562054459,
+            0.062829632474,
+            0.062829632474
+          ],
+          "half_logs_family": [
+            0.087044323619,
+            0.10486600425,
+            0.10486600425
+          ],
+          "log_sd_arms": [
+            0.23811006287,
+            0.18551009871
+          ],
+          "log_sd_epoch_sqrt_n": 0.15030636399,
+          "log_sd_unit": 0.16520305932,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 0,
+              "pct": [
+                -1.2538932425,
+                -3.1317825324
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                -2.1973449058
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 4,
+              "pct": [
+                4.2987908017,
+                -6.1938322959,
+                8.7608547846,
+                -10.649569846,
+                0.80226026843,
+                2.9875736357,
+                -4.0293489356,
+                -11.624538526
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 1,
+              "pct": [
+                -1.0865536881,
+                -1.4209496955,
+                1.8890583038,
+                -7.905208748
+              ],
+              "total": 4
+            }
+          },
+          "pct": -2.1973449058,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -8.1531889087,
+            4.1447082356
+          ],
+          "processes": 32,
+          "raw_mean_log_design_effect": 0.63105961042,
+          "raw_median_ms": 0.221956,
+          "stress": {
+            "drop_epoch_pct_range": [
+              -3.6699484977,
+              -0.77089678651
+            ],
+            "merged_epoch_95": [
+              -16.119708562,
+              14.035838211
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.49026892751,
+                0.5018675467
+              ],
+              "4": [
+                0.22225021472,
+                0.16411812567
+              ],
+              "8": [
+                0.16520305932,
+                0.15030636399
+              ]
+            }
+          },
+          "warm_log_correlation": 0.72238755526,
+          "within_pool_log_sd": 0.42012661104
+        },
+        "disasters/2T": {
+          "a_loaded_first_last_pct": [
+            -10.368545803,
+            -6.7424160694
+          ],
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -7.9984935927,
+              6.8248712616
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.19946289062,
+            "null_rejection": 0.06201171875,
+            "power_minus": 0.011474609375,
+            "power_plus": 0.26513671875,
+            "sd_epoch_q10_q90": [
+              0.10998743466,
+              0.29387882879
+            ],
+            "sd_unit_q10_q90": [
+              0.15021479871,
+              0.37146078346
+            ],
+            "seed": 590192
+          },
+          "budget": {
+            "detect80_epoch": 192,
+            "detect80_unit": 272,
+            "family_half95": 268,
+            "half95": 136
+          },
+          "budget_q90": {
+            "detect80_epoch": 296,
+            "detect80_unit": 460,
+            "family_half95": 452,
+            "half95": 228
+          },
+          "cpu_per_wall_median": 1.4981924582,
+          "df_epoch": 7,
+          "df_unit": 31.0,
+          "epoch_lag1": -0.22107778389,
+          "family_95": [
+            -22.339759489,
+            7.633105532
+          ],
+          "first_to_retained_median": 1.577722248,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.24350741101,
+            0.22263040914
+          ],
+          "half_deltas_pct": [
+            -14.681727577,
+            -2.0278701713
+          ],
+          "half_logs_95": [
+            0.10285220356,
+            0.097775444022,
+            0.10285220356
+          ],
+          "half_logs_family": [
+            0.15030879262,
+            0.16319242568,
+            0.16319242568
+          ],
+          "log_sd_arms": [
+            0.49971294453,
+            0.42596762726
+          ],
+          "log_sd_epoch_sqrt_n": 0.23390669179,
+          "log_sd_unit": 0.28527388522,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 1,
+              "pct": [
+                -14.681727577,
+                -2.0278701713
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 1,
+              "pct": [
+                -8.5734564661
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 4,
+              "pct": [
+                -28.649264178,
+                -0.83241699646,
+                -13.200418253,
+                -13.72551115,
+                1.1249941048,
+                -0.90178906156,
+                -2.7120211598,
+                -5.501113105
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 2,
+              "pct": [
+                -15.882938609,
+                -13.463362975,
+                0.10647330189,
+                -4.1167078753
+              ],
+              "total": 4
+            }
+          },
+          "pct": -8.5734564661,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -17.509458079,
+            1.3305606664
+          ],
+          "processes": 32,
+          "raw_mean_log_design_effect": 0.70730928645,
+          "raw_median_ms": 0.214327,
+          "stress": {
+            "drop_epoch_pct_range": [
+              -9.8808413357,
+              -5.2772541497
+            ],
+            "merged_epoch_95": [
+              -32.042182984,
+              23.000020154
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.4752689329,
+                0.4974318804
+              ],
+              "4": [
+                0.21713405065,
+                0.2170173335
+              ],
+              "8": [
+                0.28527388522,
+                0.23390669179
+              ]
+            }
+          },
+          "warm_log_correlation": 0.82161451352,
+          "within_pool_log_sd": 0.5387235442
+        },
+        "disasters/4T": {
+          "a_loaded_first_last_pct": [
+            8.1394356847,
+            12.039480987
+          ],
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -12.731990997,
+              19.206358969
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.54809570312,
+            "null_rejection": 0.10009765625,
+            "power_minus": 0.220703125,
+            "power_plus": 0.017822265625,
+            "sd_epoch_q10_q90": [
+              0.22774420475,
+              0.59397118552
+            ],
+            "sd_unit_q10_q90": [
+              0.22794749658,
+              0.37960552209
+            ],
+            "seed": 590194
+          },
+          "budget": {
+            "detect80_epoch": 788,
+            "detect80_unit": 344,
+            "family_half95": 780,
+            "half95": 392
+          },
+          "budget_q90": {
+            "detect80_epoch": 1172,
+            "detect80_unit": 480,
+            "family_half95": 1160,
+            "half95": 580
+          },
+          "cpu_per_wall_median": 2.1350025656,
+          "df_epoch": 7,
+          "df_unit": 31.0,
+          "epoch_lag1": -0.1049438261,
+          "family_95": [
+            -21.547026581,
+            54.435016549
+          ],
+          "first_to_retained_median": 1.6615930349,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.28887285446,
+            0.31796866721
+          ],
+          "half_deltas_pct": [
+            26.603167041,
+            -4.3002909688
+          ],
+          "half_logs_95": [
+            0.11607193306,
+            0.20289167219,
+            0.20289167219
+          ],
+          "half_logs_family": [
+            0.16962818016,
+            0.33863701123,
+            0.33863701123
+          ],
+          "log_sd_arms": [
+            0.55247505226,
+            0.7503872685
+          ],
+          "log_sd_epoch_sqrt_n": 0.48537462864,
+          "log_sd_unit": 0.32194051426,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 1,
+              "pct": [
+                26.603167041,
+                -4.3002909688
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 1,
+              "pct": [
+                10.072186534
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 3,
+              "pct": [
+                80.088941366,
+                -0.66247024214,
+                39.214731533,
+                3.1555702411,
+                1.1202334297,
+                -3.0997270542,
+                1.2370910954,
+                -15.444911649
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 3,
+              "pct": [
+                33.751974086,
+                19.836451121,
+                -1.0122319694,
+                -7.4791311
+              ],
+              "total": 4
+            }
+          },
+          "pct": 10.072186534,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -10.140735416,
+            34.831798417
+          ],
+          "processes": 32,
+          "raw_mean_log_design_effect": 0.94369046703,
+          "raw_median_ms": 0.2440465,
+          "stress": {
+            "drop_epoch_pct_range": [
+              2.5966986415,
+              14.298397909
+            ],
+            "merged_epoch_95": [
+              -40.219813254,
+              102.67394446
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.55848622852,
+                0.59619656162
+              ],
+              "4": [
+                0.45401586048,
+                0.5637079642
+              ],
+              "8": [
+                0.32194051426,
+                0.48537462864
+              ]
+            }
+          },
+          "warm_log_correlation": 0.92223700313,
+          "within_pool_log_sd": 0.60609912647
+        },
+        "parcel/1T": {
+          "a_loaded_first_last_pct": [
+            0.67653395706,
+            3.5595134562
+          ],
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -4.6144873595,
+              4.9612242489
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.039306640625,
+            "null_rejection": 0.03125,
+            "power_minus": 0.39453125,
+            "power_plus": 0.33203125,
+            "sd_epoch_q10_q90": [
+              0.10423419488,
+              0.16530193348
+            ],
+            "sd_unit_q10_q90": [
+              0.1123344742,
+              0.17384678125
+            ],
+            "seed": 590201
+          },
+          "budget": {
+            "detect80_epoch": 80,
+            "detect80_unit": 76,
+            "family_half95": 88,
+            "half95": 48
+          },
+          "budget_q90": {
+            "detect80_epoch": 100,
+            "detect80_unit": 104,
+            "family_half95": 108,
+            "half95": 56
+          },
+          "cpu_per_wall_median": 0.98910791075,
+          "df_epoch": 7,
+          "df_unit": 31.0,
+          "epoch_lag1": -0.45847929292,
+          "family_95": [
+            -7.8569990943,
+            13.150350765
+          ],
+          "first_to_retained_median": 1.2718951289,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            1.0640492707,
+            1.086477825
+          ],
+          "half_deltas_pct": [
+            2.048377765,
+            2.1673553406
+          ],
+          "half_logs_95": [
+            0.053631897173,
+            0.061524621896,
+            0.061524621896
+          ],
+          "half_logs_family": [
+            0.078377958186,
+            0.10268787206,
+            0.10268787206
+          ],
+          "log_sd_arms": [
+            0.1198720315,
+            0.16741182623
+          ],
+          "log_sd_epoch_sqrt_n": 0.14718440724,
+          "log_sd_unit": 0.14875500133,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 0,
+              "pct": [
+                2.048377765,
+                2.1673553406
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                2.1078492235
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 4,
+              "pct": [
+                7.7140717998,
+                -3.9068673306,
+                13.303706438,
+                -7.5268803902,
+                -4.893575819,
+                3.287830793,
+                0.9247545056,
+                9.8985328469
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 1,
+              "pct": [
+                1.7378129892,
+                2.3598905707,
+                -0.88725486532,
+                5.3161072586
+              ],
+              "total": 4
+            }
+          },
+          "pct": 2.1078492235,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -3.9849473013,
+            8.5872743909
+          ],
+          "processes": 32,
+          "raw_mean_log_design_effect": 1.1964515722,
+          "raw_median_ms": 1.052999,
+          "stress": {
+            "drop_epoch_pct_range": [
+              0.60142444132,
+              3.5638571267
+            ],
+            "merged_epoch_95": [
+              -6.635229846,
+              11.669667861
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.31628156236,
+                0.29955045701
+              ],
+              "4": [
+                0.15116902748,
+                0.13575584954
+              ],
+              "8": [
+                0.14875500133,
+                0.14718440724
+              ]
+            }
+          },
+          "warm_log_correlation": 0.50498249482,
+          "within_pool_log_sd": 0.26373749787
+        },
+        "parcel/2T": {
+          "a_loaded_first_last_pct": [
+            -3.3103811982,
+            1.168847297
+          ],
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -3.0407637198,
+              3.1478265895
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.00048828125,
+            "null_rejection": 0.011474609375,
+            "power_minus": 0.61303710938,
+            "power_plus": 0.56323242188,
+            "sd_epoch_q10_q90": [
+              0.061060866923,
+              0.10842540424
+            ],
+            "sd_unit_q10_q90": [
+              0.090640763575,
+              0.15660942738
+            ],
+            "seed": 590202
+          },
+          "budget": {
+            "detect80_epoch": 40,
+            "detect80_unit": 56,
+            "family_half95": 60,
+            "half95": 32
+          },
+          "budget_q90": {
+            "detect80_epoch": 48,
+            "detect80_unit": 84,
+            "family_half95": 84,
+            "half95": 44
+          },
+          "cpu_per_wall_median": 1.7144321868,
+          "df_epoch": 7,
+          "df_unit": 31.0,
+          "epoch_lag1": -0.91560489806,
+          "family_95": [
+            -7.543270653,
+            5.8005982782
+          ],
+          "first_to_retained_median": 1.2727322418,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.89016074341,
+            0.8804035045
+          ],
+          "half_deltas_pct": [
+            -0.87715551285,
+            -1.3146028004
+          ],
+          "half_logs_95": [
+            0.046125259229,
+            0.039148480495,
+            0.046125259229
+          ],
+          "half_logs_family": [
+            0.067407714992,
+            0.065340899831,
+            0.067407714992
+          ],
+          "log_sd_arms": [
+            0.3150917514,
+            0.28170667605
+          ],
+          "log_sd_epoch_sqrt_n": 0.093654308121,
+          "log_sd_unit": 0.1279343704,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 0,
+              "pct": [
+                -0.87715551285,
+                -1.3146028004
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                -1.0961210075
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 3,
+              "pct": [
+                -6.1609169725,
+                4.0079932712,
+                -6.9656123767,
+                6.3165926542,
+                -3.6638215148,
+                0.72828717268,
+                -0.58680966177,
+                -1.6834344871
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 0,
+              "pct": [
+                -1.2072132385,
+                -0.54599509433,
+                -1.4922426832,
+                -1.1366425781
+              ],
+              "total": 4
+            }
+          },
+          "pct": -1.0961210075,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -5.5544762532,
+            3.5726934607
+          ],
+          "processes": 32,
+          "raw_mean_log_design_effect": 1.2257279874,
+          "raw_median_ms": 0.8490405,
+          "stress": {
+            "drop_epoch_pct_range": [
+              -2.112020527,
+              -0.22792289411
+            ],
+            "merged_epoch_95": [
+              -2.5116049264,
+              0.33991504712
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.49385602954,
+                0.39383508572
+              ],
+              "4": [
+                0.18916798971,
+                0.1383207485
+              ],
+              "8": [
+                0.1279343704,
+                0.093654308121
+              ]
+            }
+          },
+          "warm_log_correlation": 0.91408265517,
+          "within_pool_log_sd": 0.37528781626
+        },
+        "parcel/4T": {
+          "a_loaded_first_last_pct": [
+            -4.0489313761,
+            3.9497851387
+          ],
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -9.0786149394,
+              8.6194101285
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.2783203125,
+            "null_rejection": 0.046142578125,
+            "power_minus": 0.076171875,
+            "power_plus": 0.17626953125,
+            "sd_epoch_q10_q90": [
+              0.17487722683,
+              0.32528293569
+            ],
+            "sd_unit_q10_q90": [
+              0.20017760402,
+              0.32920752764
+            ],
+            "seed": 590204
+          },
+          "budget": {
+            "detect80_epoch": 260,
+            "detect80_unit": 256,
+            "family_half95": 264,
+            "half95": 136
+          },
+          "budget_q90": {
+            "detect80_epoch": 360,
+            "detect80_unit": 360,
+            "family_half95": 360,
+            "half95": 184
+          },
+          "cpu_per_wall_median": 2.4299475083,
+          "df_epoch": 7,
+          "df_unit": 31.0,
+          "epoch_lag1": 0.20947561836,
+          "family_95": [
+            -17.614938925,
+            21.066766683
+          ],
+          "first_to_retained_median": 1.2057048398,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            0.84309648924,
+            0.84200367457
+          ],
+          "half_deltas_pct": [
+            1.6392492276,
+            -1.8677032438
+          ],
+          "half_logs_95": [
+            0.099605607866,
+            0.11531628907,
+            0.11531628907
+          ],
+          "half_logs_family": [
+            0.14556419929,
+            0.19246903067,
+            0.19246903067
+          ],
+          "log_sd_arms": [
+            0.32998661142,
+            0.34248491644
+          ],
+          "log_sd_epoch_sqrt_n": 0.27586938578,
+          "log_sd_unit": 0.27626903227,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 0,
+              "pct": [
+                1.6392492276,
+                -1.8677032438
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                -0.12961916923
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 6,
+              "pct": [
+                -6.3245466145,
+                13.957284578,
+                13.911134134,
+                -12.23694713,
+                -21.915605129,
+                1.1921241948,
+                13.095049164,
+                3.7751330044
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 2,
+              "pct": [
+                3.319893048,
+                -0.014056550065,
+                -11.109473039,
+                8.3349148202
+              ],
+              "total": 4
+            }
+          },
+          "pct": -0.12961916923,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -11.00707569,
+            12.077370696
+          ],
+          "processes": 32,
+          "raw_mean_log_design_effect": 1.4121251885,
+          "raw_median_ms": 0.768277,
+          "stress": {
+            "drop_epoch_pct_range": [
+              -1.9945511058,
+              3.4437366095
+            ],
+            "merged_epoch_95": [
+              -26.233698077,
+              35.212050859
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.44257005419,
+                0.49272123509
+              ],
+              "4": [
+                0.37491648645,
+                0.46624179496
+              ],
+              "8": [
+                0.27626903227,
+                0.27586938578
+              ]
+            }
+          },
+          "warm_log_correlation": 0.66301784714,
+          "within_pool_log_sd": 0.42909710512
+        },
+        "sequence/1T": {
+          "a_loaded_first_last_pct": [
+            2.040233181,
+            1.4147337422
+          ],
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -2.8911255718,
+              2.8696902261
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.0,
+            "null_rejection": 0.016845703125,
+            "power_minus": 0.79638671875,
+            "power_plus": 0.75805664062,
+            "sd_epoch_q10_q90": [
+              0.055402171829,
+              0.10868182837
+            ],
+            "sd_unit_q10_q90": [
+              0.072393364543,
+              0.10825015253
+            ],
+            "seed": 590211
+          },
+          "budget": {
+            "detect80_epoch": 40,
+            "detect80_unit": 32,
+            "family_half95": 48,
+            "half95": 24
+          },
+          "budget_q90": {
+            "detect80_epoch": 48,
+            "detect80_unit": 44,
+            "family_half95": 56,
+            "half95": 32
+          },
+          "cpu_per_wall_median": 0.99794651313,
+          "df_epoch": 7,
+          "df_unit": 31.0,
+          "epoch_lag1": 0.76181581446,
+          "family_95": [
+            -4.6186649545,
+            8.4948441338
+          ],
+          "first_to_retained_median": 1.0893618131,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            5.3698042958,
+            5.4625409611
+          ],
+          "half_deltas_pct": [
+            -1.5401891205,
+            5.1026097512
+          ],
+          "half_logs_95": [
+            0.033539678614,
+            0.038590662111,
+            0.038590662111
+          ],
+          "half_logs_family": [
+            0.049015076223,
+            0.064409871227,
+            0.064409871227
+          ],
+          "log_sd_arms": [
+            0.17067869356,
+            0.18079792579
+          ],
+          "log_sd_epoch_sqrt_n": 0.092319847776,
+          "log_sd_unit": 0.093026635264,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 1,
+              "pct": [
+                -1.5401891205,
+                5.1026097512
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                1.7270027035
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 3,
+              "pct": [
+                -5.9014893438,
+                -3.0723264372,
+                1.9666538442,
+                1.0525512776,
+                3.3834220867,
+                2.0911225139,
+                7.9800346099,
+                7.0709496744
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 1,
+              "pct": [
+                -4.4973836818,
+                1.5085736093,
+                2.7352403519,
+                7.5245313943
+              ],
+              "total": 4
+            }
+          },
+          "pct": 1.7270027035,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -2.1239268242,
+            5.7294468736
+          ],
+          "processes": 32,
+          "raw_mean_log_design_effect": 0.53681453995,
+          "raw_median_ms": 5.1824265,
+          "stress": {
+            "drop_epoch_pct_range": [
+              0.86377493073,
+              2.8661445597
+            ],
+            "merged_epoch_95": [
+              -14.648032836,
+              21.243638816
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.34496536273,
+                0.38292693251
+              ],
+              "4": [
+                0.14561838833,
+                0.11824557285
+              ],
+              "8": [
+                0.093026635264,
+                0.092319847776
+              ]
+            }
+          },
+          "warm_log_correlation": 0.86143855776,
+          "within_pool_log_sd": 0.24994049749
+        },
+        "sequence/2T": {
+          "a_loaded_first_last_pct": [
+            1.4643714683,
+            0.60596745163
+          ],
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -1.6353199576,
+              1.9760142616
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.0,
+            "null_rejection": 0.070556640625,
+            "power_minus": 0.98803710938,
+            "power_plus": 1.0,
+            "sd_epoch_q10_q90": [
+              0.027746161461,
+              0.070718578331
+            ],
+            "sd_unit_q10_q90": [
+              0.036253700958,
+              0.065012106647
+            ],
+            "seed": 590212
+          },
+          "budget": {
+            "detect80_epoch": 20,
+            "detect80_unit": 16,
+            "family_half95": 28,
+            "half95": 16
+          },
+          "budget_q90": {
+            "detect80_epoch": 28,
+            "detect80_unit": 16,
+            "family_half95": 36,
+            "half95": 20
+          },
+          "cpu_per_wall_median": 1.8312709556,
+          "df_epoch": 7,
+          "df_unit": 31.0,
+          "epoch_lag1": -0.15380618537,
+          "family_95": [
+            -2.9301413126,
+            5.160565715
+          ],
+          "first_to_retained_median": 1.054679632,
+          "gates": {
+            "inside_band": false,
+            "power": true,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            3.9550109236,
+            3.9959159334
+          ],
+          "half_deltas_pct": [
+            0.25826058648,
+            1.8162612609
+          ],
+          "half_logs_95": [
+            0.019179997639,
+            0.023982897479,
+            0.023982897479
+          ],
+          "half_logs_family": [
+            0.028029757145,
+            0.040028733735,
+            0.040028733735
+          ],
+          "log_sd_arms": [
+            0.098269613573,
+            0.10616970084
+          ],
+          "log_sd_epoch_sqrt_n": 0.057373916989,
+          "log_sd_unit": 0.053198203396,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 0,
+              "pct": [
+                0.25826058648,
+                1.8162612609
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                1.034257821
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 1,
+              "pct": [
+                -2.2089031399,
+                -0.63986488471,
+                0.56458672822,
+                3.4008475391,
+                -0.85797821765,
+                1.4163464466,
+                -0.15851897441,
+                7.0512728251
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 0,
+              "pct": [
+                -1.4275058797,
+                1.9728566831,
+                0.27273621726,
+                3.3835461983
+              ],
+              "total": 4
+            }
+          },
+          "pct": 1.034257821,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -1.3600109154,
+            3.4866421637
+          ],
+          "processes": 32,
+          "raw_mean_log_design_effect": 0.93674083193,
+          "raw_median_ms": 3.933126,
+          "stress": {
+            "drop_epoch_pct_range": [
+              0.20274752008,
+              1.5062647341
+            ],
+            "merged_epoch_95": [
+              -6.190471659,
+              8.815398968
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.19850715271,
+                0.26322100212
+              ],
+              "4": [
+                0.13239939254,
+                0.16379163439
+              ],
+              "8": [
+                0.053198203396,
+                0.057373916989
+              ]
+            }
+          },
+          "warm_log_correlation": 0.86736462686,
+          "within_pool_log_sd": 0.19768929126
+        },
+        "sequence/4T": {
+          "a_loaded_first_last_pct": [
+            -1.0959808041,
+            3.1651195329
+          ],
+          "adequate": false,
+          "bootstrap": {
+            "centered_95_pct": [
+              -5.3926935267,
+              4.7743982334
+            ],
+            "draws": 4096,
+            "null_outside_band": 0.05419921875,
+            "null_rejection": 0.035888671875,
+            "power_minus": 0.28955078125,
+            "power_plus": 0.35961914062,
+            "sd_epoch_q10_q90": [
+              0.078939021432,
+              0.19497415682
+            ],
+            "sd_unit_q10_q90": [
+              0.11952365443,
+              0.17437111032
+            ],
+            "seed": 590214
+          },
+          "budget": {
+            "detect80_epoch": 92,
+            "detect80_unit": 80,
+            "family_half95": 100,
+            "half95": 52
+          },
+          "budget_q90": {
+            "detect80_epoch": 136,
+            "detect80_unit": 104,
+            "family_half95": 144,
+            "half95": 72
+          },
+          "cpu_per_wall_median": 2.8221932147,
+          "df_epoch": 7,
+          "df_unit": 31.0,
+          "epoch_lag1": 0.60688273926,
+          "family_95": [
+            -9.4628601866,
+            12.698998264
+          ],
+          "first_to_retained_median": 1.2502288277,
+          "gates": {
+            "inside_band": false,
+            "power": false,
+            "zero_in_interval": true
+          },
+          "geomean_of_within_arm_medians_ms": [
+            2.9329906441,
+            2.9626755318
+          ],
+          "half_deltas_pct": [
+            -1.91805931,
+            4.0298029469
+          ],
+          "half_logs_95": [
+            0.054283407612,
+            0.065594185557,
+            0.065594185557
+          ],
+          "half_logs_family": [
+            0.07933007923,
+            0.10948019064,
+            0.10948019064
+          ],
+          "log_sd_arms": [
+            0.33283121264,
+            0.2949751988
+          ],
+          "log_sd_epoch_sqrt_n": 0.15691996183,
+          "log_sd_unit": 0.15056204977,
+          "n": 32,
+          "nonoverlap": {
+            "16": {
+              "outside": 0,
+              "pct": [
+                -1.91805931,
+                4.0298029469
+              ],
+              "total": 2
+            },
+            "32": {
+              "outside": 0,
+              "pct": [
+                1.0121030502
+              ],
+              "total": 1
+            },
+            "4": {
+              "outside": 4,
+              "pct": [
+                -13.728376381,
+                -4.1996501666,
+                1.4678064163,
+                10.355215561,
+                5.2626064429,
+                -0.9208391387,
+                3.757047602,
+                8.2323426517
+              ],
+              "total": 8
+            },
+            "8": {
+              "outside": 3,
+              "pct": [
+                -9.0887700918,
+                5.8182481881,
+                2.1240946909,
+                5.9710730746
+              ],
+              "total": 4
+            }
+          },
+          "pct": 1.0121030502,
+          "per_arm_retained_calls": 256,
+          "point_95": [
+            -5.4010708445,
+            7.8600471877
+          ],
+          "processes": 32,
+          "raw_mean_log_design_effect": 1.1334533163,
+          "raw_median_ms": 2.6933095,
+          "stress": {
+            "drop_epoch_pct_range": [
+              -0.25642727032,
+              3.3141732709
+            ],
+            "merged_epoch_95": [
+              -22.090804042,
+              30.965861439
+            ],
+            "raw_n": 32,
+            "retained_n_sds": {
+              "2": [
+                0.40394663413,
+                0.35056772937
+              ],
+              "4": [
+                0.24729483655,
+                0.27347546133
+              ],
+              "8": [
+                0.15056204977,
+                0.15691996183
+              ]
+            }
+          },
+          "warm_log_correlation": 0.89184909302,
+          "within_pool_log_sd": 0.34577798591
+        }
+      },
+      "failures": {
+        "disasters/1T": [
+          "inside_band",
+          "power"
+        ],
+        "disasters/2T": [
+          "inside_band",
+          "power"
+        ],
+        "disasters/4T": [
+          "inside_band",
+          "power"
+        ],
+        "parcel/1T": [
+          "inside_band",
+          "power"
+        ],
+        "parcel/2T": [
+          "inside_band",
+          "power"
+        ],
+        "parcel/4T": [
+          "inside_band",
+          "power"
+        ],
+        "sequence/1T": [
+          "inside_band",
+          "power"
+        ],
+        "sequence/2T": [
+          "inside_band"
+        ],
+        "sequence/4T": [
+          "inside_band",
+          "power"
+        ]
+      },
+      "max_n": {
+        "detect80_epoch": 788,
+        "detect80_unit": 344,
+        "family_half95": 780,
+        "half95": 392
+      },
+      "max_n_q90": {
+        "detect80_epoch": 1172,
+        "detect80_unit": 480,
+        "family_half95": 1160,
+        "half95": 580
+      },
+      "precision_verdict": "sizing only",
+      "under_cap": false
+    }
+  },
+  "evidence": {
+    "binding": {
+      "freeze.json": "48d19ea60fa73c176f481cb9199647c4efa953cccd2ff2f0f40bc0aa8a753807"
+    },
+    "calls": 13824,
+    "elapsed_s": 40.750745451,
+    "end_utc_ns": 1798536625804960192,
+    "marked_tasks": 0,
+    "pools": 864,
+    "processes": 864,
+    "raw": "adeb9ddd4f966eca398b5b64aee2e54676dc2cc61196f975899c8d5041b4e756",
+    "start_utc_ns": 1798536585054452065
+  }
+}
