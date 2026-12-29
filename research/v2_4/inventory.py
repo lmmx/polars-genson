@@ -105,12 +105,13 @@ def witness(spec, path, p, runs=1, calibration=False):
     return top
 
 
-def verify(spec, sample, counters=True):
+def verify(spec, sample, counters=True, *, calibration=False):
     n, size = sample["rows"], sample["bytes"]
     route, active, status = expected(spec, n)
     check(status == sample["inventory"], "bad stage inventory")
     check(set(sample["sched"]) == set(P), "missing thread count")
     c = sample.get("census")
+    check(c is not None or calibration, "missing structural census")
     if c is not None:
         from merge.census import validate
 
@@ -122,6 +123,10 @@ def verify(spec, sample, counters=True):
             and c["threads"] == 1
             and c.get("schema_hash") == sample.get("schema_hash"),
             "census mismatch",
+        )
+    if route == "forced" and c is None:
+        check(
+            sample["sched"]["1"]["stages"]["merge"]["tasks"] > 0, "empty force control"
         )
     for p, plan in sample["sched"].items():
         check(
@@ -156,12 +161,28 @@ def verify(spec, sample, counters=True):
             if name == "conform":
                 count, weight = nt, n
             if name == "merge" and route == "forced":
-                count = weight = c["distinct"] if c else phase["tasks"]
+                count = weight = (
+                    c["distinct"]
+                    if c
+                    else sample["sched"]["1"]["stages"]["merge"]["tasks"]
+                )
             check(
                 (count, weight) == (phase["tasks"], phase["weight"]),
                 f"{name} task loss",
             )
             ws = phase["weights"]
+            if name == "conform":
+                check(
+                    ws == [min(step, n - i) for i in range(0, n, step)],
+                    "conform partition",
+                )
+            if (
+                count
+                and name in {"rows", "decode", "extract"}
+                and (name == "extract" or status["extract"] != "work")
+                and "chunks" in sample
+            ):
+                check(ws == sample["chunks"][p], "different chunk weights")
             if name == "merge":
                 check(not ws, "unexpected force weights")
             else:

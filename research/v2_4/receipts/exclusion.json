@@ -1,0 +1,142 @@
+{
+  "files": {
+    "c0.parquet": {
+      "strings": 70000,
+      "file": "14f67c2486093db159152ff9e4becaa561ce9f7814b2701ff30a7fafc6f2271e"
+    },
+    "r10.parquet": {
+      "strings": 45787,
+      "file": "6ca2c54c10d63278e8bef4182b6285a13d1116142133cf1944d7a4aa107e8506"
+    },
+    "r30.parquet": {
+      "strings": 18893,
+      "file": "b17b6cc798788fd93319cc91009cc460f1a4066e46d6169785d3512f56126c5d"
+    },
+    "r50.parquet": {
+      "strings": 49000,
+      "file": "2bea264145892f120ece8ef6fc752ea72588b8d498af4ddd8f0013647ba18c33"
+    },
+    "r70.parquet": {
+      "strings": 26348,
+      "file": "0284d0afe4e9b04ad3c04d8bcc210fe870e24d5029cab7bda8cfc493539a122c"
+    },
+    "r90.parquet": {
+      "strings": 7567,
+      "file": "4ca3461f34fc64f90150c79345b4cb7b7eb216cf7363da7b01ffc87112d947d5"
+    },
+    "s10.parquet": {
+      "strings": 24213,
+      "file": "27635182e49fbe2fba422b74d7076d51594de4c8d3c1224a72cbb43ee547e0df"
+    },
+    "s30.parquet": {
+      "strings": 51107,
+      "file": "e728e6f54adff688d3ec24c8e456aed57ac7062539dc8d90e181941838825d30"
+    },
+    "s50.parquet": {
+      "strings": 21000,
+      "file": "e6ea36806f6eecc415b47e1f5740956e3114df48385a0ac75ecc10111797227b"
+    },
+    "s70.parquet": {
+      "strings": 43652,
+      "file": "56518706e15f869ad8f2d6349159e345d47c505e849bbdc56c18aadc8b87825e"
+    },
+    "s90.parquet": {
+      "strings": 62433,
+      "file": "3093b2e363138c36e06ada3b53deae6348779ceaabf085e94229bbdfba387791"
+    },
+    "c0-claims-25": {
+      "strings": 25,
+      "file": "65f7c284a984b1b5128728b336fa3607c18251cfaf187eb431f113bc0eeaf2bf"
+    },
+    "c0-claims-87": {
+      "strings": 87,
+      "file": "f125c514dffcbd999490a5f13e7b8a7a6722aa33cf8ed64f4ddbec16f13c4757"
+    },
+    "c0-labels-121": {
+      "strings": 121,
+      "file": "07167d1289cbe0a00ffde1a87fb41524480a00972efb31dfcd13d2a37c3b1ea0"
+    },
+    "c0-sites-39": {
+      "strings": 39,
+      "file": "82639f6eec63242e27f911cd4fdb41b67fd13faa73e10db758316a33df39f42a"
+    },
+    "c0-sites-301": {
+      "strings": 301,
+      "file": "58ece460c1e98c8bbe7e33f4830a11c932016a79e487ee01d946e9e4c7e223e0"
+    },
+    "vector-3-3": {
+      "strings": 2000,
+      "file": "3de19ba92958bd41ec071cb0016c53dba5d9ec2979c2d8195df6006ceff88f7a"
+    },
+    "tree-3": {
+      "strings": 2000,
+      "file": "3de19ba92958bd41ec071cb0016c53dba5d9ec2979c2d8195df6006ceff88f7a"
+    },
+    "vector-3-53": {
+      "strings": 2000,
+      "file": "312da7fd97a88c7ef57a4c020d5de96f380ff3b60597eb5669769c1c3d83609e"
+    },
+    "vector-44-173": {
+      "strings": 470,
+      "file": "14d3c80985d8a7279a1e6cb4de9ac9f4a381a68992bff8a4b27c1f0690393249"
+    },
+    "vector-11-11": {
+      "strings": 6600,
+      "file": "f4d5499ebeca047be8f26ccaf34330f2701beb983a9938e85836c04a1d102d7c"
+    },
+    "tree-11": {
+      "strings": 6600,
+      "file": "f4d5499ebeca047be8f26ccaf34330f2701beb983a9938e85836c04a1d102d7c"
+    },
+    "force-4": {
+      "strings": 1600,
+      "file": "fc879f1d54c78ce73c195724360a5ac33e83be49ada0d7efb55ba265ff037af2"
+    },
+    "cold-4": {
+      "strings": 1600,
+      "file": "fc879f1d54c78ce73c195724360a5ac33e83be49ada0d7efb55ba265ff037af2"
+    },
+    "reuse-4": {
+      "strings": 1600,
+      "file": "fc879f1d54c78ce73c195724360a5ac33e83be49ada0d7efb55ba265ff037af2"
+    },
+    "force-15": {
+      "strings": 780,
+      "file": "173323df0104eb4c94d411da09338c4673d60a38bc2bae512c210f307e2712eb"
+    },
+    "cold-15": {
+      "strings": 780,
+      "file": "173323df0104eb4c94d411da09338c4673d60a38bc2bae512c210f307e2712eb"
+    },
+    "reuse-15": {
+      "strings": 780,
+      "file": "173323df0104eb4c94d411da09338c4673d60a38bc2bae512c210f307e2712eb"
+    },
+    "force-6": {
+      "strings": 5800,
+      "file": "fc90dc18ee0ac9b757fa307965d86749bbc1555011eacca3df999fec1af50367"
+    },
+    "cold-6": {
+      "strings": 5800,
+      "file": "fc90dc18ee0ac9b757fa307965d86749bbc1555011eacca3df999fec1af50367"
+    },
+    "reuse-6": {
+      "strings": 5800,
+      "file": "fc90dc18ee0ac9b757fa307965d86749bbc1555011eacca3df999fec1af50367"
+    },
+    "blocks": {
+      "strings": 5800,
+      "file": "b64fe6c61ab27662e91b4374bcee7a45d67bed9d46c5220b53dc9b65f2d81d1d"
+    },
+    "uncompressed": {
+      "strings": 5800,
+      "file": "7d01282a4a935ecfbc2890f2e30e3d3e921bc54959fef223f946d98a016494b6"
+    },
+    "active-extraction": {
+      "strings": 27,
+      "file": "e1f29eb45f3e079aba56c88c335663473c9e6a5fe03bee6dabfe78085dce5cdf"
+    }
+  },
+  "distinct": 317418,
+  "membership_sha256": "2b005d28eed894e579127ddb701675fc9e3fe91993095ce56e78a4e62b728432"
+}

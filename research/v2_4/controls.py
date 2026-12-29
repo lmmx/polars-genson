@@ -91,7 +91,7 @@ def observe(name, spec, path):
                 dict(stages=obs["stages"], glue=obs["glue"], window=obs["window"])
             )
     inv = expected(spec, sim["rows"])[2]
-    route = verify(spec, dict(**sim, sched=top, inventory=inv))
+    route = verify(spec, dict(**sim, sched=top, inventory=inv), calibration=True)
     return dict(
         name=name,
         spec=spec,

@@ -42,7 +42,7 @@ class Inventory(unittest.TestCase):
                     inventory=expected(KNOWN, 167)[2],
                     sched={p: witness(KNOWN, path, int(p)) for p in P},
                 )
-                self.assertEqual(verify(KNOWN, sample), "known")
+                self.assertEqual(verify(KNOWN, sample, calibration=True), "known")
                 self.assertEqual(sample["sched"]["1"]["read_parts"] == 0, step == 167)
                 self.assertGreater(sample["counts"]["extract"]["Ir"], 0)
                 # Empty extraction still needs the instrumentation witness.
@@ -56,17 +56,35 @@ class Inventory(unittest.TestCase):
                         sched["order"].remove(name)
                         del sched["stages"][name]
                     with self.assertRaises(ValueError):
-                        verify(KNOWN, bad)
+                        verify(KNOWN, bad, calibration=True)
                 for field in ("read_parts", "rows", "bytes"):
                     bad = copy.deepcopy(sample)
                     bad["sched"]["1"][field] += 1
                     with self.assertRaises(ValueError):
-                        verify(KNOWN, bad)
+                        verify(KNOWN, bad, calibration=True)
                 for field in ("tasks", "weight", "visits"):
                     bad = copy.deepcopy(sample)
                     bad["sched"]["2"]["stages"]["decode"][field] -= 1
                     with self.assertRaises(ValueError):
-                        verify(KNOWN, bad)
+                        verify(KNOWN, bad, calibration=True)
                 sample["total_ir"] += 1
                 with self.assertRaises(ValueError):
-                    verify(KNOWN, sample)
+                    verify(KNOWN, sample, calibration=True)
+
+
+class Structural(unittest.TestCase):
+    def test_missing_census_and_wrong_weights(self):
+        from common import HERE, read
+
+        record = read(HERE / "receipts/development/r30_sites.json")
+        self.assertEqual(verify(record["spec"], record, False), "forced")
+        del record["census"]
+        with self.assertRaisesRegex(ValueError, "census"):
+            verify(record["spec"], record, False)
+        record = read(HERE / "receipts/development/r30_claims.json")
+        self.assertEqual(verify(record["spec"], record, False), "interned")
+        weights = record["sched"]["2"]["stages"]["rows"]["weights"]
+        weights[0] += 1
+        weights[1] -= 1
+        with self.assertRaisesRegex(ValueError, "chunk"):
+            verify(record["spec"], record, False)

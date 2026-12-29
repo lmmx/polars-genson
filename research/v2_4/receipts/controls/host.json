@@ -1,0 +1,10 @@
+{
+  "c0": "14f67c2486093db159152ff9e4becaa561ce9f7814b2701ff30a7fafc6f2271e",
+  "driver": "7f134e9392dc25833684cdfa2ade29975e77597247f317726abaa2e8b613a7ec",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "valgrind": "valgrind-3.24.0",
+  "polars": "2.0.0",
+  "quota": "400000 100000"
+}
