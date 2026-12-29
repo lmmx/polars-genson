@@ -337,6 +337,17 @@ impl<S: Sink> Lexer<'_, S> {
         self.sink.close_list(list, len)
     }
 
+    fn read_member(&mut self, object: &mut S::Object, depth: usize) -> Result<bool, Invalid> {
+        let (start, end, escaped) = self.string()?;
+        self.sink.key(object, start, end, escaped);
+        self.ws();
+        self.expect(b':')?;
+        self.ws();
+        let value = self.value(depth)?;
+        self.sink.member(object, value);
+        Ok(escaped)
+    }
+
     fn object(&mut self, depth: usize) -> Result<S::Value, Invalid> {
         if depth > MAX_DEPTH {
             return Err(Invalid);
@@ -344,20 +355,18 @@ impl<S: Sink> Lexer<'_, S> {
         let mut object = self.sink.open_object();
         self.i += 1;
         self.ws();
-        let mut len = 0;
-        let mut escaped = false;
         if self.peek() == Some(b'}') {
             self.i += 1;
-        } else {
+            return Ok(self.sink.close_object(object, 0, false));
+        }
+
+        // Give the first member its own exit. The continuation loop
+        // starts only when a comma requires a second member.
+        let mut escaped = self.read_member(&mut object, depth)?;
+        let mut len = 1;
+        if !self.end_or_comma(b'}')? {
             loop {
-                let (key_start, key_end, key_escaped) = self.string()?;
-                escaped |= key_escaped;
-                self.sink.key(&mut object, key_start, key_end, key_escaped);
-                self.ws();
-                self.expect(b':')?;
-                self.ws();
-                let value = self.value(depth)?;
-                self.sink.member(&mut object, value);
+                escaped |= self.read_member(&mut object, depth)?;
                 len += 1;
                 if self.end_or_comma(b'}')? {
                     break;
@@ -647,5 +656,28 @@ fn container_separators_require_a_following_item() {
             serde_json::from_str::<Value>(text).is_ok(),
             "{text:?}"
         );
+    }
+}
+
+#[test]
+fn container_separators_after_first_member() {
+    for width in 1..=7 {
+        for at in 0..width {
+            let keys = (0..width)
+                .map(|i| {
+                    if i == at {
+                        format!(r#""\u0061{i}":[1.25]"#)
+                    } else {
+                        format!(r#""k{i}":{{}}"#)
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join(" ,\n ");
+            for (tail, valid) in [("", true), (",", false), (", 2", false), (" }", false)] {
+                let text = format!("{{ {keys}{tail} }}");
+                let mut tokens = Vec::new();
+                assert_eq!(lex(&text, &mut tokens).is_ok(), valid, "{text}");
+            }
+        }
     }
 }
