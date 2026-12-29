@@ -1169,3 +1169,25 @@ regular scratch root to [layout.py](public/layout.py). Have the
 matched-feature builds in `$q/common-b07d875a`. The offline check runs
 the same script without arguments. [Iteration 13 memory](common/13-openers/alloc.jsonl)
 passes the matched-feature screen.
+
+### Physical plan and preflight
+
+[The plan](../physical.md) pins the selected tree and the two subjects.
+It uses the exact first 12 G1–G4 lifetime and memory comparisons and
+four counter windows, including the unavailable input. Tested the Bash
+syntax, host record and primary pair extraction here. The latter gives
+the exact same primary mixed and PHP records as the full suite. The
+historical subset report also reproduces offline. No physical run
+occurred. The earlier 107 parity and 12 stock panel records are fixed.
+The [six binary digests](qualification/probes.sha256) match the output
+of the independent feature check and the supplemental run. All 29
+checksums for the inputs passed again before timing.
+
+[Matched allocation results for 14](common/14-reader/alloc.jsonl) and
+[15](common/15-first/alloc.jsonl) passed their memory screens and keep
+the PHP instruction failures. The [offline screen comparison](screens.py)
+also checks all 18 memory pairs between the two #336 heads, requiring
+the historical 9,752-byte excess in that 4T diagnostic. Pass
+`"$d/current"` to audit only the regular builds. Columns are ratios
+against the corresponding comparator, with min/max over all three
+mixed pairs. PHP is one pair per build and predictor.

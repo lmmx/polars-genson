@@ -14,3 +14,5 @@ aa8d75c967dd0ce500c0ae4c18599ee011735244 avro,parquet 18ec531829837e17fe3d5a6577
 f74dbb59971491f47dfc6668eda915b9e574339b avro,parquet,alloc-stats 14dc1396301b770670424ed957d775eb0f915990f837ea5c5771a2775675baf3 Compiling genson-core v1.4.1 (/tmp/measure/common-b07d875a/current/genson-core)
 5f16347c1895e41be5e5cf08bd8bfc09a4f39e3b avro,parquet,alloc-stats c33aca15bf7e6978b520edb0e16f89701e8f2018a366f96352a61286b71288bf Compiling genson-core v1.4.1 (/tmp/measure/common-b07d875a/current/genson-core)
 aa8d75c967dd0ce500c0ae4c18599ee011735244 avro,parquet,alloc-stats 6e298da47fcbf84415bcd68a5e047ab29849c179189096c2bd4511c512e767ab Compiling genson-core v1.4.1 (/tmp/measure/common-b07d875a/current/genson-core)
+54090508e92dc8b1be0a9a62667a7b7c4a659c4b avro,parquet,alloc-stats a6785c8b7f48e1573c73048a2239e86440ec878923dbecdf76f26de7203e3907 Compiling genson-core v1.4.1 (/tmp/measure/common-b07d875a/current/genson-core)
+0ac6bcad7b7e10ebe8a6ee609152641a8146d8c7 avro,parquet,alloc-stats 628b3302589fec37271748f526912b64ef193964e7dd898701f206ca6e9e6858 Compiling genson-core v1.4.1 (/tmp/measure/common-b07d875a/current/genson-core)
