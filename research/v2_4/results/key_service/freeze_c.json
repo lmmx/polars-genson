@@ -1,0 +1,42 @@
+{
+  "version": "2.6.0",
+  "parent": "9c5ade685122c8acf691df9b8c45c976c028bb55",
+  "files": {
+    "research/v2_4/results/followup/contrasts.json": "cd370246b5959ae71d64b32ab00b98b3a74a2b61c99034c62240d47c7c6a6147",
+    "research/v2_4/results/followup/key_order.json": "6846aeb0b0a5d913c933d577ef9814fc8202cb2b04b6e6d1589ea20aa0c84a70",
+    "research/v2_4/results/followup/key_order.py": "b4b25456942862f85d99e971475453a9ae2a6f0d7744852a6ed91896f8d1a4d2",
+    "research/v2_4/results/followup/protocol.md": "a93dab94cd93fc871c3ae5a44c9bbbf61f976946009b62ffc99311cbd88040ef",
+    "research/v2_4/results/followup/residuals.py": "64ac7cf53b6b6fd6f8b429a3c23ae536c16be682cc04bb59ffd74090498b6259",
+    "research/v2_4/results/key_service/build_lengths.py": "a5239289965c40de46cec8cdce48f3dad994dd7cccbba8de810b7fe23043bc63",
+    "research/v2_4/results/key_service/cli_c.py": "4ffe7be0cdd5c9a144199be9ddf2168e523577b1897049dc25dd73f1e584bdf0",
+    "research/v2_4/results/key_service/context_c.py": "dbd0369d67c6b4815f21a0c1ceec7edd926a59a6ff02361ecb96bd34b3d4ba21",
+    "research/v2_4/results/key_service/exclude.json": "3fef519d4ac36c4a5f15baeba0a387bfa9716c5629fb355b30611d389a55956b",
+    "research/v2_4/results/key_service/experiment_c.py": "9e49b81d83d08451faa6e5c7f5a40132452a9977dd272f020d9ffd04daa6f54c",
+    "research/v2_4/results/key_service/methods.md": "4b5cf465c030e86f2060cf0169a878704b73962e9447b871d1d3782bbc39a195",
+    "research/v2_4/results/key_service/prices.json": "f18106d516796e367575275bb6172340841696e49dc786ef04dfd39e212e1570",
+    "research/v2_4/results/key_service/protocol.md": "479cc19d633f02e24391ba1c7830bec8e79189d24bfb54a07a42cfb117515514",
+    "research/v2_4/results/key_service/service_c.py": "67188adc95cc0df7615166cf8f6f4d88e8164a3fa1a2d1f07d75c223208c1863",
+    "research/v2_4/results/key_service/sources_c.py": "06c6cbbcac09913dbf93ba81e03b0c83d0ef285e5f56832c276a16f63bf36d07",
+    "research/v2_4/results/key_service/split_c.json": "baba3729286ebf10fc64e9e0ecac05d192d968d736d8481bf796b894d1d55003",
+    "research/v2_4/results/key_service/test_service_c.py": "30518dad37f40cb2d0ef938b45f0e8d30a0d8d0d10d545fa785822e7debf3165",
+    "research/v2_4/results/key_service/verify_prices.py": "6b55dc08bf8212d89a2cfb8c91976e0b1b1e53e442289a1eab46e01468aa75b0",
+    "research/v2_4/results/transfer/freeze_b.json": "e82cad1f22b37af95054313ca952a7a58f3da64da637aae5d0cc445a7b096ada",
+    "research/v2_4/results/transfer/validation/manifest.json": "2e2768fdcc538becb5d8eddea7671c3435cfe798cd66a0fa20f23bd45df86af5"
+  },
+  "binaries": {
+    "merge_census": "2d3cb84b9b222b9c940d2a5f1482eece1bc456368757d645470f176a6b07545e",
+    "bare_driver": "8ffe496ea51a8f3ea9d2962d9e6415153c6296cd84c4f5f8a33302652c12384d",
+    "inventory_driver": "7f134e9392dc25833684cdfa2ade29975e77597247f317726abaa2e8b613a7ec",
+    "full_parity": "c5dc678c99600174d36a23ad476e8045661a82d4869c17aa7290aec1d5160a24",
+    "reuse_census": "a99ea158694a7e9de50b20cc13157262088072a30c6ff338b3af56058e474b3d",
+    "reader_intervention": "d49d865aa37e408c09166e5fd12bf6052e78b563e42e32685e3dd0766498dee2",
+    "reader_boundary": "321822a4b7ec970936ec18470a9550053766f00c6242ac84f7c1af0f24bf1b50",
+    "key_census": "36613c2bcc9012d5fb52f99da908531a2a6c78fe228e21fcf00de3ba7d2f3966"
+  },
+  "software": {
+    "python": "3.12.14",
+    "polars": "2.0.0",
+    "pyarrow": "27.0.0",
+    "cpu": "AMD EPYC 9V74 80-Core Processor"
+  }
+}
