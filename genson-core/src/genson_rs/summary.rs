@@ -350,6 +350,7 @@ const GUARD_COPIES: usize = 8;
 
 /// Stack-resident open object frame for `Reading` (zero heap `Vec` push/pop).
 struct OpenObject {
+    read_key: ReadKey,
     node_id: NodeId,
     obj_id: ObjId,
     member_pos: u32,
@@ -364,7 +365,6 @@ const OF_WAS_INIT: u8 = 1 << 0;
 const OF_TRACK_REQ: u8 = 1 << 1;
 const OF_HAS_WIDE_REQ: u8 = 1 << 2;
 const OF_IN_ORDER: u8 = 1 << 3;
-const OF_TRY_SLOT: u8 = 1 << 4;
 const OF_HAD_SLOT_HIT: u8 = 1 << 5;
 // A narrow object can skip intersection if the in-order prefix covers
 // its last required slot. A gap or new key invalidates that prefix.
@@ -733,7 +733,15 @@ impl Reading<'_, '_> {
     }
 
     #[cold]
-    fn key_miss(&mut self, o: &mut OpenObject, hint: usize, s: u32, e: u32, escaped: bool) {
+    fn key_miss(
+        &mut self,
+        o: &mut OpenObject,
+        hint: usize,
+        s: u32,
+        e: u32,
+        escaped: bool,
+        probed: bool,
+    ) {
         if self.bailed {
             self.target_child = FIRST_DYNAMIC_NODE - 1;
             return;
@@ -745,13 +753,9 @@ impl Reading<'_, '_> {
             &self.text.as_bytes()[s as usize..e as usize]
         };
         let obj = &self.arena.objs[o.obj_id as usize];
-        let skip_hint = if !escaped && (o.flags & OF_TRY_SLOT) != 0 {
-            hint
-        } else {
-            usize::MAX
-        };
+        let skip_hint = if probed { hint } else { usize::MAX };
         if obj.wide_table.is_some() {
-            o.flags &= !OF_TRY_SLOT;
+            o.read_key = general_key;
         }
         match obj.find_miss(&self.arena.slab, kb, skip_hint) {
             Ok(idx) => {
@@ -840,6 +844,58 @@ impl Reading<'_, '_> {
             self.arena.wide_hits.truncate(ws);
         }
     }
+}
+
+// The frame selects the lookup policy at object entry. Wide misses
+// transition to general lookup for the rest of that occurrence.
+type ReadKey = fn(&mut Reading<'_, '_>, &mut OpenObject, usize, u32, u32, bool);
+
+fn general_key(
+    reader: &mut Reading<'_, '_>,
+    o: &mut OpenObject,
+    hint: usize,
+    s: u32,
+    e: u32,
+    escaped: bool,
+) {
+    reader.key_miss(o, hint, s, e, escaped, false);
+}
+
+fn positional_key(
+    reader: &mut Reading<'_, '_>,
+    o: &mut OpenObject,
+    hint: usize,
+    s: u32,
+    e: u32,
+    escaped: bool,
+) {
+    if !escaped {
+        let obj = &reader.arena.objs[o.obj_id as usize];
+        if hint < obj.props.len() {
+            let pr = obj.props[hint];
+            let raw = &reader.text.as_bytes()[s as usize..e as usize];
+            if reader.arena.slab.eq_at(pr.off, pr.len, raw) {
+                reader.target_child = pr.child;
+                reader.target_kind = TARGET_PROP;
+                reader.parent_id = o.obj_id;
+                reader.prop_idx = hint as u32;
+                o.flags |= OF_HAD_SLOT_HIT;
+                if (o.flags & (OF_IN_ORDER | OF_TRACK_REQ)) == OF_TRACK_REQ {
+                    if hint < 64 {
+                        o.row_mask |= 1u64 << hint;
+                    } else if (o.flags & OF_HAS_WIDE_REQ) != 0 {
+                        let wi = (hint - 64) as u32;
+                        if wi > o.max_wide_idx {
+                            o.max_wide_idx = wi;
+                        }
+                        reader.arena.wide_hits.push(hint as u32);
+                    }
+                }
+                return;
+            }
+        }
+    }
+    reader.key_miss(o, hint, s, e, escaped, !escaped);
 }
 
 impl Sink for Reading<'_, '_> {
@@ -932,6 +988,7 @@ impl Sink for Reading<'_, '_> {
         }
         let obj = &mut self.arena.objs[oid as usize];
         let mut flags = 0u8;
+        let mut read_key: ReadKey = general_key;
         let mut req_need = 0u8;
         let mut wide_start = 0u32;
         if obj.initialized {
@@ -952,16 +1009,17 @@ impl Sink for Reading<'_, '_> {
                 let tick = obj.wide_probe_tick;
                 obj.wide_probe_tick = tick.wrapping_add(1);
                 if obj.wide_miss_streak < 4 || (tick & 31) == 0 {
-                    flags |= OF_TRY_SLOT;
+                    read_key = positional_key;
                 }
             } else {
-                flags |= OF_TRY_SLOT;
+                read_key = positional_key;
                 if !has_wide_req {
                     flags |= OF_CLOSE_FAST_SKIP;
                 }
             }
         }
         OpenObject {
+            read_key,
             node_id: nid,
             obj_id: oid,
             member_pos: 0,
@@ -976,33 +1034,7 @@ impl Sink for Reading<'_, '_> {
     fn key(&mut self, o: &mut OpenObject, s: u32, e: u32, escaped: bool) {
         let hint = o.member_pos as usize;
         o.member_pos = (hint + 1) as u32;
-        if !escaped && (o.flags & OF_TRY_SLOT) != 0 {
-            let obj = &self.arena.objs[o.obj_id as usize];
-            if hint < obj.props.len() {
-                let pr = obj.props[hint];
-                let raw = &self.text.as_bytes()[s as usize..e as usize];
-                if self.arena.slab.eq_at(pr.off, pr.len, raw) {
-                    self.target_child = pr.child;
-                    self.target_kind = TARGET_PROP;
-                    self.parent_id = o.obj_id;
-                    self.prop_idx = hint as u32;
-                    o.flags |= OF_HAD_SLOT_HIT;
-                    if (o.flags & (OF_IN_ORDER | OF_TRACK_REQ)) == OF_TRACK_REQ {
-                        if hint < 64 {
-                            o.row_mask |= 1u64 << hint;
-                        } else if (o.flags & OF_HAS_WIDE_REQ) != 0 {
-                            let wi = (hint - 64) as u32;
-                            if wi > o.max_wide_idx {
-                                o.max_wide_idx = wi;
-                            }
-                            self.arena.wide_hits.push(hint as u32);
-                        }
-                    }
-                    return;
-                }
-            }
-        }
-        self.key_miss(o, hint, s, e, escaped);
+        (o.read_key)(self, o, hint, s, e, escaped);
     }
     #[inline]
     fn member(&mut self, _: &mut OpenObject, _: ()) {}
