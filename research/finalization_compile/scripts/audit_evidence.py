@@ -11,8 +11,10 @@ from statistics import median
 
 from check_lifetime import PARENTS, compare, load, load_binaries
 from lifetime import DECLINES, GUARDS
+from order_check import check as check_order
 from prune_control import audit as check_pruning
 from public_release import check
+from timing_blocks import summarize as summarize_blocks
 
 ROOT = Path(__file__).resolve().parents[3]
 ARCHIVE = ROOT / "docs/journal/2026-12-29-finalization-direct-compile"
@@ -167,6 +169,12 @@ def main(folder):
         check_pruning(folder / "pruning")
     assert (folder / "pruning/summary.csv").read_text() == buf.getvalue()
     print("pruning verified side output and real metadata removals")
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        summarize_blocks(folder)
+    assert (folder / "blocks.csv").read_text() == buf.getvalue()
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        check_order(folder)
+    assert (folder / "order.csv").read_text() == buf.getvalue()
     check_trial(folder / "scratch", q)
     first, second = load(q, "verify"), load(r, "verify")
     assert first.keys() == second.keys()
