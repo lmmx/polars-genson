@@ -990,3 +990,19 @@ together have 16,790–16,791 misses vs 17,998. [All 18 screen pairs](common/12-
 match. [Wider indexing](common/12-boundaries/wide-index.jsonl) yields
 17,063–17,066 vs 17,997 reader misses. This confirms the direction
 across both builds.
+
+### Confirming the address conflict
+
+The [independent predictor replay](trace/README.md) reproduces every
+recorded prediction from more than four million ordered branches across
+three binaries. In 8,655 of 8,706 misses at the held whitespace exit,
+key comparison last updated that exact predictor entry. Separating only
+that key site saves 9,871 Bm on the unchanged held stream. The third
+frequent site at the same address index has almost no effect. With full
+instruction addresses and separate counters, the boundary reader still
+saves 19.37% whole-window Bm and 5.19% reader Bm vs S1. These are
+diagnostics only. [All streams](trace/raw) include pre-window training.
+
+[Matched-feature iteration 11](common/11-separators/cg.jsonl) saves
+10.40–10.41% mixed Ir and 10.49–10.94% Bm. It leaves 19,974 reader
+misses vs S1's 17,998, consistent with the earlier concern.
