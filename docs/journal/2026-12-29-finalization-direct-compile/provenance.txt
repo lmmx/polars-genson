@@ -1,0 +1,41 @@
+Measured in a Linux x86_64 cloud container. CPU and memory limits from cgroup v2.
+Linux 6.18.64 x86_64 GNU/Linux
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+cpu.max 400000 100000
+memory.max 17179869184
+rustc 1.101.0 (4fe83d837 2026-12-22)
+binary: rustc
+commit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25
+commit-date: 2026-12-22
+host: x86_64-unknown-linux-gnu
+release: 1.101.0
+LLVM version: 23.1.8
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+valgrind-3.24.0
+Python 3.12.14
+git version 2.56.1
+ldd (Debian GLIBC 2.41-12+deb13u4) 2.41
+
+Original archive  7658539082610715368cf4d2c6f4cfaf1ad03fdc
+Decision rules    be1759f25425063d143a89dbcc3d9210ee9cebd6
+Research sources  1c1eb82a8f004fc5d1a4a258209b82197fd289df
+Probe generation  08342500b95169d972dbd7970ef334ace6f82a6c
+Parent            8c359c3d1eb25560b3bb33e8a8bb226d42b99e56
+Isolated writer   27dd714e75ef560275b53cb0dced58986e1781c0
+DirectSlot L1     28400ee2314474b82be7bc607ce72c06212f94ac
+S1 handoff        43610e9329c902dcc310bcc578c5e960a3cf8623
+
+SHA-256 inputs and corpus generator
+31c749b66f6917c5d9720cd6af756ec1df0e8016c142bea46eba59bc809dc5b6  Cargo.lock
+2944a3837aad26f663087c3f355aa3c622059210d66d3070350722038add5d9b  genson-core/examples/finalise_bench.rs
+42679c543efed49e1f160d10e3ddf26048a9bab43d783277d90cdca22b03f9fb  genson-cli/tests/data/claims_fixture_x30.jsonl
+6e8a9ad13104790001dfd332e08e85cadf3b939ef9f6798946e4f84a4591623a  genson-cli/tests/data/prune_sensors.jsonl
+3463f88bb0b74f791b143473b21b38cd0d07d6562429ffb75653089445d426d5  genson-cli/tests/data/claims/x1818_L12.jsonl
+6c8d6c59364bb4513ac4b151851ebc7a0bf9524704884256cc2c0972a49cbf1f  genson-cli/tests/data/claims/x1818_L26.jsonl
+bc976f32875cc83dc36e60448ab5d946915cfb935ba930e9147da5a7401dbee3  genson-cli/tests/data/claims/chunk_0-00024-of-00546_ddminv2_REDUCED.jsonl
+353414551c4fc796a48ac240f7cf9d22e5b600cf3d1c11d58cb00b521101cd65  bench/data/claims.parquet
+23bde3a3a89c3ca0621fe14078b8680fa3873e6653cc9bb4c630663ce8ce565c  bench/data/labels.parquet
+
+Independent replay, example copied into the isolated writer checkout
+9b2501ef5c70022d2be3ebbfec975f161134306084ab5759f917984e7518965c  record-cases.jsonl
+3002 matching ordered Avro outputs, 18 expected declines
