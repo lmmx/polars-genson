@@ -220,3 +220,51 @@ do
         --threads 4 --arms base c1 c1 base >> "$q/alloc4-repeat.jsonl"
 done
 ```
+
+## Timing confirmation
+
+The first block included a 20% four-worker C2 slowdown on synthetic claims with
+almost no instruction change. To avoid selecting only the slow cells to retest,
+the same four forward/reverse pairs were rerun for **every** timing comparison.
+The order of campaigns was research, isolated, public, pruning in the first block
+and public, research, isolated, pruning in the second. No code or inputs changed.
+The reported medians use all 16 fresh runs per arm and width. The blocks table
+keeps both estimates and paired win counts. The join adds eight to the second
+block's round indexes and preserves every measurement.
+
+```bash
+python3 "$s/public_release.py" wall "$u" > "$u/repeat.jsonl"
+python3 "$s/lifetime.py" wall "$q" > "$q/repeat.jsonl"
+python3 "$s/lifetime.py" wall "$r" --arms base record > "$r/repeat.jsonl"
+python3 "$s/prune_control.py" wall "$q" "$r" > "$work/pruning/repeat.jsonl"
+for dir in "$q" "$r" "$u" "$work/pruning"
+do
+    mv "$dir/wall.jsonl" "$dir/first.jsonl"
+    python3 "$s/timing_blocks.py" "$dir/first.jsonl" "$dir/repeat.jsonl" > "$dir/wall.jsonl"
+done
+python3 "$s/check_lifetime.py" "$q" > "$q/summary.csv"
+python3 "$s/check_lifetime.py" "$r" --reference "$q" > "$r/summary.csv"
+python3 "$s/public_release.py" check "$u" --campaign "$r" > "$u/summary.csv"
+python3 "$s/prune_control.py" check "$work/pruning" > "$work/pruning/summary.csv"
+python3 "$s/timing_blocks.py" "$work" > "$work/blocks.csv"
+```
+
+For a read-only audit of the committed results use `python3 "$s/audit_evidence.py"`.
+The checker accepts both uncompressed JSON Lines and archived XZ receipts in
+the three main directories. The small scratch and pruning files are plain JSON
+Lines. The original historical archive remains under `research/finalization_compile/data`.
+
+## Rotated controls
+
+The primary blocks retain a fixed first arm and its reverse. The early public
+guard was slower even with the feature disabled. A supplemental test rotates all
+positions and runs each order in both directions. It covers all four admission
+controls, unusually slow cells, the tiny sensors case and the borderline wide
+Arrow comparison. The selection is diagnostic and appears in
+`scripts/order_check.py`. Run it alone. The extra samples never enter the primary
+medians or change the screen.
+
+```bash
+python3 "$s/order_check.py" run "$q" "$r" "$u" > "$work/order.jsonl"
+python3 "$s/order_check.py" check "$work" > "$work/order.csv"
+```

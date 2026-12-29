@@ -106,7 +106,11 @@ def audit(folder):
         for key, rows in groups.items():
             series, label, consumer, t, native = key
             arms = ARMS[series]
-            order = (arms + arms[::-1]) * 4 if mode == "wall" else arms
+            if mode == "wall":
+                assert len(rows) in [8 * len(arms), 16 * len(arms)]
+                order = (arms + arms[::-1]) * (len(rows) // (2 * len(arms)))
+            else:
+                order = arms
             assert [d["arm"] for d in rows] == order
             for i, d in enumerate(rows):
                 assert d["processed"] == d["decoded"] == 7

@@ -1,0 +1,16 @@
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"base","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1062601,335194421,15491931,138257839,15492247]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1069423,341161880,15491929,138257837,15492245]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1102191,347595651,15491929,138257837,15492245]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"base","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1057829,333061422,15491931,138257839,15492247]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"base","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1110172,344890051,15491931,138257839,15492247]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1077498,342726063,15491929,138257837,15492245]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1055790,337363516,15491929,138257837,15492245]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"base","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1087890,339264921,15491931,138257839,15492247]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"base","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1123352,347460262,15491931,138257839,15492247]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1097380,346745324,15491929,138257837,15492245]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1078666,342721989,15491929,138257837,15492245]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"base","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1081078,338736363,15491931,138257839,15492247]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"base","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1080656,338617780,15491931,138257839,15492247]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1073247,341961245,15491929,138257837,15492245]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"c1","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1075204,342016488,15491929,138257837,15492245]}
+{"corpus":"real_x1818_l26_def","consumer":"avro","arm":"base","native":0,"processed":1,"decoded":0,"direct_arrow":false,"threads":4,"heap":[1105896,343914050,15491931,138257839,15492247]}
