@@ -1,0 +1,153 @@
+{
+  "rows": 64,
+  "bytes": 2176,
+  "threads": 1,
+  "input_rows": 64,
+  "route": "interned",
+  "growth": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      16,
+      16
+    ],
+    [
+      32,
+      16
+    ],
+    [
+      64,
+      16
+    ]
+  ],
+  "blocks": [
+    {
+      "rows": 16,
+      "keys": 18,
+      "states": 38,
+      "objects": 32,
+      "joins": 0
+    },
+    {
+      "rows": 16,
+      "keys": 18,
+      "states": 38,
+      "objects": 32,
+      "joins": 0
+    },
+    {
+      "rows": 16,
+      "keys": 18,
+      "states": 38,
+      "objects": 32,
+      "joins": 0
+    },
+    {
+      "rows": 16,
+      "keys": 18,
+      "states": 38,
+      "objects": 32,
+      "joins": 0
+    }
+  ],
+  "hashed": 64,
+  "distinct": 16,
+  "expanded": 80,
+  "chunk_size": 100,
+  "chunk_distinct": [
+    16
+  ],
+  "accumulator": {
+    "nodes": 35,
+    "max_depth": 2,
+    "states": 50,
+    "objects": 3,
+    "lists": 0,
+    "properties": 34,
+    "aliases": 30,
+    "required": 2,
+    "max_width": 16,
+    "strategies": 5
+  },
+  "processed": 16,
+  "before_write": {
+    "get": 0,
+    "term": 0,
+    "intern": 0,
+    "words": 0,
+    "rewritten": 0
+  },
+  "write_schema": {
+    "get": 0,
+    "term": 6,
+    "intern": 20,
+    "words": 121,
+    "rewritten": 0
+  },
+  "rewrite": {
+    "get": 19,
+    "term": 48,
+    "intern": 22,
+    "words": 138,
+    "rewritten": 19
+  },
+  "materialised": 77,
+  "schema_hash": "ff2f2f113ad33b38",
+  "output_nodes": 77,
+  "property_groups": [
+    [
+      17,
+      17
+    ]
+  ],
+  "merge": {
+    "row_tasks": 4,
+    "force_tasks": 0,
+    "absorbed": 50,
+    "skipped": 0,
+    "fresh": 5,
+    "direct": 2,
+    "objects": 48,
+    "fresh_objects": 3,
+    "properties": 64,
+    "intersect": 32,
+    "aliases": 30,
+    "builder_nodes": 0,
+    "property_batches": 1,
+    "property_tasks": 2
+  },
+  "parallel": {
+    "row_tasks": 0,
+    "force_tasks": 0,
+    "absorbed": 34,
+    "skipped": 0,
+    "fresh": 4,
+    "direct": 2,
+    "objects": 32,
+    "fresh_objects": 2,
+    "properties": 32,
+    "intersect": 2,
+    "aliases": 30,
+    "builder_nodes": 0,
+    "property_batches": 0,
+    "property_tasks": 2
+  },
+  "admitted": 16,
+  "force_groups": [],
+  "version": "merge-census-1",
+  "driver": "2d3cb84b9b222b9c940d2a5f1482eece1bc456368757d645470f176a6b07545e"
+}
