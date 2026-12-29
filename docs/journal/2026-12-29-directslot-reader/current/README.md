@@ -195,3 +195,20 @@ between comma and next value or member, eliminating the redundant scan
 before the first entry. This addresses the small PHP margin while testing
 the short-number representation with a different container loop. Keep
 the ordinary tape and other sinks under the same syntax tests.
+
+The [independent jump collection](07-digits/directions.tsv) confirms that the
+large always-taken error no longer dominates. At the post-value check
+`0x524e59`, 12,484 jumps were taken in 12,484 visits with 16 misses.
+One new conflict is visible at `0x5244d9`, the depth check. It shares low
+index 89 with that post-value check and missed 498 of 2,510 visits despite
+never taking the jump. It missed zero in the [wider diagnostic](07-digits/wide-index.jsonl).
+Total mixed Bm there was 10.76–10.84% below its reference. Reader-only
+misses in this diagnostic were 20,299 vs 17,997. The big remaining conditional
+sites concern the initial token class, member lookup, delimiter and decimal
+point. The last of these still costs 2,321 misses.
+
+The [full parity run](07-digits/parity.jsonl) matches all 107 available pairs
+and the historical reference hashes. Both arms accepted 92 and both fell
+back on 15. The focused [single-stop](07-digits/tests.txt),
+[decimal-mask](10-dot-mask/tests.txt) and [shared-separator](11-separators/tests.txt)
+tests passed on all three revisions including the grammar sweep.
