@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+import json
 from context_c import B, WITNESS, P, VERSION, read
 import experiment_c as study
 from service_c import MODEL, extend, project, calibrate, project_b, mix, pair
@@ -91,6 +92,36 @@ class Isolated(unittest.TestCase):
             with self.assertRaises(ValueError):
                 project(d)
 
+    @unittest.skipUnless(WITNESS.is_file(), "native key driver")
+    def test_decoded_bytes_and_overflow(self):
+        from merge.census import census
+
+        keys = ["é", "家", "c" * 64]
+        with TemporaryDirectory() as d:
+            path = Path(d) / "u.ndjson"
+            for escaped in (True, False):
+                rows = []
+                for i in range(96):
+                    j = i % 3
+                    rows.append(
+                        json.dumps(
+                            {k: i for k in keys[j:] + keys[:j]}, ensure_ascii=escaped
+                        )
+                    )
+                path.write_text("\n".join(rows) + "\n")
+                for p in P:
+                    c = census(
+                        ["infer", "item", "default_ndjson"],
+                        path,
+                        int(p),
+                        binary=WITNESS,
+                    )
+                    for b in c["blocks"]:
+                        self.assertEqual(
+                            {i: x for i, x in enumerate(b["repeat"]) if x},
+                            {i: b["rows"] - 1 for i in (2, 3, 31)},
+                        )
+
     def test_transform(self):
         objects = [{"x": "q", "z": i, "û": True} for i in range(100)]
         rows = transform(objects, "plain")
@@ -119,6 +150,8 @@ class Isolated(unittest.TestCase):
         for k in ("v25", "v26"):
             self.assertEqual(result[k]["paired"]["ties"]["abstained"], 126)
             self.assertTrue(result[k]["gates"]["parity"])
+            self.assertEqual(result[k]["paired_by_source"]["public"]["all"]["n"], 63)
+            self.assertEqual(result[k]["paired_by_source"]["generated"]["all"]["n"], 63)
             self.assertFalse(result[k]["gates"]["coverage"])
             self.assertEqual(result[k]["overall"]["wall4"]["interval"]["n"], 56)
 

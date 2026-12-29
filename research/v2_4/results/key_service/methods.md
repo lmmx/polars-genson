@@ -87,3 +87,11 @@ the full counterbalanced panel, both tests improved. This weakens
 the transfer argument. Keep all observations and the planned gates.
 The review also replaced a potentially related source before opening
 C. See the [amendment](protocol.md#pre-freeze-source-amendment).
+
+This is a net service contrast, including a possible change in how
+many equal (key ID, state ID) entries the previous-object comparison
+visits before its first mismatch. Equal object lookup, hit and creation
+counts do not fix this comparison depth. A standalone hardware hash
+latency cannot be inferred from the differences. The prototype assumes
+a trusted build and input record. Structural checks cannot detect every
+substitution of one length histogram for another of equal count.

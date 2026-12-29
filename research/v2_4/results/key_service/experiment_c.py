@@ -13,6 +13,7 @@ from sources_c import SPLIT, EXCLUSIONS, cases, exclusions, materialize
 import runner as previous
 import experiment as primary
 import scoreboard
+import evaluate
 from common import REC, run
 from experiment import committed, git, ROOT, CENSUS
 from projector_b import project as baseline, pair as old_pair
@@ -238,6 +239,19 @@ def metrics(forecast, cells):
     check(
         scores["v25"]["observed"] == scores["v26"]["observed"], "different measurements"
     )
+
+    for score in scores.values():
+        score["paired_by_source"] = {
+            group: evaluate.pairs(
+                [
+                    c
+                    for c in score["cells"]
+                    if (c["base"].split("/")[0] in SPLIT["blobs"])
+                    == (group == "public")
+                ]
+            )
+            for group in ("public", "generated")
+        }
 
     def endpoints(r):
         arms = r["workloads"]
