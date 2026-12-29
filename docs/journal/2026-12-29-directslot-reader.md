@@ -106,3 +106,21 @@ recursive reader still has 27,116 misses vs S1's 18,259 on the first pair.
 The first-byte range test, indirect jump and quote test contribute
 4,951 + 2,764 + 2,349 misses. Try mapping the leading byte to a dense enum
 to make one dispatch decision while retaining the same grammar.
+
+The [allocation pairs](2026-12-29-directslot-reader/03-decimal/alloc.jsonl)
+pass the screen. The [five additional input checks](2026-12-29-directslot-reader/03-decimal/stress.jsonl)
+agree on hashes and routes. Against current S1 the next and last windows,
+reversed rows and sorted keys all save instructions and misses. **Spaced JSON
+is a counterexample.** With spaces around separators the decimal reader executes
+7,919,266 vs 8,530,028 instructions but misses 65,464 vs 49,355 times (+32.64%).
+HOLD missed 44,038 times. Keep this diagnostic visible outside the original gates.
+
+## 4 · Dense leading-byte classification
+
+[Code 6a51a888](https://github.com/lmmx/polars-genson/commit/6a51a88)
+· [receipts](2026-12-29-directslot-reader/04-classes)
+
+Classify each initial value byte with a 256-entry table derived at compile
+time from the same function that other sinks use. All validation still runs
+in the existing parsers. Eleven targeted tests pass. Check whether transferring
+work from conditional branches to an indirect jump actually lowers total Bm.
