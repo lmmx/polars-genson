@@ -904,4 +904,38 @@ fn audit_counterexamples_and_se9_parity() {
         rows.push(Some(r#"{"m":{"a":1.5,"b":2.5,"c":-0}}"#));
         assert_exact_parity("audit_R3_B2c_neg_zero_in_float_map", &rows, &icfg, &NormaliseConfig::default(), &empty_prune);
     }
+
+    // R4-B1: Forced map ingested as DynNode::Struct with every key widening Int+Float -> Float
+    {
+        let mut icfg = SchemaInferenceConfig {
+            map_threshold: 20,
+            ..Default::default()
+        };
+        icfg.force_field_types.insert("m".into(), "map".into());
+        let ncfg = NormaliseConfig::default();
+
+        // Variant A (len = 16 < 24 probe threshold): symmetric Int+Float across rows
+        let mut ra: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":1,"b":1.5}}"#); 8];
+        ra.extend(std::iter::repeat_n(Some(r#"{"m":{"a":1.5,"b":1}}"#), 8));
+        assert_exact_parity("audit_R4_B1_variant_a_16rows", &ra, &icfg, &ncfg, &empty_prune);
+
+        // Variant B (len = 30 >= 24, late field after 8-row probe)
+        let mut rb: Vec<Option<&str>> = vec![Some(r#"{"id":1}"#); 10];
+        rb.extend(std::iter::repeat_n(Some(r#"{"id":2,"m":{"a":1,"b":1.5}}"#), 10));
+        rb.extend(std::iter::repeat_n(Some(r#"{"id":3,"m":{"a":1.5,"b":1}}"#), 10));
+        assert_exact_parity("audit_R4_B1_variant_b_late_field", &rb, &icfg, &ncfg, &empty_prune);
+
+        // Variant C (len = 30 >= 24, empty-object probe -> NO_HINT)
+        let mut rc: Vec<Option<&str>> = vec![Some(r#"{"m":{}}"#); 8];
+        rc.extend(std::iter::repeat_n(Some(r#"{"m":{"a":1,"b":1.5}}"#), 11));
+        rc.extend(std::iter::repeat_n(Some(r#"{"m":{"a":1.5,"b":1}}"#), 11));
+        assert_exact_parity("audit_R4_B1_variant_c_empty_probe", &rc, &icfg, &ncfg, &empty_prune);
+
+        // Asymmetric 2-row variant (Map<string> + Map<float> union)
+        let rd: Vec<Option<&str>> = vec![
+            Some(r#"{"m":{"a":1,"b":1.5}}"#),
+            Some(r#"{"m":{"a":1.5}}"#),
+        ];
+        assert_exact_parity("audit_R4_B1_asymmetric_2rows", &rd, &icfg, &ncfg, &empty_prune);
+    }
 }

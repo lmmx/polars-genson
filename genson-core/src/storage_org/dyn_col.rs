@@ -583,23 +583,14 @@ impl DynSchema {
     }
 
     /// Detect any field forced to `"map"` in `infer_cfg.force_field_types` whose merged `DynSchema`
-    /// could diverge from `Org 0a`'s per-row `merge_forced_rows` (audit R3-B1):
-    /// - A non-null `DynSchema::Map` with non-empty values is safe (all entries were verified
-    ///   strictly identical non-null scalars or fixed flat non-null scalar records).
-    /// - A non-null non-empty `DynSchema::Struct` whose entries all share ONE plain non-null
-    ///   scalar schema (and have no key overrides) is safe.
-    /// - Anything else (explicit `null`, empty `{}`-only, mixed `Int+Float`, container/record
-    ///   values ingested as `Struct`) returns `true` so caller delegates cleanly to `run_direct_pipe`.
+    /// could diverge from `Org 0a`'s per-row `merge_forced_rows` (audits R3-B1 / R4-B1):
+    /// - ONLY a non-null `DynSchema::Map` with non-empty values is accepted (all entries were
+    ///   verified strictly identical non-null scalars or fixed flat non-null scalar records with
+    ///   `strict_numeric = true`, zero `null`/`{}`, and zero key overrides).
+    /// - Any forced map field ingested as `DynSchema::Struct` (where `strict_numeric = false`
+    ///   could widen `Int+Float` into `Float`), or seeing `null` / empty-only, returns `true`
+    ///   so caller delegates cleanly to `run_direct_pipe`.
     fn has_forced_map_ambiguity(&self, infer_cfg: &SchemaInferenceConfig) -> bool {
-        fn plain_non_null_scalar_tag(s: &DynSchema) -> u8 {
-            match s {
-                DynSchema::Bool { saw_null: false } => 1,
-                DynSchema::Int { saw_null: false } => 2,
-                DynSchema::Float { saw_null: false } => 3,
-                DynSchema::String { saw_null: false } => 4,
-                _ => 0,
-            }
-        }
         match self {
             DynSchema::List { items, .. } => items.has_forced_map_ambiguity(infer_cfg),
             DynSchema::Map { values, .. } => values.has_forced_map_ambiguity(infer_cfg),
@@ -616,28 +607,8 @@ impl DynSchema {
                                 saw_null: false,
                                 values,
                                 ..
-                            } if !matches!(values.as_ref(), DynSchema::Empty) => {}
-                            DynSchema::Struct {
-                                fields: mfields,
-                                saw_null: false,
-                                ..
-                            } if !mfields.is_empty() => {
-                                let first_tag = plain_non_null_scalar_tag(&mfields[0].1);
-                                if first_tag == 0
-                                    || mfields.iter().any(|(mk, mv, _)| {
-                                        plain_non_null_scalar_tag(mv) != first_tag
-                                            || infer_cfg
-                                                .force_field_types
-                                                .contains_key(mk.as_ref())
-                                            || infer_cfg
-                                                .force_parent_field_types
-                                                .contains_key(mk.as_ref())
-                                            || infer_cfg.no_unify.contains(mk.as_ref())
-                                    })
-                                {
-                                    return true;
-                                }
-                            }
+                            } if !matches!(values.as_ref(), DynSchema::Empty)
+                                && !values.has_forced_map_ambiguity(infer_cfg) => {}
                             _ => return true,
                         }
                     } else if child.has_forced_map_ambiguity(infer_cfg) {

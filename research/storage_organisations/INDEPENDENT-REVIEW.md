@@ -63,6 +63,18 @@
 
 ---
 
-## Round 4 Re-Audit
+## Round 4 Audit (Fresh Read-Only Subagent at `a746f58`)
 
-*Pending fresh read-only auditor verification of Round 3 fixes.*
+**Verdict:** **BLOCKED** — All Round 3 fixes in `spec_decode.rs` (`R3-B2a`, `R3-B2b`, `R3-B2c`), `shared_tape.rs`, `dyn_col.rs` hybrid fallback + `DynSchema::Map` arm, all 10 Round 3 tests, `INDEPENDENT-REVIEW.md`, `FROZEN-GATES.json` SHA-256, zero `unsafe`, and untouched `Cargo.lock` **PASSED**; `1` remaining edge case found in `dyn_col.rs`'s `DynSchema::Struct` arm of `has_forced_map_ambiguity` (`R4-B1`).
+
+### Round 4 Blocking Finding & Exact Resolution
+
+| ID | Location | Finding | Resolution & Verification |
+| :--- | :--- | :--- | :--- |
+| **`R4-B1`** | [`dyn_col.rs`](../../genson-core/src/storage_org/dyn_col.rs) | When a forced `"map"` field was ingested as `DynNode::Struct` (`strict_numeric = false`) and every key widened `Int + Float -> DynSchema::Float`, `has_forced_map_ambiguity`'s `DynSchema::Struct` arm could not distinguish widened `Float` from pure `Float`, emitting `Map<float>` instead of `Org 0a`'s per-row `Map<string>`. | Removed the `DynSchema::Struct` allowance from `DynSchema::has_forced_map_ambiguity`: a forced `"map"` field is now accepted ONLY when ingested as a strictly-verified non-null, non-empty `DynSchema::Map` (recursing into `values`). Verified by 4 `audit_R4_B1_*` tests while keeping `ho_forced_map_nested_10k` at `16/16` fast blocks. |
+
+---
+
+## Round 5 Final Verification Audit
+
+*Pending fresh read-only auditor confirmation of `R4-B1`.*
