@@ -68,3 +68,38 @@ The compiled-in feature names are distinguished per revision to protect
 against stale Cargo outputs. A separate matched-feature diagnostic checks
 the effects of those names. Independent wall results will use the new
 pair only, in a fresh runs directory.
+
+[Source check](identity.py) and [digests](identity.tsv) compare each
+selected commit's complete changed-file set, the ported drop edit and
+the exact reader sources against their first-series counterparts. The
+check derives the drop edit independently from `43610e93` and `28400ee2`
+and applies just that edit in memory to the updated parent schema.
+Recompute with `python3 "$d/current/identity.py" | diff -u "$d/current/identity.tsv" -`.
+
+For the full comparison use the actual selected revision, keep a fresh
+`$q/runs` and set `out` to a new directory. Collection and scoring remain
+separate. All the commands below use the exported baseline above.
+
+```sh
+mkdir "$out"
+python3 "$d/probe.py" "$q" "$rev" forced
+python3 "$d/probe.py" "$q" "$rev" adverse > "$out/adverse.tsv"
+for stage in check cg; do
+  python3 "$d/probe.py" "$q" "$rev" run "$stage"
+done
+# Complete the untimed checks, builds, simulations and tests before timing.
+for stage in wall control; do
+  python3 "$d/probe.py" "$q" "$rev" run "$stage"
+done
+python3 "$d/probe.py" "$out" "$rev" score "$q/runs"
+python3 "$d/verify.py" "$out" "$rev"
+python3 "$d/narrow.py" "$out/raw.jsonl" "$rev" report
+```
+
+Use eight hex digits for `rev`. Keep plain and allocation measurements
+separate. For an offline recalculation copy just `raw.jsonl` into a new
+results directory and omit `"$q/runs"` on the scoring line. Compare
+`cells.tsv`, `counters.tsv` and `controls.tsv` byte-for-byte with the saved
+tables. The verification script independently evaluates the original
+limits using unrounded samples. It requires the same missing-data
+inventory as the preserved comparison.
