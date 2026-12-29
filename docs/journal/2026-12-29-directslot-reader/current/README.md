@@ -435,9 +435,9 @@ scan. Test the 127-container boundary with alternating lists and objects
 and different scalar leaves. A scalar at depth 127 remains valid. A new
 container there would be the 128th and must be rejected.
 
-[variants.py](variants.py) checks each new code commit changes only the
-lexer from its immediate parent, retains the held schema and test files,
-and keeps the same summary as iteration 10. It checks the complete file
+[variants.py](variants.py) checks iterations 11 through 13 each change only the
+lexer from their immediate parent, retain the held schema and test files,
+and keep the same summary as iteration 10. It checks the complete file
 set outside the three journals and verifies the unmodified HOLD and
 integration evidence against a9e69b7. Compare with [the core trees and
 diff digests](variants.tsv) using
@@ -585,3 +585,33 @@ and switch that frame to general lookup on a wide miss. Account for
 the extra stack word, indirect call and work moved outside the compiled
 reader. Require a meaningful whole-window improvement over 12 to
 justify this added state. A smaller reader symbol alone cannot win.
+
+### Parity and memory update
+
+Iteration 11 [matches the archived supplemental panel](11-separators/adverse.tsv)
+byte for byte, including 30 available checks and eight missing. All 18
+[allocation pairs](11-separators/alloc.jsonl) pass their screen. Giant
+requests are 88,257,936 → 73,535,137 at 1T and 150,442,041 → 90,782,473
+at 4T. Both arms refuse giant churn. The [five diagnostic inputs](11-separators/stress.tsv)
+save 9.41–28.94% Bm and 10.35–11.35% Ir, with the same allocation figures
+as the held reader. Iteration 12 [agrees on all 107 pairs](12-boundaries/parity.jsonl),
+92 accelerated and 15 fallbacks. Recheck with
+`python3 "$d/parity.py" "$d/current/12-boundaries" f74dbb59`.
+
+## Iteration 14 · Select the key reader per open object
+
+[Code 54090508](https://github.com/lmmx/polars-genson/commit/54090508)
+· [focused tests](14-reader/tests.txt)
+
+This variant changes only the summary from iteration 12. The
+[source audit](variants.py) verifies the restoration of 12's lexer in
+the same commit. The new frame stores a function pointer. It selects
+the home-slot path for eligible objects, calls ordinary lookup otherwise
+and updates on the first miss after the table becomes too wide. Test
+this against both the held reader and the simpler iteration 12.
+
+[receipts.py](receipts.py) verifies the nine archived logs per contract
+run, including the exact source directory in each compilation, the replay
+and churn test names, the loaded extension path and all four Python
+outcomes. It checks digests are distinct across tested subjects. Run
+`python3 "$d/current/receipts.py"` after collecting the archives.

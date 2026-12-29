@@ -8,6 +8,7 @@ NEW = [
     "5f16347c1895e41be5e5cf08bd8bfc09a4f39e3b",
     "f74dbb59971491f47dfc6668eda915b9e574339b",
     "aa8d75c967dd0ce500c0ae4c18599ee011735244",
+    "54090508e92dc8b1be0a9a62667a7b7c4a659c4b",
 ]
 JOURNAL = "docs/journal/2026-12-29-directslot-"
 
@@ -28,8 +29,15 @@ def audit():
     print("revision", "core_tree", "binary_diff_sha256_from_336", "binary_diff_sha256_from_held", sep="\t")
     for rev in NEW:
         tree = check(rev)
-        assert git("diff", "--name-only", rev + "^", rev).decode().splitlines() == [TAPE]
-        assert source(rev, SUMMARY) == source(ARMS[2][0], SUMMARY)
+        changed = set(git("diff", "--name-only", rev + "^", rev).decode().splitlines())
+        if rev.startswith("54090508"):
+            parent = next(r for r in NEW if r.startswith("f74dbb59"))
+            assert changed == {SUMMARY, TAPE}
+            assert source(rev, TAPE) == source(parent, TAPE)
+            assert git("diff", "--name-only", parent, rev, "--", "genson-core").decode().splitlines() == [SUMMARY]
+        else:
+            assert changed == {TAPE}
+            assert source(rev, SUMMARY) == source(ARMS[2][0], SUMMARY)
         patches = [git("diff", "--binary", "--full-index", base, rev, "--", "genson-core")
                    for base in (BASE, ARMS[0][0])]
         print(rev, tree, *(sha256(p).hexdigest() for p in patches), sep="\t")
