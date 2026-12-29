@@ -1,0 +1,8 @@
+contracts-0ddd1893 default 181 passed 2 ignored
+contracts-0ddd1893 replay 6 passed 0 ignored
+contracts-0ddd1893 extra 177 passed 3 ignored
+contracts-0ddd1893 extension 05a81fc99ee3086096115b4e8b2ad3f4ecf6e95ef3a20f7b5e9cb83356f1be2d
+contracts-0ddd1893 python-0-0 722 passed, 3 skipped, 2 xfailed in 236.74s (0:03:56)
+contracts-0ddd1893 python-0-1 722 passed, 3 skipped, 2 xfailed in 232.30s (0:03:52)
+contracts-0ddd1893 python-1-0 722 passed, 3 skipped, 2 xfailed in 206.49s (0:03:26)
+contracts-0ddd1893 python-1-1 722 passed, 3 skipped, 2 xfailed in 265.25s (0:04:25)

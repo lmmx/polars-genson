@@ -382,3 +382,39 @@ against the first series and the binaries against the current screen.
 
 The [decimal-mask state comparison](10-dot-mask/differential.txt) also
 matches the held reader, including all tape offsets, on the same groups.
+
+The [matched-feature single-stop build](common/07-digits/cg.jsonl)
+also reduces mixed Bm by 9.61–9.74% on stock, with 9.59–9.61% lower
+Ir. Self misses are still 20,813 vs 17,998. The same arm passed
+[181 default Rust tests, 6 replays and 177 additional tests](contracts/0ddd1893.txt)
+and [all four Python configurations](contracts/0ddd1893.tar.xz) with 722
+passes, three skips and two expected failures each. The extension was
+compiled from the exact archived source and the loaded copy matched the
+new digest. Run [contracts.sh](../contracts.sh) then
+`python3 "$d/test_receipts.py" "$q/contracts-0ddd1893"` for the audit.
+
+## Iteration 11 · Shared container separators
+
+[Code 5f16347c](https://github.com/lmmx/polars-genson/commit/5f16347c)
+· [stock](11-separators/cg.jsonl) · [disassembly](11-separators/sites.tsv)
+· [direction counts](11-separators/directions.tsv) · [wider index](11-separators/wide-index.jsonl)
+
+The new loop clears the mixed limits in all three pairs, saving
+10.39–10.41% Ir and 10.87–11.13% total Bm. PHP Ir improves 2.87%.
+All 18 screen pairs match. The residual reader misses are 19,974 vs
+17,998 in pair zero. The exponent check from iteration 10 is gone from
+the list of costly sites. The maximum nesting check at `0x5244c3`
+misses 2,013 of 2,510 visits despite zero taken jumps, falling to zero
+misses in the wider diagnostic. The latter reduces total Bm by
+18.08–18.24% and exclusive reader misses by 3.05–3.07%. Extend this
+variant to the full counter panel. The internal-state differential
+passes on [11](11-separators/differential.txt) and
+[12](12-boundaries/differential.txt).
+
+Try sharing the start of a container as well as the end transition,
+directly from 11, separately from 12. The first-byte range check,
+indirect jump and string discriminator account for another 9,746
+misses on the first stock run. Check depth and consume the opener
+and initial whitespace before dispatching to the object or array
+body. Compare the new dispatch on all five slices. Avoid a change
+that merely moves misses across functions.
