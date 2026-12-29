@@ -79,3 +79,26 @@ if __name__ == "__main__":
             write(DEV / (key + ".arenas.json"), layout(t["spec"], path, t["census"]))
     else:
         collect(data, HERE / "receipts")
+
+
+def local_work(blocks, tariff):
+    # RowStates::new() installs six entries before the first user row.
+    check(all(b["states"] >= 6 for b in blocks), "missing scalar seeds")
+    return (occupancy(blocks) - 6 * len(blocks)) * tariff["ir_per_entry"] + len(
+        blocks
+    ) * tariff["ir_per_block"]
+
+
+def seed_prices(series, stage, marginal):
+    """Cancel per-row cost at fixed four blocks, then remove dynamic entries."""
+    fixed = []
+    for rows in series.values():
+        costs = {r["n"]: r["counts"][stage]["Ir"] for r in rows}
+        check(all(len(r["blocks"]) == min(r["n"], 4) for r in rows), "seed dispatch")
+        per_row = (costs[16] - costs[4]) / 12
+        first = rows[0]["blocks"]
+        fixed.append(
+            (costs[4] - costs[2]) / 2 - per_row - marginal * (occupancy(first) - 6)
+        )
+    check(len(fixed) == 2 and min(fixed) > 0, "seed pricing")
+    return median(fixed)

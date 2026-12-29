@@ -118,6 +118,7 @@ def pairs(rows):
             else None,
             go=sum(r["decision"] == "GO" for r in items),
             stop=sum(r["decision"] == "STOP" for r in items),
+            direction_flips=sum(r.get("direction_flip", False) for r in items),
             unstable_band=sum(r["unstable_band"] for r in items),
         )
 
@@ -197,6 +198,7 @@ def score(forecasts, measured, name):
             actual=act,
             error_pp=pred["pred"] - act,
             blocks=blocks,
+            direction_flip=min(blocks) < 0 < max(blocks),
             unstable_band=any(outside_band(d) != outside_band(act) for d in blocks),
         )
         if not parity:

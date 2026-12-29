@@ -133,7 +133,7 @@ to expose model sensitivity. No historical result was rescored.
 The [first pass](EXPERIMENT.md) failed when uniform 25 µs tails were
 applied to very short tasks. A [second pricing pass](prices.json)
 varied granularity and readiness. [Forecasts](measurements/verification.json)
-were committed at 5fb87b1 before running [new control
+were committed at 764878a (peer 5fb87b1) before running [new control
 lengths](measurements/verification_actual.json.gz). Both forecasts use
 nominal synthetic body demand. These are scheduler checks only.
 

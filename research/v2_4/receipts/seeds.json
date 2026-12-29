@@ -1,0 +1,709 @@
+{
+  "driver": "7f134e9392dc25833684cdfa2ade29975e77597247f317726abaa2e8b613a7ec",
+  "series": {
+    "{}": [
+      {
+        "n": 1,
+        "blocks": [
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 32547
+          },
+          "rows": {
+            "Ir": 17349
+          },
+          "merge": {
+            "Ir": 4582
+          },
+          "write_schema": {
+            "Ir": 5038
+          },
+          "rewrite": {
+            "Ir": 4978
+          },
+          "materialise": {
+            "Ir": 1493
+          },
+          "reorder": {
+            "Ir": 451
+          }
+        }
+      },
+      {
+        "n": 2,
+        "blocks": [
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 33475
+          },
+          "rows": {
+            "Ir": 24420
+          },
+          "merge": {
+            "Ir": 4798
+          },
+          "write_schema": {
+            "Ir": 5038
+          },
+          "rewrite": {
+            "Ir": 4978
+          },
+          "materialise": {
+            "Ir": 1493
+          },
+          "reorder": {
+            "Ir": 451
+          }
+        }
+      },
+      {
+        "n": 3,
+        "blocks": [
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 34364
+          },
+          "rows": {
+            "Ir": 30589
+          },
+          "merge": {
+            "Ir": 5016
+          },
+          "write_schema": {
+            "Ir": 5038
+          },
+          "rewrite": {
+            "Ir": 4978
+          },
+          "materialise": {
+            "Ir": 1493
+          },
+          "reorder": {
+            "Ir": 451
+          }
+        }
+      },
+      {
+        "n": 4,
+        "blocks": [
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 35134
+          },
+          "rows": {
+            "Ir": 36758
+          },
+          "merge": {
+            "Ir": 5230
+          },
+          "write_schema": {
+            "Ir": 5038
+          },
+          "rewrite": {
+            "Ir": 5056
+          },
+          "materialise": {
+            "Ir": 1493
+          },
+          "reorder": {
+            "Ir": 451
+          }
+        }
+      },
+      {
+        "n": 8,
+        "blocks": [
+          {
+            "rows": 2,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 2,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 2,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 2,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 35175
+          },
+          "rows": {
+            "Ir": 38462
+          },
+          "merge": {
+            "Ir": 6054
+          },
+          "write_schema": {
+            "Ir": 5038
+          },
+          "rewrite": {
+            "Ir": 5056
+          },
+          "materialise": {
+            "Ir": 1493
+          },
+          "reorder": {
+            "Ir": 451
+          }
+        }
+      },
+      {
+        "n": 16,
+        "blocks": [
+          {
+            "rows": 4,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 4,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 4,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 4,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 35173
+          },
+          "rows": {
+            "Ir": 41862
+          },
+          "merge": {
+            "Ir": 7702
+          },
+          "write_schema": {
+            "Ir": 5038
+          },
+          "rewrite": {
+            "Ir": 5056
+          },
+          "materialise": {
+            "Ir": 1493
+          },
+          "reorder": {
+            "Ir": 451
+          }
+        }
+      },
+      {
+        "n": 32,
+        "blocks": [
+          {
+            "rows": 8,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 8,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 8,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 8,
+            "keys": 0,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 35111
+          },
+          "rows": {
+            "Ir": 49765
+          },
+          "merge": {
+            "Ir": 11111
+          },
+          "write_schema": {
+            "Ir": 5038
+          },
+          "rewrite": {
+            "Ir": 5056
+          },
+          "materialise": {
+            "Ir": 1493
+          },
+          "reorder": {
+            "Ir": 451
+          }
+        }
+      }
+    ],
+    "{\"dev\":\"v\"}": [
+      {
+        "n": 1,
+        "blocks": [
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 33312
+          },
+          "rows": {
+            "Ir": 20588
+          },
+          "merge": {
+            "Ir": 8831
+          },
+          "write_schema": {
+            "Ir": 12229
+          },
+          "rewrite": {
+            "Ir": 6193
+          },
+          "materialise": {
+            "Ir": 5585
+          },
+          "reorder": {
+            "Ir": 701
+          }
+        }
+      },
+      {
+        "n": 2,
+        "blocks": [
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 34451
+          },
+          "rows": {
+            "Ir": 30969
+          },
+          "merge": {
+            "Ir": 9049
+          },
+          "write_schema": {
+            "Ir": 12229
+          },
+          "rewrite": {
+            "Ir": 6193
+          },
+          "materialise": {
+            "Ir": 5585
+          },
+          "reorder": {
+            "Ir": 701
+          }
+        }
+      },
+      {
+        "n": 3,
+        "blocks": [
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 35713
+          },
+          "rows": {
+            "Ir": 40450
+          },
+          "merge": {
+            "Ir": 9263
+          },
+          "write_schema": {
+            "Ir": 12227
+          },
+          "rewrite": {
+            "Ir": 6271
+          },
+          "materialise": {
+            "Ir": 5585
+          },
+          "reorder": {
+            "Ir": 701
+          }
+        }
+      },
+      {
+        "n": 4,
+        "blocks": [
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 1,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 37092
+          },
+          "rows": {
+            "Ir": 49991
+          },
+          "merge": {
+            "Ir": 9481
+          },
+          "write_schema": {
+            "Ir": 12229
+          },
+          "rewrite": {
+            "Ir": 6193
+          },
+          "materialise": {
+            "Ir": 5585
+          },
+          "reorder": {
+            "Ir": 701
+          }
+        }
+      },
+      {
+        "n": 8,
+        "blocks": [
+          {
+            "rows": 2,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 2,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 2,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 2,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 37012
+          },
+          "rows": {
+            "Ir": 53455
+          },
+          "merge": {
+            "Ir": 10305
+          },
+          "write_schema": {
+            "Ir": 12227
+          },
+          "rewrite": {
+            "Ir": 6271
+          },
+          "materialise": {
+            "Ir": 5585
+          },
+          "reorder": {
+            "Ir": 701
+          }
+        }
+      },
+      {
+        "n": 16,
+        "blocks": [
+          {
+            "rows": 4,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 4,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 4,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 4,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 37092
+          },
+          "rows": {
+            "Ir": 60375
+          },
+          "merge": {
+            "Ir": 11951
+          },
+          "write_schema": {
+            "Ir": 12227
+          },
+          "rewrite": {
+            "Ir": 6193
+          },
+          "materialise": {
+            "Ir": 5585
+          },
+          "reorder": {
+            "Ir": 701
+          }
+        }
+      },
+      {
+        "n": 32,
+        "blocks": [
+          {
+            "rows": 8,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 8,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 8,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          },
+          {
+            "rows": 8,
+            "keys": 1,
+            "states": 7,
+            "objects": 1,
+            "joins": 0
+          }
+        ],
+        "counts": {
+          "glue": {
+            "Ir": 37030
+          },
+          "rows": {
+            "Ir": 75305
+          },
+          "merge": {
+            "Ir": 15392
+          },
+          "write_schema": {
+            "Ir": 12229
+          },
+          "rewrite": {
+            "Ir": 6271
+          },
+          "materialise": {
+            "Ir": 5585
+          },
+          "reorder": {
+            "Ir": 701
+          }
+        }
+      }
+    ]
+  }
+}

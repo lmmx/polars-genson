@@ -90,6 +90,9 @@ def observe(spec, path, info, counters):
 
 
 def distill(spec, path):
+    from ownership import layout
+    from merge.growth import coverage
+
     path = Path(path)
     expected(spec, 1)
     if spec[0] == "infer":
@@ -129,6 +132,14 @@ def distill(spec, path):
     full = observe(
         spec, path, dict(rows=n, bytes=sum(lens), sha256=digest(path)), False
     )
+    escalations = []
+    while missing := coverage(full["census"], samples[-1]["census"]):
+        current = samples[-1]["rows"]
+        check(current < n, "full coverage impossible")
+        with TemporaryDirectory() as tmp:
+            sub, info = materialize(rows, min(n, 2 * current), spec, Path(tmp))
+            escalations.append(dict(rows=current, reasons=missing))
+            samples.append(observe(spec, sub, info, True))
     if spec[0] != "infer":
         check(
             spec[1:3] in (["labels", "map_labels"], ["labels", "map_labels_pipe"]),
@@ -141,6 +152,8 @@ def distill(spec, path):
         spec=spec,
         driver=digest(REC),
         samples=samples,
+        escalations=escalations,
         chunks=chunks,
+        arenas=layout(spec, path, full["census"]),
         schema_sha256=digest(PRIOR / spec[3]) if spec[0] == "pipe" else None,
     )
