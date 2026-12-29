@@ -9,6 +9,7 @@ NEW = [
     "f74dbb59971491f47dfc6668eda915b9e574339b",
     "aa8d75c967dd0ce500c0ae4c18599ee011735244",
     "54090508e92dc8b1be0a9a62667a7b7c4a659c4b",
+    "0ac6bcad7b7e10ebe8a6ee609152641a8146d8c7",
 ]
 JOURNAL = "docs/journal/2026-12-29-directslot-"
 
@@ -30,13 +31,15 @@ def audit():
     for rev in NEW:
         tree = check(rev)
         changed = set(git("diff", "--name-only", rev + "^", rev).decode().splitlines())
-        if rev.startswith("54090508"):
+        if rev.startswith(("54090508", "0ac6bcad")):
+            # Both trials start from 12, even with 13 and 14 in the history.
             parent = next(r for r in NEW if r.startswith("f74dbb59"))
+            only = SUMMARY if rev.startswith("54090508") else TAPE
             assert changed == {SUMMARY, TAPE}
-            assert source(rev, TAPE) == source(parent, TAPE)
-            assert git("diff", "--name-only", parent, rev, "--", "genson-core").decode().splitlines() == [SUMMARY]
+            assert git("diff", "--name-only", parent, rev, "--", "genson-core").decode().splitlines() == [only]
         else:
             assert changed == {TAPE}
+        if not rev.startswith("54090508"):
             assert source(rev, SUMMARY) == source(ARMS[2][0], SUMMARY)
         patches = [git("diff", "--binary", "--full-index", base, rev, "--", "genson-core")
                    for base in (BASE, ARMS[0][0])]

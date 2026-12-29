@@ -1,0 +1,20 @@
+Reference adv_shuffled_key_order c033a83072bc3988013b69c4d5ecc243172501ac
+{"distinct_keys": 26, "global_last_key": 10.18275, "node_first_key": 89.35115733795602, "node_slot_key": 42.53225, "root_props": 24, "rows_total": 10000, "shape_pred_key": 37.74875, "total_bytes": 4363120, "total_empty_objects": 0, "total_keys": 400000, "total_nulls": 0, "total_objects": 90000, "total_tokens": 810000, "unique_ordered_shapes": 10001, "unique_raw_rows": 10000, "unique_unordered_key_sets": 2}
+nb_wide_shuffled_40.ndjson f03391e8e8456f94c2a357f0188f1ad7fc88c09fc95c252182f2fe70c07916ee file bytes 2146730
+counts 4000 2142730 324000 4000 0 0 160000 40 4000 4000 1 40
+hits 3943 4070 249 100 first_checks 3999
+Census disagreement
+rows_total 4000 vs 10000
+total_bytes 2142730 vs 4363120
+total_tokens 324000 vs 810000
+total_objects 4000 vs 90000
+total_keys 160000 vs 400000
+distinct_keys 40 vs 26
+unique_raw_rows 4000 vs 10000
+unique_ordered_shapes 4000 vs 10001
+unique_unordered_key_sets 1 vs 2
+root_props 40 vs 24
+global_last_key 2.464375 vs 10.18275
+node_slot_key 2.54375 vs 42.53225
+shape_pred_key 0.155625 vs 37.74875
+node_first_key 2.5006251562890722 vs 89.35115733795602

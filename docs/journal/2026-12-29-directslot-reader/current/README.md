@@ -713,3 +713,52 @@ name in the 300 most recent entries inspected. Three Wikidata samples
 were last edited in 2025. No entry there was updated during the original
 December 2026 experiment. This search cannot exclude private or unlisted
 artifacts. The original input remains unverified.
+
+### Missing shuffle identification
+
+[fixture.py](search/fixture.py) checks twelve counts and four prediction
+rates from [the original structural census](https://github.com/lmmx/polars-genson/blob/c033a83072bc3988013b69c4d5ecc243172501ac/research/exact_ir/data/structural_census.json).
+It walks keys in encounter order, including nested keys at their original
+positions. For object-only rows it keeps the previous global key by
+position, the first-seen slots by path, the most recent predicted next
+key by ordered prefix and the first key of previously visited objects.
+Numbers are compared to the recorded census precision. This is a
+rejection test. It cannot recover or authenticate the bytes.
+
+[Two calibration inputs](search/controls.txt) match all 16 fields.
+Reversing either input preserves its size and key sets but fails the slot
+prediction check. In the [negative control](search/shuffled-40.txt), the
+second-panel input has 40 root properties vs 24 and the slot predictor
+hits 2.54375% vs 42.53225%. For any proposed copy still require the source,
+file digest, all original hashes and full checks.
+
+```sh
+python3 "$d/current/search/fixture.py" --controls "$q/extra"
+python3 "$d/current/search/fixture.py" "$q/inputs/adv_shuffled_key_order.ndjson"
+```
+
+### Iteration 12 memory and routing
+
+All 18 [allocation checks](12-boundaries/alloc.jsonl) pass. Mixed 1T
+requests 168,616 vs 177,028 bytes. For giant the counts are 455,158
+allocations and 73,535,137 bytes vs 486,439 and 88,257,936 at 1T.
+At 4T the requests total 90,782,473 vs 150,442,041 bytes. Both routes
+fall back with equal peaks of 52,940,903 and 61,561,183 in their
+respective pairs. [Adverse checks](12-boundaries/adverse.tsv) are
+byte-identical to HOLD for [this build](12-boundaries/parity-binaries.sha256)
+with eight absences retained. [Five perturbations](12-boundaries/stress.tsv)
+save 9.26–10.22% Ir and 18.78–31.29% Bm. Calls, requested bytes and
+live bytes agree exactly with held L1 on each input.
+
+## Iteration 15 · A separate first member
+
+[Code 0ac6bcad](https://github.com/lmmx/polars-genson/commit/0ac6bcad)
+· [focused tests](15-first/tests.txt) · [state differential](15-first/differential.txt)
+
+This uses iteration 12's original summary again. Only the lexer differs
+from 12. Factor out the member read, handle a possible empty object first
+and keep the repeated body separate from the first element. Check the
+first and subsequent separator paths, including escaped keys in each
+position, malformed tails, and length and escape tracking. The [source
+check](variants.tsv) covers the two-file restore in the immediate history
+and single-file difference from 12.

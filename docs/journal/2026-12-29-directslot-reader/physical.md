@@ -18,7 +18,9 @@ the new cloud scores. No merge or integration PR follows automatically.
 2. Resolve the shuffled fixture before claiming G1. Obtain the original artifact
    or a generator with pinned source, seed, input order and runtime. Archive its
    SHA-256 and provenance. Check 10,000 rows, 4,363,120 payload bytes, the original
-   structural census, full schema hashes, and historical slice metadata. A schema
+   structural census, full schema hashes, and historical slice metadata.
+   Use [the order-sensitive check](current/README.md#missing-shuffle-identification)
+   on a proposed copy before placing it in the inputs directory. A schema
    match alone is insufficient. If unavailable, mark both cells and the 500-row
    slice missing. Mixed triage can still proceed.
 3. Use an idle bare-metal Linux host. Record model, microcode, topology, NUMA,

@@ -1,0 +1,12 @@
+Reference adv_shuffled_key_order c033a83072bc3988013b69c4d5ecc243172501ac
+{"distinct_keys": 26, "global_last_key": 10.18275, "node_first_key": 89.35115733795602, "node_slot_key": 42.53225, "root_props": 24, "rows_total": 10000, "shape_pred_key": 37.74875, "total_bytes": 4363120, "total_empty_objects": 0, "total_keys": 400000, "total_nulls": 0, "total_objects": 90000, "total_tokens": 810000, "unique_ordered_shapes": 10001, "unique_raw_rows": 10000, "unique_unordered_key_sets": 2}
+cal_syn_wide_record.ndjson 9b91d179236064bb1f8385364c63a736888731183f53d74c08cccefc96e3efb1 file bytes 3991191
+counts 2000 3989191 412208 2000 0 0 205104 120 2000 2000 2000 120
+hits 34807 33415 34512 1999 first_checks 1999
+16 census fields agree
+Reversed rows rejected by node_slot_key
+ho_adversarial_map_churn.ndjson 482b1229ae168705a992d3ee8b37cefc4831f07506f98520865f0c17476809ce file bytes 1344458
+counts 1500 1342958 285312 49302 0 0 141906 4005 1500 1502 1502 2
+hits 94671 87613 92602 43800 first_checks 45299
+16 census fields agree
+Reversed rows rejected by node_slot_key

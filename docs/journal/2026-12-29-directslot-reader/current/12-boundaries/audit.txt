@@ -1,0 +1,4 @@
+12-boundaries mixed requested bytes 177028 168616
+12-boundaries f74dbb59 cg mixed Ir 0.906657..0.906763 Bm 0.797579..0.798073
+12-boundaries f74dbb59 wide-index mixed Ir 0.906717..0.906842 Bm 0.808962..0.810836
+stock misses []
