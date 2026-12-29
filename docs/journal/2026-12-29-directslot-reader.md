@@ -304,3 +304,15 @@ ordinary grammar. A single bounded-number event carries the integer
 flag. Check the byte mask across all positions and suffix byte values
 and compare both sinks on the grammar sweep. Separately, rerun the
 selected build without per-arm feature names to check layout sensitivity.
+
+**Reject the two-stop form.** It saves 10.08% Ir and 11.14–11.20% stock
+mixed Bm vs S1. The first exclusive reader count rises to 20,491 from
+20,048 on iteration 7. All 18 parity pairs match. PHP saves 0.52% Ir.
+The [site report](2026-12-29-directslot-reader/09-two-stops/sites.tsv)
+shows 2,166 misses at `0x5257e7`, the check for a dot before deciding
+whether the fraction was empty. The slow grammar dot check contributes
+another 154. Together these cost almost exactly the prior 2,321.
+The [scalar oracle](2026-12-29-directslot-reader/short_words.rs) agrees on
+4,194,304 candidate words. Try making the stop mask include a dot only
+when no valid fraction is possible. A stop exactly one byte after the
+first can only mean a dot with no digit.

@@ -154,3 +154,16 @@ Compare the stock 1T counter screen, routes, hashes and allocation controls
 again without per-revision feature names. Keep these numbers separate.
 This tests one source of code layout sensitivity. It cannot prove stability
 under every build. The primary results keep their original binaries.
+
+To reproduce the short-number diagnostic for the two-stop variants in a
+fresh scratch directory, set `rev` to the tested commit. Use the helper
+as written in that version.
+
+```sh
+{
+  git show "$rev:genson-core/src/tape.rs" | sed -n '/^fn short_number(/,/^}/p'
+  cat "$d/short_words.rs"
+} > "$q/short_words.rs"
+rustc --edition 2021 --test -O -C overflow-checks=yes "$q/short_words.rs" -o "$q/short_words"
+"$q/short_words"
+```
