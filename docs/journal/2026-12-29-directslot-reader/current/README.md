@@ -860,3 +860,37 @@ name, its generator directory and the unique and duplicate adverse file
 names returned only this project's published records. At master
 `ae35c7a0` the three shuffled hits are the report, forecast and census.
 No fixture, seed or generation recipe surfaced.
+
+## How much of the change belongs to the reader?
+
+Use [compare_costs.py](compare_costs.py) to recompute the [partition](compare-costs.tsv)
+from the original primary and separate jump profiles. Sum exclusive
+costs for every symbol and check that Ir, Bcm and Bim each reconcile
+with the whole window. At libc offset `0x162120` sum the incoming call
+records independently. They account for all exclusive events at that
+target. [Disassembly and relocations](byte-comparisons.txt) identify
+`bcmp` at the relevant key comparison sites. The default S1 `key` call
+uses a register loaded from that relocation. The offset depends on
+the exact libc build. Never add caller-edge costs to the exclusive sum.
+
+| Primary mixed 500 | S1 Ir | 12 Ir | S1 Bm | 12 Bm | Bm delta |
+|---|---:|---:|---:|---:|---:|
+| Both `value` symbols | 2,253,624 | 2,359,081 | 17,998 | 16,793 | −1,205 |
+| libc byte comparisons | 360,528 | 237,916 | 9,565 | 2,992 | −6,573 |
+| Remaining code | 5,377,805 | 4,649,981 | 12,657 | 12,372 | −285 |
+| All | 7,991,957 | 7,246,978 | 40,220 | 32,157 | −8,063 |
+
+The S1 `member_key` path makes 11,063 calls to that comparison and
+accounts for 8,618 misses in it. Iteration 12 uses 9,626 comparisons
+from `find_or_slot` and 3,306 from the two reader contexts. Those
+produce 216 and 2,530 misses respectively. The S1 reader alone executes
+105,457 fewer instructions than 12's reader in this build. Work is
+distributed differently across the executables. The full-call saving
+is 744,979 instructions.
+
+Most of the byte-comparison advantage already exists on held L1. In
+the **separate stock jump sample**, changing from held to 12 saves
+16,355 Bm in `value`, 74 in libc at this offset and 5,412 elsewhere.
+Exclusive reader Ir falls from 2,469,445 to 2,359,081. These comparisons
+describe the change in the actual integrated reader more closely than
+a comparison of dissimilar S1 and L1 symbols alone.

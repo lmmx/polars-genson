@@ -52,3 +52,5 @@ done
 compare "$c/12-boundaries/whole.tsv" python3 "$c/whole.py" "$c/12-boundaries/whole" f74dbb59
 python3 "$c/receipts.py"
 echo 'Verified repeatability, sensitivity and contracts'
+compare "$c/compare-costs.tsv" python3 "$c/compare_costs.py"
+echo 'Reconciled exclusive reader, byte comparison and remaining costs'
