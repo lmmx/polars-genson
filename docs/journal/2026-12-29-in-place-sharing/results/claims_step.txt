@@ -1,0 +1,14 @@
+threads 1: crash 0 err 0
+misfit/p50-13   same=True base cpu 0.950 wall 956ms | 10 cpu 1.11 wall 1.11 [0.98-1.36] rss -1
+misfit/p50-7    same=True base cpu 0.843 wall 855ms | 10 cpu 1.08 wall 1.08 [1.04-1.12] rss +2
+misfit/p50-8    same=True base cpu 0.747 wall 757ms | 10 cpu 1.07 wall 1.07 [0.93-1.10] rss +2
+misfit/tail-1   same=True base cpu 2.848 wall 2869ms | 10 cpu 1.09 wall 1.09 [0.96-1.10] rss -0
+misfit/tail-10  same=True base cpu 0.745 wall 750ms | 10 cpu 1.00 wall 1.00 [0.98-1.13] rss +0
+misfit/tail-5   same=True base cpu 0.662 wall 669ms | 10 cpu 1.09 wall 1.09 [1.02-1.16] rss -3
+threads 4: crash 0 err 0
+misfit/p50-13   same=True base cpu 1.344 wall 461ms | 10 cpu 0.99 wall 0.96 [0.85-1.10] rss +0
+misfit/p50-7    same=True base cpu 1.213 wall 422ms | 10 cpu 0.98 wall 1.00 [0.96-1.08] rss -1
+misfit/p50-8    same=True base cpu 1.054 wall 363ms | 10 cpu 1.03 wall 1.00 [0.97-1.08] rss -4
+misfit/tail-1   same=True base cpu 3.891 wall 1198ms | 10 cpu 1.09 wall 1.08 [0.87-1.22] rss -2
+misfit/tail-10  same=True base cpu 1.016 wall 375ms | 10 cpu 1.11 wall 1.08 [1.00-1.21] rss +0
+misfit/tail-5   same=True base cpu 1.043 wall 388ms | 10 cpu 1.02 wall 1.06 [0.96-1.16] rss -3

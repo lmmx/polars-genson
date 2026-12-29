@@ -254,9 +254,88 @@ fn test_required() {
     assert_same(&late, &ndjson());
 }
 
-/// Every row brings keys of its own, each a record: left to the usual paths once the tree is
-/// mostly copies of one wide record, whatever its values, however large the rows, and whatever
-/// they hold beside it. Small records, and few keys, are read in place.
+/// Maps whose values are mostly one of a few, which nodes then share: the ids of each map from
+/// a few or new each time, some given twice in a row, and now and then a value unlike them.
+#[test]
+fn test_shared_values_match_shipped() {
+    let mut rng = Rng(0x2545_f491_4f6c_dd1d);
+    let n = if cfg!(debug_assertions) { 300 } else { 3_000 };
+    let mut compared = 0;
+    for case in 0..n {
+        let values: Vec<String> = (0..1 + rng.below(4))
+            .map(|_| {
+                let mut out = String::new();
+                value(&mut rng, 2, &mut out);
+                out
+            })
+            .collect();
+        let ids = [3, 20, 40, u64::MAX][rng.below(4) as usize];
+        let mut next = 0;
+        let mut map = |rng: &mut Rng, nested: bool| {
+            let mut members = Vec::new();
+            for _ in 0..rng.below(30) {
+                next += 1;
+                let id = if ids == u64::MAX { next } else { rng.below(ids) };
+                let at = rng.below(values.len() as u64) as usize;
+                let mut held = match rng.below(20) {
+                    0 => {
+                        let mut out = String::new();
+                        value(rng, 1, &mut out);
+                        out
+                    }
+                    1 => format!("[{}]", values[at]),
+                    _ => values[at].clone(),
+                };
+                if nested {
+                    held = format!(r#"{{"{}":{held},"n":{held}}}"#, rng.below(3));
+                }
+                members.push(format!(r#""i{id}":{held}"#));
+            }
+            format!("{{{}}}", members.join(","))
+        };
+        let nested = rng.chance(3);
+        let rows: Vec<String> = (0..10 + rng.below(20))
+            .map(|_| format!(r#"{{"m":{},"l":[{}]}}"#, map(&mut rng, nested), map(&mut rng, false)))
+            .collect();
+        let config = random_config(&mut rng);
+        let (in_place, shipped) = both(&rows, &config, [1, 2, 4][rng.below(3) as usize]);
+        if let Some(in_place) = in_place {
+            compared += 1;
+            assert_eq!(Ok(in_place), shipped, "case {case}: {config:?}\n{rows:#?}");
+        }
+    }
+    assert!(compared > n / 3, "{compared} of {n} compared");
+}
+
+/// A value like the one its key shares changes nothing, but its key given again in that row
+/// does: a list there now follows the object that rows before it held.
+#[test]
+fn test_shared_value_given_again() {
+    let map = |first: &str, rest: &str| {
+        let members: String = (0..20).map(|i| format!(r#","i{i}":{{"o":{{}}}}"#)).collect();
+        format!(r#"{{"i0":{first}{members}{rest}}}"#)
+    };
+    let object = r#"{"o":{}}"#;
+    let rows = [
+        map(object, ""),
+        map(object, r#","i3":{"o":[1]}"#),
+        map(object, r#","i3":{"o":{"a":1}},"i4":"s","i5":{"o":[]},"i5":{"o":{"b":1}}"#),
+    ];
+    for order in [[0, 1, 2], [1, 0, 2], [2, 0, 1]] {
+        for times in [1, 5] {
+            let rows = order.map(|i| rows[i].as_str());
+            let mut rows = repeated(&rows, times);
+            rows.resize(rows.len().max(48), rows[0].clone());
+            for wrap_scalars in [true, false] {
+                let config = SchemaInferenceConfig { wrap_scalars, ..ndjson() };
+                assert_same(&rows, &config);
+            }
+        }
+    }
+}
+
+/// Many keys that each hold the same record, new in every row or not, whatever its values,
+/// however large the rows, and whatever they hold beside it.
 #[test]
 fn test_map_churn() {
     // `keys` keys in all, `ids` of them a row, each a record of `fields` of `value`
@@ -287,11 +366,9 @@ fn test_map_churn() {
             maps(1000, own, 12, 20, "[1,2,3,4,5,6,7,8,9]", ""),
             maps(12, own, 1000, 20, "[1]", ""),
         ] {
-            assert_eq!(infer_in_place(&rows, &config), None, "{:.80}", rows[0]);
+            assert_same(&rows, &config);
         }
-        // Blocks each too small to be looked at, whose merged tree is not
-        let small = maps(160, own, 12, 20, "1", "");
-        assert_eq!(both(&small, &config, 16).0, None);
+        assert_same(&maps(160, own, 12, 20, "1", ""), &config);
         assert_same(&maps(15, own, 12, 20, "1", ""), &config);
         assert_same(&maps(2000, own, 12, 3, "1", &shared), &config);
         assert_same(&maps(1000, 100, 12, 20, "1", ""), &config);

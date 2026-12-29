@@ -1,0 +1,16 @@
+base ms / speedups; then added RSS MB
+threads_30      1T     56.9 |  0.93 | 19 13
+threads_small   1T      4.3 |  0.90 | 1 0
+text_giant      1T    266.8 |  0.93 | 59 35
+giant_nest      1T    410.4 |  0.94 | 101 34
+few_shapes_1000 1T      5.3 |  0.82 | 0 0
+few_shapes_100001T     38.4 |  0.99 | 5 5
+pool_16         1T     34.8 |  1.06 | 11 7
+deep_escaped    1T      4.0 |  1.16 | 0 0
+php_empties     1T     12.1 |  1.13 | 1 0
+narrow          1T     43.4 |  1.19 | 7 1
+nest_6          1T    221.6 |  0.93 | 81 61
+nest_7          1T    228.7 |  0.91 | 81 51
+late_refusal    1T    201.6 |  0.92 | 115 115
+list_in_new     1T     83.1 |  0.94 | 31 19
+tail-1          1T    294.0 |  1.29 | 19 8
