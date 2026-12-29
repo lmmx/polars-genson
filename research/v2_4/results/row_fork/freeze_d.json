@@ -1,0 +1,62 @@
+{
+  "version": "2.7.0",
+  "parent": "8e2e48c9a6e5a29da957a3a593c02b8617b91b0b",
+  "files": {
+    "research/v2_4/results/dispersion/README.md": "c94501d4ed1071360365911d22be98bf46ed750d01485af93cc898a12150dda5",
+    "research/v2_4/results/dispersion/acquisition.py": "f1cf5f4c30e0acb46a4af3045c07fc8710ad0bc7b86555baaf74e548b6f80907",
+    "research/v2_4/results/dispersion/build_scan.py": "3e75d105318153780b37e81bec143244cd961f8552d69bf6ebe23d842d470fd2",
+    "research/v2_4/results/dispersion/parser.json.gz": "55d1ce3367b16ff88895f4226b8a3572e6364ff263cbc2618a3b8910e7edf39f",
+    "research/v2_4/results/dispersion/protocol.md": "1df27dec782d530cc6519866302af435c8641859ab6eb4e1ad2f8d80063291b1",
+    "research/v2_4/results/dispersion/review.md": "cc64821d0743665d42da388d40ddb114630c20a22d9365a93406882c9084097e",
+    "research/v2_4/results/dispersion/scan.rs": "90d3a2cc6bcfa024a6d46844a29a571ce89e2791367d51a53388dd533599a51e",
+    "research/v2_4/results/dispersion/scan_book.py": "5cbeea1f925c24d03d0dfe1eba791679427476491a814a3190cdc609df2ebde6",
+    "research/v2_4/results/dispersion/scans.json.gz": "053a3cd41aa4244c429f7f14e60d8c3b3e03ea49cd2f0e5116b595d2b3cfbd4a",
+    "research/v2_4/results/dispersion/schedule_loss.py": "c270da70902ddc792af12583461d05ed7c878fb51e64d7c24eff53345140f9ad",
+    "research/v2_4/results/dispersion/tables.json": "e5046253b41c4ba72f403a8503d1e6b9dabcf83504db9f2beced0e14f3cf94a2",
+    "research/v2_4/results/dispersion/transfer.json": "a198010213f0cb2ee2b89f5cf148653c1e0a6f3e35e0214b37afed612f07f5d0",
+    "research/v2_4/results/dispersion/transfer_test.py": "b5a98b71cf8a683ca306f7cd3588fd2c86fe0b1dc5566fdf5ac45676906b7554",
+    "research/v2_4/results/key_service/freeze_c.json": "793903919d1c2f76f98cb93b4c0d3a0c50d3a55ae177feb99d704e7196088e50",
+    "research/v2_4/results/key_service/validation/manifest.json": "1183759a025085da29fe3b438e0105ec1da4133fad92ddf23410926cb1453556",
+    "research/v2_4/results/key_service/validation/score.json": "df09bf5c14092579f688bce18256d0be1a846d164dd9ba43415a629e19b651da",
+    "research/v2_4/results/noise/README.md": "2e25df1236bda12786d7936096f82b1a0804026f3410029544a99c23b014d8dd",
+    "research/v2_4/results/noise/capacity.json": "0dfde40b91eadb766e3bb5e24f954d2da7dfab75ac401d2857fdee625e59dfb4",
+    "research/v2_4/results/noise/capacity.py": "88c08a278a86a64dad95303112bc73c3f19f88b37af3b10208d2bda142548c61",
+    "research/v2_4/results/noise/clocks.json.gz": "bcf8f424904874ed9517913f43e4148211a151d80d76447bdafc1152a74a5777",
+    "research/v2_4/results/noise/placebo.json": "ac2bb3bdea646f9808904f9ca6c36b8b150637cacb354ee9918412b4abdefe0e",
+    "research/v2_4/results/noise/placebo.py": "2994a7d41af6b8d8c452ec1bbed1287f03769ee4db7e5ee8d2ef0b728bccb448",
+    "research/v2_4/results/noise/protocol.md": "550f2decd618525e65ad715ef00576d99e2cb7db29cd7a83bc73b0abc47836e3",
+    "research/v2_4/results/noise/same_file.json.gz": "fa34bbe5853b3c8e42ecffec974f54770187d4e0acc875e1c88e281131fa28ab",
+    "research/v2_4/results/noise/variation.py": "229df954ff029e367b901f3a7777cbbb3bf925e91d2c17209ab422c0169a3afd",
+    "research/v2_4/results/row_fork/avoid_seen.py": "e6e80542cfb54a5918ac56c0a188fa1dbd427ca8e2e20df8a194ddf98559d40e",
+    "research/v2_4/results/row_fork/cli_d.py": "384cb2c788c1be93a40376baff685c206d4b56133ea58697dd1c0ad229811676",
+    "research/v2_4/results/row_fork/context_d.py": "69b744db538362444b9d7ca0217d44bbe7cdbb3cc0cf80d5da430f9a7456009f",
+    "research/v2_4/results/row_fork/excluded.json": "cbd082683617563da89a0d9b8ef61e6b393fb513de1f65fc1e8a758d81003b4a",
+    "research/v2_4/results/row_fork/methods.md": "ce35e42e3663252096a77de4af1e5ca2fb88ec619744e1d80f12bf5f2629a037",
+    "research/v2_4/results/row_fork/population_d.py": "3eb62a775401df28a425425e5262b0812456f8c811e9857abf90743f2757f0b4",
+    "research/v2_4/results/row_fork/protocol.md": "e42645635cff9d81605e661724b7cfb62b35a13df6a1600a7b3f3ea70ebbff2e",
+    "research/v2_4/results/row_fork/row_cost.py": "30abc594d3fd08031abd1ec1a298a7e9b4c91b3a4fcf033791a3c8f08b711a73",
+    "research/v2_4/results/row_fork/run_d.py": "f666ad10f25861913a22ab5d14c716f3c9f219f748aa598b7515934e6f86960a",
+    "research/v2_4/results/row_fork/split_d.json": "3764b74aca5a6d78da84017a692718a89c0368c165e5d0fad9665e9ad08f6df0",
+    "research/v2_4/results/row_fork/test_cost.py": "aea15296e8b6d98aad938a684cbcbc8122da5aca4f6000bc767dcf23461a4307"
+  },
+  "binaries": {
+    "merge_census": "2d3cb84b9b222b9c940d2a5f1482eece1bc456368757d645470f176a6b07545e",
+    "bare_driver": "8ffe496ea51a8f3ea9d2962d9e6415153c6296cd84c4f5f8a33302652c12384d",
+    "inventory_driver": "7f134e9392dc25833684cdfa2ade29975e77597247f317726abaa2e8b613a7ec",
+    "full_parity": "c5dc678c99600174d36a23ad476e8045661a82d4869c17aa7290aec1d5160a24",
+    "reuse_census": "a99ea158694a7e9de50b20cc13157262088072a30c6ff338b3af56058e474b3d",
+    "reader_intervention": "d49d865aa37e408c09166e5fd12bf6052e78b563e42e32685e3dd0766498dee2",
+    "reader_boundary": "321822a4b7ec970936ec18470a9550053766f00c6242ac84f7c1af0f24bf1b50",
+    "key_census": "36613c2bcc9012d5fb52f99da908531a2a6c78fe228e21fcf00de3ba7d2f3966"
+  },
+  "control_binaries": {
+    "scan27": "dbec2a6358b4e5b7752f7430a6c2af5369b5cc1ba527803b85c25751084c778f",
+    "schedule24": "90d3fe86646e2a0b06581446495c6e4acb76c9e116b8780eae29f806afb67a1f"
+  },
+  "software": {
+    "python": "3.12.14",
+    "polars": "2.0.0",
+    "pyarrow": "27.0.0",
+    "cpu": "AMD EPYC 9V74 80-Core Processor"
+  }
+}
