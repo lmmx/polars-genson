@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>CFAR · Performance evidence</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header><div class="bar wrap">
+<div class="brand"><svg viewBox="0 0 34 28" aria-hidden="true"><path fill="#177762" d="M1 23h7V12H1zM11 23h7V5h-7zM21 23h7V1h-7z"/><path stroke="#172e36" stroke-width="2" d="M1 26h31"/></svg> CFAR <span> / </span> <b>Performance evidence</b></div>
+<button id="download" title="Save current filtered table as CSV">Export table ↓</button>
+</div></header>
+<main class="wrap">
+<nav id="studies" aria-label="Validation split"></nav>
+<section class="headline">
+<div><h1 id="title"></h1><p id="note"></p></div><span id="verdict"></span>
+</section>
+<div id="indicators" class="cards"></div>
+<details id="more"><summary>All endpoints, interval coverage and decisions by thread count</summary><div id="endpoints"></div></details>
+<section class="workspace">
+<div class="tools">
+<div class="tabs" aria-label="View"><button id="pairs">Paired changes</button><button id="walls">Wall &amp; scaling</button></div>
+<div class="filters">
+<label><span>Search workloads</span><input id="search" placeholder="Find a workload" type="search" autocomplete="off"></label>
+<label><span>Mechanism or result</span><select id="group"></select></label>
+<label><span>Threads or metric</span><select id="axis"></select></label>
+<label><span>Filter observations</span><select id="filter"></select></label>
+<button id="clear" type="button">Reset</button>
+</div>
+</div>
+<div class="grid">
+<div class="index">
+<div class="listHead"><b id="count" aria-live="polite"></b>
+<label><span>Sort by</span><select id="sort"><option value="error">Largest error</option><option value="small">Closest to tie</option><option value="name">Workload A–Z</option></select></label></div>
+<div id="list" role="group" aria-label="Select a measurement"></div>
+<div id="selection"></div>
+</div>
+<article id="detail" aria-label="Measurement details"></article>
+</div></section>
+<footer><p><strong>Reading the evidence</strong> &nbsp; All splits are spent. Forecasts concern warmed calls on one guest. Arms and thread counts sharing a source are correlated. Reported intervals are heuristic sensitivity ranges. Absolute errors use the median over cases. Each measured wall uses 24 retained calls. Scaling uses T(P)/T(1).</p>
+<p>Paired change is 100 × (candidate / base − 1). Negative favors the candidate. GO or STOP requires matching output and an entire interval below −5% or above +5%. A near tie is a measured change inside or on these limits. Error in the paired view is in percentage points (pp). An interval miss alone does not imply an incorrect action.</p>
+<p id="identity"></p>
+</footer>
+</main>
+<script type="application/json" id="records">__DATA__</script>
+<script>__CODE__</script>
+</body></html>
