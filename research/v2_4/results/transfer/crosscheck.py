@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from statistics import median
 import polars as pl
-from shared import P, BASE, HERE, check, digest, read, write
+from shared import P, HERE, check, digest, read, write
 from common import PRIOR, VERSION as PRIOR_VERSION
 from projector import project as prior
 from evidence import distill, physical_check
@@ -92,7 +92,7 @@ def assess(book, controls):
         spans = {p: measure(r, k, p, "span") for p in P}
         observed = r["counts"][k]["Ir"]
 
-        def errors(pred):
+        def errors(pred, observed=observed, spans=spans):
             return dict(
                 ir=100 * (pred["ir"]["1"] / observed - 1),
                 **{p: 100 * (pred["ns"][p] / spans[p] - 1) for p in P},

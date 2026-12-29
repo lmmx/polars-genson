@@ -128,8 +128,8 @@ def derive(controls):
             member=mem,
             stable=median(native[p][k] for k in stable),
             lookup=median(native[p][k] for k in lookup_names),
-            # phase::rows encloses only the indexed collect. Block setup
-            # precedes the marker, and no other serial phase runs inside.
+            # phase::rows encloses only the indexed collect. Computing block_len
+            # precedes the marker. RowStates::new is inside each task.
             outside=0,
             discarded_gap_minus_overhead=median(
                 measure(controls[n], "rows", p, "gap")

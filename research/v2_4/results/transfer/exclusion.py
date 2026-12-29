@@ -1,6 +1,5 @@
 """Negative row membership across the old reserves, A, and all B controls."""
 
-import json
 from pathlib import Path
 import subprocess
 import sys
