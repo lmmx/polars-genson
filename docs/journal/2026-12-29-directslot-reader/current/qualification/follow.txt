@@ -1,0 +1,11 @@
+Triage only b07d875a f74dbb59
+nb_s90_descriptions-1 full_ms 22.676896 29.512831 blind-wall
+nb_s90_descriptions-4 full_ms 12.238249 15.710304 blind-wall
+nb_wide_sparse_50-4 full_ms 3.252543 2.606128 ok
+nb_wide_shuffled_40-2 full_ms 6.157762 7.108815 blind-wall
+nb_nested_empties_mix-1 full_ms 11.233081 8.631660 ok
+nb_giant_churn_strings-1 full_ms 36.623723 37.790842 ok
+nb_giant_churn_mixed_late-1 full_ms 121.297403 109.840272 ok
+nb_giant_churn_mixed_late-4 full_ms 113.047430 118.263452 ok
+nb_wide_req_80_drift-4 full_ms 3.040232 3.216159 ok
+HOLD pending full qualification

@@ -1,5 +1,6 @@
-"""Triage only. Select the original G1–G4 cases and keep their original guards."""
+"""Triage only. Select G1–G4 or the nine additional wall losses, keeping all guards."""
 from pathlib import Path
+import csv
 import json
 import runpy
 import sys
@@ -23,7 +24,21 @@ def narrow():
     return cells, aliases, slices
 
 
-def report(path):
+def follow_up():
+    """The exact union of the previous and current second-panel wall losses."""
+    path = Path(__file__).resolve().parent / "current/qualification/priority.tsv"
+    with path.open() as f:
+        rows = [r for r in csv.DictReader(f, delimiter="\t") if r["stage"] == "follow-up"]
+    want = {(r["name"], int(r["T"])) for r in rows}
+    assert len(want) == len(rows) == 9
+    assert all("blind-wall" in (r["HOLD_flags"], r["current_flags"]) for r in rows)
+    cells, aliases, _ = panels()
+    cells = [c for c in cells if (c["name"], c["t"]) in want]
+    assert len(cells) == 9 and all(any(s == "l1_new_blind" for s, _ in aliases[key]) for key in want)
+    return cells, aliases, []
+
+
+def report(path, select=narrow):
     # Import only after setting the second revision, as in probe.py.
     import score
 
@@ -33,7 +48,7 @@ def report(path):
         raw = list(map(json.loads, path.read_text().splitlines()))
         data = dict(raw)
         assert len(data) == len(raw)
-    cells, aliases, slices = narrow()
+    cells, aliases, slices = select()
     print("Triage only", *score.ARMS)
     for c in cells:
         n, t = c["name"], c["t"]
@@ -74,10 +89,15 @@ if __name__ == "__main__":
     path, rev, stage = sys.argv[1:]
     build.L1 = build.git("rev-parse", "--verify", rev + "^{commit}").decode().strip()
     assert build.L1 != build.S1
+    select = narrow
+    if stage.startswith("follow-"):
+        select = follow_up
+        stage = stage.removeprefix("follow-")
+        assert stage in {"check", "wall", "report"}
     if stage == "report":
-        report(Path(path))
+        report(Path(path), select)
     else:
         assert stage in {"check", "cg", "wall"}
-        panel.panels = narrow
+        panel.panels = select
         sys.argv = ["run", str(Path(path).resolve()), stage]
         runpy.run_path(str(Q / "run.py"), run_name="__main__")

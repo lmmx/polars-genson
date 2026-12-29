@@ -1,6 +1,8 @@
 # DirectSlot L1 reader investigation
 
 **For the updated #336, use [the current investigation](2026-12-29-directslot-reader/current/README.md).**
+See the [candidate self-review](2026-12-29-directslot-reader/current/review.md)
+and [physical plan](2026-12-29-directslot-reader/physical.md).
 This first series preserves the measurements against the earlier #336.
 
 **Research only. HOLD remains in force.** Continue from [a9e69b7](2026-12-29-directslot-qualification.md)
@@ -429,7 +431,7 @@ L1 readers vs 177,028 for the reference. Iteration 7 refused giant
 churn and requested 73,535,137 vs 88,257,936 bytes at 1T and 91,546,845
 vs 150,440,289 at 4T.
 
-This archive keeps `73c8f0f0`'s core tree exactly. All current-parent
+The first research branch keeps the exact core tree from `73c8f0f0`. All current-parent
 testing, further designs and the physical plan are on the
 [updated research branch](https://github.com/lmmx/polars-genson/tree/research/directslot-l1-reader-current/docs/journal/2026-12-29-directslot-reader/current).
 The original gates and decision remain open there.

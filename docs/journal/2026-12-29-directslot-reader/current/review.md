@@ -3,7 +3,9 @@
 **HOLD.** I found no correctness blocker in this change. This is a
 self-review. The [independent handoff review](../../2026-12-29-directslot-qualification/review.md)
 applied to the old L1 code. It does not sign off on this implementation.
-See the [results and open gates](README.md) before any physical test.
+The [seven current wall failures](README.md#serial-cloud-replay) and
+[missing shuffle](README.md#missing-shuffle-identification) still
+block qualification. See [the physical plan](../physical.md).
 
 ## Review boundary
 

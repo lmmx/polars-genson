@@ -1,8 +1,9 @@
 # DirectSlot L1 reader experiments
 
 **For the updated #336 at `b07d875a`, start with [the current guide](current/README.md).**
-It contains the baseline selector and build commands. Leave the selector
-unset for the initial series below.
+It contains the baseline selector and build commands, with a separate
+[candidate self-review](current/review.md) and [physical plan](physical.md).
+Leave the selector unset for the initial series below.
 
 The first research branch starts at [the HOLD](../2026-12-29-directslot-qualification.md)
 (`a9e69b7`). Keep that decision and all its failed cells. The original comparator is

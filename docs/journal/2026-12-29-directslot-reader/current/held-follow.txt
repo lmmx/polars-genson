@@ -1,0 +1,11 @@
+Triage only 43610e93 28400ee2
+nb_s90_descriptions-1 full_ms 35.987104 32.692677 ok
+nb_s90_descriptions-4 full_ms 15.735345 15.174174 ok
+nb_wide_sparse_50-4 full_ms 4.005025 5.338511 blind-wall
+nb_wide_shuffled_40-2 full_ms 7.254009 7.283133 ok
+nb_nested_empties_mix-1 full_ms 11.690724 13.143918 blind-wall
+nb_giant_churn_strings-1 full_ms 37.553792 46.724629 blind-wall
+nb_giant_churn_mixed_late-1 full_ms 142.801127 164.097358 blind-wall
+nb_giant_churn_mixed_late-4 full_ms 133.678399 147.859364 blind-wall
+nb_wide_req_80_drift-4 full_ms 4.435895 7.403554 blind-wall
+HOLD pending full qualification

@@ -25,7 +25,8 @@ conditional plus indirect misses. Each observation uses its own paired S1.
 
 | Mixed 500 | S1 Bm | L1 Bm | Bm change | Ir change |
 |---|---:|---:|---:|---:|
-| Original held L1 vs earlier #336, three pairs | 42,087–42,117 | 55,503–55,541 | +31.84 to +31.97% | −6.49% |
+| [HOLD at a9e69b7](../../2026-12-29-directslot-qualification.md#g1-branch-misses), three pairs | 42,089–42,257 | 55,549–55,593 | +31.54 to +32.08% | −6.49% |
+| Fresh reproduction on earlier #336, three pairs | 42,087–42,117 | 55,503–55,541 | +31.84 to +31.97% | −6.49% |
 | Held port vs current #336, three pairs | 40,168–40,249 | 53,918–53,962 | +34.06 to +34.24% | −6.49% |
 | Boundary reader, primary | 40,220 | 32,157 | −20.05% | −9.32% |
 | Boundary reader, L1 first | 40,265 | 32,077 | −20.34% | −9.33% |
@@ -73,7 +74,7 @@ and RSS limits and all 49 applicable allocation limits pass.
 [Seven wall failures](#serial-cloud-replay) remain among the 44 measured
 cells with individual wall limits. All [ten earlier failures](held-walls.tsv)
 also stand. These are different comparison pairs. No samples are
-pooled between them. The current historical second-panel geometric mean
+pooled between them. The geometric mean for the previously seen second panel
 is 0.900905, with three individual failures. No claim of physical
 speed follows. Prioritize the 1T giant and s90 descriptions on a real
 machine. Both ran over the corresponding limit in every primary round.
@@ -1307,8 +1308,8 @@ measurements. No gate is defined on exclusive reader Bm.
 
 The [pre-timing selection](https://github.com/lmmx/polars-genson/commit/98c5ff2c9dc151cbeb1481c6691046626770d02a)
 and both subject identities were fixed. The [before](qualification/host-before.txt)
-and [after](qualification/host-after.txt) records confirm the same live #336
-head throughout the endpoints. The machine is the [four-CPU quota KVM guest](environment.txt),
+and [after](qualification/host-after.txt) records show the same #336 head
+before and after the run. The machine is the [four-CPU quota KVM guest](environment.txt),
 affinity 0–3. Compilation, tests and simulation had finished. The
 [wall and allocation stage](qualification/wall.log) ran serially, followed
 by the [eight prespecified controls](qualification/control.log). The six
@@ -1365,3 +1366,22 @@ The current [verification script](../verify.py) explicitly compares
 the inventory to the missing-input HOLD. If the original shuffle is
 recovered, preserve this archive and verify the added cells in their
 own replay using the frozen scorer.
+
+## Review archive
+
+From a clean checkout with the [four Git histories](#offline-checks)
+available, set `d=docs/journal/2026-12-29-directslot-reader` and choose
+a fresh output directory. Run
+`python3 "$d/current/review_archive.py" "$q/export"`.
+The [exporter](review_archive.py) assembles all three journals, the
+raw records, scripts, [review](review.md), [physical plan](../physical.md),
+patch inventory and SHA-256 manifest in `DirectSlot-L1-f74dbb59.zip`.
+
+Choose **one** of the two top-level patches. The full change starts
+from `b07d875a` and the reader delta starts from `f82d65e0`. Each
+reconstructs the measured core tree. A separate comparison directory
+holds 19 patches for the other subjects from both series. These are
+independent comparisons against the exact bases in `patches.tsv`.
+The exporter applies each patch in a fresh temporary index, checks its
+Git tree against the recorded commit and verifies the bytes in the ZIP.
+No built executable or missing fixture is included.

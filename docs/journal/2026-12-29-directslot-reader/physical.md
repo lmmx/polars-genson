@@ -85,15 +85,27 @@ hardware misses or virtualized wall times as the frozen simulated Bm metric.
 
 ## Escalation
 
-Stop promotion on any failure. If first-pass evidence warrants more machine
-time, replay the union of the previous and current failing cells as a priority,
-including both thread counts of late mixed churn, string churn, nested empties,
-sparse and required-drift cases previously flagged. The final qualification
-still needs **all** frozen parity, routes, lifetime, memory, counter and
-contract guards, including all 34 second-panel cells and the strict geometric
-mean. No aggregate offsets a cell. Keep the original held-out labels historical.
-Make a new primary run and preserve its identity. Never pool cloud and physical
-samples or count missing inputs as successes.
+Stop promotion on any failure. The [order and worker counts](current/qualification/priority.tsv)
+cover the 15 distinct failed cells across both cloud comparisons. Giant
+churn 1T and r90 claims 2T failed in both. On the updated comparison,
+giant churn 1T and s90 descriptions 1T exceeded their bounds in every
+primary round. The latter is a separate job from s90 claims 2T.
+
+If the [first 12](current/qualification/narrow.txt) warrant further
+diagnosis, run [nine additional cells](current/qualification/follow.txt).
+They cover s90 descriptions at 1T and 4T, the 40-field shuffle at 2T,
+sparse and required drift at 4T, nested empties and string churn at 1T,
+and late mixed churn at 1T and 4T. These include [all six earlier
+second-panel failures](current/held-follow.txt). Each has a full-time
+upper bound of 1.08× S1 plus 0.3 ms. Keep all G5 and expected-route
+requirements. The 40-field case cannot fill the G1 shuffle gap.
+
+Full qualification still requires **all** 109 parity and lifetime cells,
+13 counter slices, controls and contract checks. This includes all 34
+second-panel cells and their strict geometric mean below 1.00×. No
+aggregate offsets a cell. Keep the original held-out labels historical.
+Make a new primary run and preserve its identity. Never pool cloud and
+physical samples or count missing inputs as successes.
 
 ## Commands for the subset in Bash
 
@@ -159,3 +171,21 @@ primary output directory so that the subset cannot replace a failure.
 For an offline check on the historical receipts, run
 `env -u DIRECTSLOT_BASE python3 "$d/narrow.py" docs/journal/2026-12-29-directslot-qualification/raw.jsonl 28400ee2 report`
 and compare with [the archived subset](qualification/narrow-hold.txt).
+
+### Optional follow-up
+
+Use the same scratch path and executables after the first pass. The two
+lists have disjoint run filenames. These commands only select the nine
+additional cases. Run them once, serially, with the same host controls.
+
+```sh
+for stage in follow-check follow-wall; do
+  python3 "$d/narrow.py" "$q" "$rev" "$stage" > "$q/$stage.log"
+done
+python3 "$d/narrow.py" "$q/runs" "$rev" follow-report > "$q/follow.txt"
+cat "$q/follow.txt"
+```
+
+Both reports also accept a saved full-run `raw.jsonl` in place of
+`"$q/runs"`. [The offline audit](current/check.sh) compares both
+subsets with the historical and current receipts.

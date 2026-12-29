@@ -107,3 +107,6 @@ PY
 compare "$c/held-rounds.tsv" python3 "$c/wall_review.py" rounds "$held"
 compare "$dest/rounds.tsv" python3 "$c/wall_review.py" rounds "$dest"
 echo 'Verified 130 ordered primary rounds for each cloud comparison'
+compare "$dest/follow.txt" python3 "$d/narrow.py" "$dest/raw.jsonl" "$rev" follow-report
+compare "$c/held-follow.txt" env -u DIRECTSLOT_BASE python3 "$d/narrow.py" "$held/raw.jsonl" 28400ee2 follow-report
+echo 'Verified the nine additional physical triage cells against both original runs'
