@@ -137,13 +137,27 @@ and +0.25%. The [18 parity pairs](references/check.jsonl) matched.
 Taken with the primary difference this is consistent with sensitivity
 to branch placement. It gives no hardware timing estimate.
 
-For the independent build controls use [common.py](../common.py) with
-`DIRECTSLOT_BASE=b07d875a` and both `0ddd1893` and `26cdb83c` as arguments
-after the new scratch path. Reuse dependencies only. This run used a copy
-of the release dependency cache excluding genson-core, Cargo locks and
-`l1_window`. There are no per-arm feature names in these builds. All four
-arms use the identical checkout path in turn. Preserve stock, alternate
-predictor and allocation controls independently.
+For the independent build controls use [common.py](../common.py)
+with the same environment. Only dependencies can be reused. This run
+started with a copy of the release dependency cache excluding genson-core,
+Cargo locks and `l1_window`. All ten builds use the identical checkout
+path in turn. Their manifests have no per-arm feature names. Collect the
+same stock, parity, allocation and alternate predictor controls on each
+candidate in separate folders. Pass `"$common"` as the root to the
+screen commands. The executable names follow the regular convention.
+
+```sh
+common="$q/common-b07d875a"
+mkdir "$common"
+ln -s "$(realpath "$q/inputs")" "$common/inputs"
+ln -s "$(realpath "$q/bench-data")" "$common/bench-data"
+python3 "$d/common.py" "$common" 0ddd1893 26cdb83c f74dbb59 5f16347c \
+  aa8d75c9 54090508 0ac6bcad 729f7d78 > "$common/identities.txt"
+```
+
+Here the first four subjects, the next five and the last were built in
+three batches using the same `compile_at_common_path` routine. The
+inventory uses one row per revision and probe kind. Order is immaterial.
 
 ## Held L1 on the updated parent
 
@@ -961,3 +975,18 @@ same 168,616 bytes on mixed 1T and all required fallbacks. On [five
 other inputs](14-reader/stress.tsv), mixed Bm falls 9.51–24.53% from
 S1. Every one still costs more misses than 12. The PHP G2 instruction
 failure remains.
+
+[State comparison for 16](16-single/differential.txt) matches on all
+groups and [Clippy](16-single/lint.txt.xz) completes with the inherited
+diagnostics. [Iteration 15's allocations](15-first/audit.txt) pass.
+[Sorted keys](15-first/stress.tsv) add a diagnostic 2.87% Bm increase
+despite the added-whitespace case saving 18.96%. Retain the G2 failure.
+
+### Identical features for iteration 12
+
+[Stock receipts](common/12-boundaries/cg.jsonl) save 9.32–9.33% mixed Ir
+and 19.70–20.02% Bm from the corresponding S1. The two reader contexts
+together have 16,790–16,791 misses vs 17,998. [All 18 screen pairs](common/12-boundaries/check.jsonl)
+match. [Wider indexing](common/12-boundaries/wide-index.jsonl) yields
+17,063–17,066 vs 17,997 reader misses. This confirms the direction
+across both builds.

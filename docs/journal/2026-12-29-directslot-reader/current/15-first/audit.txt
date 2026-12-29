@@ -1,0 +1,4 @@
+15-first mixed requested bytes 177028 168616
+15-first 0ac6bcad cg mixed Ir 0.949945..0.950041 Bm 1.004145..1.006964
+15-first 0ac6bcad wide-index mixed Ir 0.949951..0.950008 Bm 0.765837..0.767076
+stock misses [('php_empties_500', 0, 1.0688422526013233, 0.8194392523364487)]
