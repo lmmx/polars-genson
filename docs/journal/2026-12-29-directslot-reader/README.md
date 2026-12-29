@@ -74,3 +74,32 @@ records 10,000 rows, 810,000 tokens, 90,000 objects, 400,000 key occurrences,
 cannot recover the key permutation stream. Keep both cells and the counter slice
 missing until the original bytes or a provenance-backed generator are available.
 The 40-key second-panel shuffle remains its own check.
+
+## Predictor sensitivity diagnostic
+
+Callgrind 3.24.0 includes `cachegrind/cg_branchpred.c`. On x86-64 the
+conditional predictor concatenates seven bits of recent history and seven low
+instruction address bits. Unrelated branches just 128 bytes apart can train
+the same two-bit counter for a given history. The indirect predictor uses nine
+address bits. To distinguish site conflicts from changes in control flow, run
+a separate sensitivity test preserving the history, training rules, binaries,
+inputs and collection window but indexing each predictor with 17 address bits.
+Collisions are still possible. **Only stock 3.24.0 decides any gate.** No
+addresses, padding or code alignment are tuning parameters.
+
+```sh
+curl -fsSLO https://deb.debian.org/debian/pool/main/v/valgrind/valgrind_3.24.0.orig.tar.bz2
+echo '71aee202bdef1ae73898ccf7e9c315134fa7db6c246063afc503aef702ec03bd  valgrind_3.24.0.orig.tar.bz2' | sha256sum -c -
+tar -xjf valgrind_3.24.0.orig.tar.bz2
+(cd valgrind-3.24.0
+ sed -i -e 's/^#define N_IADD_BITS 7$/#define N_IADD_BITS 17/' \
+        -e 's/^#define N_BTAC_BITS 9$/#define N_BTAC_BITS 17/' cachegrind/cg_branchpred.c
+ ./configure --prefix=/tmp/vg17 --enable-only64bit && make -j2 && make install)
+```
+
+From the repo root, after the regular screen, with the variables above set:
+
+```sh
+python3 "$d/sites.py" "$q" "$out/cg.jsonl" > "$out/sites.tsv"
+env -u VALGRIND_LIB PATH="/tmp/vg17/bin:$PATH" python3 "$d/probe.py" "$q" "$rev" cg "$out/wide-index.jsonl"
+```
