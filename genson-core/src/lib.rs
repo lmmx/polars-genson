@@ -13,6 +13,8 @@ pub mod parquet;
 #[doc(hidden)]
 pub mod phase;
 pub mod schema;
+#[cfg(feature = "storage-org")]
+pub mod storage_org;
 mod tape;
 mod value;
 

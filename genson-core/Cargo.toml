@@ -34,6 +34,8 @@ default = []
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 # Compile simple inferred records directly to Avro on the DAG path.
 record-avro = ["avro"]
+# Cross-stage storage organisation research candidates (default-off).
+storage-org = ["avro", "parquet"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 
 [package]

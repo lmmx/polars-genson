@@ -1,0 +1,459 @@
+#![cfg(feature = "storage-org")]
+//! Comprehensive differential parity & separating-example test suite for all cross-stage
+//! storage organisations (`Org 0a`, `Org 0b`, `Org 1`, `Org 2`, `Org 3`, `Org 4`).
+
+use arrow::array::{Array, StructArray};
+use genson_core::normalise::{MapEncoding, NormaliseConfig};
+use genson_core::parquet::read_string_column_arrays;
+use genson_core::SchemaInferenceConfig;
+use genson_core::storage_org::{run_cold_pipe, ColdPipeOutput, StorageOrg};
+use std::collections::HashSet;
+use std::fmt::Write as _;
+
+const ALL_ORGS: [StorageOrg; 6] = [
+    StorageOrg::BaselineTape,
+    StorageOrg::BaselineStream,
+    StorageOrg::DirectPipeIr,
+    StorageOrg::SpecInferDecode,
+    StorageOrg::DynColOnePass,
+    StorageOrg::SharedTape,
+];
+
+fn concat_struct(batches: &[StructArray], fields: &arrow::datatypes::Fields) -> StructArray {
+    if batches.is_empty() {
+        return StructArray::new_null(fields.clone(), 0);
+    }
+    let refs: Vec<&dyn Array> = batches.iter().map(|b| b as &dyn Array).collect();
+    let arr = arrow::compute::concat(&refs).expect("concat struct batches");
+    arr.as_any()
+        .downcast_ref::<StructArray>()
+        .expect("concat produces StructArray")
+        .clone()
+}
+
+fn assert_exact_parity(
+    label: &str,
+    rows: &[Option<&str>],
+    infer_cfg: &SchemaInferenceConfig,
+    norm_cfg: &NormaliseConfig,
+    prune: &HashSet<String>,
+) -> Vec<ColdPipeOutput> {
+    let mut outputs = Vec::with_capacity(ALL_ORGS.len());
+    for org in ALL_ORGS {
+        let out = run_cold_pipe(rows, infer_cfg, norm_cfg, prune, org)
+            .unwrap_or_else(|e| panic!("[{label}] {} failed: {e}", org.name()));
+        outputs.push(out);
+    }
+    let base = &outputs[0];
+    let base_arr = concat_struct(&base.batches, &base.fields);
+    for (idx, out) in outputs.iter().enumerate().skip(1) {
+        let name = ALL_ORGS[idx].name();
+        assert_eq!(
+            out.avro_schema_json, base.avro_schema_json,
+            "[{label}] {name} Avro schema JSON mismatch!"
+        );
+        assert_eq!(
+            out.fields, base.fields,
+            "[{label}] {name} Arrow Fields mismatch!"
+        );
+        let arr = concat_struct(&out.batches, &out.fields);
+        assert_eq!(
+            arr.to_data(),
+            base_arr.to_data(),
+            "[{label}] {name} Arrow StructArray buffer/data mismatch!"
+        );
+        assert_eq!(
+            out.pruned, base.pruned,
+            "[{label}] {name} PrunedValue list mismatch!"
+        );
+    }
+    outputs
+}
+
+#[test]
+fn separating_examples_exact_parity_all_orgs() {
+    // SE-1: Per-row map key order erased by Struct columnar layout
+    {
+        let mut icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            no_root_map: false,
+            wrap_root: Some("m".into()),
+            ..Default::default()
+        };
+        icfg.schema_uri = None;
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("m".into()),
+            map_encoding: MapEncoding::KeyValueEntries,
+            ..Default::default()
+        };
+        let mut rows: Vec<String> = Vec::new();
+        for i in 0..64 {
+            if i % 2 == 0 {
+                rows.push(format!(r#"{{"b":{i},"a":{}}}"#, i + 1));
+            } else {
+                rows.push(format!(r#"{{"a":{i},"b":{}}}"#, i + 1));
+            }
+        }
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        assert_exact_parity("SE-1_map_key_order_kv", &refs, &icfg, &ncfg, &HashSet::new());
+        let ncfg_map = NormaliseConfig {
+            map_encoding: MapEncoding::Mapping,
+            ..ncfg
+        };
+        assert_exact_parity(
+            "SE-1_map_key_order_mapping",
+            &refs,
+            &icfg,
+            &ncfg_map,
+            &HashSet::new(),
+        );
+    }
+
+    // SE-2: Avro required vs Arrow nullable (omitted on very last row!)
+    {
+        let mut icfg = SchemaInferenceConfig::default();
+        icfg.schema_uri = None;
+        let ncfg = NormaliseConfig::default();
+        let mut rows: Vec<String> = (0..63)
+            .map(|i| format!(r#"{{"a":{i},"b":"v{i}"}}"#))
+            .collect();
+        rows.push(r#"{"a":63}"#.to_string());
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let outs = assert_exact_parity("SE-2_avro_required_last_row", &refs, &icfg, &ncfg, &HashSet::new());
+        // Verify BOTH Org 2 (SpecInferDecode) and Org 3 (DynColOnePass) stayed 1-pass (0 fallbacks!)
+        assert!(!outs[3].stats.spec_aborted, "Org 2 should track absent_mask without aborting");
+        assert_eq!(outs[4].stats.blocks_fallback, 0, "Org 3 should stay 1-pass");
+    }
+
+    // SE-3: Non-nullable Record -> Nullable Record on last row (`r: null`)
+    {
+        let mut icfg = SchemaInferenceConfig::default();
+        icfg.schema_uri = None;
+        let ncfg = NormaliseConfig::default();
+        let mut rows: Vec<String> = (0..63)
+            .map(|i| format!(r#"{{"id":{i},"r":{{"x":{i}}}}}"#))
+            .collect();
+        rows.push(r#"{"id":63,"r":null}"#.to_string());
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let outs = assert_exact_parity("SE-3_record_becomes_nullable", &refs, &icfg, &ncfg, &HashSet::new());
+        assert!(!outs[3].stats.spec_aborted, "Org 2 should handle SE-3 without abort");
+        assert_eq!(outs[4].stats.blocks_fallback, 0, "Org 3 should handle SE-3 without fallback");
+    }
+
+    // SE-4: map_max_required_keys threshold flip on last row!
+    {
+        let mut icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            map_max_required_keys: Some(1),
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        icfg.schema_uri = None;
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            map_encoding: MapEncoding::KeyValueEntries,
+            ..Default::default()
+        };
+        let mut rows: Vec<String> = (0..63).map(|i| format!(r#"{{"a":{i},"b":{i}}}"#)).collect();
+        rows.push(r#"{"a":63}"#.to_string());
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let outs = assert_exact_parity("SE-4_max_req_threshold_flip", &refs, &icfg, &ncfg, &HashSet::new());
+        assert!(outs[3].stats.spec_aborted, "Org 2 MUST abort on SE-4 threshold flip");
+    }
+
+    // SE-5: Duplicate key in JSON object
+    {
+        let mut icfg = SchemaInferenceConfig::default();
+        icfg.schema_uri = None;
+        let ncfg = NormaliseConfig::default();
+        let mut rows: Vec<String> = (0..63).map(|i| format!(r#"{{"a":{i}}}"#)).collect();
+        rows.push(r#"{"a":1,"a":"x"}"#.to_string());
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        assert_exact_parity("SE-5_dup_key_union", &refs, &icfg, &ncfg, &HashSet::new());
+    }
+
+    // SE-6: Late Int64 -> Float64 widening including 2^53 + 1 and i64::MAX + 1
+    {
+        let mut icfg = SchemaInferenceConfig::default();
+        icfg.schema_uri = None;
+        let ncfg = NormaliseConfig::default();
+        let mut rows: Vec<String> = (0..62)
+            .map(|i| format!(r#"{{"v":{}}}"#, (1i64 << 53) + 1 + i))
+            .collect();
+        rows.push(r#"{"v":1.5}"#.to_string());
+        rows.push(r#"{"v":9223372036854775808}"#.to_string());
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let outs = assert_exact_parity("SE-6_late_int_to_float", &refs, &icfg, &ncfg, &HashSet::new());
+        assert!(outs[3].stats.spec_aborted, "Org 2 aborts on late Int->Float");
+        assert_eq!(outs[4].stats.blocks_fallback, 0, "Org 3 widens Int->Float in 1 pass!");
+    }
+
+    // SE-7: Avro record name collision (`a-` vs `a_`)
+    {
+        let mut icfg = SchemaInferenceConfig::default();
+        icfg.schema_uri = None;
+        let ncfg = NormaliseConfig::default();
+        let rows: Vec<String> = (0..64)
+            .map(|i| format!(r#"{{"a-":{{"x":{i}}},"a_":{{"y":"s{i}"}}}}"#))
+            .collect();
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        assert_exact_parity("SE-7_avro_name_collision", &refs, &icfg, &ncfg, &HashSet::new());
+    }
+
+    // SE-8: Cross-block field order permutation + late brand-new field on last row!
+    {
+        let mut icfg = SchemaInferenceConfig::default();
+        icfg.schema_uri = None;
+        let ncfg = NormaliseConfig::default();
+        let mut rows: Vec<String> = Vec::new();
+        for i in 0..32 {
+            rows.push(format!(r#"{{"a":{i},"b":"x"}}"#));
+        }
+        for i in 32..63 {
+            rows.push(format!(r#"{{"b":"y","a":{i}}}"#));
+        }
+        rows.push(r#"{"b":"z","a":63,"late_extra":true}"#.to_string());
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let outs = assert_exact_parity("SE-8_cross_block_order_and_late_field", &refs, &icfg, &ncfg, &HashSet::new());
+        assert!(outs[3].stats.spec_aborted, "Org 2 aborts on late new field");
+        assert_eq!(outs[4].stats.blocks_fallback, 0, "Org 3 reconciles zero-copy in 1 pass!");
+    }
+}
+
+#[test]
+fn real_fixtures_and_pruning_parity() {
+    // 1. prune_sensors.jsonl with active prune
+    let txt = std::fs::read_to_string("../genson-cli/tests/data/prune_sensors.jsonl").unwrap();
+    let lines: Vec<Option<&str>> = txt.lines().map(Some).collect();
+    let mut icfg = SchemaInferenceConfig {
+        delimiter: Some(b'\n'),
+        ..Default::default()
+    };
+    icfg.schema_uri = None;
+    let ncfg = NormaliseConfig {
+        map_encoding: MapEncoding::KeyValueEntries,
+        ..Default::default()
+    };
+    let prune: HashSet<String> = ["error".to_string()].into_iter().collect();
+    assert_exact_parity("real_prune_sensors", &lines, &icfg, &ncfg, &prune);
+
+    // 2. claims_prune.jsonl with active prune
+    let txt2 = std::fs::read_to_string("../genson-cli/tests/data/claims_prune.jsonl").unwrap();
+    let lines2: Vec<Option<&str>> = txt2.lines().map(Some).collect();
+    let mut icfg2 = SchemaInferenceConfig {
+        delimiter: Some(b'\n'),
+        map_threshold: 0,
+        unify_maps: true,
+        force_field_types: [("mainsnak".into(), "record".into())].into_iter().collect(),
+        force_scalar_promotion: ["mainsnak", "datavalue", "precision", "latitude", "longitude"]
+            .into_iter()
+            .map(String::from)
+            .collect(),
+        no_unify: ["qualifiers".into()].into_iter().collect(),
+        ..Default::default()
+    };
+    icfg2.schema_uri = None;
+    assert_exact_parity("real_claims_prune", &lines2, &icfg2, &ncfg, &prune);
+
+    // 3. bench/data/labels.parquet (real Wikidata labels!)
+    let col = read_string_column_arrays("../bench/data/labels.parquet", "labels").unwrap();
+    let rows = col.rows();
+    let slice = &rows[..rows.len().min(200)];
+    let mut lcfg = SchemaInferenceConfig {
+        wrap_root: Some("labels".into()),
+        ..Default::default()
+    };
+    lcfg.schema_uri = None;
+    let lncfg = NormaliseConfig {
+        wrap_root: Some("labels".into()),
+        map_encoding: MapEncoding::KeyValueEntries,
+        ..Default::default()
+    };
+    let outs = assert_exact_parity("real_labels_200", slice, &lcfg, &lncfg, &HashSet::new());
+    assert!(!outs[3].stats.spec_aborted, "Org 2 should hit on real labels");
+    assert_eq!(outs[4].stats.blocks_fallback, 0, "Org 3 should run 100% 1-pass on real labels");
+
+    // 4. bench/data/claims.parquet (real Wikidata claims slice)
+    let ccol = read_string_column_arrays("../bench/data/claims.parquet", "claims").unwrap();
+    let crows = ccol.rows();
+    let cslice = &crows[..crows.len().min(25)];
+    assert_exact_parity("real_claims_25", cslice, &icfg2, &ncfg, &HashSet::new());
+}
+
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+    fn below(&mut self, n: u64) -> u64 {
+        self.next() % n
+    }
+}
+
+fn gen_val(rng: &mut Rng, kind: u8, depth: u8, out: &mut String) {
+    if rng.below(10) == 0 {
+        out.push_str("null");
+        return;
+    }
+    match kind {
+        0 => {
+            if rng.below(12) == 0 {
+                let _ = write!(out, "\"esc\\n\\u0041{}\"", rng.below(50));
+            } else {
+                let _ = write!(out, "\"s{}\"", rng.below(100));
+            }
+        }
+        1 => {
+            let v = (rng.below(10_000) as i64) - 5000;
+            let _ = write!(out, "{v}");
+        }
+        2 => {
+            if rng.below(3) == 0 {
+                let _ = write!(out, "{}.25", rng.below(1000));
+            } else {
+                let _ = write!(out, "{}", rng.below(1000));
+            }
+        }
+        3 => out.push_str(if rng.below(2) == 0 { "true" } else { "false" }),
+        4 if depth < 2 => {
+            out.push('[');
+            let n = rng.below(4);
+            let inner = (rng.below(4)) as u8;
+            // Use deterministic inner kind per call? caller passes fixed inner via kind=4..7
+            let _ = inner;
+            for i in 0..n {
+                if i > 0 {
+                    out.push(',');
+                }
+                let _ = write!(out, "{}", rng.below(50));
+            }
+            out.push(']');
+        }
+        5 if depth < 2 => {
+            out.push('{');
+            let mut first = true;
+            if rng.below(5) != 0 {
+                let _ = write!(out, "\"k1\":{}", rng.below(20));
+                first = false;
+            }
+            if rng.below(4) != 0 {
+                if !first {
+                    out.push(',');
+                }
+                let _ = write!(out, "\"k2\":\"v{}\"", rng.below(20));
+            }
+            out.push('}');
+        }
+        _ => {
+            let _ = write!(out, "\"f{}\"", rng.below(20));
+        }
+    }
+}
+
+#[test]
+fn differential_fuzz_1200_corpora() {
+    let mut rng = Rng(0x5eed_cafe_1234_5678);
+    let field_names = ["a", "b", "c", "d", "e", "f", "g-", "g_", "h"];
+    for seed in 0..1200usize {
+        let nrows = 12 + (rng.below(60) as usize);
+        let nfields = 2 + (rng.below(6) as usize);
+        let kinds: Vec<u8> = (0..nfields).map(|_| rng.below(6) as u8).collect();
+        let late_widen = rng.below(4) == 0;
+        let late_new_field = rng.below(4) == 0;
+        let inject_dup = rng.below(10) == 0;
+        let inject_union = rng.below(10) == 0;
+        let inject_null_row = rng.below(5) == 0;
+        let wrap_root = if rng.below(6) == 0 {
+            Some("root".to_string())
+        } else {
+            None
+        };
+        let empty_as_null = rng.below(2) == 0;
+        let map_encoding = if rng.below(2) == 0 {
+            MapEncoding::KeyValueEntries
+        } else {
+            MapEncoding::Mapping
+        };
+        let map_threshold = match rng.below(4) {
+            0 => 3,
+            1 => 5,
+            _ => 20,
+        };
+        let map_max_req = if rng.below(4) == 0 { Some(1) } else { None };
+        let use_prune = rng.below(8) == 0;
+
+        let mut raw_rows: Vec<Option<String>> = Vec::with_capacity(nrows);
+        for r in 0..nrows {
+            if inject_null_row && r == nrows / 2 {
+                raw_rows.push(None);
+                continue;
+            }
+            let mut s = String::from("{");
+            let mut first = true;
+            // Random field order shuffle on some rows
+            let rev = rng.below(5) == 0;
+            let iter_indices: Vec<usize> = if rev {
+                (0..nfields).rev().collect()
+            } else {
+                (0..nfields).collect()
+            };
+            for idx in iter_indices {
+                if rng.below(6) == 0 {
+                    continue; // optional omission
+                }
+                if !first {
+                    s.push(',');
+                }
+                first = false;
+                let _ = write!(s, "\"{}\":", field_names[idx]);
+                if late_widen && r == nrows - 1 && kinds[idx] == 1 {
+                    s.push_str("12.75");
+                } else if inject_union && r == nrows - 1 && idx == 0 {
+                    s.push_str(if kinds[idx] == 0 { "999" } else { "\"str_clash\"" });
+                } else {
+                    gen_val(&mut rng, kinds[idx], 0, &mut s);
+                }
+            }
+            if late_new_field && r == nrows - 1 {
+                if !first {
+                    s.push(',');
+                }
+                first = false;
+                s.push_str("\"late_col\":\"yes\"");
+            }
+            if inject_dup && r == nrows - 1 {
+                if !first {
+                    s.push(',');
+                }
+                s.push_str("\"a\":1,\"a\":2");
+            }
+            s.push('}');
+            raw_rows.push(Some(s));
+        }
+
+        let refs: Vec<Option<&str>> = raw_rows.iter().map(|o| o.as_deref()).collect();
+        let mut icfg = SchemaInferenceConfig {
+            map_threshold,
+            map_max_required_keys: map_max_req,
+            wrap_root: wrap_root.clone(),
+            ..Default::default()
+        };
+        icfg.schema_uri = None;
+        let ncfg = NormaliseConfig {
+            empty_as_null,
+            map_encoding,
+            wrap_root,
+            ..Default::default()
+        };
+        let prune: HashSet<String> = if use_prune {
+            ["b".to_string()].into_iter().collect()
+        } else {
+            HashSet::new()
+        };
+
+        assert_exact_parity(&format!("fuzz_seed_{seed}"), &refs, &icfg, &ncfg, &prune);
+    }
+}
