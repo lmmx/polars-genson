@@ -69,3 +69,41 @@ echo 'Verified 18 public calls and nine reader disassemblies'
 compare "$c/common/audit.txt" python3 "$d/audit.py" "$c/common/"[0-9]*
 compare "$c/screens.tsv" python3 "$c/screens.py"
 echo 'Verified all screen pairs against 40 current binary digests and the reference-only control'
+rev=f74dbb59
+dest=$c/qualification
+rescore "$dest" "$rev"
+cmp "$fresh/$rev/score.txt" "$dest/score.txt"
+compare "$dest/verification.txt" python3 "$d/verify.py" "$dest" "$rev"
+compare "$dest/narrow.txt" python3 "$d/narrow.py" "$dest/raw.jsonl" "$rev" report
+compare "$dest/wall-tests.tsv" python3 "$c/wall_review.py" times "$dest"
+compare "$dest/priority.tsv" python3 "$c/wall_review.py" priority "$dest"
+compare "$dest/paired-controls.tsv" python3 "$c/wall_review.py" controls "$dest"
+grep -F '["cg-' "$dest/raw.jsonl" |cmp - "$c/12-boundaries/panel.jsonl"
+grep -F '["check-' "$dest/raw.jsonl" |cmp - "$c/12-boundaries/parity.jsonl"
+python3 - "$c" "$dest" <<'PY'
+import csv
+from pathlib import Path
+import sys
+
+base, dest = map(Path, sys.argv[1:])
+
+def digests(path):
+    return {name: sha for sha, name in (line.split() for line in path.read_text().splitlines())}
+
+expected = digests(base / "12-boundaries/parity-binaries.sha256")
+with (base / "features.tsv").open() as f:
+    for row in csv.DictReader(f, delimiter="\t"):
+        if row["arm"] in ("b07d875a", "f74dbb59"):
+            key = row["probe"] + "-" + row["arm"]
+            assert expected.setdefault(key, row["sha256"]) == row["sha256"]
+assert len(expected) == 6 and expected == digests(dest / "probes.sha256")
+for stamp in ("before", "after"):
+    rows = (dest / f"host-{stamp}.txt").read_text().splitlines()
+    assert rows[-3] == "b07d875aee9b0842447b80aa8f43aae10f0b5da8"
+    assert rows[-2] == "f74dbb59971491f47dfc6668eda915b9e574339b"
+    assert rows[-1].split() == [rows[-3], "refs/pull/336/head"]
+print("Verified cloud score, narrow report, all preselected samples, hashes and paired controls")
+PY
+compare "$c/held-rounds.tsv" python3 "$c/wall_review.py" rounds "$held"
+compare "$dest/rounds.tsv" python3 "$c/wall_review.py" rounds "$dest"
+echo 'Verified 130 ordered primary rounds for each cloud comparison'

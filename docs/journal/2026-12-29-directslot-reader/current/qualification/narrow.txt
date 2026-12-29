@@ -1,0 +1,18 @@
+Triage only b07d875a f74dbb59
+wd_r90_claims-2 full_ms 16.456524 22.897016 G4-wall
+wd_c0_claims-2 full_ms 1000.776773 803.205103 ok
+blind_r70_claims-2 full_ms 29.610822 25.390309 ok
+blind_s90_claims-2 full_ms 320.198329 254.457773 ok
+pr336_mixed-1 full_ms 8.181334 8.941996 G1-wall
+pr336_mixed-4 full_ms 4.703425 4.095885 ok
+adv_shuffled_order-1 MISSING
+adv_shuffled_order-4 MISSING
+pr336_php_empties-1 full_ms 12.610826 11.733308 ok
+pr336_php_empties-4 full_ms 7.908412 9.964872 G2-wall
+churn_giant-1 full_ms 137.236867 151.739501 G3-wall
+churn_giant-4 full_ms 153.770669 73.741514 ok
+pr336_mixed_500 Ir 7991957 7246978 Bm 40220 32157 ok
+adv_shuffled_500 MISSING
+php_empties_500 Ir 5769965 5668780 Bm 29461 30980 ok
+churn_giant_16 Ir 1283365728 1172616080 Bm 3140480 2894178 ok
+HOLD pending full qualification

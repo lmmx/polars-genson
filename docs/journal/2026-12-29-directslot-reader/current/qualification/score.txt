@@ -1,0 +1,15 @@
+l1_closure_panel 41 0.874897 over +2% 12
+l1_new_blind 34 0.900905 over +2% 11
+l1_pr336_head_churn 21 0.851726 over +2% 6
+pr336_blind 42 0.964038 over +2% 12
+wd_r90_claims-2 G4-wall
+pr336_mixed-1 G1-wall
+adv_shuffled_order-1 MISSING parity and lifetime
+adv_shuffled_order-4 MISSING parity and lifetime
+pr336_php_empties-4 G2-wall
+churn_giant-1 G3-wall
+nb_s90_descriptions-1 blind-wall
+nb_s90_descriptions-4 blind-wall
+nb_wide_shuffled_40-2 blind-wall
+adv_shuffled_500 MISSING counters
+HOLD

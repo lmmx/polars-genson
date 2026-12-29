@@ -123,6 +123,31 @@ def controls(path):
     assert not keys
 
 
+def rounds(path):
+    """Show changes in the sign of a paired excess. Score only the pooled primary."""
+    raw = dict(map(json.loads, (path / "raw.jsonl").read_text().splitlines()))
+    print("name", "T", "gate", "primary_wall", "pair", "first", "S1_ms", "L1_ms",
+          "over_ms", "S1_return", "L1_return", "S1_drain", "L1_drain", sep="\t")
+    for row in cells(path):
+        name, t = row["name"], int(row["threads"])
+        rule = limit(name, t, row["suites"])
+        if not rule or row["status"] == "MISSING":
+            continue
+        gate, factor, addition = rule
+        tests = raw[f"wall-{name}-{t}"]
+        a, b = [r["arm"] for r in tests if r["action"] == "alloc"]
+        wall = [r for r in tests if r["action"] == "wall"]
+        assert len(wall) * 3 == 2 * int(row["samples"])
+        status = "FAIL" if gate + "-wall" in row["status"].split(",") else "ok"
+        for i in range(len(wall) // 2):
+            order = wall[i*2:i*2 + 2]
+            assert [r["arm"] for r in order] == [a, b][::(-1)**i]
+            assert all(r["pair"] == i and len(r["samples"]) == 3 for r in order)
+            x, y = [stats(order, arm)[1] for arm in (a, b)]
+            values = x[1], y[1], y[1] - x[1]*factor - addition, x[3], y[3], x[4], y[4]
+            print(name, t, gate, status, i, order[0]["arm"], *(f"{v:.6f}" for v in values), sep="\t")
+
+
 def priority(path):
     print("stage", "name", "T", "HOLD_flags", "current_flags", sep="\t")
     for a, b in zip(cells(Q), cells(path), strict=True):
@@ -142,4 +167,4 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
     mode, path = sys.argv[1:]
-    {"times": times, "priority": priority, "controls": controls}[mode](Path(path))
+    {"times": times, "priority": priority, "controls": controls, "rounds": rounds}[mode](Path(path))

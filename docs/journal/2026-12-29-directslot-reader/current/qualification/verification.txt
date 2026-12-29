@@ -1,0 +1,23 @@
+verified 234 paired records against HOLD including every route and hash
+pr336_mixed_500 Ir 0.906784 Bm 0.799528 ok
+php_empties_500 Ir 0.982463 Bm 1.051560 ok
+churn_giant_16 Ir 0.913704 Bm 0.921572 ok
+wd_r90_claims_full Ir 0.911206 Bm 0.948826 ok
+wd_c0_claims_20 Ir 0.892111 Bm 0.956872 ok
+nb_wide_sparse_50_500 Ir 0.931341 Bm 0.877367 ok
+nb_wide_shuffled_40_500 Ir 0.916398 Bm 0.800604 ok
+nb_nested_empties_500 Ir 0.973380 Bm 0.953399 ok
+nb_giant_churn_strings_12 Ir 0.936617 Bm 0.568277 ok
+nb_wide_req_80_500 Ir 0.900369 Bm 0.636333 ok
+nb_deep_escape_500 Ir 0.967935 Bm 0.954836 ok
+nb_r70_sitelinks_full Ir 0.846475 Bm 0.992563 ok
+blind geometric mean 0.9009050313184409 passes True
+failed measured lifetime cells 7
+wd_r90_claims 2 G4-wall
+pr336_mixed 1 G1-wall
+pr336_php_empties 4 G2-wall
+churn_giant 1 G3-wall
+nb_s90_descriptions 1 blind-wall
+nb_s90_descriptions 4 blind-wall
+nb_wide_shuffled_40 2 blind-wall
+HOLD including unavailable shuffled checks

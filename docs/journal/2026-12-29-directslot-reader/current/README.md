@@ -8,6 +8,80 @@ previous ten wall failures, repeated mixed excess and missing input stand.
 Keep [all historical code and receipts](https://github.com/lmmx/polars-genson/tree/research/directslot-l1-reader).
 No integration PR, merge or deployment.
 
+## Decision
+
+Keep **[f74dbb59](https://github.com/lmmx/polars-genson/commit/f74dbb59971491f47dfc6668eda915b9e574339b)**
+for a [narrow physical check](../physical.md). Its core tree is
+`6fd551a8b140bde798166ef407cd28c2d7397b23`. The branch tip restores
+exactly that tree. This [self-review](review.md) covers the delta from
+held L1. An independent reviewer has not signed off on this reader.
+
+### Instruction and branch evidence
+
+[Primary](12-boundaries/panel.tsv) and [reversed and repeated pairs](12-boundaries/profile-check.txt)
+use stock Callgrind on one worker. Counts include only the call through
+drop drain. Ir counts executed instructions. Bm counts simulated
+conditional plus indirect misses. Each observation uses its own paired S1.
+
+| Mixed 500 | S1 Bm | L1 Bm | Bm change | Ir change |
+|---|---:|---:|---:|---:|
+| Original held L1 vs earlier #336, three pairs | 42,087–42,117 | 55,503–55,541 | +31.84 to +31.97% | −6.49% |
+| Held port vs current #336, three pairs | 40,168–40,249 | 53,918–53,962 | +34.06 to +34.24% | −6.49% |
+| Boundary reader, primary | 40,220 | 32,157 | −20.05% | −9.32% |
+| Boundary reader, L1 first | 40,265 | 32,077 | −20.34% | −9.33% |
+| Boundary reader, S1 first | 40,261 | 32,099 | −20.27% | −9.33% |
+
+The [ordered trace](trace/README.md) explains the hottest conflict.
+In held L1 the key comparison trained the same simulated counter in
+the opposite direction before 8,655 of 8,706 misses at the pre-colon
+whitespace check. The candidate uses a shared separator routine, a
+byte table for whitespace and verified number endings, a checked
+eight-byte number scan and a collision test at the first key slot.
+There are no branch hints, alignment changes or unsafe loads in the
+delta. Against held L1, the two exclusive `Lexer::value` contexts account
+for [16,355 of the 21,841 misses saved](compare-costs.tsv) in a separate
+jump trace. Against S1 most of the gain is in byte comparisons, which
+had already improved on held L1.
+
+The candidate executes fewer instructions in all 12 available primary windows.
+Giant churn falls back and saves 8.63% Ir. PHP saves 1.75% Ir but
+costs 5.16% more simulated misses. The [smaller public caller](public/observations.tsv)
+confirms the mixed reader improvement with a different layout. Reader
+Ir alone exceeds S1's by 4.68% while the whole call saves 744,979 Ir.
+These counts cannot establish a physical speedup.
+
+### Correctness and coverage
+
+Both arms match counted inference in [107 of 109 cells](12-boundaries/parity.jsonl),
+with 92 fast paths and 15 expected fallbacks. [30 of 38 supplemental
+cells](12-boundaries/adverse.tsv) are available. The [contract matrix](contracts/f74dbb59.txt),
+[summary comparison](12-boundaries/differential.txt), [callback checks](12-boundaries/callbacks.txt)
+and [word oracle](12-boundaries/word-test.txt) agree. The original
+`adv_shuffled_key_order.ndjson` remains unavailable after the [search](#additional-fixture-search).
+The two full G1 cells and one 500-row window remain open. The 40-field
+shuffle fails the [original census check](#missing-shuffle-identification).
+
+[Primary allocations](qualification/cells.tsv) use separate executable
+pairs. On mixed 1T, calls fall from 2,315 to 2,104 and requested bytes
+from 177,028 to 168,616. Giant churn requests 73,535,137 vs 88,257,936
+bytes at 1T and 91,283,905 vs 150,428,465 at 4T. Peak live bytes match
+on both giant pairs. G5 covers 75 of 77 cells. All 75 available live
+and RSS limits and all 49 applicable allocation limits pass.
+
+### Cloud wall results · HOLD
+
+[Seven wall failures](#serial-cloud-replay) remain among the 44 measured
+cells with individual wall limits. All [ten earlier failures](held-walls.tsv)
+also stand. These are different comparison pairs. No samples are
+pooled between them. The current historical second-panel geometric mean
+is 0.900905, with three individual failures. No claim of physical
+speed follows. Prioritize the 1T giant and s90 descriptions on a real
+machine. Both ran over the corresponding limit in every primary round.
+
+[All screens](screens.tsv) · [Raw primary records](qualification/raw.jsonl) ·
+[Independent score](qualification/verification.txt) · [Offline checks](#offline-checks) ·
+[Candidate review](review.md) · [Physical plan](../physical.md)
+
 ## Subjects and scope
 
 The initial comparator `43610e93` was superseded on #336 during the
@@ -1223,3 +1297,71 @@ measurements. No gate is defined on exclusive reader Bm.
 | [14-reader](14-reader) | 0.9028 | 0.8911 | 1.0801 | 1.0296 |
 | [15-first](15-first) | 0.9501 | 1.0070 | 1.1719 | 1.0689 |
 | [16-single](16-single) | 0.9046 | 0.9259 | 1.1982 | 0.9558 |
+
+## Serial cloud replay
+
+**HOLD.** [Score](qualification/score.txt) · [independent readback](qualification/verification.txt)
+· [all cells](qualification/cells.tsv) · [counters](qualification/counters.tsv)
+· [raw records](qualification/raw.jsonl) · [limits and ranges](qualification/wall-tests.tsv)
+· [physical priorities](qualification/priority.tsv).
+
+The [pre-timing selection](https://github.com/lmmx/polars-genson/commit/98c5ff2c9dc151cbeb1481c6691046626770d02a)
+and both subject identities were fixed. The [before](qualification/host-before.txt)
+and [after](qualification/host-after.txt) records confirm the same live #336
+head throughout the endpoints. The machine is the [four-CPU quota KVM guest](environment.txt),
+affinity 0–3. Compilation, tests and simulation had finished. The
+[wall and allocation stage](qualification/wall.log) ran serially, followed
+by the [eight prespecified controls](qualification/control.log). The six
+executable digests were rechecked. No retiming, sample deletion, outlier
+filter or change to the harness. The primary parity and counter records
+are byte-identical to the untimed runs committed before timing.
+
+| Gate | Workload | T | S1 ms | Candidate ms | Bound ms | Over ms | Rounds over |
+|---|---|---:|---:|---:|---:|---:|---:|
+| G4 | `wd_r90_claims` | 2 | 16.457 | 22.897 | 17.579 | 5.318 | 1/3 |
+| G1 | `pr336_mixed` | 1 | 8.181 | 8.942 | 8.790 | 0.152 | 2/3 |
+| G2 | `pr336_php_empties` | 4 | 7.908 | 9.965 | 8.504 | 1.461 | 1/3 |
+| G3 | `churn_giant` | 1 | 137.237 | 151.740 | 137.237 | 14.503 | 3/3 |
+| blind | `nb_s90_descriptions` | 1 | 22.677 | 29.513 | 24.791 | 4.722 | 3/3 |
+| blind | `nb_s90_descriptions` | 4 | 12.238 | 15.710 | 13.517 | 2.193 | 2/3 |
+| blind | `nb_wide_shuffled_40` | 2 | 6.158 | 7.109 | 6.950 | 0.158 | 2/3 |
+
+Each reported loss is a primary full-lifetime median through drop
+completion, compared against its own S1. Limits use unrounded values.
+The [ordered rounds](qualification/rounds.tsv) and [earlier rounds](held-rounds.tsv)
+show separate three-call medians per process and the first arm.
+“Rounds over” applies the same limit to those medians for diagnosis only.
+Never count rounds to decide the primary. Every row above remains a
+failure. G1 mixed 4T, G2 1T, G3 4T and the other three G4 cells cleared
+their limits in the [first-pass view](qualification/narrow.txt).
+
+The spread is substantial. PHP 4T S1 calls span 3.22–31.97 ms. Its
+first candidate process had a 29.33 ms median vs 6.27 ms for S1.
+On the two remaining rounds the ordering reversed. On mixed 1T the
+candidate exceeded the bound in two of three rounds. In the
+[additional six balanced pairs](qualification/paired-controls.tsv)
+the median paired changes were −9.79% on mixed 1T and −11.46% on PHP
+4T, with only two of six increases above 2% on each. None of the
+[eight control flags](qualification/controls.tsv) confirmed by the
+original diagnostic rule. The other five current losses have no
+prespecified six-pair control. In particular, 1T giant churn and 1T
+s90 descriptions exceeded the bound in every round and in both orders.
+The data cannot tell us whether those losses will recur on physical
+hardware or what caused them.
+
+Do not compare counts of failures as a speed metric. The old and current
+panels use different S1 and L1 binaries, with two overlapping failed
+cells (r90 2T and giant 1T) and 15 distinct failed cells across the two
+runs. The first 12 cases in [the priority list](qualification/priority.tsv)
+include G1–G4 and both unavailable shuffle cases. The following nine
+are the union of the historical and current second-panel losses. All
+34 historical second-panel cells still have to pass in a full replay.
+No new blind corpus or physical qualification is claimed.
+
+Reproduce the cloud diagnostics with `python3 "$d/current/wall_review.py"
+MODE "$out"` for each of `times`, `rounds`, `priority` and `controls`.
+[check.sh](check.sh) recomputes these and compares every primary table.
+The current [verification script](../verify.py) explicitly compares
+the inventory to the missing-input HOLD. If the original shuffle is
+recovered, preserve this archive and verify the added cells in their
+own replay using the frozen scorer.

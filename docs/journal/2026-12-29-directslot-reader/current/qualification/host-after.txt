@@ -1,0 +1,19 @@
+2026-12-29 13:10:21 UTC
+400000 100000
+usage_usec 42030881845
+user_usec 37892295942
+system_usec 4138585902
+nice_usec 2046413013
+nr_periods 115342
+nr_throttled 90978
+throttled_usec 7659887453
+nr_bursts 0
+burst_usec 0
+2.64 2.33 4.01 1/294 267497
+CPUs 0-3
+pid 267498's current affinity list: 0-3
+Linux 6.18.64 x86_64 GNU/Linux
+98c5ff2c9dc151cbeb1481c6691046626770d02a
+b07d875aee9b0842447b80aa8f43aae10f0b5da8
+f74dbb59971491f47dfc6668eda915b9e574339b
+b07d875aee9b0842447b80aa8f43aae10f0b5da8	refs/pull/336/head
