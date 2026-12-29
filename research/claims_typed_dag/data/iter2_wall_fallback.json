@@ -1,0 +1,78 @@
+{
+  "n16": [
+    {
+      "kind": "early_root",
+      "admitted": false,
+      "avro_hash": "3074def10b4e0869",
+      "n": 16,
+      "base_ra_med_ms": 41.136,
+      "r2u1_ra_med_ms": 41.826,
+      "wall_delta_pct": 1.68,
+      "wins": 8
+    },
+    {
+      "kind": "last_prop",
+      "admitted": false,
+      "avro_hash": "c3f5d65b07848e88",
+      "n": 16,
+      "base_ra_med_ms": 39.618,
+      "r2u1_ra_med_ms": 42.946,
+      "wall_delta_pct": 8.4,
+      "wins": 6
+    },
+    {
+      "kind": "depth_36",
+      "admitted": false,
+      "avro_hash": "7e1ac9eb3f26ff92",
+      "n": 16,
+      "base_ra_med_ms": 11.129,
+      "r2u1_ra_med_ms": 11.395,
+      "wall_delta_pct": 2.39,
+      "wins": 5
+    },
+    {
+      "kind": "admitted_wide",
+      "admitted": false,
+      "avro_hash": "3074def10b4e0869",
+      "n": 16,
+      "base_ra_med_ms": 41.402,
+      "r2u1_ra_med_ms": 41.931,
+      "wall_delta_pct": 1.28,
+      "wins": 7
+    }
+  ],
+  "n32_confirm": [
+    {
+      "kind": "early_root",
+      "n": 32,
+      "base_ra_med_ms": 39.61,
+      "r2u1_ra_med_ms": 39.35,
+      "wall_delta_pct": -0.66,
+      "wins": 22
+    },
+    {
+      "kind": "last_prop",
+      "n": 32,
+      "base_ra_med_ms": 38.1,
+      "r2u1_ra_med_ms": 38.19,
+      "wall_delta_pct": 0.24,
+      "wins": 20
+    },
+    {
+      "kind": "depth_36",
+      "n": 32,
+      "base_ra_med_ms": 10.13,
+      "r2u1_ra_med_ms": 10.34,
+      "wall_delta_pct": 2.11,
+      "wins": 17
+    },
+    {
+      "kind": "admitted_wide",
+      "n": 32,
+      "base_ra_med_ms": 42.21,
+      "r2u1_ra_med_ms": 39.55,
+      "wall_delta_pct": -6.31,
+      "wins": 24
+    }
+  ]
+}

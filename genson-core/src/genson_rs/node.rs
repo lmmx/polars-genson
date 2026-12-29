@@ -598,6 +598,36 @@ impl SchemaNode {
     pub(crate) fn to_dag(&self, dag: &mut Dag) -> Id {
         // A node of one strategy (most are) is that strategy's schema
         if let [strategy] = self.active_strategies.as_slice() {
+            #[cfg(feature = "dag-typed-ir")]
+            {
+                use super::strategy::base::SchemaStrategy;
+                use super::strategy::is_empty_object;
+                match strategy {
+                    BasicSchemaStrategy::String(s)
+                        if is_empty_object(s.get_extra_keywords()) =>
+                    {
+                        return dag.typed(kw::STRING);
+                    }
+                    BasicSchemaStrategy::Number(n)
+                        if is_empty_object(n.get_extra_keywords()) =>
+                    {
+                        return dag.typed(match n.number_type() {
+                            "integer" => kw::INTEGER,
+                            _ => kw::NUMBER,
+                        });
+                    }
+                    BasicSchemaStrategy::Boolean(b)
+                        if is_empty_object(b.get_extra_keywords()) =>
+                    {
+                        return dag.typed(kw::BOOLEAN);
+                    }
+                    BasicSchemaStrategy::Null(n) if is_empty_object(n.get_extra_keywords()) => {
+                        return dag.typed(kw::NULL);
+                    }
+                    BasicSchemaStrategy::Object(obj) => return obj.to_dag(dag),
+                    _ => {}
+                }
+            }
             let schema = strategy.to_dag(dag);
             #[cfg(feature = "dag-typed-ir")]
             let is_obj = dag.is_object(schema);

@@ -583,20 +583,25 @@ const fn splitmix64(mut x: u64) -> u64 {
 }
 
 #[inline(always)]
+const fn non_zero_hash(h: u64) -> u64 {
+    if h == 0 { 1 } else { h }
+}
+
+#[inline(always)]
 const fn mix_kv(k: Sym, vh: u64) -> u64 {
     splitmix64(((k as u64).wrapping_mul(0x517c_c1b7_2722_0a95)) ^ vh)
 }
 
 #[inline(always)]
 const fn canon_hash_str(sym: Sym) -> u64 {
-    splitmix64(0x4000_0000_0000_0000u64 ^ (sym as u64))
+    non_zero_hash(splitmix64(0x4000_0000_0000_0000u64 ^ (sym as u64)))
 }
 
 /// Commutative multiset hash for all-string arrays (so `RecordTerm` with deferred `required`
 /// sort and generic arena `ARRAY` of strings always produce identical `canon_hash`, PO-2).
 #[inline(always)]
 const fn canon_hash_str_arr_finish(len: usize, sym_hash_sum: u64) -> u64 {
-    splitmix64((0x5100_0000_0000_0000u64 ^ (len as u64)) ^ sym_hash_sum)
+    non_zero_hash(splitmix64((0x5100_0000_0000_0000u64 ^ (len as u64)) ^ sym_hash_sum))
 }
 
 #[inline(always)]
@@ -607,13 +612,13 @@ const fn canon_hash_str_arr2(a: Sym, b: Sym) -> u64 {
 #[inline(always)]
 const fn canon_hash_obj1(k: Sym, vh: u64) -> u64 {
     let sum = mix_kv(k, vh);
-    splitmix64(0x6000_0000_0000_0001u64 ^ sum)
+    non_zero_hash(splitmix64(0x6000_0000_0000_0001u64 ^ sum))
 }
 
-const HASH_NULL: u64 = splitmix64(0x1000_0000_0000_0000);
-const HASH_FALSE: u64 = splitmix64(0x1000_0000_0000_0001);
-const HASH_TRUE: u64 = splitmix64(0x1000_0000_0000_0002);
-const HASH_EMPTY_OBJ: u64 = splitmix64(0x6000_0000_0000_0000);
+const HASH_NULL: u64 = non_zero_hash(splitmix64(0x1000_0000_0000_0000));
+const HASH_FALSE: u64 = non_zero_hash(splitmix64(0x1000_0000_0000_0001));
+const HASH_TRUE: u64 = non_zero_hash(splitmix64(0x1000_0000_0000_0002));
+const HASH_EMPTY_OBJ: u64 = non_zero_hash(splitmix64(0x6000_0000_0000_0000));
 const HASH_EMPTY_ARR: u64 = canon_hash_str_arr_finish(0, 0);
 
 static STATIC_TYPED_HASH: [u64; 7] = [
@@ -645,11 +650,45 @@ static STATIC_NULLABLE_TYPED_HASH: [u64; 6] = [
 ];
 
 #[inline(always)]
+fn bytes_prefix_u64_fast(b: &[u8]) -> u64 {
+    match b.len() {
+        0 => 0,
+        1 => (b[0] as u64) << 56,
+        2 => ((b[0] as u64) << 56) | ((b[1] as u64) << 48),
+        3 => ((b[0] as u64) << 56) | ((b[1] as u64) << 48) | ((b[2] as u64) << 40),
+        4 => (u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as u64) << 32,
+        5 => {
+            ((u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as u64) << 32) | ((b[4] as u64) << 24)
+        }
+        6 => {
+            ((u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as u64) << 32)
+                | ((u16::from_be_bytes([b[4], b[5]]) as u64) << 16)
+        }
+        7 => {
+            ((u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as u64) << 32)
+                | ((u16::from_be_bytes([b[4], b[5]]) as u64) << 16)
+                | ((b[6] as u64) << 8)
+        }
+        _ => u64::from_be_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]),
+    }
+}
+
+#[inline(always)]
 fn hash_bytes32(bytes: &[u8]) -> u32 {
     let mut h = rustc_hash::FxHasher::default();
     h.write(bytes);
     let v = h.finish();
     (v ^ (v >> 32)) as u32
+}
+
+#[inline(always)]
+fn hash_sym32(b: &[u8], prefix: u64) -> u32 {
+    if b.len() <= 8 {
+        let h = splitmix64(prefix.swap_bytes() ^ (b.len() as u64));
+        (h ^ (h >> 32)) as u32
+    } else {
+        hash_bytes32(b)
+    }
 }
 
 #[inline(always)]
@@ -738,6 +777,7 @@ pub(crate) struct Dag {
     sym_spans: Vec<(u32, u32)>,
     sym_prefixes: Vec<u64>,
     sym_buckets: Vec<(u32, u32)>,
+    sym_dot_bits: Vec<u64>,
 
     // --- Rare numeric literals ---
     numbers: Vec<Number>,
@@ -783,6 +823,7 @@ impl Dag {
             sym_spans: Vec::new(),
             sym_prefixes: Vec::new(),
             sym_buckets: Vec::new(),
+            sym_dot_bits: Vec::new(),
             numbers: Vec::new(),
             number_canon: Vec::new(),
             number_ids: FxHashMap::default(),
@@ -801,6 +842,16 @@ impl Dag {
     #[inline(always)]
     pub(crate) fn num_syms(&self) -> usize {
         kw::COUNT + self.sym_spans.len()
+    }
+
+    #[inline(always)]
+    pub(crate) fn sym_has_dot(&self, sym: Sym) -> bool {
+        if self.sym_dot_bits.is_empty() || (sym as usize) < kw::COUNT {
+            return false;
+        }
+        let idx = (sym as usize) - kw::COUNT;
+        let word = idx >> 6;
+        word < self.sym_dot_bits.len() && ((self.sym_dot_bits[word] >> (idx & 63)) & 1) != 0
     }
 
     #[inline(always)]
@@ -830,7 +881,120 @@ impl Dag {
 
     #[inline(always)]
     pub(crate) fn is_object(&self, id: Id) -> bool {
-        self.meta(id).tag == OBJECT as u8
+        match id & TAG_MASK {
+            REC_TAG => true,
+            ARENA_TAG => self.meta[id as usize].tag == OBJECT as u8,
+            IMM_TAG => {
+                id == ID_EMPTY_OBJ
+                    || (TYPED_BASE..TYPED_BASE + 7).contains(&id)
+                    || (NULLABLE_TYPED_BASE..NULLABLE_TYPED_BASE + 6).contains(&id)
+            }
+            _ => false,
+        }
+    }
+
+    #[inline(always)]
+    pub(crate) fn rec_is_nullable(&self, id: Id) -> bool {
+        debug_assert!(Self::is_rec_id(id));
+        (self.recs[(id & PAYLOAD_MASK) as usize].flags & REC_F_NULLABLE) != 0
+    }
+
+    #[inline(always)]
+    pub(crate) fn is_record_fast(&self, id: Id) -> bool {
+        Self::is_rec_id(id) || (Self::is_arena_id(id) && self.meta[id as usize].is_record())
+    }
+
+    #[inline(always)]
+    pub(crate) fn is_map_fast(&self, id: Id) -> bool {
+        Self::is_arena_id(id) && self.meta[id as usize].is_map()
+    }
+
+    #[inline(always)]
+    pub(crate) fn is_empty_record_fast(&self, id: Id) -> bool {
+        id == (TYPED_BASE + 1)
+            || id == NULLABLE_TYPED_BASE
+            || (Self::is_arena_id(id) && self.meta[id as usize].is_empty_record())
+    }
+
+    #[inline(always)]
+    pub(crate) fn is_null_schema_fast(&self, id: Id) -> bool {
+        id == TYPED_BASE || (Self::is_arena_id(id) && self.meta[id as usize].is_null_schema())
+    }
+
+    #[inline(always)]
+    pub(crate) fn is_scalar_direct_fast(&self, id: Id) -> bool {
+        match id & TAG_MASK {
+            IMM_TAG => {
+                (TYPED_BASE + 3..TYPED_BASE + 7).contains(&id)
+                    || (NULLABLE_TYPED_BASE + 2..NULLABLE_TYPED_BASE + 6).contains(&id)
+            }
+            ARENA_TAG => self.meta[id as usize].is_scalar_direct(),
+            _ => false,
+        }
+    }
+
+    #[inline(always)]
+    pub(crate) fn is_array_direct_fast(&self, id: Id) -> bool {
+        match id & TAG_MASK {
+            IMM_TAG => id == (TYPED_BASE + 2) || id == (NULLABLE_TYPED_BASE + 1),
+            ARENA_TAG => self.meta[id as usize].is_array_direct(),
+            _ => false,
+        }
+    }
+
+    #[inline(always)]
+    pub(crate) fn contains_anyof_fast(&self, id: Id) -> bool {
+        match id & TAG_MASK {
+            REC_TAG => (self.recs[(id & PAYLOAD_MASK) as usize].flags & REC_F_CONTAINS_ANYOF) != 0,
+            ARENA_TAG => self.meta[id as usize].contains_anyof(),
+            _ => false,
+        }
+    }
+
+    #[inline(always)]
+    pub(crate) fn nullable_type_fast(&self, id: Id) -> Option<Id> {
+        match id & TAG_MASK {
+            REC_TAG => {
+                if (self.recs[(id & PAYLOAD_MASK) as usize].flags & REC_F_NULLABLE) != 0 {
+                    Some(STR_TAG | kw::OBJECT)
+                } else {
+                    None
+                }
+            }
+            IMM_TAG => {
+                if (NULLABLE_TYPED_BASE..NULLABLE_TYPED_BASE + 6).contains(&id) {
+                    Some(STR_TAG | (kw::OBJECT + (id - NULLABLE_TYPED_BASE)))
+                } else {
+                    None
+                }
+            }
+            ARENA_TAG => {
+                let m = self.meta[id as usize];
+                (m.tag == OBJECT as u8 && m.nullable_inner != UNSET).then_some(m.nullable_inner)
+            }
+            _ => None,
+        }
+    }
+
+    #[inline(always)]
+    pub(crate) fn base_type_fast(&self, id: Id) -> Option<Sym> {
+        match id & TAG_MASK {
+            REC_TAG => Some(kw::OBJECT),
+            IMM_TAG => {
+                if (TYPED_BASE..TYPED_BASE + 7).contains(&id) {
+                    Some(kw::NULL + (id - TYPED_BASE))
+                } else if (NULLABLE_TYPED_BASE..NULLABLE_TYPED_BASE + 6).contains(&id) {
+                    Some(kw::OBJECT + (id - NULLABLE_TYPED_BASE))
+                } else {
+                    None
+                }
+            }
+            ARENA_TAG => {
+                let b = self.meta[id as usize].base_type_sym;
+                (b != UNSET).then_some(b)
+            }
+            _ => None,
+        }
     }
 
     /// O(1) `non_null` for immediate IDs (`STR_TAG` / `IMM_TAG`); returns `None` for arena & record IDs.
@@ -867,7 +1031,7 @@ impl Dag {
     }
 
     /// O(1) `non_null` for first-class `RecordTerm`s (zero property/required copying!).
-    #[inline]
+    #[inline(always)]
     pub(crate) fn try_non_null_record(&mut self, id: Id) -> Option<Id> {
         if !Self::is_rec_id(id) {
             return None;
@@ -881,22 +1045,11 @@ impl Dag {
         if cached != UNSET {
             return Some(cached);
         }
-        let twin = self.intern_record_shared(
-            r.props_start,
-            r.props_len,
-            r.req_kind,
-            r.req_a,
-            r.req_b,
-            r.key_order,
-            false,
-        );
-        self.rec_pair_id[idx] = twin;
-        self.rec_pair_id[(twin & PAYLOAD_MASK) as usize] = id;
-        Some(twin)
+        Some(self.rec_make_twin_slow(id, idx, r, false))
     }
 
     /// O(1) `make_nullable` for first-class `RecordTerm`s (zero property/required copying!).
-    #[inline]
+    #[inline(always)]
     pub(crate) fn try_make_nullable_record(&mut self, id: Id) -> Option<Id> {
         if !Self::is_rec_id(id) {
             return None;
@@ -910,6 +1063,12 @@ impl Dag {
         if cached != UNSET {
             return Some(cached);
         }
+        Some(self.rec_make_twin_slow(id, idx, r, true))
+    }
+
+    #[cold]
+    fn rec_make_twin_slow(&mut self, id: Id, idx: usize, r: RecordTerm, nullable: bool) -> Id {
+        let base_flags = (r.flags & !REC_F_NULLABLE) | if nullable { REC_F_NULLABLE } else { 0 };
         let twin = self.intern_record_shared(
             r.props_start,
             r.props_len,
@@ -917,11 +1076,11 @@ impl Dag {
             r.req_a,
             r.req_b,
             r.key_order,
-            true,
+            base_flags,
         );
         self.rec_pair_id[idx] = twin;
         self.rec_pair_id[(twin & PAYLOAD_MASK) as usize] = id;
-        Some(twin)
+        twin
     }
 
     /// O(1) strip `required` from a `RecordTerm` (used by `try_scalar_promotion`).
@@ -938,7 +1097,7 @@ impl Dag {
             0,
             0,
             r.key_order,
-            r.is_nullable(),
+            r.flags,
         )
     }
 
@@ -1068,12 +1227,31 @@ impl Dag {
         }
     }
 
-    #[inline(always)]
-    pub(crate) fn canon_hash(&self, id: Id) -> u64 {
+    /// Lazy on-demand 64-bit order-independent canonical hash (`0` = uncomputed sentinel).
+    #[inline]
+    pub(crate) fn canon_hash(&mut self, id: Id) -> u64 {
         match id & TAG_MASK {
-            ARENA_TAG => self.canon_hashes[id as usize],
+            ARENA_TAG => {
+                let idx = id as usize;
+                if idx < self.canon_hashes.len() {
+                    let h = self.canon_hashes[idx];
+                    if h != 0 {
+                        return h;
+                    }
+                }
+                self.compute_arena_canon_hash(idx)
+            }
             STR_TAG => canon_hash_str(id & PAYLOAD_MASK),
-            REC_TAG => self.rec_canon_hashes[(id & PAYLOAD_MASK) as usize],
+            REC_TAG => {
+                let idx = (id & PAYLOAD_MASK) as usize;
+                if idx < self.rec_canon_hashes.len() {
+                    let h = self.rec_canon_hashes[idx];
+                    if h != 0 {
+                        return h;
+                    }
+                }
+                self.compute_rec_canon_hash(idx)
+            }
             _ => match id {
                 ID_NULL => HASH_NULL,
                 ID_FALSE => HASH_FALSE,
@@ -1092,6 +1270,129 @@ impl Dag {
                 _ => unreachable!("invalid immediate id {id:#x}"),
             },
         }
+    }
+
+    fn compute_rec_canon_hash(&mut self, idx: usize) -> u64 {
+        let r = self.recs[idx];
+        let ps = r.props_start as usize;
+        let pl = r.props_len as usize;
+        let mut props_sum: u64 = 0;
+        for i in ps..ps + pl {
+            let (k, v) = self.rec_props[i];
+            let vh = self.canon_hash(v);
+            props_sum = props_sum.wrapping_add(mix_kv(k, vh));
+        }
+        let props_hash =
+            non_zero_hash(splitmix64((0x6000_0000_0000_0000u64 ^ (pl as u64)) ^ props_sum));
+        let type_hash = if r.is_nullable() {
+            STATIC_NULLABLE_ARR_HASH[0]
+        } else {
+            canon_hash_str(kw::OBJECT)
+        };
+        let mut outer_sum =
+            mix_kv(kw::TYPE, type_hash).wrapping_add(mix_kv(kw::PROPERTIES, props_hash));
+        let outer_len: u64 = if r.req_kind == REQ_NONE {
+            2
+        } else {
+            let (req_len, req_sym_sum) = match r.req_kind {
+                REQ_EMPTY => (0usize, 0u64),
+                REQ_ALL_SORTED => {
+                    let mut s = 0u64;
+                    for &(k, _) in &self.rec_props[ps..ps + pl] {
+                        s = s.wrapping_add(canon_hash_str(k));
+                    }
+                    (pl, s)
+                }
+                REQ_MASK64_SORTED => {
+                    let mut m = (r.req_a as u64) | ((r.req_b as u64) << 32);
+                    let mut s = 0u64;
+                    let mut c = 0usize;
+                    let props = &self.rec_props[ps..ps + pl];
+                    while m != 0 {
+                        let bit = m.trailing_zeros() as usize;
+                        s = s.wrapping_add(canon_hash_str(props[bit].0));
+                        c += 1;
+                        m &= m - 1;
+                    }
+                    (c, s)
+                }
+                REQ_SLICE_SORTED | REQ_EXPLICIT => {
+                    let rs = r.req_a as usize;
+                    let rl = r.req_b as usize;
+                    let mut s = 0u64;
+                    for &sym in &self.rec_reqs[rs..rs + rl] {
+                        s = s.wrapping_add(canon_hash_str(sym));
+                    }
+                    (rl, s)
+                }
+                _ => (0, 0),
+            };
+            let req_hash = canon_hash_str_arr_finish(req_len, req_sym_sum);
+            outer_sum = outer_sum.wrapping_add(mix_kv(kw::REQUIRED, req_hash));
+            3
+        };
+        let chash =
+            non_zero_hash(splitmix64((0x6000_0000_0000_0000u64 ^ outer_len) ^ outer_sum));
+        if self.rec_canon_hashes.len() <= idx {
+            self.rec_canon_hashes.resize(self.recs.len(), 0);
+        }
+        self.rec_canon_hashes[idx] = chash;
+        chash
+    }
+
+    fn compute_arena_canon_hash(&mut self, idx: usize) -> u64 {
+        let (st, en) = self.term_spans[idx];
+        let s = st as usize;
+        let e = en as usize;
+        let tag = self.term_pool[s];
+        let chash = match tag {
+            NUMBER => {
+                let first = self.number_canon[self.term_pool[s + 1] as usize];
+                non_zero_hash(splitmix64(0x3000_0000_0000_0000u64 ^ (first as u64)))
+            }
+            ARRAY => {
+                let len = e - (s + 1);
+                let mut all_str = true;
+                let mut str_sum: u64 = 0;
+                let mut h = splitmix64(0x5000_0000_0000_0000u64 ^ (len as u64));
+                for pos in (s + 1)..e {
+                    let item = self.term_pool[pos];
+                    let ih = self.canon_hash(item);
+                    h = splitmix64(h ^ ih);
+                    if (item & TAG_MASK) == STR_TAG {
+                        str_sum = str_sum.wrapping_add(ih);
+                    } else {
+                        all_str = false;
+                    }
+                }
+                if all_str {
+                    canon_hash_str_arr_finish(len, str_sum)
+                } else {
+                    non_zero_hash(h)
+                }
+            }
+            _ => {
+                // OBJECT (non-empty)
+                let pair_count = (e - (s + 1)) / 2;
+                let mut sum: u64 = 0;
+                let mut pos = s + 1;
+                while pos < e {
+                    let k = self.term_pool[pos];
+                    let v = self.term_pool[pos + 1];
+                    pos += 2;
+                    let vh = self.canon_hash(v);
+                    sum = sum.wrapping_add(mix_kv(k, vh));
+                }
+                non_zero_hash(splitmix64(
+                    (0x6000_0000_0000_0000u64 ^ (pair_count as u64)) ^ sum,
+                ))
+            }
+        };
+        if self.canon_hashes.len() <= idx {
+            self.canon_hashes.resize(self.term_spans.len(), 0);
+        }
+        self.canon_hashes[idx] = chash;
+        chash
     }
 
     #[inline(always)]
@@ -1131,7 +1432,8 @@ impl Dag {
             return None;
         }
         let b = s.as_bytes();
-        let h = hash_bytes32(b);
+        let prefix = bytes_prefix_u64_fast(b);
+        let h = hash_sym32(b, prefix);
         let mask = self.sym_buckets.len() - 1;
         let mut slot = (h as usize) & mask;
         loop {
@@ -1140,9 +1442,12 @@ impl Dag {
                 return None;
             }
             if eh == h {
-                let (st, en) = self.sym_spans[(existing as usize) - kw::COUNT];
-                if &self.sym_buf.as_bytes()[st as usize..en as usize] == b {
-                    return Some(existing);
+                let idx = (existing as usize) - kw::COUNT;
+                let (st, en) = self.sym_spans[idx];
+                if (en - st) as usize == b.len() && self.sym_prefixes[idx] == prefix {
+                    if b.len() <= 8 || &self.sym_buf.as_bytes()[st as usize..en as usize] == b {
+                        return Some(existing);
+                    }
                 }
             }
             slot = (slot + 1) & mask;
@@ -1155,33 +1460,64 @@ impl Dag {
         if let Some(kw_sym) = kw_lookup(s) {
             return kw_sym;
         }
-        if self.sym_spans.len() * 2 >= self.sym_buckets.len() {
-            self.grow_sym_buckets();
-        }
         let b = s.as_bytes();
-        let h = hash_bytes32(b);
+        let prefix = bytes_prefix_u64_fast(b);
+        let h = hash_sym32(b, prefix);
+        if !self.sym_buckets.is_empty() {
+            let mask = self.sym_buckets.len() - 1;
+            let mut slot = (h as usize) & mask;
+            loop {
+                let (eh, existing) = self.sym_buckets[slot];
+                if existing == UNSET {
+                    if self.sym_spans.len() * 2 >= self.sym_buckets.len() {
+                        break;
+                    }
+                    return self.insert_sym_at(s, b, prefix, h, slot);
+                }
+                if eh == h {
+                    let idx = (existing as usize) - kw::COUNT;
+                    let (st, en) = self.sym_spans[idx];
+                    if (en - st) as usize == b.len() && self.sym_prefixes[idx] == prefix {
+                        if b.len() <= 8 || &self.sym_buf.as_bytes()[st as usize..en as usize] == b {
+                            return existing;
+                        }
+                    }
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+        self.insert_sym_grow(s, b, prefix, h)
+    }
+
+    #[inline]
+    fn insert_sym_at(&mut self, s: &str, b: &[u8], prefix: u64, h: u32, slot: usize) -> Sym {
+        let dyn_idx = self.sym_spans.len();
+        let sym = arena_id(kw::COUNT + dyn_idx);
+        let start = self.sym_buf.len();
+        let end = span_end(start, b.len());
+        if b.contains(&b'.') {
+            let word = dyn_idx >> 6;
+            if self.sym_dot_bits.len() <= word {
+                self.sym_dot_bits.resize(word + 1, 0);
+            }
+            self.sym_dot_bits[word] |= 1u64 << (dyn_idx & 63);
+        }
+        self.sym_buf.push_str(s);
+        self.sym_spans.push((start as u32, end));
+        self.sym_prefixes.push(prefix);
+        self.sym_buckets[slot] = (h, sym);
+        sym
+    }
+
+    #[cold]
+    fn insert_sym_grow(&mut self, s: &str, b: &[u8], prefix: u64, h: u32) -> Sym {
+        self.grow_sym_buckets();
         let mask = self.sym_buckets.len() - 1;
         let mut slot = (h as usize) & mask;
-        loop {
-            let (eh, existing) = self.sym_buckets[slot];
-            if existing == UNSET {
-                let sym = arena_id(kw::COUNT + self.sym_spans.len());
-                let start = self.sym_buf.len();
-                let end = span_end(start, b.len());
-                self.sym_buf.push_str(s);
-                self.sym_spans.push((start as u32, end));
-                self.sym_prefixes.push(bytes_prefix_u64(b));
-                self.sym_buckets[slot] = (h, sym);
-                return sym;
-            }
-            if eh == h {
-                let (st, en) = self.sym_spans[(existing as usize) - kw::COUNT];
-                if &self.sym_buf.as_bytes()[st as usize..en as usize] == b {
-                    return existing;
-                }
-            }
+        while self.sym_buckets[slot].1 != UNSET {
             slot = (slot + 1) & mask;
         }
+        self.insert_sym_at(s, b, prefix, h, slot)
     }
 
     #[inline(always)]
@@ -1297,21 +1633,12 @@ impl Dag {
         self.rec_buckets = buckets;
     }
 
-    fn compute_rec_flags_and_hash(
-        &self,
-        props: &[(Sym, Id)],
-        req_kind: u8,
-        req_a: u32,
-        req_b: u32,
-        req_slice: &[Sym],
-        nullable: bool,
-    ) -> (u16, u64) {
+    #[inline]
+    fn compute_rec_flags(&self, props: &[(Sym, Id)], nullable: bool) -> u16 {
         let mut flags: u16 = if nullable { REC_F_NULLABLE } else { 0 };
-        let mut props_sum: u64 = 0;
         let mut contains_ao = false;
         let mut needs_reord = false;
-        for &(k, v) in props {
-            props_sum = props_sum.wrapping_add(mix_kv(k, self.canon_hash(v)));
+        for &(_, v) in props {
             match v & TAG_MASK {
                 ARENA_TAG => {
                     let vf = self.meta[v as usize].flags;
@@ -1332,54 +1659,7 @@ impl Dag {
         if needs_reord {
             flags |= REC_F_NEEDS_REORDER;
         }
-        let props_hash =
-            splitmix64((0x6000_0000_0000_0000u64 ^ (props.len() as u64)) ^ props_sum);
-        let type_hash = if nullable {
-            STATIC_NULLABLE_ARR_HASH[0]
-        } else {
-            canon_hash_str(kw::OBJECT)
-        };
-        let mut outer_sum =
-            mix_kv(kw::TYPE, type_hash).wrapping_add(mix_kv(kw::PROPERTIES, props_hash));
-        let outer_len: u64 = if req_kind == REQ_NONE {
-            2
-        } else {
-            let (req_len, req_sym_sum) = match req_kind {
-                REQ_EMPTY => (0usize, 0u64),
-                REQ_ALL_SORTED => {
-                    let mut s = 0u64;
-                    for &(k, _) in props {
-                        s = s.wrapping_add(canon_hash_str(k));
-                    }
-                    (props.len(), s)
-                }
-                REQ_MASK64_SORTED => {
-                    let mut m = (req_a as u64) | ((req_b as u64) << 32);
-                    let mut s = 0u64;
-                    let mut c = 0usize;
-                    while m != 0 {
-                        let bit = m.trailing_zeros() as usize;
-                        s = s.wrapping_add(canon_hash_str(props[bit].0));
-                        c += 1;
-                        m &= m - 1;
-                    }
-                    (c, s)
-                }
-                REQ_SLICE_SORTED | REQ_EXPLICIT => {
-                    let mut s = 0u64;
-                    for &sym in req_slice {
-                        s = s.wrapping_add(canon_hash_str(sym));
-                    }
-                    (req_slice.len(), s)
-                }
-                _ => (0, 0),
-            };
-            let req_hash = canon_hash_str_arr_finish(req_len, req_sym_sum);
-            outer_sum = outer_sum.wrapping_add(mix_kv(kw::REQUIRED, req_hash));
-            3
-        };
-        let chash = splitmix64((0x6000_0000_0000_0000u64 ^ outer_len) ^ outer_sum);
-        (flags, chash)
+        flags
     }
 
     /// Intern a `RecordTerm` sharing already-stored `rec_props` and `rec_reqs` slices (zero copy!).
@@ -1391,11 +1671,12 @@ impl Dag {
         req_a: u32,
         req_b: u32,
         key_order: u8,
-        nullable: bool,
+        flags: u16,
     ) -> Id {
         if self.recs.len() * 2 >= self.rec_buckets.len() {
             self.grow_rec_buckets();
         }
+        let nullable = (flags & REC_F_NULLABLE) != 0;
         let ps = props_start as usize;
         let pl = props_len as usize;
         let req_slice = match req_kind {
@@ -1419,14 +1700,6 @@ impl Dag {
             let (eh, existing) = self.rec_buckets[slot];
             if existing == UNSET {
                 let rec_idx = arena_id(self.recs.len());
-                let (flags, chash) = self.compute_rec_flags_and_hash(
-                    &self.rec_props[ps..ps + pl],
-                    req_kind,
-                    req_a,
-                    req_b,
-                    req_slice,
-                    nullable,
-                );
                 self.recs.push(RecordTerm {
                     props_start,
                     props_len,
@@ -1436,7 +1709,6 @@ impl Dag {
                     key_order,
                     flags,
                 });
-                self.rec_canon_hashes.push(chash);
                 self.rec_pair_id.push(UNSET);
                 self.rec_buckets[slot] = (h, rec_idx);
                 return REC_TAG | rec_idx;
@@ -1560,14 +1832,7 @@ impl Dag {
             let (eh, existing) = self.rec_buckets[slot];
             if existing == UNSET {
                 let rec_idx = arena_id(self.recs.len());
-                let (flags, chash) = self.compute_rec_flags_and_hash(
-                    props_slice,
-                    req_kind,
-                    req_a,
-                    req_b,
-                    req_slice,
-                    nullable,
-                );
+                let flags = self.compute_rec_flags(props_slice, nullable);
                 let p_start = self.rec_props.len();
                 let _ = span_end(p_start, props_len);
                 self.rec_props.extend_from_slice(&self.entries[entries_start..]);
@@ -1590,7 +1855,6 @@ impl Dag {
                     key_order,
                     flags,
                 });
-                self.rec_canon_hashes.push(chash);
                 self.rec_pair_id.push(UNSET);
                 self.rec_buckets[slot] = (h, rec_idx);
                 self.entries.truncate(entries_start);
@@ -1886,8 +2150,8 @@ impl Dag {
         out
     }
 
-    /// Compute lean `TermMeta` and 64-bit order-independent `canon_hash` in a single pass.
-    fn compute_meta_and_hash(&self, slice: &[u32]) -> (TermMeta, u64) {
+    /// Compute lean `TermMeta` in a single pass (canonical hash is computed lazily on demand).
+    fn compute_meta(&self, slice: &[u32]) -> TermMeta {
         let tag = slice[0];
         let mut m = TermMeta {
             tag: tag as u8,
@@ -1902,44 +2166,31 @@ impl Dag {
             any_of_id: UNSET,
             nullable_inner: UNSET,
         };
-        let chash = match tag {
-            NUMBER => {
-                let first = self.number_canon[slice[1] as usize];
-                splitmix64(0x3000_0000_0000_0000u64 ^ (first as u64))
-            }
+        match tag {
+            NUMBER => {}
             ARRAY => {
                 let items = &slice[1..];
                 let mut contains_ao = false;
                 let mut needs_reord = false;
                 let mut has_null = false;
-                let mut all_str = true;
-                let mut str_sum: u64 = 0;
-                let mut h = splitmix64(0x5000_0000_0000_0000u64 ^ (items.len() as u64));
                 for &item in items {
-                    let ih = self.canon_hash(item);
-                    h = splitmix64(h ^ ih);
                     match item & TAG_MASK {
                         STR_TAG => {
-                            str_sum = str_sum.wrapping_add(ih);
                             if item == (STR_TAG | kw::NULL) {
                                 has_null = true;
                             }
                         }
                         ARENA_TAG => {
-                            all_str = false;
                             let cf = self.meta[item as usize].flags;
                             contains_ao |= (cf & F_CONTAINS_ANYOF) != 0;
                             needs_reord |= (cf & F_NEEDS_REORDER) != 0;
                         }
                         REC_TAG => {
-                            all_str = false;
                             let rf = self.recs[(item & PAYLOAD_MASK) as usize].flags;
                             contains_ao |= (rf & REC_F_CONTAINS_ANYOF) != 0;
                             needs_reord |= (rf & REC_F_NEEDS_REORDER) != 0;
                         }
-                        _ => {
-                            all_str = false;
-                        }
+                        _ => {}
                     }
                 }
                 if contains_ao {
@@ -1969,20 +2220,13 @@ impl Dag {
                         prev = r;
                     }
                 }
-                if all_str {
-                    canon_hash_str_arr_finish(items.len(), str_sum)
-                } else {
-                    h
-                }
             }
             _ => {
                 // OBJECT (non-empty)
                 let pairs = slice[1..].as_chunks::<2>().0;
                 let mut contains_ao = false;
                 let mut needs_reord = false;
-                let mut sum: u64 = 0;
                 for &[k, v] in pairs {
-                    sum = sum.wrapping_add(mix_kv(k, self.canon_hash(v)));
                     match v & TAG_MASK {
                         ARENA_TAG => {
                             let vf = self.meta[v as usize].flags;
@@ -2064,10 +2308,9 @@ impl Dag {
                         m.flags |= F_PLAIN_SCALAR_OBJ;
                     }
                 }
-                splitmix64((0x6000_0000_0000_0000u64 ^ (pairs.len() as u64)) ^ sum)
             }
-        };
-        (m, chash)
+        }
+        m
     }
 
     #[inline(always)]
@@ -2122,14 +2365,13 @@ impl Dag {
             let (eh, existing) = self.term_buckets[slot];
             if existing == UNSET {
                 let id = arena_id(self.term_spans.len());
-                let (meta, chash) = self.compute_meta_and_hash(&self.scratch);
+                let meta = self.compute_meta(&self.scratch);
                 let start = self.term_pool.len();
                 let end = span_end(start, self.scratch.len());
                 self.term_pool.extend_from_slice(&self.scratch);
                 self.term_spans.push((start as u32, end));
                 self.term_buckets[slot] = (h, id);
                 self.meta.push(meta);
-                self.canon_hashes.push(chash);
                 return id;
             }
             if eh == h {
@@ -2681,7 +2923,73 @@ impl Dag {
         if a == b {
             return true;
         }
-        if self.canon_hash(a) != self.canon_hash(b) {
+        match (a & TAG_MASK, b & TAG_MASK) {
+            (REC_TAG, REC_TAG) => {
+                let ra = self.recs[(a & PAYLOAD_MASK) as usize];
+                let rb = self.recs[(b & PAYLOAD_MASK) as usize];
+                if ra.props_len != rb.props_len
+                    || ra.is_nullable() != rb.is_nullable()
+                    || (ra.req_kind == REQ_NONE) != (rb.req_kind == REQ_NONE)
+                    || ra.req_len() != rb.req_len()
+                {
+                    return false;
+                }
+                if ra.props_len == 1 {
+                    let (ka, va) = self.rec_props[ra.props_start as usize];
+                    let (kb, vb) = self.rec_props[rb.props_start as usize];
+                    if ka != kb {
+                        return false;
+                    }
+                    if ra.req_kind == REQ_NONE && rb.req_kind == REQ_NONE {
+                        return self.same(va, vb);
+                    }
+                }
+            }
+            (STR_TAG, _) | (_, STR_TAG) => return false,
+            (IMM_TAG, IMM_TAG) => return false,
+            (REC_TAG, IMM_TAG) | (IMM_TAG, REC_TAG) => return false,
+            (REC_TAG, ARENA_TAG) => {
+                if !self.meta[b as usize].is_record() {
+                    return false;
+                }
+            }
+            (ARENA_TAG, REC_TAG) => {
+                if !self.meta[a as usize].is_record() {
+                    return false;
+                }
+            }
+            (ARENA_TAG, ARENA_TAG) => {
+                let ma = self.meta[a as usize];
+                let mb = self.meta[b as usize];
+                if ma.tag != mb.tag {
+                    return false;
+                }
+                let (sa, ea) = self.term_spans[a as usize];
+                let (sb, eb) = self.term_spans[b as usize];
+                if (ea - sa) != (eb - sb) {
+                    return false;
+                }
+                if ma.tag == OBJECT as u8 {
+                    if ma.base_type_sym != mb.base_type_sym {
+                        return false;
+                    }
+                    // Fast unwrap for `{"type": ..., "items": ...}` array schemas without hashing child trees.
+                    if (ea - sa) == 5
+                        && ma.type_id != UNSET
+                        && ma.items_id != UNSET
+                        && mb.type_id != UNSET
+                        && mb.items_id != UNSET
+                    {
+                        return self.same(ma.type_id, mb.type_id)
+                            && self.same(ma.items_id, mb.items_id);
+                    }
+                }
+            }
+            _ => {}
+        }
+        let ha = self.canon_hash(a);
+        let hb = self.canon_hash(b);
+        if ha != hb {
             return false;
         }
         self.same_slow(a, b)
@@ -3052,7 +3360,9 @@ mod tests {
             "properties": {"a": {"type": "integer"}, "b": {"type": "string"}},
             "required": ["a", "b"]
         }));
-        assert_eq!(dag.canon_hash(rec), dag.canon_hash(gen));
+        let h_rec = dag.canon_hash(rec);
+        let h_gen = dag.canon_hash(gen);
+        assert_eq!(h_rec, h_gen);
         assert!(dag.same(rec, gen));
         assert!(dag.same(gen, rec));
 
@@ -3062,7 +3372,9 @@ mod tests {
             "properties": {"a": {"type": "integer"}, "b": {"type": "string"}},
             "required": ["b", "a"]
         }));
-        assert_eq!(dag.canon_hash(rec), dag.canon_hash(gen_rev));
+        let h_rec2 = dag.canon_hash(rec);
+        let h_rev = dag.canon_hash(gen_rev);
+        assert_eq!(h_rec2, h_rev);
         assert!(!dag.same(rec, gen_rev));
         assert!(!dag.same(gen_rev, rec));
 

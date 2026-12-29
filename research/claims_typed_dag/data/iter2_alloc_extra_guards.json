@@ -1,0 +1,72 @@
+[
+  {
+    "consumer": "metadata",
+    "corpus": "real_prune_sensors",
+    "base_bytes": 256389,
+    "r2u1_bytes": 245087,
+    "bytes_delta_pct": -4.408,
+    "base_peak_live": 195026,
+    "r2u1_peak_live": 195026,
+    "peak_live_delta_pct": 0.0
+  },
+  {
+    "consumer": "avro",
+    "corpus": "real_labels_pq_forced",
+    "base_bytes": 683861155,
+    "r2u1_bytes": 683858509,
+    "bytes_delta_pct": -0.0,
+    "base_peak_live": 15006727,
+    "r2u1_peak_live": 15006727,
+    "peak_live_delta_pct": 0.0
+  },
+  {
+    "consumer": "avro",
+    "corpus": "real_x1818_l12_def",
+    "base_bytes": 31679916,
+    "r2u1_bytes": 31127481,
+    "bytes_delta_pct": -1.744,
+    "base_peak_live": 16880952,
+    "r2u1_peak_live": 16880952,
+    "peak_live_delta_pct": 0.0
+  },
+  {
+    "consumer": "avro",
+    "corpus": "guard_clean",
+    "base_bytes": 5351565,
+    "r2u1_bytes": 5208643,
+    "bytes_delta_pct": -2.671,
+    "base_peak_live": 1065961,
+    "r2u1_peak_live": 1065801,
+    "peak_live_delta_pct": -0.015
+  },
+  {
+    "consumer": "avro",
+    "corpus": "guard_first",
+    "base_bytes": 5352193,
+    "r2u1_bytes": 5209265,
+    "bytes_delta_pct": -2.67,
+    "base_peak_live": 1066009,
+    "r2u1_peak_live": 1065849,
+    "peak_live_delta_pct": -0.015
+  },
+  {
+    "consumer": "avro",
+    "corpus": "guard_last",
+    "base_bytes": 5352391,
+    "r2u1_bytes": 5209455,
+    "bytes_delta_pct": -2.671,
+    "base_peak_live": 1066072,
+    "r2u1_peak_live": 1065912,
+    "peak_live_delta_pct": -0.015
+  },
+  {
+    "consumer": "avro",
+    "corpus": "guard_depth",
+    "base_bytes": 5553533,
+    "r2u1_bytes": 5400223,
+    "bytes_delta_pct": -2.761,
+    "base_peak_live": 1111753,
+    "r2u1_peak_live": 1111593,
+    "peak_live_delta_pct": -0.014
+  }
+]

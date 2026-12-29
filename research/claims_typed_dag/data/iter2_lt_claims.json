@@ -1,0 +1,145 @@
+[
+  {
+    "consumer": "avro",
+    "corpus": "real_pp_claims_30",
+    "base_ir": 4453563898,
+    "c1_ir": 3771804849,
+    "iter1_ir": 3216547324,
+    "r2u1_ir": 3125387788,
+    "vs_base_pct": -29.823,
+    "vs_c1_pct": -17.138,
+    "vs_iter1_pct": -2.834
+  },
+  {
+    "consumer": "avro",
+    "corpus": "syn_sc_claims",
+    "base_ir": 2217240526,
+    "c1_ir": 1761444428,
+    "iter1_ir": 1538874997,
+    "r2u1_ir": 1485429657,
+    "vs_base_pct": -33.005,
+    "vs_c1_pct": -15.67,
+    "vs_iter1_pct": -3.473
+  },
+  {
+    "consumer": "avro",
+    "corpus": "real_x1818_l26_wiki",
+    "base_ir": 1359722497,
+    "c1_ir": 1197609850,
+    "iter1_ir": 1040540667,
+    "r2u1_ir": 1015258515,
+    "vs_base_pct": -25.333,
+    "vs_c1_pct": -15.226,
+    "vs_iter1_pct": -2.43
+  },
+  {
+    "consumer": "avro",
+    "corpus": "real_x1818_l12_wiki",
+    "base_ir": 214321499,
+    "c1_ir": 166437923,
+    "iter1_ir": 119932243,
+    "r2u1_ir": 112714803,
+    "vs_base_pct": -47.409,
+    "vs_c1_pct": -32.278,
+    "vs_iter1_pct": -6.018
+  },
+  {
+    "consumer": "avro",
+    "corpus": "real_claims_pq",
+    "base_ir": 217065146,
+    "c1_ir": 174178197,
+    "iter1_ir": 129134074,
+    "r2u1_ir": 122017518,
+    "vs_base_pct": -43.788,
+    "vs_c1_pct": -29.947,
+    "vs_iter1_pct": -5.511
+  },
+  {
+    "consumer": "pipe",
+    "corpus": "real_pp_claims_30",
+    "base_ir": 8529203864,
+    "c1_ir": 7847542910,
+    "iter1_ir": 7292218280,
+    "r2u1_ir": 7201069187,
+    "vs_base_pct": -15.572,
+    "vs_c1_pct": -8.238,
+    "vs_iter1_pct": -1.25
+  },
+  {
+    "consumer": "pipe",
+    "corpus": "syn_sc_claims",
+    "base_ir": 3018784059,
+    "c1_ir": 2564619614,
+    "iter1_ir": 2341334202,
+    "r2u1_ir": 2290464946,
+    "vs_base_pct": -24.126,
+    "vs_c1_pct": -10.69,
+    "vs_iter1_pct": -2.173
+  },
+  {
+    "consumer": "pipe",
+    "corpus": "real_x1818_l26_wiki",
+    "base_ir": 2022052446,
+    "c1_ir": 1859991664,
+    "iter1_ir": 1702896775,
+    "r2u1_ir": 1677677070,
+    "vs_base_pct": -17.031,
+    "vs_c1_pct": -9.802,
+    "vs_iter1_pct": -1.481
+  },
+  {
+    "consumer": "pipe",
+    "corpus": "real_x1818_l12_wiki",
+    "base_ir": 273047604,
+    "c1_ir": 225200215,
+    "iter1_ir": 178683860,
+    "r2u1_ir": 171470178,
+    "vs_base_pct": -37.201,
+    "vs_c1_pct": -23.859,
+    "vs_iter1_pct": -4.037
+  },
+  {
+    "consumer": "pipe",
+    "corpus": "real_claims_pq",
+    "base_ir": 269241834,
+    "c1_ir": 226367028,
+    "iter1_ir": 181318042,
+    "r2u1_ir": 174205154,
+    "vs_base_pct": -35.298,
+    "vs_c1_pct": -23.043,
+    "vs_iter1_pct": -3.923
+  },
+  {
+    "consumer": "avro",
+    "corpus": "real_prune_sensors",
+    "base_ir": 458099,
+    "c1_ir": 405774,
+    "iter1_ir": 385923,
+    "r2u1_ir": 379536,
+    "vs_base_pct": -17.15,
+    "vs_c1_pct": -6.466,
+    "vs_iter1_pct": -1.655
+  },
+  {
+    "consumer": "pipe",
+    "corpus": "real_prune_sensors",
+    "base_ir": 641864,
+    "c1_ir": 593964,
+    "iter1_ir": 571346,
+    "r2u1_ir": 564942,
+    "vs_base_pct": -11.984,
+    "vs_c1_pct": -4.886,
+    "vs_iter1_pct": -1.121
+  },
+  {
+    "consumer": "metadata",
+    "corpus": "real_prune_sensors",
+    "base_ir": 655208,
+    "c1_ir": null,
+    "iter1_ir": 584753,
+    "r2u1_ir": 578134,
+    "vs_base_pct": -11.763,
+    "vs_c1_pct": null,
+    "vs_iter1_pct": -1.132
+  }
+]

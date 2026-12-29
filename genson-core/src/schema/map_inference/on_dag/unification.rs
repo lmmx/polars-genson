@@ -16,6 +16,18 @@ const SCALAR_TYPES: [Sym; 4] = [kw::STRING, kw::NUMBER, kw::INTEGER, kw::BOOLEAN
 #[cfg(feature = "unify-dense-slab")]
 #[inline(always)]
 fn normalise_nullable_dag(dag: &crate::dag::Dag, mut schema: Id) -> Id {
+    #[cfg(feature = "dag-typed-ir")]
+    {
+        while crate::dag::Dag::is_arena_id(schema) {
+            let m = dag.meta(schema);
+            if !m.is_nullable_wrapper() {
+                return schema;
+            }
+            schema = m.nullable_inner;
+        }
+        return schema;
+    }
+    #[cfg(not(feature = "dag-typed-ir"))]
     loop {
         let m = dag.meta(schema);
         if !m.is_nullable_wrapper() {
@@ -49,11 +61,7 @@ impl OnDag<'_> {
         schema
     }
 
-    #[cfg(any(
-        feature = "compile-typed-dag",
-        feature = "dag-compact",
-        feature = "dag-typed-ir"
-    ))]
+    #[cfg(any(feature = "compile-typed-dag", feature = "dag-compact"))]
     #[inline(always)]
     pub(super) fn normalise_nullable(&self, mut schema: Id) -> Id {
         loop {
@@ -63,6 +71,19 @@ impl OnDag<'_> {
             }
             schema = m.nullable_inner;
         }
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    pub(super) fn normalise_nullable(&self, mut schema: Id) -> Id {
+        while crate::dag::Dag::is_arena_id(schema) {
+            let m = self.dag.meta(schema);
+            if !m.is_nullable_wrapper() {
+                return schema;
+            }
+            schema = m.nullable_inner;
+        }
+        schema
     }
 
     /// `nullable_type`
@@ -80,15 +101,17 @@ impl OnDag<'_> {
         }
     }
 
-    #[cfg(any(
-        feature = "compile-typed-dag",
-        feature = "dag-compact",
-        feature = "dag-typed-ir"
-    ))]
+    #[cfg(any(feature = "compile-typed-dag", feature = "dag-compact"))]
     #[inline(always)]
     fn nullable_type(&self, schema: Id) -> Option<Id> {
         let m = self.dag.meta(schema);
         (m.tag == 6 && m.nullable_inner != crate::dag::UNSET).then_some(m.nullable_inner)
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    fn nullable_type(&self, schema: Id) -> Option<Id> {
+        self.dag.nullable_type_fast(schema)
     }
 
     /// `base_type`
@@ -105,15 +128,17 @@ impl OnDag<'_> {
         }
     }
 
-    #[cfg(any(
-        feature = "compile-typed-dag",
-        feature = "dag-compact",
-        feature = "dag-typed-ir"
-    ))]
+    #[cfg(any(feature = "compile-typed-dag", feature = "dag-compact"))]
     #[inline(always)]
     fn base_type(&self, schema: Id) -> Option<Sym> {
         let b = self.dag.meta(schema).base_type_sym;
         (b != crate::dag::UNSET).then_some(b)
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    fn base_type(&self, schema: Id) -> Option<Sym> {
+        self.dag.base_type_fast(schema)
     }
 
     /// `get_scalar_type_name`
@@ -133,16 +158,19 @@ impl OnDag<'_> {
             .is_some()
     }
 
-    #[cfg(any(
-        feature = "compile-typed-dag",
-        feature = "dag-compact",
-        feature = "dag-typed-ir"
-    ))]
+    #[cfg(any(feature = "compile-typed-dag", feature = "dag-compact"))]
     #[inline(always)]
     pub(super) fn is_scalar(&self, schema: Id) -> bool {
         self.dag
             .meta(self.normalise_nullable(schema))
             .is_scalar_direct()
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    pub(super) fn is_scalar(&self, schema: Id) -> bool {
+        self.dag
+            .is_scalar_direct_fast(self.normalise_nullable(schema))
     }
 
     /// `is_array_schema`
@@ -155,16 +183,19 @@ impl OnDag<'_> {
         self.base_type(self.normalise_nullable(schema)) == Some(kw::ARRAY)
     }
 
-    #[cfg(any(
-        feature = "compile-typed-dag",
-        feature = "dag-compact",
-        feature = "dag-typed-ir"
-    ))]
+    #[cfg(any(feature = "compile-typed-dag", feature = "dag-compact"))]
     #[inline(always)]
     fn is_array(&self, schema: Id) -> bool {
         self.dag
             .meta(self.normalise_nullable(schema))
             .is_array_direct()
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    fn is_array(&self, schema: Id) -> bool {
+        self.dag
+            .is_array_direct_fast(self.normalise_nullable(schema))
     }
 
     /// `is_object_schema`
@@ -177,14 +208,16 @@ impl OnDag<'_> {
         self.base_type(schema) == Some(kw::OBJECT) && self.dag.get(schema, kw::PROPERTIES).is_some()
     }
 
-    #[cfg(any(
-        feature = "compile-typed-dag",
-        feature = "dag-compact",
-        feature = "dag-typed-ir"
-    ))]
+    #[cfg(any(feature = "compile-typed-dag", feature = "dag-compact"))]
     #[inline(always)]
     pub(super) fn is_record(&self, schema: Id) -> bool {
         self.dag.meta(schema).is_record()
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    pub(super) fn is_record(&self, schema: Id) -> bool {
+        self.dag.is_record_fast(schema)
     }
 
     /// `is_map_schema`
@@ -198,14 +231,16 @@ impl OnDag<'_> {
             && self.dag.get(schema, kw::ADDITIONAL_PROPERTIES).is_some()
     }
 
-    #[cfg(any(
-        feature = "compile-typed-dag",
-        feature = "dag-compact",
-        feature = "dag-typed-ir"
-    ))]
+    #[cfg(any(feature = "compile-typed-dag", feature = "dag-compact"))]
     #[inline(always)]
     fn is_map(&self, schema: Id) -> bool {
         self.dag.meta(schema).is_map()
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    fn is_map(&self, schema: Id) -> bool {
+        self.dag.is_map_fast(schema)
     }
 
     /// `is_empty_record_schema`
@@ -231,14 +266,16 @@ impl OnDag<'_> {
         }
     }
 
-    #[cfg(any(
-        feature = "compile-typed-dag",
-        feature = "dag-compact",
-        feature = "dag-typed-ir"
-    ))]
+    #[cfg(any(feature = "compile-typed-dag", feature = "dag-compact"))]
     #[inline(always)]
     fn is_empty_record(&self, schema: Id) -> bool {
         self.dag.meta(schema).is_empty_record()
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    fn is_empty_record(&self, schema: Id) -> bool {
+        self.dag.is_empty_record_fast(schema)
     }
 
     /// A schema with its `type` replaced (in place) by `t`.
@@ -368,7 +405,13 @@ impl OnDag<'_> {
     }
 
     /// `try_make_nullable_union`
+    #[inline]
     fn try_make_nullable_union(&mut self, a: Id, b: Id) -> Option<Id> {
+        #[cfg(feature = "dag-typed-ir")]
+        if !self.is_null_schema(a) {
+            return None;
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
         if !self.is_null(self.dag.get(a, kw::TYPE)?) {
             return None;
         }
@@ -413,15 +456,62 @@ impl OnDag<'_> {
         }
     }
 
-    /// `path.field`, as `format!("{path}.{field}")`.
-    pub(super) fn join(&mut self, path: Sym, field: Sym) -> Sym {
-        if let Some(&joined) = self.paths.get(&(path, field)) {
-            return joined;
+    /// Normalize a raw entry field/path symbol into the exact quotient modulo `promotion_field_name`:
+    /// `kw::EMPTY` if the symbol has no non-empty segment other than `"items"` / `"additionalProperties"`,
+    /// otherwise the `Sym` of the last such `.`-separated segment.
+    #[cfg(all(feature = "dag-typed-ir", feature = "unify-dense-slab"))]
+    #[inline(always)]
+    pub(super) fn normalize_promo(&mut self, sym: Sym) -> Sym {
+        if sym == kw::EMPTY || sym == kw::ITEMS || sym == kw::ADDITIONAL_PROPERTIES {
+            return kw::EMPTY;
         }
-        let joined = format!("{}.{}", self.dag.name(path), self.dag.name(field));
-        let joined = self.dag.sym(&joined);
-        self.paths.insert((path, field), joined);
-        joined
+        if !self.dag.sym_has_dot(sym) {
+            return sym;
+        }
+        self.join_with_dots(kw::EMPTY, sym)
+    }
+
+    #[cfg(all(feature = "dag-typed-ir", feature = "unify-dense-slab"))]
+    #[cold]
+    fn join_with_dots(&mut self, promo: Sym, field: Sym) -> Sym {
+        let seg = self
+            .dag
+            .name(field)
+            .rsplit('.')
+            .find(|s| !s.is_empty() && *s != "items" && *s != "additionalProperties")
+            .map(str::to_string);
+        match seg {
+            Some(s) => self.dag.sym(&s),
+            None => promo,
+        }
+    }
+
+    /// `path.field`, as `format!("{path}.{field}")`.
+    /// Under `dag-typed-ir` + `unify-dense-slab`, `path` is maintained in its exact quotient
+    /// modulo `promotion_field_name` (`H(p.f) == H(f).or(H(p))`), eliminating string formatting,
+    /// `self.paths` map lookups, and `self.pairs` fragmentation across identical sub-paths.
+    #[inline(always)]
+    pub(super) fn join(&mut self, path: Sym, field: Sym) -> Sym {
+        #[cfg(all(feature = "dag-typed-ir", feature = "unify-dense-slab"))]
+        {
+            if field == kw::EMPTY || field == kw::ITEMS || field == kw::ADDITIONAL_PROPERTIES {
+                return path;
+            }
+            if !self.dag.sym_has_dot(field) {
+                return field;
+            }
+            return self.join_with_dots(path, field);
+        }
+        #[cfg(not(all(feature = "dag-typed-ir", feature = "unify-dense-slab")))]
+        {
+            if let Some(&joined) = self.paths.get(&(path, field)) {
+                return joined;
+            }
+            let joined = format!("{}.{}", self.dag.name(path), self.dag.name(field));
+            let joined = self.dag.sym(&joined);
+            self.paths.insert((path, field), joined);
+            joined
+        }
     }
 
     /// `make_promoted_scalar_key`
@@ -457,14 +547,24 @@ impl OnDag<'_> {
 
     /// `promotion_field_name`
     fn promotion_field_name(&mut self, path: Sym) -> Sym {
-        let name = self
-            .dag
-            .name(path)
-            .rsplit('.')
-            .find(|s| !s.is_empty() && *s != "items" && *s != "additionalProperties")
-            .unwrap_or("value")
-            .to_string();
-        self.dag.sym(&name)
+        #[cfg(all(feature = "dag-typed-ir", feature = "unify-dense-slab"))]
+        {
+            if path == kw::EMPTY {
+                return self.dag.sym("value");
+            }
+            return path;
+        }
+        #[cfg(not(all(feature = "dag-typed-ir", feature = "unify-dense-slab")))]
+        {
+            let name = self
+                .dag
+                .name(path)
+                .rsplit('.')
+                .find(|s| !s.is_empty() && *s != "items" && *s != "additionalProperties")
+                .unwrap_or("value")
+                .to_string();
+            self.dag.sym(&name)
+        }
     }
 
     /// `try_scalar_promotion`
@@ -495,6 +595,7 @@ impl OnDag<'_> {
     }
 
     /// `extract_field_from_nullable_schema`
+    #[inline(always)]
     fn extract(&self, schema: Id, keyword: Sym) -> Option<Id> {
         self.dag.get(self.normalise_nullable(schema), keyword)
     }
@@ -503,6 +604,29 @@ impl OnDag<'_> {
     fn unify_array_schemas(&mut self, schemas: &[Id], path: Sym) -> Option<Id> {
         if schemas.is_empty() {
             return None;
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        if let &[a, b] = schemas {
+            let mut buf = [0u32; 2];
+            let mut n = 0usize;
+            for s in [a, b] {
+                if let Some(item) = self.extract(s, kw::ITEMS) {
+                    if !self.dag.is_empty_object(item) {
+                        buf[n] = item;
+                        n += 1;
+                    }
+                }
+            }
+            let array = self.dag.string(kw::ARRAY);
+            let items = match n {
+                0 => return Some(self.dag.object(&[(kw::TYPE, array)])),
+                1 => buf[0],
+                _ => {
+                    let items_path = self.join(path, kw::ITEMS);
+                    self.check_unifiable_item_schemas(&buf[..2], items_path)?
+                }
+            };
+            return Some(self.dag.object(&[(kw::TYPE, array), (kw::ITEMS, items)]));
         }
         let items: Vec<Id> = schemas
             .iter()
@@ -676,6 +800,27 @@ impl OnDag<'_> {
         field_path: Sym,
         path: Sym,
     ) -> Option<Id> {
+        #[cfg(feature = "dag-typed-ir")]
+        if crate::dag::Dag::is_rec_id(unified) && crate::dag::Dag::is_rec_id(new) {
+            let u_null = self.dag.rec_is_nullable(unified);
+            let n_null = self.dag.rec_is_nullable(new);
+            if u_null || n_null {
+                let u_view = if u_null {
+                    self.dag.try_non_null_record(unified).unwrap()
+                } else {
+                    unified
+                };
+                let n_view = if n_null {
+                    self.dag.try_non_null_record(new).unwrap()
+                } else {
+                    new
+                };
+                if self.dag.same(u_view, n_view) {
+                    return Some(self.dag.try_make_nullable_record(u_view).unwrap());
+                }
+            }
+            return self.unify_pair(unified, new, field_path);
+        }
         if let Some(compatible) = self.schemas_compatible_unequal(unified, new) {
             return Some(compatible);
         }
@@ -1036,6 +1181,11 @@ impl OnDag<'_> {
     /// Delegates to `unify_record_schemas_slab` if either record contains `anyOf` or synthetic duplicate keys.
     #[cfg(feature = "unify-dense-slab")]
     fn unify_two_records_slab(&mut self, a: Id, b: Id, path: Sym) -> Option<Id> {
+        #[cfg(feature = "dag-typed-ir")]
+        if self.dag.contains_anyof_fast(a) || self.dag.contains_anyof_fast(b) {
+            return self.unify_record_schemas_slab(&[a, b], path);
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
         if self.dag.meta(a).contains_anyof() || self.dag.meta(b).contains_anyof() {
             return self.unify_record_schemas_slab(&[a, b], path);
         }
@@ -1043,10 +1193,16 @@ impl OnDag<'_> {
         let nb = normalise_nullable_dag(&self.dag, b);
         #[cfg(feature = "dag-typed-ir")]
         {
-            if self.dag.record_props(na).is_none() && !self.is_empty_record(a) {
+            if !crate::dag::Dag::is_rec_id(na)
+                && self.dag.record_props(na).is_none()
+                && !self.is_empty_record(a)
+            {
                 return None;
             }
-            if self.dag.record_props(nb).is_none() && !self.is_empty_record(b) {
+            if !crate::dag::Dag::is_rec_id(nb)
+                && self.dag.record_props(nb).is_none()
+                && !self.is_empty_record(b)
+            {
                 return None;
             }
         }
@@ -1073,44 +1229,76 @@ impl OnDag<'_> {
             let u_pair2 = &mut self.u_pair2;
             #[cfg(feature = "dag-typed-ir")]
             {
-                if let Some(pv) = dag.record_props(na) {
-                    pv.for_each(|k, v| {
-                        if dup_key {
-                            return;
+                match dag.record_props(na) {
+                    Some(crate::dag::PropsView::Rec(slice)) => {
+                        u_pair2.reserve(slice.len());
+                        for &(k, v) in slice {
+                            let ks = k as usize;
+                            if sym_slot[ks].0 == my_stamp {
+                                dup_key = true;
+                                break;
+                            }
+                            let idx = u_pair2.len() as u32;
+                            sym_slot[ks] = (my_stamp, idx);
+                            let nv = normalise_nullable_dag(dag, v);
+                            u_pair2.push((k, nv, crate::dag::UNSET, 0));
                         }
-                        let ks = k as usize;
-                        if sym_slot[ks].0 == my_stamp {
-                            dup_key = true;
-                            return;
+                    }
+                    Some(crate::dag::PropsView::Obj(obj)) => {
+                        for (k, v) in obj.iter() {
+                            let ks = k as usize;
+                            if sym_slot[ks].0 == my_stamp {
+                                dup_key = true;
+                                break;
+                            }
+                            let idx = u_pair2.len() as u32;
+                            sym_slot[ks] = (my_stamp, idx);
+                            let nv = normalise_nullable_dag(dag, v);
+                            u_pair2.push((k, nv, crate::dag::UNSET, 0));
                         }
-                        let idx = u_pair2.len() as u32;
-                        sym_slot[ks] = (my_stamp, idx);
-                        let nv = normalise_nullable_dag(dag, v);
-                        u_pair2.push((k, nv, crate::dag::UNSET, 0));
-                    });
+                    }
+                    None => {}
                 }
                 end_a = u_pair2.len();
                 if !dup_key {
-                    if let Some(pv) = dag.record_props(nb) {
-                        pv.for_each(|k, v| {
-                            if dup_key {
-                                return;
-                            }
-                            let ks = k as usize;
-                            let nv = normalise_nullable_dag(dag, v);
-                            if sym_slot[ks].0 == my_stamp {
-                                let idx = sym_slot[ks].1 as usize;
-                                if u_pair2[idx].2 != crate::dag::UNSET {
-                                    dup_key = true;
-                                    return;
+                    match dag.record_props(nb) {
+                        Some(crate::dag::PropsView::Rec(slice)) => {
+                            for &(k, v) in slice {
+                                let ks = k as usize;
+                                let nv = normalise_nullable_dag(dag, v);
+                                if sym_slot[ks].0 == my_stamp {
+                                    let idx = sym_slot[ks].1 as usize;
+                                    if u_pair2[idx].2 != crate::dag::UNSET {
+                                        dup_key = true;
+                                        break;
+                                    }
+                                    u_pair2[idx].2 = nv;
+                                } else {
+                                    let idx = u_pair2.len() as u32;
+                                    sym_slot[ks] = (my_stamp, idx);
+                                    u_pair2.push((k, crate::dag::UNSET, nv, 0));
                                 }
-                                u_pair2[idx].2 = nv;
-                            } else {
-                                let idx = u_pair2.len() as u32;
-                                sym_slot[ks] = (my_stamp, idx);
-                                u_pair2.push((k, crate::dag::UNSET, nv, 0));
                             }
-                        });
+                        }
+                        Some(crate::dag::PropsView::Obj(obj)) => {
+                            for (k, v) in obj.iter() {
+                                let ks = k as usize;
+                                let nv = normalise_nullable_dag(dag, v);
+                                if sym_slot[ks].0 == my_stamp {
+                                    let idx = sym_slot[ks].1 as usize;
+                                    if u_pair2[idx].2 != crate::dag::UNSET {
+                                        dup_key = true;
+                                        break;
+                                    }
+                                    u_pair2[idx].2 = nv;
+                                } else {
+                                    let idx = u_pair2.len() as u32;
+                                    sym_slot[ks] = (my_stamp, idx);
+                                    u_pair2.push((k, crate::dag::UNSET, nv, 0));
+                                }
+                            }
+                        }
+                        None => {}
                     }
                 }
                 if !dup_key {
@@ -1875,6 +2063,7 @@ impl OnDag<'_> {
     }
 
     #[cfg(any(feature = "dag-compact", feature = "dag-typed-ir"))]
+    #[inline(always)]
     pub(super) fn make_nullable(&mut self, schema: Id) -> Id {
         if let Some(imm) = crate::dag::Dag::try_make_nullable_imm(schema) {
             return imm;
@@ -1883,8 +2072,7 @@ impl OnDag<'_> {
         if let Some(rec) = self.dag.try_make_nullable_record(schema) {
             return rec;
         }
-        let is_arena = crate::dag::Dag::is_arena_id(schema);
-        if is_arena {
+        if crate::dag::Dag::is_arena_id(schema) {
             let idx = schema as usize;
             if let Some(&known) = self.make_nullable_vec.get(idx) {
                 if known != crate::dag::UNSET {
@@ -1892,6 +2080,13 @@ impl OnDag<'_> {
                 }
             }
         }
+        self.make_nullable_slow(schema)
+    }
+
+    #[cfg(any(feature = "dag-compact", feature = "dag-typed-ir"))]
+    #[cold]
+    fn make_nullable_slow(&mut self, schema: Id) -> Id {
+        let is_arena = crate::dag::Dag::is_arena_id(schema);
         let m = self.dag.meta(schema);
         let out = if m.tag == 6 && m.type_id != crate::dag::UNSET {
             let t = m.type_id;
@@ -2177,14 +2372,16 @@ impl OnDag<'_> {
             .is_some_and(|t| self.is_null(t))
     }
 
-    #[cfg(any(
-        feature = "compile-typed-dag",
-        feature = "dag-compact",
-        feature = "dag-typed-ir"
-    ))]
+    #[cfg(any(feature = "compile-typed-dag", feature = "dag-compact"))]
     #[inline(always)]
     pub(super) fn is_null_schema(&self, schema: Id) -> bool {
         self.dag.meta(schema).is_null_schema()
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    pub(super) fn is_null_schema(&self, schema: Id) -> bool {
+        self.dag.is_null_schema_fast(schema)
     }
 
     /// `scalar_kinds_clash`
@@ -2223,7 +2420,11 @@ impl OnDag<'_> {
             .filter(|&s| !self.is_null_schema(s))
             .collect();
         if nullable && non_null.len() >= 2 {
-            if let Some(unified) = self.check_unifiable_schemas(&non_null, field) {
+            #[cfg(all(feature = "dag-typed-ir", feature = "unify-dense-slab"))]
+            let u_field = self.normalize_promo(field);
+            #[cfg(not(all(feature = "dag-typed-ir", feature = "unify-dense-slab")))]
+            let u_field = field;
+            if let Some(unified) = self.check_unifiable_schemas(&non_null, u_field) {
                 return Some(self.make_nullable(unified));
             }
         }
@@ -2267,7 +2468,11 @@ impl OnDag<'_> {
                 Some(self.record_of(key, schema))
             })
             .collect::<Option<_>>()?;
-        let unified = self.check_unifiable_schemas(&promoted, field)?;
+        #[cfg(all(feature = "dag-typed-ir", feature = "unify-dense-slab"))]
+        let u_field = self.normalize_promo(field);
+        #[cfg(not(all(feature = "dag-typed-ir", feature = "unify-dense-slab")))]
+        let u_field = field;
+        let unified = self.check_unifiable_schemas(&promoted, u_field)?;
         Some(if nullable {
             self.make_nullable(unified)
         } else {
@@ -2302,6 +2507,15 @@ impl OnDag<'_> {
     pub(super) fn check_unifiable_schemas(&mut self, schemas: &[Id], path: Sym) -> Option<Id> {
         if schemas.is_empty() {
             return None;
+        }
+        #[cfg(all(feature = "dag-typed-ir", feature = "unify-dense-slab"))]
+        if let &[a, b] = schemas {
+            if crate::dag::Dag::is_rec_id(a) && crate::dag::Dag::is_rec_id(b) {
+                return self.unify_two_records_slab(a, b, path);
+            }
+            if self.is_array(a) && self.is_array(b) {
+                return self.unify_array_schemas(schemas, path);
+            }
         }
         if schemas.iter().all(|&s| self.is_array(s)) {
             return self.unify_array_schemas(schemas, path);

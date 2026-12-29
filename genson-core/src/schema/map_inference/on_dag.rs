@@ -437,8 +437,12 @@ impl<'c> OnDag<'c> {
             return self.typed(kw::STRING);
         } else {
             let path = field.unwrap_or(kw::EMPTY);
+            #[cfg(all(feature = "dag-typed-ir", feature = "unify-dense-slab"))]
+            let u_path = self.normalize_promo(path);
+            #[cfg(not(all(feature = "dag-typed-ir", feature = "unify-dense-slab")))]
+            let u_path = path;
             let unified = self
-                .check_unifiable_schemas(&values, path)
+                .check_unifiable_schemas(&values, u_path)
                 .or_else(|| self.unify_anyof_schemas(&values, path));
             // Values whose types clash within them unify only once rewritten
             let unified = unified.or_else(|| {
@@ -446,7 +450,7 @@ impl<'c> OnDag<'c> {
                     .iter()
                     .map(|&v| self.rewrite_objects(v, None, false))
                     .collect();
-                self.check_unifiable_schemas(&rewritten, path)
+                self.check_unifiable_schemas(&rewritten, u_path)
                     .or_else(|| self.unify_anyof_schemas(&rewritten, path))
             });
             match unified {
@@ -1184,7 +1188,11 @@ impl<'c> OnDag<'c> {
         } else if !self.config.unify_maps || no_unify {
             None
         } else {
-            let path = field.unwrap_or(kw::EMPTY);
+            let raw_path = field.unwrap_or(kw::EMPTY);
+            #[cfg(all(feature = "dag-typed-ir", feature = "unify-dense-slab"))]
+            let path = self.normalize_promo(raw_path);
+            #[cfg(not(all(feature = "dag-typed-ir", feature = "unify-dense-slab")))]
+            let path = raw_path;
             let unify_start = (self.config.profile && children.len() > 50)
                 .then(std::time::Instant::now);
             let all_arrays = children.iter().all(|&s| {

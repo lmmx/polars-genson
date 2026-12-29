@@ -1,0 +1,158 @@
+{
+  "guards": [
+    {
+      "consumer": "avro",
+      "corpus": "syn_sc_narrow",
+      "base_ir": 448402539,
+      "r2u1_ir": 450461988,
+      "vs_base_pct": 0.459
+    },
+    {
+      "consumer": "avro",
+      "corpus": "syn_sc_events",
+      "base_ir": 257342391,
+      "r2u1_ir": 257820933,
+      "vs_base_pct": 0.186
+    },
+    {
+      "consumer": "avro",
+      "corpus": "real_labels_pq_map",
+      "base_ir": 288127336,
+      "r2u1_ir": 288144239,
+      "vs_base_pct": 0.006
+    },
+    {
+      "consumer": "avro",
+      "corpus": "real_labels_pq_forced",
+      "base_ir": 2657363264,
+      "r2u1_ir": 2662156213,
+      "vs_base_pct": 0.18
+    },
+    {
+      "consumer": "avro",
+      "corpus": "real_x1818_l26_def",
+      "base_ir": 1232495195,
+      "r2u1_ir": 1153919953,
+      "vs_base_pct": -6.375
+    },
+    {
+      "consumer": "avro",
+      "corpus": "real_x1818_l12_def",
+      "base_ir": 166538558,
+      "r2u1_ir": 145820806,
+      "vs_base_pct": -12.44
+    },
+    {
+      "consumer": "avro",
+      "corpus": "syn_wide_norewrite_2000",
+      "base_ir": 527072092,
+      "r2u1_ir": 516075621,
+      "vs_base_pct": -2.086
+    },
+    {
+      "consumer": "avro",
+      "corpus": "guard_clean",
+      "base_ir": 22037889,
+      "r2u1_ir": 20873495,
+      "vs_base_pct": -5.284
+    },
+    {
+      "consumer": "avro",
+      "corpus": "guard_first",
+      "base_ir": 22114776,
+      "r2u1_ir": 20946997,
+      "vs_base_pct": -5.281
+    },
+    {
+      "consumer": "avro",
+      "corpus": "guard_last",
+      "base_ir": 22114336,
+      "r2u1_ir": 20945846,
+      "vs_base_pct": -5.284
+    },
+    {
+      "consumer": "avro",
+      "corpus": "guard_depth",
+      "base_ir": 22833220,
+      "r2u1_ir": 21666252,
+      "vs_base_pct": -5.111
+    }
+  ],
+  "record_avro": [
+    {
+      "consumer": "avro",
+      "corpus": "real_pp_claims_30",
+      "base_ra_ir": 4456363413,
+      "r2u1_ra_ir": 3084863253,
+      "vs_base_ra_pct": -30.776
+    },
+    {
+      "consumer": "avro",
+      "corpus": "syn_sc_claims",
+      "base_ra_ir": 2217325893,
+      "r2u1_ra_ir": 1481765352,
+      "vs_base_ra_pct": -33.173
+    },
+    {
+      "consumer": "avro",
+      "corpus": "real_x1818_l26_wiki",
+      "base_ra_ir": 1360127048,
+      "r2u1_ra_ir": 1017534150,
+      "vs_base_ra_pct": -25.188
+    },
+    {
+      "consumer": "avro",
+      "corpus": "real_x1818_l12_wiki",
+      "base_ra_ir": 213479224,
+      "r2u1_ra_ir": 112108112,
+      "vs_base_ra_pct": -47.485
+    },
+    {
+      "consumer": "avro",
+      "corpus": "real_claims_pq",
+      "base_ra_ir": 216276901,
+      "r2u1_ra_ir": 122108169,
+      "vs_base_ra_pct": -43.541
+    },
+    {
+      "consumer": "avro",
+      "corpus": "real_prune_sensors",
+      "base_ra_ir": 269671,
+      "r2u1_ra_ir": 204353,
+      "vs_base_ra_pct": -24.221
+    },
+    {
+      "consumer": "avro",
+      "corpus": "real_x1818_l26_def",
+      "base_ra_ir": 1138393856,
+      "r2u1_ra_ir": 1064553870,
+      "vs_base_ra_pct": -6.486
+    }
+  ],
+  "fallback": [
+    {
+      "kind": "early_root",
+      "base_ra_ir": 136087903,
+      "r2u1_ra_ir": 132561878,
+      "delta_pct": -2.591
+    },
+    {
+      "kind": "last_prop",
+      "base_ra_ir": 136152780,
+      "r2u1_ra_ir": 132512783,
+      "delta_pct": -2.673
+    },
+    {
+      "kind": "depth_36",
+      "base_ra_ir": 529296,
+      "r2u1_ra_ir": 494556,
+      "delta_pct": -6.563
+    },
+    {
+      "kind": "admitted_wide",
+      "base_ra_ir": 136186788,
+      "r2u1_ra_ir": 132555110,
+      "delta_pct": -2.667
+    }
+  ]
+}
