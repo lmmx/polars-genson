@@ -1,6 +1,7 @@
 """Measure setup, decoding and residual group costs on matched physical inputs."""
 
 import math
+import re
 from statistics import median
 from shared import P, HERE, read, check
 from kernels import token, measure, overhead, component, robust
@@ -22,11 +23,17 @@ def setup():
         "intervention roster",
     )
     samples = {p: [] for p in P}
+    hashes = {}
     for name, run in raw.items():
         check(
             run["file"] == read(HERE / ("controls/" + name + ".json"))["sha256"]
             and set(run["hashes"]) == set(run["series"]) == set(P)
-            and all(run["hashes"].values()),
+            and all(
+                re.fullmatch("[a-f0-9]{16}", v)
+                and int(v, 16) > 0
+                and hashes.setdefault(k, v) == v
+                for k, v in run["hashes"].items()
+            ),
             "intervention mismatch",
         )
         for p, fanout in run["series"].items():
@@ -37,6 +44,7 @@ def setup():
                     and all(
                         0 < r["readers"] == int(n)
                         and r["read_parts"] == r["tasks"] == (0 if n == "1" else int(n))
+                        and min(r["body"], r["prep"]) > 0
                         and 0 < r["body"] + r["prep"] <= (r["work"] or r["span"])
                         for r in records
                     ),

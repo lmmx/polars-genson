@@ -43,7 +43,10 @@ def checked(blocks, extras):
             b["key_visits"] >= b["key_hits"] + b["keys"]
             and 0 <= made <= b["objects"]
             and b["states"] >= 6
-            and b["new_members"] >= b["keys"],
+            and b["new_members"] >= b["keys"]
+            and b["object_visits"] > 0
+            and made >= 1
+            and (made != b["objects"] or b["new_members"] <= b["key_visits"]),
             "inconsistent path counters",
         )
         result.append(b)
@@ -88,6 +91,12 @@ def load_strings(path, spec):
     ]
 
 
+def needs_paths(t):
+    # Wrapped fields call key_id directly. They do not visit row_key, and
+    # have neither the same coverage nor the same prices as the flat probes.
+    return t["census"]["route"] == "interned" and t["spec"][2] == "default_ndjson"
+
+
 def augment(t, path):
     path = Path(path)
     check(t["sha256"] == digest(path), "unmatched source")
@@ -96,7 +105,7 @@ def augment(t, path):
     sizes = [len(r.encode()) for r in rows]
     check(len(rows) == t["rows"] and sum(sizes) == t["bytes"], "data changed")
     paths = None
-    if t["census"]["route"] in ("interned", "forced"):
+    if needs_paths(t):
         samples = []
         with TemporaryDirectory() as tmp:
             for a in t["samples"]:
@@ -146,6 +155,15 @@ def physical_check(s, t):
         ends.append(ends[-1] + g["rows"])
     check(ends[-1] == t["rows"], "row group accounting")
     cuts = {0: 0, t["rows"]: t["bytes"]}
+    for p in P:
+        stages = t["sched"][p]["stages"]
+        offset = count = 0
+        for size, n in zip(
+            stages["decode"]["weights"], stages["conform"]["weights"], strict=True
+        ):
+            offset += size
+            count += n
+            check(cuts.setdefault(count, offset) == offset, "different decoded prefix")
     for p, readers in s["readers"].items():
         ws = t["sched"][p]["stages"]["parquet_read"]["weights"]
         check([r["rows"] for r in readers] == (ws or [t["rows"]]), "reader dispatch")
@@ -188,7 +206,7 @@ def validate(d):
     t = d["primary"]
     route = validate_base(t)
     e = d["reuse"]
-    if route in ("interned", "forced"):
+    if needs_paths(t):
         check(
             isinstance(e, dict)
             and set(e) == {"driver", "samples", "blocks"}
