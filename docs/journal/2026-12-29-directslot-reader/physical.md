@@ -1,5 +1,8 @@
 # Physical qualification plan
 
+Use [the refreshed comparison](current/README.md) and verify the current
+#336 parent before running. The pinned head for this guide is `b07d875a`.
+Keep `record-avro` disabled and leave the parent code unchanged.
 Use this as a blocker check before committing a machine to the entire replay.
 A successful subset cannot qualify the reader. Keep both the previous HOLD and
 the new cloud scores. No merge or integration PR follows automatically.
@@ -66,7 +69,7 @@ samples or count missing inputs as successes.
 
 ## Commands for the subset
 
-Use the [build and input instructions](README.md) up through the plain and
+Use the [build and input instructions](current/README.md#running-each-side) up through the plain and
 allocation binaries. Start with a fresh scratch path `q` without any `runs`
 directory. Set `CPUS` to the chosen physical CPU list and `rev` to the measured
 revision in the journal. Run from the repository root with the pinned
@@ -79,8 +82,9 @@ concurrently. Timed and allocation runs are serial.
 ```sh
 set -eu
 d=docs/journal/2026-12-29-directslot-reader
-export CPUS PYTHONDONTWRITEBYTECODE=1
+export DIRECTSLOT_BASE=b07d875a CPUS PYTHONDONTWRITEBYTECODE=1
 test -n "$CPUS"
+test "$(git ls-remote origin refs/pull/336/head | cut -f1)" = "$(git rev-parse "$DIRECTSLOT_BASE")"
 test ! -e "$q/runs"
 for stage in check cg wall; do
   python3 "$d/narrow.py" "$q" "$rev" "$stage" > "$q/$stage.log"
@@ -93,5 +97,5 @@ The report always leaves promotion on HOLD. It lists S1 then the candidate.
 Missing shuffled inputs are explicit. When escalating, use a separate
 primary output directory so that the subset cannot replace a failure.
 For an offline check on the historical receipts, run
-`python3 "$d/narrow.py" docs/journal/2026-12-29-directslot-qualification/raw.jsonl 28400ee2 report`
+`env -u DIRECTSLOT_BASE python3 "$d/narrow.py" docs/journal/2026-12-29-directslot-qualification/raw.jsonl 28400ee2 report`
 and compare with [the archived subset](qualification/narrow-hold.txt).

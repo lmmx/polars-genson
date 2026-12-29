@@ -1,8 +1,12 @@
 # DirectSlot L1 reader experiments
 
-This research branch starts at [the HOLD](../2026-12-29-directslot-qualification.md)
+**For the updated #336 at `b07d875a`, start with [the current guide](current/README.md).**
+It contains the baseline selector and build commands. Leave the selector
+unset for the initial series below.
+
+The first research branch starts at [the HOLD](../2026-12-29-directslot-qualification.md)
 (`a9e69b7`). Keep that decision and all its failed cells. The original comparator is
-the current head of [#336](https://github.com/lmmx/polars-genson/pull/336),
+the initial head of [#336](https://github.com/lmmx/polars-genson/pull/336),
 `43610e9329c902dcc310bcc578c5e960a3cf8623`. The old reader is `28400ee2`.
 Use the same [closure guards](https://github.com/lmmx/polars-genson/blob/c033a83072bc3988013b69c4d5ecc243172501ac/research/exact_ir/PR336-L1-CLOSURE-FREEZE.md#L60-L81)
 against current S1. No new blind claims. Do not promote a screen to qualification.

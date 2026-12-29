@@ -175,3 +175,23 @@ Save the compressed stock and alternate profiles under the names used here.
 Run `python3 "$d/current/directions.py" "$d/current/00-hold" f82d65e0 0x50ef04`.
 The directions table includes zero-miss contexts for the listed conditional
 sites. The disassembly table lists only costs from contexts with misses.
+
+## Single-stop reader on the updated parent
+
+[Stock counters](07-digits/cg.jsonl) · [sites](07-digits/sites.tsv) ·
+[parity](07-digits/check.jsonl)
+
+All three pairs clear the unchanged mixed Ir and Bm limits. Stock mixed
+misses are 36,354 vs 40,221, 36,340 vs 40,293 and 36,399 vs 40,182.
+The mixed instruction saving is 9.59%. The stock reader still incurs
+20,814 misses vs 17,998 in the first pair. The revised PHP Ir margin
+is only 0.28%. Sparse, shuffled-40 and required-drift Bm change by
+−10.37%, −20.25% and −36.06% vs this S1. The 18 reference pairs agree
+on all hashes and routes. The 40-key shuffle cannot fill the G1 gap.
+
+As an additional comparison, test a single separator routine for both
+arrays and objects on top of the decimal mask. It consumes the whitespace
+between comma and next value or member, eliminating the redundant scan
+before the first entry. This addresses the small PHP margin while testing
+the short-number representation with a different container loop. Keep
+the ordinary tape and other sinks under the same syntax tests.
