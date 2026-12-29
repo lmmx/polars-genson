@@ -444,3 +444,32 @@ diff digests](variants.tsv) using
 `python3 "$d/current/variants.py" | diff -u "$d/current/variants.tsv" -`.
 Pass the selected revision and the final research head instead to check
 that selection restores the measured code exactly.
+
+The [same state and offset checks](13-openers/differential.txt) passed
+with grouped entry. On [iteration 10's five sensitivity cases](10-dot-mask/stress.tsv),
+the narrowest Bm improvement is just 34 of 40,290 misses with sorted
+keys. On the same sorted input the single-stop design saves 3,606 of
+40,363. Neither input is the pinned shuffled fixture.
+
+Rustfmt 1.12.0 under the pinned compiler [accepts the reader and schema
+files](contracts/fmt.txt). A check including the inherited `tests/in_place.rs`
+exits 1. Its [11 formatting differences](contracts/fmt-inherited.diff.txt.xz)
+are identical to `f82d65e0` across all four refreshed alternatives tested.
+The file is unmodified after the held patch. Reproduce by exporting
+each revision of the four files into the same directory and using
+`rustfmt --edition 2021 --check --config skip_children=true`. Keep the
+failure visible and avoid an unrelated formatting sweep.
+
+## Wall tests remain separate
+
+[wall_review.py](wall_review.py) reconstructs each full-lifetime bound
+from raw observations, using the unrounded median of calls. It verifies
+the flag independently and never pools machines or arms. Minimum and
+maximum refer to individual full calls. The other durations are medians.
+[Historical values](held-walls.tsv) reproduce all ten wall failures in
+44 measured cells with explicit wall thresholds, plus two missing.
+This table excludes diagnostic cells without a per-cell wall bound.
+Regenerate with the `times` argument and the path of the archived
+qualification folder. The `priority` argument on the new results will
+list first-pass and follow-up cells without counting a previous loss
+as recovered by an unrelated cloud run.

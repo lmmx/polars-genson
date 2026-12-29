@@ -1,0 +1,5 @@
+f82d65e0 reader + schema ok, unchanged test formatting diff, exit 1
+0ddd1893 reader + schema ok, unchanged test formatting diff, exit 1
+5f16347c reader + schema ok, unchanged test formatting diff, exit 1
+f74dbb59 reader + schema ok, unchanged test formatting diff, exit 1
+aa8d75c9 reader + schema ok, unchanged test formatting diff, exit 1
