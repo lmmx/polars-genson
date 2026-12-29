@@ -316,3 +316,48 @@ request 168,616 vs 177,028 bytes for mixed 1T. Giant churn requests 73,535,137
 vs 88,257,936 at 1T and 91,032,797 vs 150,446,041 at 4T. Both fall back,
 as required. The combined [screen audit](00-hold/audit.txt) retains the
 three stock Bm failures.
+
+### Additional fixture search
+
+The exact name was also searched across the GitHub default branches
+available under `lmmx`. Only the published report, forecast and census
+matched. [All 312 asset names on 145 releases](search/release-assets.tsv)
+and [60 compressed Git objects](search/archives.tsv) had no match.
+For tar archives the scan checked file names and member lengths. For
+standalone compressed streams it checked payload lengths and the names
+of the four missing inputs inside the decompressed bytes. The size band
+included all lengths from 4,363,120 through 4,383,120. The scan excluded
+the DirectSlot receipt archives created here. These are negative results
+within the searched sources. There is still no provenance-backed fixture.
+
+```sh
+gh api --paginate 'repos/lmmx/polars-genson/releases?per_page=100' \
+  --jq '.[] | [.tag_name, (.assets[]?.name)]|@tsv'
+python3 "$d/current/search/archives.py"
+```
+
+### Additional semantic and memory controls
+
+The [side-by-side test](differential.sh) adds both the held lexer and its
+original summary, with the import pointed to that lexer, to a disposable
+archive. It derives Debug for internal fields and compares formatted
+token vectors, including offsets and escape flags, then refusal index and
+the entire summary after each group. This exercises the optimized summary
+and the ordinary tape separately. The [case generator](differential.rs)
+includes numeric lengths at the signed limit and the validation cutoffs,
+all byte-valued characters in selected positions, duplicate and escaped
+keys, permutations across 16 and 64 slots, nested values and malformed
+last rows. Run `bash "$d/current/differential.sh" "$q" 0ddd1893` in the
+repository root with the named commits available.
+
+For [0ddd1893](07-digits/differential.txt) all 29,952 numeric rows and
+288 multirow groups (3,600 rows) agreed, including partial state on
+refusal. The held lexer accepted 4,340 of the numeric inputs for the tape
+and 4,148 through the stricter summary path. Both accepted exactly the
+same cases as their new counterparts.
+
+The [single-stop allocation screen](07-digits/alloc.jsonl) passes. Mixed
+1T went from 2,315 calls and 177,028 bytes to 2,104 calls and 168,616
+bytes. Giant requests fell from 88,257,936 to 73,535,137 bytes at 1T
+and from 150,436,289 to 90,784,401 at 4T. Both probes report the same
+giant peak live usage in each pair. All 18 routes and memory checks passed.
