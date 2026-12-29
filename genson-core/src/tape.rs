@@ -268,13 +268,15 @@ impl<S: Sink> Lexer<'_, S> {
             self.i += 1;
         } else {
             loop {
-                self.ws();
                 let item = self.value(depth)?;
                 self.sink.item(&mut list, item);
                 len += 1;
                 self.ws();
                 match self.peek() {
-                    Some(b',') => self.i += 1,
+                    Some(b',') => {
+                        self.i += 1;
+                        self.ws();
+                    }
                     Some(b']') => {
                         self.i += 1;
                         break;
@@ -299,7 +301,6 @@ impl<S: Sink> Lexer<'_, S> {
             self.i += 1;
         } else {
             loop {
-                self.ws();
                 let (key_start, key_end, key_escaped) = self.string()?;
                 escaped |= key_escaped;
                 self.sink.key(&mut object, key_start, key_end, key_escaped);
@@ -311,7 +312,10 @@ impl<S: Sink> Lexer<'_, S> {
                 len += 1;
                 self.ws();
                 match self.peek() {
-                    Some(b',') => self.i += 1,
+                    Some(b',') => {
+                        self.i += 1;
+                        self.ws();
+                    }
                     Some(b'}') => {
                         self.i += 1;
                         break;
