@@ -656,3 +656,23 @@ simulator. Omit the scratch argument to verify already saved receipts.
 ```sh
 python3 "$d/current/whole.py" "$d/current/12-boundaries/whole" f74dbb59 "$q"
 ```
+
+### Iteration 13 decision
+
+Reject grouped openers. The [three stock pairs](13-openers/cg.jsonl)
+improve mixed Ir by 10.15–10.16% and Bm by 13.72–13.82%,
+but the compiled reader alone remains 7.54–7.55% above S1.
+[All 18 route and hash pairs](13-openers/check.jsonl) agree.
+PHP Bm improves by 12.06%, with only a 0.83% Ir margin. Of 2,032
+one-way conditional misses on the [jump replay](13-openers/directions.tsv),
+1,922 are on a four-byte availability check at
+[`0x524383`](13-openers/sites.tsv) that never branches in 1,926 visits.
+The [wider index](13-openers/wide-index.jsonl) removes this conflict
+and reduces mixed reader misses to 17,441 vs 17,997. Both the window
+and the compiled reader still cost more Bm than iteration 12 in this
+diagnostic. Carry forward the simpler container entry.
+
+[Iteration 14's side-by-side tests](14-reader/differential.txt) agree on
+the same 29,952 numbers and 288 multirow groups, including 144 rejected
+groups. Its [Clippy and formatting logs](14-reader/lint.txt.xz) have the
+same inherited diagnostics. These tests do not cover dispatch cost.
