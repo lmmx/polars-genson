@@ -1,0 +1,379 @@
+{
+  "schema_version": 1,
+  "frozen_before_implementation": true,
+  "baseline_commit": "43621a2fa0c7e0b51bb7ded814b5a585ff2416c5",
+  "lean_reference": "research/genson-lean-distillation@bb1e73ff94d2167e7a775127c5092fa1895000bc",
+  "baseline_receipts_sha256": {
+    "baseline_census.json": "5a6e90069bd48310ab1077959b0373d0152bdb50c0e8be1296658647289809dd",
+    "baseline_ladder_cg.json": "f185933d4f6ce3dc94903eb2ff911932465225c3b7350f260b3e13d2654992a9",
+    "baseline_ladder_alloc.json": "f886adf295ed7d07eb3701984f3987a258240f4a09f87084fd9eb7c1e34d117c",
+    "baseline_e2e_and_cold_pipe.json": "2e4fc522221b45aa9e0fcb3c4acf27978ad3b8dba77fd4d001e83c4ed449ce56",
+    "primitive_costs.json": "ea6862eb454c2282cfaba63d6c72c067d9cdf306ef02134c626d445cc8437285"
+  },
+  "stop_rules": {
+    "parity_gate": "0 mismatches on JSON Schema value/key-order, Avro JSON value/key-order, Arrow Fields Debug/Eq, NormalisePlan Arrow output, and exact Err strings across all 22 corpora + Lean adversarial suite + fuzz suite.",
+    "c1_go_gate": ">= 35% Ir reduction on F1+F2 on real_pp_claims_30 and syn_sc_claims, >= 50% allocation reduction on F1+F2, and <= +5% peak RSS.",
+    "c2_go_gate": ">= 60% Ir reduction on F3..F6 on syn_sc_entities, syn_wide_norewrite_2000, syn_wide_collision_500, and real_x1818_l26_def; >= 40% E2E Ir reduction on syn_sc_entities and syn_wide_collision_500; <= +5% peak RSS.",
+    "c3_go_gate": ">= 80% Ir reduction on F3..F7b on syn_sc_entities, syn_wide_norewrite_2000, and real_x1818_l26_def; exact Arrow Fields + ArrowPlan + error parity (incl. string-ref Err).",
+    "fallback_gate": "Early O(1) meta bailout overhead <= +1.0% Ir vs baseline; worst-case late bailout overhead explicitly measured and reported with exact break-even admission rate a*_min.",
+    "negative_regime_disclosure": "Must report Regime 3 corpora (syn_sc_narrow, syn_sc_events, syn_sc_usual, real_labels_pq_map/forced) where finalization is <= 0.5% of E2E / <= 0.2% of cold_pipe and prove faster compilation cannot move E2E or cold_pipe."
+  },
+  "candidates": {
+    "C1_compile_typed_dag": {
+      "feature_flag": "compile-typed-dag",
+      "decision": "GO",
+      "target_stages": [
+        "F1_to_dag",
+        "F2_rewrite",
+        "drop_dag",
+        "F3_F4_fused_reorder"
+      ],
+      "predictions_isolated": {
+        "real_pp_claims_30": {
+          "base_f1f2dd_ir": 1532441689,
+          "pred_f1f2dd_ir": 673123470,
+          "pred_delta_pct": -56.1,
+          "band_pct": [
+            -68.1,
+            -44.1
+          ]
+        },
+        "syn_sc_claims": {
+          "base_f1f2dd_ir": 865235714,
+          "pred_f1f2dd_ir": 371617397,
+          "pred_delta_pct": -57.1,
+          "band_pct": [
+            -69.1,
+            -45.1
+          ]
+        },
+        "real_x1818_l26_wiki": {
+          "base_f1f2dd_ir": 390931564,
+          "pred_f1f2dd_ir": 169543947,
+          "pred_delta_pct": -56.6,
+          "band_pct": [
+            -68.6,
+            -44.6
+          ]
+        },
+        "real_claims_pq": {
+          "base_f1f2dd_ir": 108878737,
+          "pred_f1f2dd_ir": 46827161,
+          "pred_delta_pct": -57.0,
+          "band_pct": [
+            -69.0,
+            -45.0
+          ]
+        },
+        "real_x1818_l12_wiki": {
+          "base_f1f2dd_ir": 116215674,
+          "pred_f1f2dd_ir": 49997969,
+          "pred_delta_pct": -57.0,
+          "band_pct": [
+            -69.0,
+            -45.0
+          ]
+        },
+        "real_x1818_l26_def": {
+          "base_f1f2dd_ir": 97890363,
+          "pred_f1f2dd_ir": 52621733,
+          "pred_delta_pct": -46.2,
+          "band_pct": [
+            -58.2,
+            -34.2
+          ]
+        }
+      },
+      "predictions_e2e_avro_delta_pct": {
+        "real_claims_pq": [
+          -35.0,
+          -22.0
+        ],
+        "real_x1818_l12_wiki": [
+          -38.0,
+          -24.0
+        ],
+        "syn_sc_claims": [
+          -28.0,
+          -17.0
+        ],
+        "syn_sc_narrow": [
+          -0.1,
+          0.1
+        ],
+        "syn_sc_events": [
+          -0.3,
+          0.1
+        ]
+      }
+    },
+    "C2_compile_direct_avro": {
+      "feature_flag": "compile-direct-avro",
+      "decision": "GO",
+      "target_stages": [
+        "F3_materialise",
+        "F4_reorder",
+        "F5a_avro_clone",
+        "F5b_empty_arr",
+        "F5c_empty_obj",
+        "F6_avrotize",
+        "drop_json_val",
+        "drop_avro_clone"
+      ],
+      "predictions_isolated": {
+        "syn_sc_entities": {
+          "base_f3f6_ir": 1672592738,
+          "pred_f3f6_ir": 306475700,
+          "pred_delta_pct": -81.7,
+          "band_pct": [
+            -91.7,
+            -69.7
+          ]
+        },
+        "syn_wide_norewrite_2000": {
+          "base_f3f6_ir": 285836663,
+          "pred_f3f6_ir": 48646660,
+          "pred_delta_pct": -83.0,
+          "band_pct": [
+            -93.0,
+            -71.0
+          ]
+        },
+        "syn_wide_collision_500": {
+          "base_f3f6_ir": 67081091,
+          "pred_f3f6_ir": 7768940,
+          "pred_delta_pct": -88.4,
+          "band_pct": [
+            -95.0,
+            -76.4
+          ]
+        },
+        "real_x1818_l26_def": {
+          "base_f3f6_ir": 112968033,
+          "pred_f3f6_ir": 20572580,
+          "pred_delta_pct": -81.8,
+          "band_pct": [
+            -91.8,
+            -69.8
+          ]
+        },
+        "real_x1818_l12_def": {
+          "base_f3f6_ir": 35236275,
+          "pred_f3f6_ir": 6437100,
+          "pred_delta_pct": -81.7,
+          "band_pct": [
+            -91.7,
+            -69.7
+          ]
+        },
+        "syn_sc_labels": {
+          "base_f3f6_ir": 17229148,
+          "pred_f3f6_ir": 3513980,
+          "pred_delta_pct": -79.6,
+          "band_pct": [
+            -89.6,
+            -67.6
+          ]
+        },
+        "syn_deep_12_norewrite": {
+          "base_f3f6_ir": 3696686,
+          "pred_f3f6_ir": 593540,
+          "pred_delta_pct": -83.9,
+          "band_pct": [
+            -93.9,
+            -71.9
+          ]
+        }
+      },
+      "predictions_e2e_avro_delta_pct": {
+        "syn_sc_entities": [
+          -72.0,
+          -56.0
+        ],
+        "syn_wide_collision_500": [
+          -75.0,
+          -58.0
+        ],
+        "syn_wide_norewrite_2000": [
+          -54.0,
+          -38.0
+        ],
+        "real_x1818_l12_def": [
+          -22.0,
+          -12.0
+        ],
+        "syn_sc_narrow": [
+          -0.1,
+          0.1
+        ],
+        "real_claims_pq": [
+          -1.0,
+          0.2
+        ]
+      },
+      "fallback_predictions": {
+        "early_meta_bailout_delta_pct": [
+          -0.5,
+          1.0
+        ],
+        "late_synthetic_bailout_delta_pct": [
+          15.0,
+          45.0
+        ]
+      }
+    },
+    "C3_compile_direct_arrow": {
+      "feature_flag": "compile-direct-arrow",
+      "decision": "GO",
+      "target_stages": [
+        "F3_materialise",
+        "F4_reorder",
+        "F5_avro_prep",
+        "F6_avrotize",
+        "F7a_arrow_fields",
+        "F7b_arrow_plan"
+      ],
+      "predictions_isolated": {
+        "syn_sc_entities": {
+          "base_f3f7b_ir": 2294735422,
+          "pred_f3f7b_ir": 146552500,
+          "pred_delta_pct": -93.6,
+          "band_pct": [
+            -98.0,
+            -83.6
+          ]
+        },
+        "syn_wide_norewrite_2000": {
+          "base_f3f7b_ir": 372620253,
+          "pred_f3f7b_ir": 21414400,
+          "pred_delta_pct": -94.3,
+          "band_pct": [
+            -98.0,
+            -84.3
+          ]
+        },
+        "syn_wide_collision_500": {
+          "base_f3f7b_ir": 83553389,
+          "pred_f3f7b_ir": 3998900,
+          "pred_delta_pct": -95.2,
+          "band_pct": [
+            -98.0,
+            -85.2
+          ]
+        },
+        "real_x1818_l26_def": {
+          "base_f3f7b_ir": 155546398,
+          "pred_f3f7b_ir": 13842900,
+          "pred_delta_pct": -91.1,
+          "band_pct": [
+            -98.0,
+            -81.1
+          ]
+        },
+        "real_x1818_l12_def": {
+          "base_f3f7b_ir": 48386224,
+          "pred_f3f7b_ir": 4571500,
+          "pred_delta_pct": -90.6,
+          "band_pct": [
+            -98.0,
+            -80.6
+          ]
+        },
+        "syn_sc_labels": {
+          "base_f3f7b_ir": 23621452,
+          "pred_f3f7b_ir": 1474800,
+          "pred_delta_pct": -93.8,
+          "band_pct": [
+            -98.0,
+            -83.8
+          ]
+        }
+      },
+      "predictions_cold_pipe_delta_pct": {
+        "syn_wide_norewrite_2000": [
+          -40.0,
+          -25.0
+        ],
+        "real_x1818_l12_def": [
+          -26.0,
+          -15.0
+        ],
+        "real_prune_sensors": [
+          -48.0,
+          -30.0
+        ],
+        "syn_sc_narrow": [
+          -0.1,
+          0.1
+        ],
+        "syn_sc_events": [
+          -0.3,
+          0.1
+        ],
+        "real_labels_pq_map": [
+          -0.2,
+          0.1
+        ]
+      }
+    },
+    "C1_plus_C2_combined": {
+      "feature_flag": "compile-typed-dag,compile-direct-avro",
+      "decision": "GO",
+      "predictions_e2e_avro_delta_pct": {
+        "syn_sc_entities": [
+          -74.0,
+          -58.0
+        ],
+        "syn_wide_collision_500": [
+          -76.0,
+          -60.0
+        ],
+        "syn_wide_norewrite_2000": [
+          -55.0,
+          -40.0
+        ],
+        "real_x1818_l12_def": [
+          -32.0,
+          -18.0
+        ],
+        "real_x1818_l12_wiki": [
+          -38.0,
+          -24.0
+        ],
+        "real_claims_pq": [
+          -35.0,
+          -22.0
+        ],
+        "syn_sc_claims": [
+          -28.0,
+          -17.0
+        ],
+        "syn_sc_narrow": [
+          -0.1,
+          0.1
+        ]
+      }
+    },
+    "STOP_1_rayon_parallel_unify": {
+      "decision": "STOP",
+      "reason": "Mutable Dag lock contention + non-associativity proved in Layer2.lean (ce_unify_record_pair_not_assoc_order, ce_unifyFieldSchemas_seq_vs_halves_*); 70%+ of F2b Ir is single-threaded representation/allocation churn deleted cleanly by C1."
+    },
+    "STOP_2_whole_tree_dag_bypass": {
+      "decision": "STOP",
+      "reason": "0% hit on real_x1818_l26_def and syn_sc_entities (both perform map rewrites: f1_terms != f2_terms); <= 3.8% budget on truly inert corpora; destroys hash-consed DAG sharing (8,885 terms vs 344,906 Value nodes) required by C2/C3."
+    },
+    "STOP_3_standalone_reorder_or_prepareForAvro": {
+      "decision": "STOP",
+      "reason": "F4 is <= 1.5% and F5b+F5c single-pass fusion saves <= 2.5% of finalization; both are subsumed at zero extra cost inside C1/C2/C3."
+    },
+    "STOP_4_value_json_serializer_only": {
+      "decision": "STOP",
+      "reason": "F7c is <= 2.7% of finalization; deleting Value altogether via C2 direct AvroIr -> JSON bytes dominates it."
+    },
+    "SEGREGATED_semantic_corrections": {
+      "feature_flag": "compile-semantic-corrections",
+      "decision": "SEGREGATED",
+      "reason": "Fixes core.rs:289 nullable empty array (Avro.lean ce_prepareForAvro_misses_nullable_empty_array) and make_nullable multi-type drop (Layer2.lean ce_makeNullable_shipped_drops_null_on_multitype); strictly opt-in, mutually exclusive via compile_error!, never counted as semantics-preserving speedup."
+    }
+  }
+}

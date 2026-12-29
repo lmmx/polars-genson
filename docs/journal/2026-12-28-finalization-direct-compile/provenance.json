@@ -1,0 +1,84 @@
+{
+  "branch": "research/finalization-direct-compile",
+  "base_master_sha": "43621a2fa0c7e0b51bb7ded814b5a585ff2416c5",
+  "lean_reference": "research/genson-lean-distillation@bb1e73ff94d2167e7a775127c5092fa1895000bc",
+  "checkpoints": {
+    "CP1_baseline_ladder_and_frozen_predictions": "475403e42cc993d8c9c3b9c7e9b0c8ef663e535d",
+    "CP1_raw_callgrind_archive": "af898e2bd3edff7d0928f46268b8d36e91548d25",
+    "CP2_candidates_parity_and_runner": "c5c61a151c862b8a0a09d63f10eb2442eaa17d2e",
+    "CP3_c1_fix_receipts_and_reports": "a0cc6b3123e35e79f1a4f4edf0afc3f4b068656f",
+    "CP4_independent_audit": "7658539082610715368cf4d2c6f4cfaf1ad03fdc"
+  },
+  "binaries": {
+    "cp1_base_cg": {
+      "path": "/tmp/ps5-bins/cp1_base_cg",
+      "sha256": "a24bb5edebec0787c1b7fbd468d209b4997a8d4eec26403e5738777d62abdcff",
+      "features": "finalise-bench (CP1 475403e)"
+    },
+    "cp1_base_alloc": {
+      "path": "/tmp/ps5-bins/cp1_base_alloc",
+      "sha256": "27a896b2bfa6a27ea7bdf0d0e712980eda1bdb980eb362a6577adf072451cbeb",
+      "features": "finalise-bench (CP1 475403e)"
+    },
+    "c1_cg": {
+      "path": "/tmp/ps5-bins/finalise_bench_c1_cg",
+      "sha256": "b8ed337fc2bc78a9a7a79c1a60d19924361f07b32d72bc96c758daf3a709e5c6",
+      "features": "finalise-bench compile-typed-dag"
+    },
+    "c2_cg": {
+      "path": "/tmp/ps5-bins/finalise_bench_c2_cg",
+      "sha256": "3d9765524c98d95a933e72ed7055e8f5321bf5ee4e1337baf072bda61d8a1c4f",
+      "features": "finalise-bench compile-direct-avro"
+    },
+    "c3_cg": {
+      "path": "/tmp/ps5-bins/finalise_bench_c3_cg",
+      "sha256": "0d2dba7a23fce25a39b4b9f47b08bec841a2f1bfa6f76c316bcd0f0983b237d6",
+      "features": "finalise-bench compile-direct-arrow"
+    },
+    "base_cg": {
+      "path": "/tmp/ps5-bins/finalise_bench_base_cg",
+      "sha256": "1793dc15b8d1dc39359fc5d6c5114fb7889e4565e2204e1b455b493758b00bc4",
+      "features": "finalise-bench"
+    },
+    "base_alloc": {
+      "path": "/tmp/ps5-bins/finalise_bench_base_alloc",
+      "sha256": "de2204071cd1cb0f00871fc4ab24c60fbd312a02d46c79fc075900a13431042e",
+      "features": "finalise-bench alloc-stats"
+    },
+    "c1_alloc": {
+      "path": "/tmp/ps5-bins/finalise_bench_c1_alloc",
+      "sha256": "eca14b78335e8c69ae197501351dbc457db2b11fabdb6ddaa900f02004dda6c7",
+      "features": "finalise-bench compile-typed-dag alloc-stats"
+    },
+    "c2_alloc": {
+      "path": "/tmp/ps5-bins/finalise_bench_c2_alloc",
+      "sha256": "e2fffba568c2a1929c7704b286c18f52a5505dc0d9fa0d8c1bcf98a1d5fea858",
+      "features": "finalise-bench compile-direct-avro alloc-stats"
+    },
+    "c3_alloc": {
+      "path": "/tmp/ps5-bins/finalise_bench_c3_alloc",
+      "sha256": "d2dc57589a203c1c85c4019c0d68bcf9408758081afc3ad8338973bb2c7bee54",
+      "features": "finalise-bench compile-direct-arrow alloc-stats"
+    },
+    "base_rel": {
+      "path": "/tmp/ps5-bins/finalise_bench_base_rel",
+      "sha256": "9cbebe26dbab4e6ea3ff8e34c41c25883993dbdc65c66bb5d7a538f69e5b09e0",
+      "features": "finalise-bench"
+    },
+    "c1_rel": {
+      "path": "/tmp/ps5-bins/finalise_bench_c1_rel",
+      "sha256": "5bf3ce1150725fa8453c21dacbe95338ff6bc7c3e0ba276a065e81d58ff8e11b",
+      "features": "finalise-bench compile-typed-dag"
+    },
+    "c2_rel": {
+      "path": "/tmp/ps5-bins/finalise_bench_c2_rel",
+      "sha256": "60bf49463694d05100b55dff6e39b95c4cd685777ecaaffbabeeae965e21fd4e",
+      "features": "finalise-bench compile-direct-avro"
+    },
+    "c3_rel": {
+      "path": "/tmp/ps5-bins/finalise_bench_c3_rel",
+      "sha256": "afc5d81b3545400f8ef888508f409aaba8ba2db441daae44f3ded8a181a4e123",
+      "features": "finalise-bench compile-direct-arrow"
+    }
+  }
+}

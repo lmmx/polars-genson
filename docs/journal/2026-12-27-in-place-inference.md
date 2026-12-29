@@ -135,6 +135,9 @@ Peak memory is the same in all. **This will not speed up a normal release:** non
   only a node counter of M1's `cost-counters` feature.
 - **M5 (streamed decoding, #335)** is on master and merged in here. The gains are of separate
   stages, and the table above has them as measured together.
+- **`record-avro` (#337)**, which compiles simple records from the DAG straight to Avro, is merged
+  in too. It works on the rewritten DAG, so rows read in place go through it as others do:
+  `rewrite_on_dag` tries it for both, and `finish` passes its Avro on as it is.
 
 ## Checks
 
