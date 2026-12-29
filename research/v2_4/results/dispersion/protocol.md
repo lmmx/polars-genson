@@ -50,3 +50,15 @@ also reduce the slot error versus the duration table. Do not port
 a price when this fails. Never import the observed target service
 or realized worker allocation into a blind projection. A new trial
 would require separate review, freeze and disjoint validation.
+
+A unit of demand here is one *requested* scan iteration in the fixed
+arm and its calibrated duration in the elapsed arm. Normalize a partial
+tail by the corresponding smaller demand. The elapsed arm can complete
+a different number of iterations. Also report the CPU cost per
+*completed* iteration and the ratio of completed to requested work.
+Measure a separate monotonic and thread CPU span on every task, keeping
+both arms' instrumentation identical. Calibrate matched time from the
+upper median of tasks in the last five of seven 2,048-iteration pilot
+forks in each fresh process. In each mode compute median task time as
+the median of the 12 fork means. The two mode tables have their own
+time axes. For the primary contrast require both modes above 64 µs.
