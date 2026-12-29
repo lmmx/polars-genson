@@ -922,7 +922,12 @@ fn infer_in_place<S: AsRef<str> + Sync>(
             let root = summary.to_dag(&mut on.dag);
             get_builder(config.schema_uri.as_deref()).document(root, &mut on.dag)
         });
-        rayon::spawn(move || drop(summary));
+        // With one worker there is no other thread to overlap the drop with.
+        if rayon::current_num_threads() == 1 {
+            drop(summary);
+        } else {
+            rayon::spawn(move || drop(summary));
+        }
         Some(finish(rewrite_on_dag(on, schema, config), config))
     }))
     .ok()

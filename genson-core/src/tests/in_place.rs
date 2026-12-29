@@ -310,3 +310,78 @@ fn test_left_to_the_usual_paths() {
         assert_eq!(infer_in_place(&rows, &ndjson()), None, "{bad}");
     }
 }
+
+#[test]
+fn required_prefix_and_distinct_schema_count() {
+    let rows = repeated(
+        &[
+            r#"{"a":1,"b":2,"c":3,"d":4}"#,
+            r#"{"a":1,"b":2,"c":3}"#,
+            r#"{"a":1,"c":3}"#,
+            r#"{"a":1,"c":3,"e":5}"#,
+            r#"{"\u0063":3,"c":3}"#,
+        ],
+        8,
+    );
+    let config = SchemaInferenceConfig {
+        map_threshold: 200,
+        ..ndjson()
+    };
+    assert_same(&rows, &config);
+    let schema = infer_in_place(&rows, &config).unwrap();
+    assert_eq!(schema["required"], serde_json::json!(["c"]));
+    let shapes = repeated(
+        &[
+            r#"{"a":1}"#,
+            r#"{"a":"s"}"#,
+            r#"{"a":null,"b":true}"#,
+            r#"{"c":[1,2]}"#,
+        ],
+        5,
+    );
+    assert_eq!(
+        infer_json_schema_from_strings(&shapes, config.clone())
+            .unwrap()
+            .processed_count,
+        4
+    );
+    for uri in [None, Some("NULL"), Some("AUTO"), Some("urn:custom:schema")] {
+        let cfg = SchemaInferenceConfig {
+            schema_uri: uri.map(String::from),
+            ..config.clone()
+        };
+        assert_same(&shapes, &cfg);
+    }
+}
+
+#[test]
+fn churn_across_small_blocks_retries_the_whole_input() {
+    let rows: Vec<_> = (0..500)
+        .map(|row| {
+            let fields = (0..30)
+                .map(|i| format!(r#""f{i}":{}"#, i + row))
+                .collect::<Vec<_>>()
+                .join(",");
+            let props = (0..4)
+                .map(|i| format!(r#""u_{row}_{i}":{{{fields}}}"#))
+                .collect::<Vec<_>>()
+                .join(",");
+            format!("{{{props}}}")
+        })
+        .collect();
+    let cfg = SchemaInferenceConfig {
+        map_threshold: 0,
+        ..ndjson()
+    };
+    for threads in [1, 4, 8, 16, 32] {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .unwrap();
+        pool.install(|| {
+            assert!(infer_in_place(&rows, &cfg).is_none());
+            let got = super::infer_json_schema_only(&rows, cfg.clone()).map(|s| s.to_string());
+            assert_eq!(got, shipped(&rows, &cfg));
+        });
+    }
+}
