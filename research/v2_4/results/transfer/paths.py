@@ -128,13 +128,13 @@ def derive(controls):
             member=mem,
             stable=median(native[p][k] for k in stable),
             lookup=median(native[p][k] for k in lookup_names),
-            outside=max(
-                0,
-                median(
-                    measure(controls[n], "rows", p, "gap")
-                    - overhead(controls[n], "rows", p)
-                    for n in probes
-                ),
+            # phase::rows encloses only the indexed collect. Block setup
+            # precedes the marker, and no other serial phase runs inside.
+            outside=0,
+            discarded_gap_minus_overhead=median(
+                measure(controls[n], "rows", p, "gap")
+                - overhead(controls[n], "rows", p)
+                for n in probes
             ),
         )
     check(min(min(x.values()) for x in native.values()) > 0, "invalid stream price")

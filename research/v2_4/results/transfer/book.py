@@ -8,8 +8,8 @@ import readers
 import paths
 from crosscheck import assess
 
-MODEL = HERE / "prices.json"
-CONTROL_CHECK = HERE / "crosscheck.json"
+MODEL = HERE / "prices_ordered.json"
+CONTROL_CHECK = HERE / "checks_ordered.json"
 
 
 def receipts():

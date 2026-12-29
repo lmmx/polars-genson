@@ -4,7 +4,8 @@ import math
 import re
 from statistics import median
 from shared import P, HERE, read, check
-from kernels import token, measure, overhead, component, robust
+from kernels import token, measure, component, robust
+from ordered import decode, DEST
 
 K = "parquet_read"
 TRAIN = ("small", "bulk", "wide")
@@ -61,9 +62,10 @@ def price(controls, series=TRAIN):
     def get(s, l):
         return controls[f"reader-{s}-{l}"]
 
-    def gap(s, l, p):
-        c = get(s, l)
-        return measure(c, K, p, "gap") - overhead(c, K, p)
+    times = decode(read(DEST), controls)
+
+    def ordered(s, l, p):
+        return times[f"reader-{s}-{l}"][p]
 
     def g(c):
         return len(c["physical"]["groups"])
@@ -74,13 +76,14 @@ def price(controls, series=TRAIN):
     meta = {}
     for p in P:
         marginal = median(
-            (gap(s, "dense", p) - gap(s, "four", p))
+            (ordered(s, "dense", p) - ordered(s, "four", p))
             / (g(get(s, "dense")) - g(get(s, "four")))
             for s in series
         )
-        group = max(0, marginal)
+        check(marginal > 0, "unidentified metadata group marginal")
+        group = marginal
         fixed = median(
-            gap(s, l, p) - (g(get(s, l)) - 1) * group
+            ordered(s, l, p) - (g(get(s, l)) - 1) * group
             for s in series
             for l in ("four", "pages", "many", "plainmany")
         )

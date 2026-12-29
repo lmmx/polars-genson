@@ -1,0 +1,151 @@
+{
+  "version": "2.5.0",
+  "local": "a99ea158694a7e9de50b20cc13157262088072a30c6ff338b3af56058e474b3d",
+  "rows": {
+    "unit": {
+      "new": 3054.703968253968,
+      "member": 327.9517361111111,
+      "key": 456.8679872047244,
+      "block": 3156.7275094696965,
+      "miss": 142.80788282778866,
+      "lookup": 193.91517857142856
+    },
+    "rates": {
+      "1": {
+        "obj": 293.6593253968254,
+        "member": 63.405605158730154,
+        "stable": 0.07526733479426101,
+        "lookup": 0.0811430160385058,
+        "outside": 0,
+        "discarded_gap_minus_overhead": 1908.493005096796
+      },
+      "2": {
+        "obj": 309.413492063492,
+        "member": 56.502901785714286,
+        "stable": 0.07513226700033426,
+        "lookup": 0.0807460415958601,
+        "outside": 0,
+        "discarded_gap_minus_overhead": 1301.5
+      },
+      "4": {
+        "obj": 586.4761088709677,
+        "member": 54.71439012096776,
+        "stable": 0.09543991771735466,
+        "lookup": 0.10290846516676039,
+        "outside": 0,
+        "discarded_gap_minus_overhead": -19798.446238774864
+      }
+    },
+    "controls": [
+      "stream-6-text",
+      "stream-6-int",
+      "stream-6-real",
+      "stream-16-text",
+      "stream-16-int",
+      "stream-16-real",
+      "path-4-stable",
+      "path-24-stable",
+      "path-4-lookup",
+      "path-24-lookup",
+      "path-4-build",
+      "path-4-alt",
+      "path-4-repeat",
+      "path-4-permute",
+      "path-24-build",
+      "path-24-alt",
+      "path-24-repeat",
+      "path-24-permute"
+    ],
+    "dispersion": 0.09548749936399643,
+    "stretch_dispersion": {
+      "1": 0.0,
+      "2": 0.061648140439217985,
+      "4": 0.07784554673660346
+    }
+  },
+  "physical": {
+    "setup": {
+      "1": 4158.1875,
+      "2": 4521.5,
+      "4": 5986.5625
+    },
+    "metadata": {
+      "1": {
+        "fixed": 35400.032258064515,
+        "group": 451.14516129032256
+      },
+      "2": {
+        "fixed": 36775.625,
+        "group": 374.0241935483871
+      },
+      "4": {
+        "fixed": 40188.25,
+        "group": 381.76612903225805
+      }
+    },
+    "codecs": {
+      "ZSTD": {
+        "rate": 0.10062643098495766,
+        "extra": 16483.75527107605,
+        "stretch": {
+          "1": 1.0,
+          "2": 1.1290325022582053,
+          "4": 1.3204065283017115
+        },
+        "unit": "Ir",
+        "controls": [
+          "reader-bulk-dense",
+          "reader-bulk-flat",
+          "reader-bulk-four",
+          "reader-bulk-many",
+          "reader-bulk-pages",
+          "reader-small-dense",
+          "reader-small-flat",
+          "reader-small-four",
+          "reader-small-many",
+          "reader-small-pages",
+          "reader-wide-dense",
+          "reader-wide-flat",
+          "reader-wide-four",
+          "reader-wide-many",
+          "reader-wide-pages"
+        ],
+        "dispersion": 0.06867846052565904,
+        "stretch_dispersion": {
+          "1": 0.0,
+          "2": 0.10435981212108354,
+          "4": 0.1788395260660957
+        }
+      },
+      "UNCOMPRESSED": {
+        "rate": 0.14104491298638502,
+        "extra": 6447.8911290322585,
+        "stretch": {
+          "1": 1.0,
+          "2": 1.1531000919272378,
+          "4": 1.4075464955033081
+        },
+        "unit": "bytes",
+        "controls": [
+          "reader-bulk-plain",
+          "reader-bulk-plainmany",
+          "reader-small-plain",
+          "reader-small-plainmany",
+          "reader-wide-plain",
+          "reader-wide-plainmany"
+        ],
+        "dispersion": 0.306386664165924,
+        "stretch_dispersion": {
+          "1": 0.0,
+          "2": 0.18328414799127513,
+          "4": 0.2837149193538574
+        }
+      }
+    },
+    "downstream": {
+      "1": 0.04471719257351669,
+      "2": 0.11991739565593657,
+      "4": 0.12258502382060767
+    }
+  }
+}
