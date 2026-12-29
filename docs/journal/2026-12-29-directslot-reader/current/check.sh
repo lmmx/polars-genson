@@ -63,3 +63,6 @@ echo 'Verified every traced branch prediction and exclusive reader miss count'
 compare "$c/attribution.tsv" python3 "$c/attribution.py"
 compare "$c/audit.txt" python3 "$d/audit.py"
 python3 "$c/variants.py" f74dbb59 HEAD
+compare "$c/public/observations.tsv" python3 "$c/public/observe.py"
+compare "$c/public/layout.tsv" python3 "$c/public/layout.py"
+echo 'Verified 18 public calls and nine reader disassemblies'

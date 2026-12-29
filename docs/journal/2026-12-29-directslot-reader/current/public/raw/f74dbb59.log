@@ -1,0 +1,90 @@
+warning: unused workspace dependency `genson-cli`
+  --> Cargo.toml:59:1
+   |
+59 | genson-cli = { path = "genson-cli", version = "1.1.7" }
+   | ^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `genson-cli`
+warning: unused workspace dependency `indexmap`
+  --> Cargo.toml:88:1
+   |
+88 | indexmap = { version = "2.11.4" }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `indexmap`
+warning: unused workspace dependency `polars-genson-py`
+  --> Cargo.toml:61:1
+   |
+61 | polars-genson-py = { path = "polars-genson-py", version = "0.1.0" }
+   | ^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `polars-genson-py`
+warning: unused field `description` in `workspace.package`
+   --> Cargo.toml:101:1
+    |
+101 | description = "JSON schema inference and Polars integration"
+    | ^^^^^^^^^^^
+    |
+    = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.description`
+warning: unused field `keywords` in `workspace.package`
+   --> Cargo.toml:104:1
+    |
+104 | keywords = ["dataframe", "inference", "json", "polars", "schema"]
+    | ^^^^^^^^
+    |
+help: consider removing the field `workspace.package.keywords`
+warning: unused field `readme` in `workspace.package`
+   --> Cargo.toml:106:1
+    |
+106 | readme = "README.md"
+    | ^^^^^^
+    |
+help: consider removing the field `workspace.package.readme`
+warning: unused field `version` in `workspace.package`
+   --> Cargo.toml:108:1
+    |
+108 | version = "0.1.0"
+    | ^^^^^^^
+    |
+help: consider removing the field `workspace.package.version`
+warning: workspace (manifest) generated 7 warnings
+warning: `package.homepage` is redundant with `package.repository`
+  --> polars-jsonschema-bridge/Cargo.toml:7:1
+   |
+ 7 | homepage.workspace = true
+   | ^^^^^^^^
+...
+12 | repository.workspace = true
+   | ----------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `polars-jsonschema-bridge` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+  --> genson-core/Cargo.toml:44:1
+   |
+44 | homepage.workspace = true
+   | ^^^^^^^^
+...
+49 | repository.workspace = true
+   | ----------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `genson-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+  --> genson-cli/Cargo.toml:13:1
+   |
+13 | homepage.workspace = true
+   | ^^^^^^^^
+...
+18 | repository.workspace = true
+   | ----------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `genson-cli` (manifest) generated 1 warning
+   Compiling genson-core v1.4.1 (/tmp/measure/public-api/current/genson-core)
+    Finished `release` profile [optimized] target(s) in 1m 51s

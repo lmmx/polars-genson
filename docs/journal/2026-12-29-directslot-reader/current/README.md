@@ -1131,3 +1131,41 @@ screen tables and byte identity of the raw directories against
 [45fb1405](https://github.com/lmmx/polars-genson/commit/45fb140584fef94a2f340752885ff2906be1f51a).
 The [common-feature allocation run for 11](common/11-separators/alloc.jsonl)
 also passes all 18 checks.
+
+### Public caller findings
+
+All 18 [stock profiles and digests](public/raw) agree with the
+corresponding primary or whole-input schema. The [reader-only results](public/observations.tsv)
+include every recursive context, including inlinees.
+
+| Mixed work inside the reader | #336 | Held L1 | Boundaries |
+|---|---:|---:|---:|
+| 500 rows, instructions | 2,253,624 | 2,469,445 | 2,359,081 |
+| 500 rows, Bm range | 18,525–18,526 | 33,121–33,152 | 16,761 |
+| 5,000 rows, instructions | 22,672,632 | 24,808,549 | 23,521,602 |
+| 5,000 rows, Bm | 185,526 | 331,187 | 167,356 |
+
+All three 500-row reader Ir totals match the corresponding tracked
+readers exactly. Bm falls 9.52–9.53% vs S1 and about 49.4% vs held.
+The public caller gives another layout and a different starting history.
+For PHP 500, self Bm is 25,107 vs 28,098 for S1 and 22,382 for held.
+PHP reader Ir is 3,952,927 vs 2,955,288 and 3,930,923 respectively.
+These symbol-only observations cannot clear the PHP branch concern.
+The primary whole-call result and tracking rules stand.
+
+[Address and size analysis](public/layout.tsv) verifies all nine
+binaries against the saved digests and their [disassembly](public/assembly).
+Within each revision the relative offsets, conditions and targets of
+all direct conditional jumps are identical. Both tracking builds give
+the same reader address. Only the public caller moved each code body,
+including its low seven address bits. Different feature fingerprints
+alone did not give a different reader placement. The boundary reader
+occupies 4,152 bytes with 172 conditional jump sites vs 3,718 bytes
+and 160 sites on the held reader. Reduced dynamic cost can coexist
+with more code. Check instruction-cache pressure on physical hardware.
+
+To regenerate the disassembly, pass a new output directory then the
+regular scratch root to [layout.py](public/layout.py). Have the
+matched-feature builds in `$q/common-b07d875a`. The offline check runs
+the same script without arguments. [Iteration 13 memory](common/13-openers/alloc.jsonl)
+passes the matched-feature screen.

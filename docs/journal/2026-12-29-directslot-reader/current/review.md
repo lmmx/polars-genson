@@ -129,6 +129,12 @@ implementation are unchanged. The inherited upstream feature
   [ordered trace](trace/README.md) shows the key comparison was the last
   update at the exact predictor entry for 8,655 of 8,706 held whitespace
   misses. The new reader still saves misses in a full-address simulation.
+* [Public API comparison](public/observations.tsv) retains the mixed
+  benefit with untouched library sources and a different binary layout.
+  [The compiled reader](public/layout.tsv) is 434 bytes larger than
+  held L1 and 1,453 bytes larger than S1. It executes more instructions
+  inside this symbol than S1. Track instruction-cache pressure, along
+  with whole-call cost, before drawing a hardware conclusion.
 * All measurements use one x86-64 toolchain. The simulation cannot
   establish performance on a physical processor. Existing test-file
   formatting differences and the upstream Clippy warning are retained
