@@ -8,8 +8,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+from lifetime import sha
+
 main, trial = map(Path, sys.argv[1:])
-env = dict(os.environ, RAYON_NUM_THREADS="1")
+for name in ["c1", "c1-alloc"]:
+    assert sha(main / name) != sha(trial / name), (
+        f"reused {name} binary, build in a separate target directory"
+    )
+env = {k: v for k, v in os.environ.items() if not k.startswith("GENSON_")}
+env["RAYON_NUM_THREADS"] = "1"
 for case in ["real_x1818_l26_def", "real_claims_pq", "syn_sc_claims"]:
     reference = None
     for arm, exe in [

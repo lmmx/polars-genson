@@ -53,3 +53,16 @@ to the new format or rerun the original writers over the archived evidence.
 - The C3 probe uses the same builder, deferred destruction and inference panic
   boundary as counted inference. Debug uses the public path. Arrow conversion
   and decode remain outside the inference panic boundary in every arm.
+- A generic Avro value and a union flattened to the same generic members must
+  share an identity during record disambiguation. Intern that union as the
+  generic node. The collision between `a-b` and `a_b` in `generic_alias` now
+  produces the same qualified name reference and Arrow error as the converter.
+- Pair Arrow field construction and normalisation with matching map encodings.
+  The differential and corpus runners exercise both key/value entries and
+  native mappings. Comparing mixed encodings would test a different decoder.
+
+The independently reviewed integration diff has its own
+[replay and scope](LIFETIME-REPLAY.md#independent-review-and-composition).
+The [matched summary](../../docs/journal/2026-12-29-finalization-direct-compile/matched_summary.json)
+retains the original stage and timing definitions, including geometry-only
+receipts. The new campaign uses a separate output directory and checker.

@@ -39,3 +39,4 @@ bc976f32875cc83dc36e60448ab5d946915cfb935ba930e9147da5a7401dbee3  genson-cli/tes
 Independent replay, example copied into the isolated writer checkout
 9b2501ef5c70022d2be3ebbfec975f161134306084ab5759f917984e7518965c  record-cases.jsonl
 3002 matching ordered Avro outputs, 18 expected declines
+cd71d865da60b09d3d68f72ad95a5a58acb274a8b0c34bace7e11181beae46e2  genson-cli/tests/data/claims_prune.jsonl

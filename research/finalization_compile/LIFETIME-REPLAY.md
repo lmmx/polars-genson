@@ -39,11 +39,18 @@ do
     python3 "$s/lifetime.py" "$mode" "$q" >> "$q/binaries.jsonl"
     for arm in base record
     do
-        (cd "$work/$arm" && python3 "$s/lifetime.py" "$mode" "$r" --arms "$arm") >> "$r/binaries.jsonl"
+        (cd "$work/$arm" && CARGO_TARGET_DIR="$work/target-$arm" python3 "$s/lifetime.py" "$mode" "$r" --arms "$arm") >> "$r/binaries.jsonl"
     done
 done
 CARGO_BUILD_JOBS=2 python3 "$s/public_release.py" build "$u" > "$u/binaries.jsonl"
 ```
+
+Use a separate target directory per tree for replay. In the measured run the main
+and isolated builds shared the dependency cache. All 12 compiler invocations
+rebuilt genson-core from their respective checkouts and produced distinct hashes.
+A first scratch allocation build reused the C1 binary. Its matching SHA-256
+invalidated that diagnostic run. The replacement scratch target contains freshly
+built genson-core artifacts. Both the runner and receipt audit check for reuse.
 
 The main build uses the repository's release optimization level, `CARGO_PROFILE_RELEASE_LTO=false`,
 16 codegen units and an unstripped example. Each hash identifies one measured executable.
@@ -149,7 +156,7 @@ git worktree add --detach "$work/trial" 1c1eb82a8f004fc5d1a4a258209b82197fd289df
 git -C "$work/trial" apply --unidiff-zero "$s/required-scratch.patch"
 for mode in build build-alloc
 do
-    (cd "$work/trial" && python3 "$s/lifetime.py" "$mode" "$a" --arms c1) >> "$a/binaries.jsonl"
+    (cd "$work/trial" && CARGO_TARGET_DIR="$work/target-trial" python3 "$s/lifetime.py" "$mode" "$a" --arms c1) >> "$a/binaries.jsonl"
 done
 python3 "$s/required_cost.py" "$q" "$a" > "$a/f1.jsonl"
 ```
@@ -170,3 +177,32 @@ do
         --corpora real_x1818_l26_def real_claims_pq syn_sc_claims > "$a/$mode.jsonl"
 done
 ```
+
+## Positive pruning control
+
+The three-row sensors input uses an empty prune set. The named claims inputs
+exercise the nonempty-set branch, yet their metadata has unchanged schema bytes.
+For a positive control, use the tracked seven-row `claims_prune.jsonl` fixture
+from the CLI tests with the two Wikidata claims presets. The driver stages
+the same bytes in an isolated temporary directory at the two relative input
+paths expected by the existing binaries. The working tree and executables are
+unchanged. The presets use the same configuration and differ only in the
+prune set. The active set is `mainsnak__string`, `value__string`, `value`,
+`error`. The extra rows are labelled by treatment and excluded from the
+workload count for the decision.
+
+```bash
+mkdir "$work/pruning"
+for mode in verify ir alloc wall
+do
+    python3 "$s/prune_control.py" "$mode" "$q" "$r" > "$work/pruning/$mode.jsonl"
+done
+python3 "$s/prune_control.py" check "$work/pruning" > "$work/pruning/summary.csv"
+```
+
+The driver compares ordered schema bytes and full IPC before extracting the
+side output. It saves every removed path, value and absolute row number.
+The checker requires the same four removals under both encodings, both
+worker counts and every implementation. The active metadata schema must be
+smaller, and pipe and metadata must produce the same decoded values within
+each treatment.
