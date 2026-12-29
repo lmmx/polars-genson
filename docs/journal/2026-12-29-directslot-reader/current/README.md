@@ -1082,3 +1082,38 @@ outputs. [Every allocation screen](audit.txt) passes, including the
 Its mixed instruction gain does not offset its compiled reader cost.
 The [common build of iteration 13](common/13-openers/cg.jsonl) still
 costs 19,356 reader Bm against S1's 17,998.
+
+### Independent checks after selection
+
+The [matched-feature allocation probe](common/12-boundaries/alloc.jsonl)
+passes the 18 comparisons for 12. Mixed 1T again requests 168,616 vs
+177,028 bytes. Giant churn falls back at 1T and 4T. It requests
+73,535,137 vs 88,257,936 bytes at 1T and 91,537,269 vs 150,434,393
+at 4T. Peak live bytes are equal in each giant pair.
+
+The common builds of [14](common/14-reader/cg.jsonl) and
+[15](common/15-first/cg.jsonl) also fail PHP Ir (+2.96% and +6.89%).
+Their mixed reader Bm counts are 19,439 and 21,091 vs 17,998 for S1.
+The savings in whole-window Bm for 14 vary slightly with the build.
+The decisions stand.
+
+### Check the reader in a smaller public caller
+
+A [single direct call](public/read.rs) removes all measurement edits
+to the library, including the drop tracker and route flags. Use the
+original manifests, one worker and the same config. [Build](public/build.sh)
+at one source path in a disposable tree. Add only the calling binary.
+[Collect and report](public/observe.py) all reader contexts by exclusive
+instruction address. The stock tool runs from startup. Use three
+rotated-order 500-row trials on mixed, full mixed and both 500-row
+and full PHP. Check the returned schema digest in all 18 processes.
+This checks dependence on probe layout and prior predictor training.
+There is no lifetime tracker here. Compare the reader symbols alone.
+Use the original measured candidate and all original qualification
+results even if this sensitivity test finds a problem.
+
+```sh
+r=$d/current/public
+bash "$r/build.sh" "$q"
+python3 "$r/observe.py" "$q/reader-public-raw" "$q" > "$q/reader-public.tsv"
+```
