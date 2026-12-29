@@ -171,18 +171,22 @@ impl Sink for Tape<'_> {
 /// in this chunk. Leave incomplete fractions and exponents to the grammar.
 #[inline]
 fn short_number(word: [u8; 8]) -> Option<(usize, bool)> {
-    // The first stop is exact. When it is a dot, its XOR value is 30,
-    // so it cannot carry into the fraction. The second stop is then exact too.
+    // XOR maps ASCII digits to 0..=9. Adding 118 sets the high bit for
+    // 10..=127. Higher bytes already have it. Neither digits nor a dot
+    // (XOR value 30) can carry into later lanes, so after a dot the
+    // second non-digit position is also exact.
     let v = u64::from_le_bytes(word) ^ 0x3030_3030_3030_3030;
     let stops = (v | v.wrapping_add(0x7676_7676_7676_7676)) & 0x8080_8080_8080_8080;
     let first = (stops.trailing_zeros() / 8) as usize;
     let fraction = *word.get(first)? == b'.';
-    let rest = stops & (stops - 1);
-    let second = (rest.trailing_zeros() / 8) as usize;
-    let end = if fraction { second } else { first };
+    // Keep the first stop for an integer. Clear it for a fraction.
+    // The successful lookup above implies that stops is nonzero.
+    let ends = stops & (stops - u64::from(fraction));
+    let end = (ends.trailing_zeros() / 8) as usize;
     let next = *word.get(end)?;
+    // An integer ends at first, a fraction needs a digit after the dot.
     // The enclosing parser validates the separator after every value.
-    if (fraction & (end == first + 1)) | matches!(next, b'e' | b'E') {
+    if (end == first + 1) | matches!(next, b'e' | b'E') {
         return None;
     }
     Some((end, !fraction))
