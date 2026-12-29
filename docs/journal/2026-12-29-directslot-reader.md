@@ -204,3 +204,16 @@ part when available. An ASCII digit maps to 0 through 9 after XOR with
 0x30. The high bit after adding 118 distinguishes the other low bytes.
 A carry cannot cross a digit-only prefix. The test covers every byte
 position, all 256 byte values and four tails. All thirteen focused tests pass.
+
+Iteration 6 passed [all 107 available parity pairs](2026-12-29-directslot-reader/06-home/parity.jsonl)
+(92 fast, 15 fallback) and the [available counter limits](2026-12-29-directslot-reader/06-home/panel.tsv).
+Deep-escape Bm is +11.60%, r90 claims +2.80% and c0 claims +1.03%.
+These increases remain diagnostics. The original shuffled file is absent.
+
+**Iteration 7 advances.** All 18 screen parity pairs agree. Stock mixed
+Ir improves 9.57–9.59%, Bm improves 13.39–13.49% and both directions
+hold with wider indexing. The reader's exclusive Bm falls to 20,048,
+down from 33,685 at HOLD. PHP empties saves only 0.28% Ir. On entry
+to a nonempty array or object the lexer already consumed whitespace
+before checking for an empty container. Test skipping it again only
+after consuming a comma.
