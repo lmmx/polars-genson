@@ -174,3 +174,17 @@ an empty slot or a matching tag. Continue with the original linear probe,
 retaining byte equality. Twelve focused tests pass, including wraparound with
 both equal and different tags and checking the four JSON spaces against
 characters U+0000 through U+00FF.
+
+The [expanded iteration 5 counters](2026-12-29-directslot-reader/05-whitespace/panel.tsv)
+pass all available hard limits. The claims and deep-escape Bm increases
+remain visible. They have no separate Bm bound in the freeze.
+
+Iteration 6 improves mixed Ir by 9.43% vs S1 and Bm by 3.28–3.49%.
+The wider predictor agrees on direction. The spaced case falls from
+49,325 to 39,837 misses. PHP empties saves just 0.55% Ir. Compared
+with iteration 5 this offers a smaller diff and better mixed Ir at
+the cost of less Bm headroom. Of 24,526 misses charged to the first
+mixed reader, 3,090 come from scanning digits. Test a word-at-a-time
+whole-digit scan. Preserve the short integer and fractional grammar,
+continue into the scalar loop for long or truncated inputs and measure
+the impact on PHP's many one-digit numbers.
