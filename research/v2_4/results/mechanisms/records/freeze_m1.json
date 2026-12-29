@@ -1,0 +1,120 @@
+{
+  "base_commit": "0da98b4f304488a175dfcc5a2d28453b3403b692",
+  "binaries": {
+    "m1_bare": "917dc009d193fcfdd747340c1499b6d231d872cf9266d72c1282a5d73bdee79e",
+    "m1_sync_bare": "e6708225378e65045c580e521ca72fc94e9bd364c9a51fddfe935512d339bd38",
+    "m1_sysalloc": "1f53ee2d2031e0573d289e4232b5801e90f0dd89111378d629a02fab23ee8658",
+    "m1_traced": "80b27701b2e5123b1636d110310734b4d9c9bb3aaf686decda524a909d6fdb5b"
+  },
+  "canary_calibration": {
+    "chan_wall_ns": 653378.0,
+    "iters_per_task": {
+      "disasters": {
+        "1": 232,
+        "2": 116,
+        "3": 77,
+        "4": 58
+      },
+      "parcel": {
+        "1": 2798,
+        "2": 1399,
+        "3": 933,
+        "4": 699
+      },
+      "sequence": {
+        "1": 20884,
+        "2": 10442,
+        "3": 6962,
+        "4": 5221
+      }
+    },
+    "ns_per_byte": 3.72894337339771,
+    "ns_per_scan": 165.91802978515625,
+    "scan2048_wall_ns": 1359200.5
+  },
+  "core": "7b97888a734f96d6ccd568a9b6c2d59821e59be3",
+  "host": {
+    "allowed": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cpu_max": null,
+    "kernel": "6.18.65",
+    "machine": "x86_64",
+    "model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "thp": "always [madvise] never"
+  },
+  "inputs": {
+    "channel": {
+      "bytes": 175218,
+      "distinct": 1441,
+      "file": "channel-plain.parquet",
+      "logical": "fe159f3d46ca2336d999eeada6499c52c34a162868101510889604d8b07e0186",
+      "ordered": "11beda599470f52de2674389e1a70178ddfc408e018486dcf675fd36b074084b",
+      "rows": 1441,
+      "schema": "9049ae67822a75ba",
+      "sha256": "ba0af178f3cabeceb7bed2a5d232e5292b514248df41a9abddd86ff9cec9cce4",
+      "trace": "d22754179d5fd016c1dad97a11b53a72c02706369387679b768ca2afa94c77b1"
+    },
+    "disasters": {
+      "bytes": 41306,
+      "distinct": 803,
+      "file": "disasters-plain.parquet",
+      "logical": "a5e591b19a74b0b9e17360ebf68f3fb40c1e30783d8ca0c24de893a5dda24b2d",
+      "ordered": "393e348dd14ff92c49ff88cdf6eb69dfca07a25b29735ca5c0cab3ea163be3a6",
+      "rows": 803,
+      "schema": "bbf24a9c8163cd11",
+      "sha256": "5130b7a982584d1eea17fac8b2827ec95deb728b5e4cf78372c715f03c61cdf8",
+      "trace": "459e096d44854459a1cddeb1fd4696a716c89e6a5d9ddecabc530ab6de1a0ce6"
+    },
+    "parcel": {
+      "bytes": 497941,
+      "distinct": 2511,
+      "file": "parcel-plain.parquet",
+      "logical": "84b933382b0d7d373d47c4d28d16cbc970f9d8abf08554e0c25cd702fb50e9cf",
+      "ordered": "0337846933c740f5eb0e3c53b38d708ef53b1433c884c629da12df8be669a786",
+      "rows": 2511,
+      "schema": "011ef496b2271cea",
+      "sha256": "9021ff9e5d2270672423494837d74b36cde5d213a5db26829373dbc27398d172",
+      "trace": "af6ca244567b45eeb5d07b59c3b415f6df86f543368ff33303fb174cbb9ff3ca"
+    },
+    "sequence": {
+      "bytes": 3716988,
+      "distinct": 19217,
+      "file": "sequence-plain.parquet",
+      "logical": "b52af718b2164a982a3a34066f55cfdfeaf26b5771cf074a8d369228e129f956",
+      "ordered": "1af7acbc30e4633b128ece6691392c926b41a5e61b561db2000b9c032446101e",
+      "rows": 19217,
+      "schema": "e3f597cfa4d8c4fc",
+      "sha256": "5989fd5a0306688b3b63bfd3667232c54f3cd2a357986bef300a97bb1abe7f42",
+      "trace": "c590c8791651957eb10dc9a3d8fa5fea41e4cb09500fb08136dd96096a8a7826"
+    }
+  },
+  "parent": "75499d505c7d1e456d3faddd990a811b3363f15f",
+  "repeatability_tree": "e1931bd84dfe685150848e9fc964d70960b11233",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "schedules": {
+    "C1": "85149390668f7447aed685862b9064db752fb842f925f1f950408f9bef0e092f",
+    "C2": "20d43852867228469196d34b070ea52ffdf0da296e4c1e1ddded0a581beab33f",
+    "C3": "00e133c93b853f6bf8c9844a1bc339992b809013ce2396a1417ac8f1ff88f2bb",
+    "C4": "5126888679b97d7f23d3f4b5f55eb19583dc2108a3f76e86d8f334d85c91fc7c",
+    "C5": "4e9288f436266c3318192391ffb608ccfa5347a2b441b9270c10b59ab6a03fc4"
+  },
+  "sources": {
+    "research/v2_4/results/mechanisms/accounts.md": "ca1bb12a00c642eed6e135d06a2251a65c9b580c5dfbfcee15ae3d80c9bd6b57",
+    "research/v2_4/results/mechanisms/build_m1.py": "3ac655dc57a469aadf68b6edaf841fbe13b6474e37cf01fbf17e6195d0f0782c",
+    "research/v2_4/results/mechanisms/forensics.json": "1832d90d2203fd628a0d1fb0c224635271ae27bc999aa5c844222c2eecd3a5b1",
+    "research/v2_4/results/mechanisms/forensics.py": "c452fad0107d2ea4bc8379006b8cfbd89990257ffb5080661acd09eb983f66e6",
+    "research/v2_4/results/mechanisms/m1_analyze.py": "69418745f6eac9f7afdc14449c39e02674f39972dc571c45174339d4cc5af5c8",
+    "research/v2_4/results/mechanisms/m1_capture.py": "25db371eadcf995f5a69abd696a7a80604fef2177a6c1ec4a98b032fdbd5996b",
+    "research/v2_4/results/mechanisms/m1_design.py": "8cde7d4ff37aa4d909d866d04c7aff85fc35e45b0205530c574762fb6a2fb813",
+    "research/v2_4/results/mechanisms/m1_driver.rs": "25b8f6a3f175b0896dc0188668a8d2c6790f7fd9ba4802f5d378d98bd8c75e84",
+    "research/v2_4/results/mechanisms/m1_obs.rs": "234590d53c17748af7c609a4c8553a8ae0110883cf6961686746c738f0c369b5",
+    "research/v2_4/results/mechanisms/peer_review_w0.md": "98aa3b480fdcc7d64b9114cd50b5db21989ffe06a9092973da0c89e7821df4fb",
+    "research/v2_4/results/mechanisms/protocol.md": "eb3b873b1ff3b32e1a16b00b60abaef02dac7cf396e81e12ec339e1885675444",
+    "research/v2_4/results/mechanisms/test_m1.py": "299a139636c2f6680f9b4f1946491492436732c5a365edea6e6cfe11078c404b"
+  },
+  "version": "M1-W1"
+}
