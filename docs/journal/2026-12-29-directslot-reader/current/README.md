@@ -676,3 +676,40 @@ diagnostic. Carry forward the simpler container entry.
 the same 29,952 numbers and 288 multirow groups, including 144 rejected
 groups. Its [Clippy and formatting logs](14-reader/lint.txt.xz) have the
 same inherited diagnostics. These tests do not cover dispatch cost.
+
+### Whole-input sensitivity and further dispatch question
+
+[Full profiles](12-boundaries/whole) · [checked totals](12-boundaries/whole.tsv)
+· [instruction sites](12-boundaries/whole-sites.tsv)
+
+| Full input | S1 Bm | Held Bm | 12 Bm | 12 Ir vs S1 | 12 reader Bm vs S1 |
+|---|---:|---:|---:|---:|---:|
+| Mixed | 323,143 | 464,459 | 244,074 | −9.77% | −7.30% |
+| PHP | 509,176 | 509,364 | 534,430 | −2.28% | +5.27% |
+| Shuffled-40 | 318,687 | 514,395 | 212,658 | −10.38% | +0.09% |
+
+All nine records match their full row counts, byte lengths, hashes and
+routes. The mixed gain extends past the 500-row prefix. Shuffled-40 Bm
+falls 33.27% mainly outside the reader. PHP Bm increases 4.96%, and 12
+executes 449,937 more instructions there than held L1. This cost matters
+despite clearing the original PHP Ir threshold. The [whole-input site
+resolver](whole_sites.py) uses the same symbol boundary and executable
+checks as the original screen. Pass the scratch directory and the folder
+containing the full profiles.
+
+For PHP, 114,994 misses in 250,000 visits occur at the comma test
+`0x524fbb`. Of those, 114,992 are in the recursive context. The two-key
+objects exercise a comma followed by an end delimiter. The [wider-index
+500-row run](12-boundaries/wide-index.jsonl) is 17.17% higher on PHP Bm
+than its own S1. Investigate a distinct first-member exit so the first
+separator and the continuation loop use different control flow. Retain
+the original sink call order and the required value after every comma.
+Price the entire window, including calls outlined by the compiler, on
+the existing mixed and PHP controls. A change must preserve the mixed
+instruction and miss gains and warrant any added complexity.
+
+The supplemental search of public GitHub gists found no relevant file
+name in the 300 most recent entries inspected. Three Wikidata samples
+were last edited in 2025. No entry there was updated during the original
+December 2026 experiment. This search cannot exclude private or unlisted
+artifacts. The original input remains unverified.
