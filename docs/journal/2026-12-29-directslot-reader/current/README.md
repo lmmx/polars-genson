@@ -615,3 +615,44 @@ run, including the exact source directory in each compilation, the replay
 and churn test names, the loaded extension path and all four Python
 outcomes. It checks digests are distinct across tested subjects. Run
 `python3 "$d/current/receipts.py"` after collecting the archives.
+
+### Iteration 12 on the complete counter panel
+
+[All 12 available inputs](12-boundaries/panel.tsv) save instructions.
+The tightest margin is PHP at 1.75%. Giant churn falls from 1,283,365,728
+to 1,172,616,080 Ir (−8.63%) and bails out. Only PHP has higher Bm
+(+5.16%). Nested empties, deep escapes and r70 sitelinks improve on both
+metrics. The shuffled G1 slice is missing. The two claims counters
+are diagnostic. See the [raw panel](12-boundaries/panel.jsonl),
+[repeats](12-boundaries/repeats.jsonl), [32 stock profiles](12-boundaries/profiles.tar.xz)
+and [independent cross-check](12-boundaries/profile-check.txt).
+
+| Order | S1 Ir | 12 Ir | S1 Bm | 12 Bm | Bm change |
+|---|---:|---:|---:|---:|---:|
+| S1 first, primary | 7,991,957 | 7,246,978 | 40,220 | 32,157 | −20.05% |
+| 12 first | 7,992,052 | 7,246,584 | 40,265 | 32,077 | −20.34% |
+| S1 first | 7,991,943 | 7,246,529 | 40,261 | 32,099 | −20.27% |
+
+On the [primary](12-boundaries/mixed-self.txt) 1,205 of the 8,063
+fewer misses relative to S1 are in the two reader symbols. The remaining
+6,858 fewer misses are outside them. In particular the same libc offset
+accounts for 9,565 vs 2,992 misses. Compare separately against the
+**held** reader. In the [jump runs](attribution.tsv), 16,355 of 21,841
+fewer misses are in the reader. One-way conditional misses fell from
+10,579 to 137, varying ones from 19,298 to 13,886 and indirect misses
+from 3,271 to 2,770. On the wider index the improvement against held
+is 5,145 in the reader, including 5,148 fewer varying-direction misses.
+This accounts for both site conflicts and substantial changes on
+branches observed going both ways. Context and inline decisions still
+differ between the executables.
+
+Check sensitivity to longer streams in a separate [diagnostic](whole.py).
+Use the entire 5,000-row mixed input, the 10,000-row PHP input and the
+4,000-row shuffled-40 input. Rotate the order of the three executables
+and retain the full instruction profiles. No thresholds or substitutions.
+Run from the repository root with the same pinned inputs and stock
+simulator. Omit the scratch argument to verify already saved receipts.
+
+```sh
+python3 "$d/current/whole.py" "$d/current/12-boundaries/whole" f74dbb59 "$q"
+```
