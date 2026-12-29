@@ -49,6 +49,17 @@ stages! {
     normalise,
 }
 
+#[cfg(feature = "finalise-bench")]
+#[inline(always)]
+pub fn record<R>(_name: &'static str, f: impl FnOnce() -> R) -> R {
+    #[cfg(feature = "alloc-stats")]
+    let start = stats::enter();
+    let result = f();
+    #[cfg(feature = "alloc-stats")]
+    stats::leave(_name, start);
+    result
+}
+
 #[cfg(feature = "alloc-stats")]
 pub use stats::{take_stats, Counting, StageAllocs};
 
@@ -62,6 +73,22 @@ mod stats {
     static BYTES: AtomicU64 = AtomicU64::new(0);
     static LIVE: AtomicU64 = AtomicU64::new(0);
     static PEAK: AtomicU64 = AtomicU64::new(0);
+    #[cfg(feature = "finalise-bench")]
+    static WINDOW_PEAK: AtomicU64 = AtomicU64::new(0);
+
+    #[cfg(feature = "finalise-bench")]
+    pub fn window_start() -> (u64, u64, u64) {
+        let live = LIVE.load(Relaxed);
+        WINDOW_PEAK.store(live, Relaxed);
+        (ALLOCS.load(Relaxed), BYTES.load(Relaxed), live)
+    }
+
+    #[cfg(feature = "finalise-bench")]
+    pub fn window_end((n, bytes, live): (u64, u64, u64)) -> [u64; 5] {
+        [ALLOCS.load(Relaxed) - n, BYTES.load(Relaxed) - bytes, live,
+         WINDOW_PEAK.load(Relaxed), LIVE.load(Relaxed)]
+    }
+
     static STAGES: Mutex<Vec<StageAllocs>> = Mutex::new(Vec::new());
 
     /// The allocations a stage made, the bytes they asked for, and the most bytes live
@@ -98,6 +125,8 @@ mod stats {
         BYTES.fetch_add(size as u64, Relaxed);
         let live = LIVE.fetch_add(size as u64, Relaxed) + size as u64;
         PEAK.fetch_max(live, Relaxed);
+        #[cfg(feature = "finalise-bench")]
+        WINDOW_PEAK.fetch_max(live, Relaxed);
     }
 
     /// mimalloc, counting.
@@ -121,3 +150,6 @@ mod stats {
         }
     }
 }
+
+#[cfg(all(feature = "finalise-bench", feature = "alloc-stats"))]
+pub use stats::{window_end, window_start};

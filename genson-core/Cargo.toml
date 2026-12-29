@@ -30,7 +30,11 @@ simd-json.workspace = true
 # Counting allocations by stage (`genson_core::phase`), for the performance scorecard
 alloc-stats = []
 avro = ["avrotize"]
+# Recovered C1 typed-DAG baseline from c2560f0 (opt-in research feature)
+compile-typed-dag = []
 default = []
+# Opt-in benchmark and verification probe harness
+finalise-bench = ["avro", "parquet"]
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
 # Compile simple inferred records directly to Avro on the DAG path.
 record-avro = ["avro"]

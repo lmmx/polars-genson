@@ -435,6 +435,17 @@ impl Dag {
     pub(crate) fn same(&mut self, a: Id, b: Id) -> bool {
         a == b || self.canonical(a) == self.canonical(b)
     }
+
+    #[cfg(feature = "finalise-bench")]
+    pub(crate) fn stats(&self) -> (usize, usize, usize, usize) {
+        let canon = self.canonical.iter().filter(|&&c| c != UNSET).count();
+        (
+            self.terms.len(),
+            self.names.len(),
+            self.indexes.len(),
+            canon,
+        )
+    }
 }
 
 /// An object being built, with `Map`'s insertion semantics: a key inserted again keeps its

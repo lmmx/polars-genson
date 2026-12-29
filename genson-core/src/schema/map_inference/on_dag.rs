@@ -25,8 +25,15 @@ pub(crate) struct OnDag<'c> {
     pub(crate) dag: Dag,
     config: &'c SchemaInferenceConfig,
     /// `non_null` of each schema asked for
+    #[cfg(not(feature = "compile-typed-dag"))]
     non_null: FxHashMap<Id, Id>,
+    #[cfg(feature = "compile-typed-dag")]
+    non_null_vec: Vec<Id>,
+    /// `make_nullable` of each schema asked for (dense cache by `Id`)
+    #[cfg(feature = "compile-typed-dag")]
+    make_nullable_vec: Vec<Id>,
     /// `contains_anyof` of each schema asked for
+    #[cfg(not(feature = "compile-typed-dag"))]
     any_of: FxHashMap<Id, bool>,
     /// `rewrite_objects` of each schema, in each field and position met
     rewritten: FxHashMap<(Id, Sym, bool), Id>,
@@ -34,6 +41,9 @@ pub(crate) struct OnDag<'c> {
     pairs: FxHashMap<(Id, Id, Sym), Option<Id>>,
     /// Each path joined with a field
     paths: FxHashMap<(Sym, Sym), Sym>,
+    /// Reusable stack-framed scratch for `(Sym, Id)` entries in record unification
+    #[cfg(feature = "compile-typed-dag")]
+    pair_scratch: Vec<(Sym, Id)>,
 }
 
 impl<'c> OnDag<'c> {
@@ -41,11 +51,19 @@ impl<'c> OnDag<'c> {
         OnDag {
             dag,
             config,
+            #[cfg(not(feature = "compile-typed-dag"))]
             non_null: FxHashMap::default(),
+            #[cfg(feature = "compile-typed-dag")]
+            non_null_vec: Vec::new(),
+            #[cfg(feature = "compile-typed-dag")]
+            make_nullable_vec: Vec::new(),
+            #[cfg(not(feature = "compile-typed-dag"))]
             any_of: FxHashMap::default(),
             rewritten: FxHashMap::default(),
             pairs: FxHashMap::default(),
             paths: FxHashMap::default(),
+            #[cfg(feature = "compile-typed-dag")]
+            pair_scratch: Vec::with_capacity(64),
         }
     }
 
@@ -58,12 +76,23 @@ impl<'c> OnDag<'c> {
     }
 
     fn in_no_unify(&self, props: Obj<'_>) -> bool {
+        if self.config.no_unify.is_empty() {
+            return false;
+        }
         props
             .keys()
             .any(|k| self.config.no_unify.contains(self.dag.name(k)))
     }
 
     /// `contains_anyof`
+    #[cfg(feature = "compile-typed-dag")]
+    #[inline(always)]
+    fn contains_anyof(&mut self, value: Id) -> bool {
+        self.dag.meta(value).contains_anyof()
+    }
+
+    /// `contains_anyof`
+    #[cfg(not(feature = "compile-typed-dag"))]
     fn contains_anyof(&mut self, value: Id) -> bool {
         if let Some(&known) = self.any_of.get(&value) {
             return known;
@@ -272,8 +301,38 @@ impl<'c> OnDag<'c> {
 
     fn rewrite_objects_anew(&mut self, schema: Id, field: Option<Sym>, is_root: bool) -> Id {
         let config = self.config;
-        if let Some(promoted) = self.promote_forced_scalar(schema, field) {
-            return promoted;
+        if !config.force_scalar_promotion.is_empty() {
+            if let Some(promoted) = self.promote_forced_scalar(schema, field) {
+                return promoted;
+            }
+        }
+        #[cfg(feature = "compile-typed-dag")]
+        {
+            let m = self.dag.meta(schema);
+            // Fast path: scalar/null/bool/number/string non-object non-array leaves
+            if m.tag < 5 {
+                return schema;
+            }
+            // Fast path: plain scalar schema `{"type": "string"|"integer"|"number"|"boolean"|"null"}`
+            // or `{"type": ["null", T]}` with no extra keys, no force_field_types match, no clash, no anyOf.
+            if m.tag == 6
+                && m.props_id == crate::dag::UNSET
+                && m.items_id == crate::dag::UNSET
+                && m.any_of_id == crate::dag::UNSET
+                && m.add_props_id == crate::dag::UNSET
+                && (m.base_type_sym != kw::OBJECT)
+                && (m.base_type_sym != crate::dag::UNSET)
+                && self
+                    .field_name(field)
+                    .and_then(|name| config.force_field_types.get(name))
+                    .is_none()
+            {
+                if let Some(obj) = self.dag.as_object(schema) {
+                    if obj.len() == 1 && obj.first().is_some_and(|(k, _)| k == kw::TYPE) {
+                        return schema;
+                    }
+                }
+            }
         }
         let mut obj = match self.dag.term(schema) {
             Term::Object(obj) => ObjBuf::of(obj),
@@ -464,21 +523,59 @@ impl<'c> OnDag<'c> {
 
     /// `rewrite_fields`
     fn rewrite_fields(&mut self, obj: &mut ObjBuf) {
-        if let Some(entries) = obj
-            .get(kw::PROPERTIES)
-            .and_then(|p| self.dag.as_object(p))
-            .map(Obj::to_vec)
+        #[cfg(feature = "compile-typed-dag")]
         {
-            let entries: Vec<(Sym, Id)> = entries
-                .into_iter()
-                .map(|(k, v)| (k, self.rewrite_objects(v, Some(k), false)))
-                .collect();
-            let props = self.dag.object(&entries);
-            obj.insert(kw::PROPERTIES, props);
+            if let Some(props_id) = obj.get(kw::PROPERTIES) {
+                if let Some(props_obj) = self.dag.as_object(props_id) {
+                    let frame = self.pair_scratch.len();
+                    self.pair_scratch.extend(props_obj.iter());
+                    let end = self.pair_scratch.len();
+                    let mut changed = false;
+                    for i in frame..end {
+                        let (k, v) = self.pair_scratch[i];
+                        let nv = self.rewrite_objects(v, Some(k), false);
+                        if nv != v {
+                            self.pair_scratch[i].1 = nv;
+                            changed = true;
+                        }
+                    }
+                    if changed {
+                        let start = self.dag.entries.len();
+                        self.dag
+                            .entries
+                            .extend_from_slice(&self.pair_scratch[frame..end]);
+                        let props = self.dag.object_from(start);
+                        obj.insert(kw::PROPERTIES, props);
+                    }
+                    self.pair_scratch.truncate(frame);
+                }
+            }
+            if let Some(items) = obj.get(kw::ITEMS) {
+                let new_items = self.rewrite_objects(items, None, false);
+                if new_items != items {
+                    obj.insert(kw::ITEMS, new_items);
+                }
+            }
+            return;
         }
-        if let Some(items) = obj.get(kw::ITEMS) {
-            let items = self.rewrite_objects(items, None, false);
-            obj.insert(kw::ITEMS, items);
+        #[cfg(not(feature = "compile-typed-dag"))]
+        {
+            if let Some(entries) = obj
+                .get(kw::PROPERTIES)
+                .and_then(|p| self.dag.as_object(p))
+                .map(Obj::to_vec)
+            {
+                let entries: Vec<(Sym, Id)> = entries
+                    .into_iter()
+                    .map(|(k, v)| (k, self.rewrite_objects(v, Some(k), false)))
+                    .collect();
+                let props = self.dag.object(&entries);
+                obj.insert(kw::PROPERTIES, props);
+            }
+            if let Some(items) = obj.get(kw::ITEMS) {
+                let items = self.rewrite_objects(items, None, false);
+                obj.insert(kw::ITEMS, items);
+            }
         }
     }
 
@@ -511,15 +608,42 @@ impl<'c> OnDag<'c> {
 
     /// `identical_record_values`
     fn identical_record_values(&mut self, props: Id) -> Option<Id> {
-        let values: Vec<Id> = self.dag.as_object(props)?.values().collect();
-        let &first = values.first()?;
-        let is_record = self
-            .dag
-            .get(first, kw::TYPE)
-            .is_some_and(|t| self.dag.is_sym(t, kw::OBJECT))
-            && self.dag.get(first, kw::PROPERTIES).is_some();
-        (is_record && values.len() > 1 && values[1..].iter().all(|&v| self.dag.same(v, first)))
-            .then_some(first)
+        #[cfg(feature = "compile-typed-dag")]
+        {
+            let props_obj = self.dag.as_object(props)?;
+            if props_obj.len() <= 1 {
+                return None;
+            }
+            let first = props_obj.first()?.1;
+            let fm = self.dag.meta(first);
+            if !(fm.type_id != crate::dag::UNSET
+                && self.dag.is_sym(fm.type_id, kw::OBJECT)
+                && fm.props_id != crate::dag::UNSET)
+            {
+                return None;
+            }
+            // Fast path: all identical Id (zero allocation!)
+            if props_obj.values().all(|v| v == first) {
+                return Some(first);
+            }
+            let values: Vec<Id> = props_obj.values().collect();
+            return values[1..]
+                .iter()
+                .all(|&v| self.dag.same(v, first))
+                .then_some(first);
+        }
+        #[cfg(not(feature = "compile-typed-dag"))]
+        {
+            let values: Vec<Id> = self.dag.as_object(props)?.values().collect();
+            let &first = values.first()?;
+            let is_record = self
+                .dag
+                .get(first, kw::TYPE)
+                .is_some_and(|t| self.dag.is_sym(t, kw::OBJECT))
+                && self.dag.get(first, kw::PROPERTIES).is_some();
+            (is_record && values.len() > 1 && values[1..].iter().all(|&v| self.dag.same(v, first)))
+                .then_some(first)
+        }
     }
 
     /// `unified_values`
@@ -529,7 +653,8 @@ impl<'c> OnDag<'c> {
         let no_unify = self.in_no_unify(props_obj);
         let &first = children.first()?;
         let first = self.non_null(first);
-        let homog_start = std::time::Instant::now();
+        let homog_start = (self.config.profile && children.len() > 50)
+            .then(std::time::Instant::now);
         let homogeneous = children.iter().all(|&child| {
             let view = self.non_null(child);
             self.dag.same(view, first)
@@ -540,7 +665,8 @@ impl<'c> OnDag<'c> {
             None
         } else {
             let path = field.unwrap_or(kw::EMPTY);
-            let unify_start = std::time::Instant::now();
+            let unify_start = (self.config.profile && children.len() > 50)
+                .then(std::time::Instant::now);
             let all_arrays = children.iter().all(|&s| {
                 self.dag
                     .get(s, kw::TYPE)
@@ -561,20 +687,20 @@ impl<'c> OnDag<'c> {
             } else {
                 self.check_unifiable_schemas(&children, path)
             };
-            if self.config.profile && children.len() > 50 {
+            if let Some(us) = unify_start {
                 anstream::eprintln!(
                     "Unification of {} child schemas took {:?}",
                     children.len(),
-                    unify_start.elapsed()
+                    us.elapsed()
                 );
             }
             unified
         };
-        if self.config.profile && children.len() > 50 {
+        if let Some(hs) = homog_start {
             anstream::eprintln!(
                 "Homogeneity check on {} schemas took {:?}",
                 children.len(),
-                homog_start.elapsed()
+                hs.elapsed()
             );
         }
         if let Some(schema) = unified.filter(|&schema| self.contains_anyof(schema)) {
@@ -727,6 +853,29 @@ impl<'c> OnDag<'c> {
         obj.insert(kw::TYPE, t);
         obj.insert(kw::ADDITIONAL_PROPERTIES, values);
         obj.build(&mut self.dag)
+    }
+
+    #[cfg(all(feature = "finalise-bench", not(feature = "compile-typed-dag")))]
+    pub(crate) fn stats(&self) -> (usize, usize, usize, usize, usize) {
+        (
+            self.non_null.len(),
+            self.any_of.len(),
+            self.rewritten.len(),
+            self.pairs.len(),
+            self.paths.len(),
+        )
+    }
+
+    #[cfg(all(feature = "finalise-bench", feature = "compile-typed-dag"))]
+    pub(crate) fn stats(&self) -> (usize, usize, usize, usize, usize) {
+        let set = |v: &Vec<Id>| v.iter().filter(|&&x| x != crate::dag::UNSET).count();
+        (
+            set(&self.non_null_vec),
+            set(&self.make_nullable_vec),
+            self.rewritten.len(),
+            self.pairs.len(),
+            self.paths.len(),
+        )
     }
 }
 

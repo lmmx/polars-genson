@@ -18,6 +18,8 @@ mod map_inference;
 #[cfg(feature = "record-avro")]
 mod record_avro;
 use map_inference::*;
+#[cfg(feature = "finalise-bench")]
+pub(crate) use map_inference::{rewrite_objects as map_rewrite_objects, OnDag as MapOnDag};
 
 /// Maximum length of JSON string to include in error messages before truncating
 const MAX_JSON_ERROR_LENGTH: usize = 100;
@@ -788,6 +790,14 @@ enum Rewritten {
     Avro(Value),
 }
 
+#[inline]
+pub(crate) fn defer_builder(builder: SchemaBuilder) {
+    #[cfg(feature = "finalise-bench")]
+    crate::finalise_probe::defer(builder);
+    #[cfg(not(feature = "finalise-bench"))]
+    rayon::spawn(move || drop(builder));
+}
+
 /// The builder's schema, rewritten.
 fn rewrite_merged(
     builder: SchemaBuilder,
@@ -800,7 +810,7 @@ fn rewrite_merged(
         Rewrite::Values => {
             let mut schema = crate::phase::write_schema(|| builder.to_schema());
             // The builder's tree is freed on the rayon pool while the schema is rewritten
-            rayon::spawn(move || drop(builder));
+            defer_builder(builder);
             crate::phase::rewrite(|| {
                 profile!(
                     config,
@@ -818,7 +828,7 @@ fn rewrite_merged(
         Rewrite::Dag => {
             let mut on = OnDag::new(crate::dag::Dag::new(), config);
             let schema = crate::phase::write_schema(|| builder.to_dag(&mut on.dag));
-            rayon::spawn(move || drop(builder));
+            defer_builder(builder);
             let schema = crate::phase::rewrite(|| {
                 profile!(
                     config,
@@ -839,7 +849,14 @@ fn rewrite_merged(
                         return Rewritten::Avro(record);
                     }
                 }
-                Rewritten::Json(on.dag.to_value(schema))
+                #[cfg(feature = "compile-typed-dag")]
+                {
+                    Rewritten::Json(on.dag.to_value_reordered(schema))
+                }
+                #[cfg(not(feature = "compile-typed-dag"))]
+                {
+                    Rewritten::Json(on.dag.to_value(schema))
+                }
             })
         }
     }
@@ -878,27 +895,7 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
     // Wrap the entire genson-rs interaction in panic handling
     let result = panic::catch_unwind(AssertUnwindSafe(
         || -> Result<SchemaInferenceResult, String> {
-            // Create schema builder
-            let mut builder = get_builder(config.schema_uri.as_deref());
-
-            profile!(config, "Starting preparation loop ({})", current_time_hms());
-
-            let use_parallel = std::env::var("GENSON_PARALLEL")
-                .map(|v| v == "1" || v.to_lowercase() == "true")
-                .unwrap_or_else(|_| json_strings.len() >= PARALLEL_THRESHOLD);
-
-            let processed_count = if use_parallel {
-                match process_json_strings_interned(json_strings, &config, &mut builder) {
-                    Some(processed_count) => processed_count,
-                    None => crate::phase::rows(|| {
-                        process_json_strings_parallel(json_strings, &config, &mut builder)
-                    })?,
-                }
-            } else {
-                crate::phase::rows(|| {
-                    process_json_strings_sequential(json_strings, &config, &mut builder)
-                })?
-            };
+            let (builder, processed_count) = build_merged_builder(json_strings, &config)?;
 
             // Get final schema
             let mut final_schema = match rewrite_merged(builder, &config, way) {
@@ -912,6 +909,11 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
                 }
             };
             profile!(config, "Reordering unions ({})", current_time_hms());
+            #[cfg(feature = "compile-typed-dag")]
+            if way != Rewrite::Dag {
+                crate::phase::reorder(|| reorder_unions(&mut final_schema));
+            }
+            #[cfg(not(feature = "compile-typed-dag"))]
             crate::phase::reorder(|| reorder_unions(&mut final_schema));
 
             #[cfg(feature = "avro")]
@@ -947,6 +949,32 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
         Ok(Err(e)) => Err(e),
         Err(_panic) => Err("JSON schema inference failed due to invalid JSON input".to_string()),
     }
+}
+
+pub(crate) fn build_merged_builder<S: AsRef<str> + Sync>(
+    json_strings: &[S],
+    config: &SchemaInferenceConfig,
+) -> Result<(SchemaBuilder, usize), String> {
+    if json_strings.is_empty() {
+        return Err("No JSON strings provided".to_string());
+    }
+    let mut builder = get_builder(config.schema_uri.as_deref());
+    profile!(config, "Starting preparation loop ({})", current_time_hms());
+    let use_parallel = std::env::var("GENSON_PARALLEL")
+        .map(|v| v == "1" || v.to_lowercase() == "true")
+        .unwrap_or_else(|_| json_strings.len() >= PARALLEL_THRESHOLD);
+
+    let processed_count = if use_parallel {
+        match process_json_strings_interned(json_strings, config, &mut builder) {
+            Some(processed_count) => processed_count,
+            None => crate::phase::rows(|| {
+                process_json_strings_parallel(json_strings, config, &mut builder)
+            })?,
+        }
+    } else {
+        crate::phase::rows(|| process_json_strings_sequential(json_strings, config, &mut builder))?
+    };
+    Ok((builder, processed_count))
 }
 
 #[cfg(test)]
