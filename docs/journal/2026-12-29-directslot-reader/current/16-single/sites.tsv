@@ -1,0 +1,25 @@
+arm	address	index_bits	kind	branches	misses	preceding and branch
+b07d875a	0x5201cb	75	Bc	12484	4569	movzbl %dl,%r8d | lea -0x5b(%r8),%r9d | cmp $0x20,%r9d | ja 520282
+b07d875a	0x5201df	479	Bi	4436	2764	lea -0x3dcf54(%rip),%r8 # 143284 | movslq (%r8,%r9,4),%r9 | add %r8,%r9 | jmp *%r9
+b07d875a	0x520286	6	Bc	8548	2127	add %r8b,%r8b | jmp 520901 | cmp $0x22,%r8d | je 52067a
+b07d875a	0x5202bc	60	Bc	6553	6	jae 520c09 | movzbl (%r14,%rcx,1),%edx | cmp $0x30,%dl | jne 5206c5
+b07d875a	0x520449	73	Bc	2510	6	nop | movzbl (%r14,%rbx,1),%eax | cmp $0x20,%rax | ja 5209dd
+b07d875a	0x520499	25	Bc	12484	6	nopw 0x0(%rax,%rax,1) | movzbl -0x1(%rax,%rbx,1),%ecx | cmp $0x20,%rcx | ja 5204b5
+b07d875a	0x52059a	26	Bc	10474	6	xchg %ax,%ax | movzbl -0x1(%rsi,%r8,1),%r10d | cmp $0x3a,%r10 | ja 520c09
+b07d875a	0x5205a4	36	Bc	12484	7	cmp $0x3a,%r10 | ja 520c09 | bt %r10,%rbp | jae 5205c2
+b07d875a	0x52063e	62	Bc	12484	3006	mov (%rsi),%rcx | movzbl (%rcx,%rbx,1),%edx | cmp $0x2c,%rdx | ja 520a00
+b07d875a	0x5206dd	93	Bc	17569	3088	movzbl (%r14,%rdx,1),%eax | add $0xd0,%al | cmp $0xa,%al | jae 5206ee
+b07d875a	0x520709	9	Bc	6553	2356	cmp %r13,%rdx | jae 520744 | cmpb $0x2e,(%r14,%rdx,1) | jne 520744
+b07d875a	0x520757	87	Bc	6553	11	movzbl (%r14,%rcx,1),%eax | or $0x20,%eax | cmp $0x65,%eax | jne 5207ba
+729f7d78	0x5242cb	75	Bc	12984	4567	movzbl %cl,%r9d | lea -0x5b(%r9),%r10d | cmp $0x20,%r10d | ja 5243ce
+729f7d78	0x5242df	223	Bi	4436	2764	lea -0x3e0b34(%rip),%r9 # 1437a4 | movslq (%r9,%r10,4),%r10 | add %r9,%r10 | jmp *%r10
+729f7d78	0x5243d2	82	Bc	8548	2127	je 524b2f | jmp 524b2c | cmp $0x22,%r9d | je 524601
+729f7d78	0x52442b	43	Bc	6553	2334	movzbl 0x1(%rbp,%rsi,1),%r8d | lea -0x3df979(%rip),%r9 # 144aad | cmpb $0x0,(%r8,%r9,1) | je 524459
+729f7d78	0x52465b	91	Bc	4496	145	cmp $0x9,%r8b | jae 525159 | cmp $0x7,%rcx | jbe 5247b2
+729f7d78	0x5247c5	69	Bc	319	42	movzbl 0x0(%rbp,%rsi,1),%r8d | add $0xd0,%r8b | cmp $0xa,%r8b | jae 52487c
+729f7d78	0x524897	23	Bc	145	21	cmp %rdx,%rsi | jae 5248d3 | cmpb $0x2e,0x0(%rbp,%rsi,1) | jne 5248d3
+729f7d78	0x524ce4	100	Bc	2501	503	xor %ecx,%ecx | xor %r9d,%r9d | cmpq $0x0,0x38(%r8) | je 5250c7
+729f7d78	0x524d7a	122	Bc	2510	2005	cs nopw 0x0(%rax,%rax,1) | movzbl (%r8,%rbx,1),%r10d | cmpb $0x1,(%r10,%r9,1) | jne 524d8a
+729f7d78	0x524daa	42	Bc	2510	508	cmp %ecx,%eax | setb %al | test $0x40,%dl | je 5252bf
+729f7d78	0x524e28	40	Bc	12484	3591	jne 525097 | movzbl 0x45(%rsp),%r13d | test $0x10,%r13b | je 525097
+729f7d78	0x52504b	75	Bc	12484	2779	mov (%rdi),%rdx | movzbl (%rdx,%rbx,1),%esi | cmp $0x2c,%esi | jne 52516b

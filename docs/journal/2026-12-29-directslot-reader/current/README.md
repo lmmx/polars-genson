@@ -1006,3 +1006,32 @@ diagnostics only. [All streams](trace/raw) include pre-window training.
 [Matched-feature iteration 11](common/11-separators/cg.jsonl) saves
 10.40–10.41% mixed Ir and 10.49–10.94% Bm. It leaves 19,974 reader
 misses vs S1's 17,998, consistent with the earlier concern.
+
+### Iteration 16 decision
+
+Reject [729f7d78](16-single/cg.jsonl). PHP Ir saves 4.42%, but Bm
+rises 14.33%. Mixed Ir saves 9.55% and total Bm saves 7.41–7.53%.
+All three mixed reader comparisons rise 19.81–19.82%. The [new
+test of the second byte](16-single/sites.tsv) at `0x52442b` misses
+2,334 times in 6,553 visits. The [one-way site](16-single/directions.tsv)
+at `0x524d7a` costs another 2,005 misses. With [wider indexing](16-single/wide-index.jsonl)
+that drops to six in the separate jump profile. The new test still
+misses 2,334 times. PHP Bm still rises 12.17% and mixed reader misses
+are 8.54–8.56% above S1. [All 18 route pairs](16-single/check.jsonl)
+match. Preserve the arm and complete the same allocation and build
+controls on it.
+
+### Choice before any cloud timing
+
+Restore **iteration 12** from `f74dbb59971491f47dfc6668eda915b9e574339b`.
+The candidate is the core tree at that measured commit. All the rejected
+versions remain in the ancestry. Check it with
+`python3 "$d/current/variants.py" f74dbb59 HEAD`.
+Iteration 11 still has a small advantage in instructions, but leaves an
+excess in the mixed reader. Iteration 12 has the strongest total mixed
+branch result on the refreshed baseline, including both build paths.
+It keeps more instruction savings than the held code. Its PHP branch
+cost is a physical risk to measure. Keep the original full panel,
+including the missing cells, and report cloud failures independently.
+The decision is a research HOLD pending the remaining controls, the
+missing G1 input and a clean qualification.
