@@ -1,0 +1,204 @@
+{
+  "1": [
+    {
+      "rows": 865,
+      "keys": 6,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 865,
+      "keys": 6,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 865,
+      "keys": 9,
+      "states": 18,
+      "objects": 12,
+      "joins": 0
+    },
+    {
+      "rows": 864,
+      "keys": 8,
+      "states": 20,
+      "objects": 14,
+      "joins": 0
+    }
+  ],
+  "2": [
+    {
+      "rows": 433,
+      "keys": 5,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    },
+    {
+      "rows": 433,
+      "keys": 6,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 433,
+      "keys": 4,
+      "states": 12,
+      "objects": 6,
+      "joins": 0
+    },
+    {
+      "rows": 433,
+      "keys": 6,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 433,
+      "keys": 5,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 433,
+      "keys": 9,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 433,
+      "keys": 6,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 428,
+      "keys": 6,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    }
+  ],
+  "4": [
+    {
+      "rows": 217,
+      "keys": 5,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 5,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 5,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 5,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 4,
+      "states": 12,
+      "objects": 6,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 4,
+      "states": 12,
+      "objects": 6,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 6,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 5,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 5,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 5,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 8,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 4,
+      "states": 12,
+      "objects": 6,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 4,
+      "states": 12,
+      "objects": 6,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 6,
+      "states": 16,
+      "objects": 10,
+      "joins": 0
+    },
+    {
+      "rows": 217,
+      "keys": 5,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    },
+    {
+      "rows": 204,
+      "keys": 5,
+      "states": 14,
+      "objects": 8,
+      "joins": 0
+    }
+  ]
+}

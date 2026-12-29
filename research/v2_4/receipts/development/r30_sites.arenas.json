@@ -1,0 +1,204 @@
+{
+  "1": [
+    {
+      "rows": 675,
+      "keys": 45,
+      "states": 108,
+      "objects": 100,
+      "joins": 0
+    },
+    {
+      "rows": 675,
+      "keys": 50,
+      "states": 112,
+      "objects": 104,
+      "joins": 0
+    },
+    {
+      "rows": 675,
+      "keys": 39,
+      "states": 80,
+      "objects": 72,
+      "joins": 0
+    },
+    {
+      "rows": 674,
+      "keys": 48,
+      "states": 108,
+      "objects": 100,
+      "joins": 0
+    }
+  ],
+  "2": [
+    {
+      "rows": 338,
+      "keys": 23,
+      "states": 52,
+      "objects": 45,
+      "joins": 0
+    },
+    {
+      "rows": 338,
+      "keys": 43,
+      "states": 76,
+      "objects": 68,
+      "joins": 0
+    },
+    {
+      "rows": 338,
+      "keys": 48,
+      "states": 96,
+      "objects": 88,
+      "joins": 0
+    },
+    {
+      "rows": 338,
+      "keys": 20,
+      "states": 36,
+      "objects": 29,
+      "joins": 0
+    },
+    {
+      "rows": 338,
+      "keys": 20,
+      "states": 42,
+      "objects": 34,
+      "joins": 0
+    },
+    {
+      "rows": 338,
+      "keys": 32,
+      "states": 60,
+      "objects": 53,
+      "joins": 0
+    },
+    {
+      "rows": 338,
+      "keys": 28,
+      "states": 64,
+      "objects": 56,
+      "joins": 0
+    },
+    {
+      "rows": 333,
+      "keys": 38,
+      "states": 70,
+      "objects": 62,
+      "joins": 0
+    }
+  ],
+  "4": [
+    {
+      "rows": 169,
+      "keys": 12,
+      "states": 28,
+      "objects": 21,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 19,
+      "states": 42,
+      "objects": 35,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 25,
+      "states": 50,
+      "objects": 42,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 36,
+      "states": 42,
+      "objects": 34,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 33,
+      "states": 46,
+      "objects": 39,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 37,
+      "states": 68,
+      "objects": 60,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 16,
+      "states": 24,
+      "objects": 17,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 11,
+      "states": 24,
+      "objects": 17,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 18,
+      "states": 32,
+      "objects": 25,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 10,
+      "states": 28,
+      "objects": 20,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 21,
+      "states": 36,
+      "objects": 29,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 23,
+      "states": 40,
+      "objects": 33,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 20,
+      "states": 34,
+      "objects": 27,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 19,
+      "states": 46,
+      "objects": 38,
+      "joins": 0
+    },
+    {
+      "rows": 169,
+      "keys": 17,
+      "states": 42,
+      "objects": 34,
+      "joins": 0
+    },
+    {
+      "rows": 164,
+      "keys": 35,
+      "states": 44,
+      "objects": 37,
+      "joins": 0
+    }
+  ]
+}

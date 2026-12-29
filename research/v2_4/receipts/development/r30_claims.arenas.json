@@ -1,0 +1,204 @@
+{
+  "1": [
+    {
+      "rows": 675,
+      "keys": 419,
+      "states": 1564,
+      "objects": 1182,
+      "joins": 236
+    },
+    {
+      "rows": 675,
+      "keys": 454,
+      "states": 1518,
+      "objects": 1145,
+      "joins": 195
+    },
+    {
+      "rows": 675,
+      "keys": 385,
+      "states": 1443,
+      "objects": 1093,
+      "joins": 248
+    },
+    {
+      "rows": 674,
+      "keys": 478,
+      "states": 1940,
+      "objects": 1501,
+      "joins": 301
+    }
+  ],
+  "2": [
+    {
+      "rows": 338,
+      "keys": 294,
+      "states": 917,
+      "objects": 666,
+      "joins": 147
+    },
+    {
+      "rows": 338,
+      "keys": 306,
+      "states": 971,
+      "objects": 720,
+      "joins": 127
+    },
+    {
+      "rows": 338,
+      "keys": 346,
+      "states": 1103,
+      "objects": 820,
+      "joins": 115
+    },
+    {
+      "rows": 338,
+      "keys": 278,
+      "states": 765,
+      "objects": 555,
+      "joins": 94
+    },
+    {
+      "rows": 338,
+      "keys": 202,
+      "states": 774,
+      "objects": 572,
+      "joins": 142
+    },
+    {
+      "rows": 338,
+      "keys": 333,
+      "states": 1032,
+      "objects": 760,
+      "joins": 139
+    },
+    {
+      "rows": 338,
+      "keys": 328,
+      "states": 1110,
+      "objects": 841,
+      "joins": 163
+    },
+    {
+      "rows": 333,
+      "keys": 362,
+      "states": 1247,
+      "objects": 940,
+      "joins": 167
+    }
+  ],
+  "4": [
+    {
+      "rows": 169,
+      "keys": 181,
+      "states": 607,
+      "objects": 430,
+      "joins": 96
+    },
+    {
+      "rows": 169,
+      "keys": 223,
+      "states": 565,
+      "objects": 397,
+      "joins": 70
+    },
+    {
+      "rows": 169,
+      "keys": 175,
+      "states": 667,
+      "objects": 474,
+      "joins": 94
+    },
+    {
+      "rows": 169,
+      "keys": 234,
+      "states": 539,
+      "objects": 397,
+      "joins": 42
+    },
+    {
+      "rows": 169,
+      "keys": 253,
+      "states": 740,
+      "objects": 536,
+      "joins": 64
+    },
+    {
+      "rows": 169,
+      "keys": 255,
+      "states": 648,
+      "objects": 468,
+      "joins": 59
+    },
+    {
+      "rows": 169,
+      "keys": 178,
+      "states": 483,
+      "objects": 350,
+      "joins": 38
+    },
+    {
+      "rows": 169,
+      "keys": 214,
+      "states": 493,
+      "objects": 349,
+      "joins": 66
+    },
+    {
+      "rows": 169,
+      "keys": 154,
+      "states": 533,
+      "objects": 385,
+      "joins": 82
+    },
+    {
+      "rows": 169,
+      "keys": 154,
+      "states": 493,
+      "objects": 361,
+      "joins": 75
+    },
+    {
+      "rows": 169,
+      "keys": 181,
+      "states": 544,
+      "objects": 405,
+      "joins": 37
+    },
+    {
+      "rows": 169,
+      "keys": 266,
+      "states": 738,
+      "objects": 518,
+      "joins": 114
+    },
+    {
+      "rows": 169,
+      "keys": 239,
+      "states": 703,
+      "objects": 517,
+      "joins": 92
+    },
+    {
+      "rows": 169,
+      "keys": 228,
+      "states": 657,
+      "objects": 490,
+      "joins": 92
+    },
+    {
+      "rows": 169,
+      "keys": 298,
+      "states": 853,
+      "objects": 625,
+      "joins": 114
+    },
+    {
+      "rows": 164,
+      "keys": 217,
+      "states": 634,
+      "objects": 477,
+      "joins": 63
+    }
+  ]
+}
