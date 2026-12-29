@@ -108,3 +108,34 @@ def grow(stage, low, high, full):
     target = work(stage, c)
     require(anchor > 0 and target > 0, "empty structural coverage")
     return observed * target / anchor
+
+
+def coverage(c, anchor):
+    """Reasons to escalate a forced schema slice before using grow.
+
+    A forced row is wrapped in a root object. With only flat map values,
+    each pre-force schema creates at most two objects (wrapper and map).
+    The other flags witness concrete post-force paths. This is a support
+    check only, not evidence of representative relative frequencies.
+    """
+    validate(c)
+    validate(anchor)
+    require(
+        (c["driver"], c["threads"], c["route"])
+        == (anchor["driver"], anchor["threads"], anchor["route"]),
+        "incompatible coverage witness",
+    )
+    require(anchor["rows"] <= c["rows"], "anchor larger than full")
+    if c["route"] != "forced":
+        return []
+
+    def flags(record):
+        return {
+            "forced_nested_objects": record["merge"]["fresh_objects"] > 2 * record["distinct"],
+            "forced_schema_diversity": record["admitted"] > 1,
+            "forced_lists": record["accumulator"]["lists"] > 0,
+            "forced_property_batches": record["merge"]["property_batches"] > 0,
+        }
+
+    present = flags(anchor)
+    return [k for k, needed in flags(c).items() if needed and not present[k]]
