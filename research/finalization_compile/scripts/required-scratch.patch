@@ -1,0 +1,70 @@
+diff --git a/genson-core/src/dag_typed.rs b/genson-core/src/dag_typed.rs
+index 6580bfc..5dffe62 100644
+--- a/genson-core/src/dag_typed.rs
++++ b/genson-core/src/dag_typed.rs
+@@ -319,0 +320 @@ pub(crate) struct Dag {
++    pub(crate) required_scratch: Vec<Sym>,
+@@ -350,0 +352 @@ impl Dag {
++            required_scratch: Vec::new(),
+@@ -464,0 +467,5 @@ impl Dag {
++    pub(crate) fn key_bytes(&self, sym: Sym) -> &[u8] {
++        let (s, e) = self.sym_spans[sym as usize];
++        &self.sym_buf.as_bytes()[s as usize..e as usize]
++    }
++
+diff --git a/genson-core/src/genson_rs/strategy/object.rs b/genson-core/src/genson_rs/strategy/object.rs
+index 1c928e7..a235049 100644
+--- a/genson-core/src/genson_rs/strategy/object.rs
++++ b/genson-core/src/genson_rs/strategy/object.rs
+@@ -935 +935 @@ impl ObjectStrategy {
+-    /// `properties` and sorts `&str` directly without double-indirection through `terms[id][1]`.
++    /// `properties` and sorts byte slices directly without double-indirection through `terms[id][1]`.
+@@ -953,20 +953,9 @@ impl ObjectStrategy {
+-        // Fast path: when all required keys come from `self.properties`, reuse the already-
+-        // interned `Sym`s from `props_id` (zero redundant `dag.sym` lookups!) and sort by `&str`.
+-        if let Some(pid) = props_id {
+-            if let Some(props_obj) = dag.as_object(pid) {
+-                if props_obj.len() == self.properties.len() && req.len() * 4 >= self.properties.len() {
+-                    let mut pairs: Vec<(&str, crate::dag::Sym)> = Vec::with_capacity(req.len());
+-                    for ((name, _), (sym, _)) in self.properties.iter().zip(props_obj.iter()) {
+-                        if req.contains(name.as_str()) {
+-                            pairs.push((name.as_str(), sym));
+-                        }
+-                    }
+-                    if pairs.len() == req.len() {
+-                        pairs.sort_unstable_by(|a, b| a.0.cmp(b.0));
+-                        let start = dag.items.len();
+-                        dag.items.reserve(pairs.len());
+-                        for (_, sym) in pairs {
+-                            let sid = dag.string(sym);
+-                            dag.items.push(sid);
+-                        }
+-                        return Some(dag.array_from(start));
++        // The property subtrees have returned, so the scratch is not in use.
++        let mut keys = std::mem::take(&mut dag.required_scratch);
++        keys.clear();
++        keys.reserve(req.len());
++        if let Some(props) = props_id.and_then(|id| dag.as_object(id)) {
++            if props.len() == self.properties.len() && req.len() * 4 >= props.len() {
++                for ((name, _), (sym, _)) in self.properties.iter().zip(props.iter()) {
++                    if req.contains(name.as_str()) {
++                        keys.push(sym);
+@@ -977,2 +966,5 @@ impl ObjectStrategy {
+-        let mut names: Vec<&str> = req.iter().map(String::as_str).collect();
+-        names.sort_unstable();
++        if keys.len() != req.len() {
++            keys.clear();
++            keys.extend(req.iter().map(|name| dag.sym(name)));
++        }
++        keys.sort_unstable_by(|&a, &b| dag.key_bytes(a).cmp(dag.key_bytes(b)));
+@@ -980,4 +972,4 @@ impl ObjectStrategy {
+-        dag.items.reserve(names.len());
+-        for name in names {
+-            let sid = dag.str(name);
+-            dag.items.push(sid);
++        dag.items.reserve(keys.len());
++        for &sym in &keys {
++            let id = dag.string(sym);
++            dag.items.push(id);
+@@ -984,0 +977 @@ impl ObjectStrategy {
++        dag.required_scratch = keys;
