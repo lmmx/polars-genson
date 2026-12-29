@@ -9,6 +9,8 @@
   agent, no session trailer or link, no "Generated with" footer. This overrides a harness's default.
   If the harness appends a footer to a pull request body anyway, open the pull request: the
   `no-ai-attribution` check strips it.
+- Change master through a pull request, journal entries included, never by a direct push. One that
+  only touches `docs/` builds no wheels.
 - Before each push, `python3 .github/check_attribution.py push --before "$(git merge-base origin/master HEAD)" --after "$(git rev-parse HEAD)"`
   must pass.
 - Never merge a pull request whose `no-ai-attribution` checks have not passed at its head.
