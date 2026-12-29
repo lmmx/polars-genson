@@ -381,17 +381,6 @@ impl<S: Sink> Lexer<'_, S> {
         if self.peek() == Some(b'-') {
             self.i += 1;
         }
-        // A complete one-digit integer needs neither a word scan nor
-        // a slow path when it is near the end of the row. Check the
-        // digit even after a minus, and leave the separator unconsumed.
-        if S::WORD_DIGITS {
-            if let Some(&[digit, next]) = self.b[self.i..].first_chunk() {
-                if digit.is_ascii_digit() && BOUNDARY[next as usize] != Boundary::Other {
-                    self.i += 1;
-                    return self.sink.bounded_number(start as u32, self.i as u32, true);
-                }
-            }
-        }
         let whole = match self.peek() {
             Some(b'0') => {
                 self.i += 1;
