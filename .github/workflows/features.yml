@@ -1,0 +1,72 @@
+# Tests genson-core and the CLI under the opt-in inference features. The wheels are built
+# with neither, so nothing else in CI compiles them.
+#
+# dag-typed-ir replaces the DAG that map inference runs on (dag.rs) with another
+# (dag_typed_ir.rs), so --all-features never tests the default one: each is tested here.
+name: Feature tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    paths:
+      - "genson-core/**"
+      - "genson-cli/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/features.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: features-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: test (${{ matrix.features || 'default' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        features:
+          - ""
+          - record-avro
+          - dag-typed-ir
+          - dag-typed-ir,record-avro
+    env:
+      FEATURES: ${{ matrix.features }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test genson-core with these features alone
+        run: cargo test --locked -p genson-core --features "$FEATURES"
+      - name: Test genson-core with parquet, for the decoded Arrow values
+        run: cargo test --locked -p genson-core --lib --features "$FEATURES,parquet"
+      # A debug build runs a quarter of the random cases
+      - name: Compare the DAG's rewrite with the values' on every random case
+        run: cargo test --locked --release -p genson-core --lib --features "$FEATURES,parquet" on_dag
+      - name: Test the CLI
+        run: cargo test --locked -p genson-cli --features "genson-core/default,${FEATURES:+genson-core/${FEATURES//,/,genson-core/}}"
+
+  clippy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Lint genson-core and the CLI as they ship
+        run: cargo clippy --locked -p genson-core -p genson-cli --all-targets -- -D warnings
+      - name: Lint genson-core and the CLI with every feature
+        run: cargo clippy --locked -p genson-core -p genson-cli --all-targets --all-features -- -D warnings
