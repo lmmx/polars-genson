@@ -114,3 +114,11 @@ The HOLD replay follows the [handoff instructions](../2026-12-29-directslot-inte
 The additional stress script uses two other 500-row windows, reversed rows,
 spaced separators and sorted keys. Run `python3 "$d/stress.py" "$q" "$rev" "$out/stress.jsonl"`
 for a finalist only. These checks have no bearing on the missing shuffled input.
+
+To replay the grammar sweep, append `grammar.rs` to the disposable
+`genson-core/src/genson_rs/summary.rs` and run
+`RUST_MIN_STACK=16777216 GENSON_IN_PLACE=1 cargo test --locked -p genson-core --lib -- reader_grammar_sweep --nocapture`.
+Targeted filters in later iterations add `bucket_collisions`, `numeric_dispatch`,
+`probe_collisions`, `whitespace_between` and `word_digits` as those tests appear.
+For the additional spaced site dump run
+`python3 "$d/space_sites.py" "$q" "$out" > "$out/space-sites.tsv"`.

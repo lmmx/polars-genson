@@ -217,3 +217,22 @@ down from 33,685 at HOLD. PHP empties saves only 0.28% Ir. On entry
 to a nonempty array or object the lexer already consumed whitespace
 before checking for an empty container. Test skipping it again only
 after consuming a comma.
+
+All [allocation checks](2026-12-29-directslot-reader/07-digits/alloc.jsonl)
+passed. Every [sensitivity input](2026-12-29-directslot-reader/07-digits/stress.jsonl)
+improved both counters. On spaces, Bm is 35,377 against 49,378.
+
+## 8 · One whitespace scan on container entry
+
+[Code 00a78392](https://github.com/lmmx/polars-genson/commit/00a78392)
+· [receipts](2026-12-29-directslot-reader/08-entry)
+
+Move the loop's whitespace scan to the comma arm, since the opening
+delimiter was followed by a scan before the empty-container check.
+This simplification affects the shared parser in all sinks. Require
+a concrete benefit to justify the broader scope. All thirteen focused
+tests pass. A [separate grammar sweep](2026-12-29-directslot-reader/grammar.rs)
+on HOLD, 7 and 8 checks the summary and token tape against serde_json
+including malformed numbers, truncated members and depth boundaries.
+All three versions agree on 30,158 inputs (3,467 valid), within the
+common supported domain.
