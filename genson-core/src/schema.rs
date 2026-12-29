@@ -885,6 +885,8 @@ fn finish(rewritten: Rewritten, config: &SchemaInferenceConfig) -> Value {
         #[cfg(feature = "record-avro")]
         Rewritten::Avro(schema) => return schema,
     };
+    #[cfg(not(feature = "avro"))]
+    let _ = config;
     #[cfg(feature = "avro")]
     if config.avro {
         return crate::phase::avro(|| {
