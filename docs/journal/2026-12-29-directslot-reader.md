@@ -25,3 +25,33 @@ times in 12,484 visits vs seven for S1. The compact corpus has no such spaces.
 The post-value comma whitespace bit test missed 1,745 times and the slot flag
 test 3,589 times. The delimiter and flag paths merit separate investigation.
 No inference about physical mispredictions or elapsed time follows from these PCs.
+
+The extra [stock jump dump](2026-12-29-directslot-reader/00-hold/jumps.cg.xz)
+shows the branch at `0x524d84` taken 12,484/12,484 times yet missing 8,721 times.
+It shares its seven low address bits with `0x50ef04`, the equality result in
+`Object::find_miss`, never taken in 9,626 visits. Sharing those bits permits
+a conflict when recent history also matches. With [17 address bits](2026-12-29-directslot-reader/00-hold/jumps17.cg.xz)
+the first site missed 16 times and the latter zero. This sensitivity accounts for
+much of the gap. It does not isolate just one pair of conflicts. Total mixed Bm in
+[the diagnostic](2026-12-29-directslot-reader/00-hold/wide-index.jsonl)
+was still 2.34–2.42% higher. All six [archived replay tests](2026-12-29-directslot-reader/00-hold/replay.txt)
+passed in a fresh HOLD build.
+
+## 1 · Compact separator dispatch, rejected alone
+
+[Code 69122c53](https://github.com/lmmx/polars-genson/commit/69122c53e448ec73ceaa7ae27ef1418e99053339)
+· [screen receipts](2026-12-29-directslot-reader/01-separators)
+
+The summary sink checks for adjacent colon and comma directly. Noncompact
+members still use the ordinary JSON whitespace and punctuation checks.
+Other sinks retain the original path through a compile-time constant.
+Mixed Ir improved 8.10–8.11% vs S1. All three stock Bm pairs still fail
+(+6.18%, +6.32%, +6.43%). The wider predictor gave +4.73% to +5.18%,
+worse than HOLD in that diagnostic. Retain the reduction in actual work as
+a starting point. All 18 parity and route pairs and nine targeted tests passed.
+The separate allocation builds are pending.
+
+The old jump dump shows a second opportunity. The wide tag comparison
+at `0x50eea7` missed 5,325 times over 15,284 visits. Test four tags in one
+bucket before comparing key bytes. Keep exact comparisons and the same
+slot budget, then check memory independently.

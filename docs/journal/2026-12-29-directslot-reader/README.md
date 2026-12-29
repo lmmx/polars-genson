@@ -103,3 +103,14 @@ From the repo root, after the regular screen, with the variables above set:
 python3 "$d/sites.py" "$q" "$out/cg.jsonl" > "$out/sites.tsv"
 env -u VALGRIND_LIB PATH="/tmp/vg17/bin:$PATH" python3 "$d/probe.py" "$q" "$rev" cg "$out/wide-index.jsonl"
 ```
+
+The held-reader jump dumps use the same mixed command as the screen with
+`--collect-jumps=yes` added for both predictor configurations. The diagnostic
+outputs are compressed with xz. To reproduce focused reader checks, append
+[reader-tests.rs](reader-tests.rs) to `genson-core/src/tests/in_place.rs` in
+a disposable archive of the tested revision, before those tests land in core.
+Run `GENSON_IN_PLACE=1 cargo test --locked -p genson-core --lib -- wide_keys_change_type malformed_value_after giant_row_stops required_prefix test_required test_long_lists churn_across_small_blocks test_order_of_list test_left_to`.
+The HOLD replay follows the [handoff instructions](../2026-12-29-directslot-integration.md).
+The additional stress script uses two other 500-row windows, reversed rows,
+spaced separators and sorted keys. Run `python3 "$d/stress.py" "$q" "$rev" "$out/stress.jsonl"`
+for a finalist only. These checks have no bearing on the missing shuffled input.

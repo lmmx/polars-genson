@@ -1,0 +1,12 @@
+test parity_all_lean_layer1_vectors ... ok
+test parity_lean_counterexamples_and_boundaries ... ok
+test parity_all_live_lean_layer2_vectors ... ok
+test parity_pr336_style_fuzz_2000_cases has been running for over 60 seconds
+test parity_randomized_fuzz_600_corpora has been running for over 60 seconds
+test recovered has been running for over 60 seconds
+test parity_randomized_fuzz_600_corpora ... ok
+test recovered ... ok
+test parity_pr336_style_fuzz_2000_cases ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 501.03s
+
