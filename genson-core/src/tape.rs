@@ -160,6 +160,44 @@ impl Sink for Tape<'_> {
     }
 }
 
+/// Leading bytes dispatch only. The selected parser still validates the token.
+#[derive(Clone, Copy)]
+enum Start {
+    Object,
+    Array,
+    String,
+    True,
+    False,
+    Null,
+    Number,
+    Invalid,
+}
+
+impl Start {
+    const fn classify(byte: u8) -> Self {
+        match byte {
+            b'{' => Self::Object,
+            b'[' => Self::Array,
+            b'"' => Self::String,
+            b't' => Self::True,
+            b'f' => Self::False,
+            b'n' => Self::Null,
+            b'-' | b'0'..=b'9' => Self::Number,
+            _ => Self::Invalid,
+        }
+    }
+
+    const TABLE: [Self; 256] = {
+        let mut table = [Self::Invalid; 256];
+        let mut i = 0;
+        while i < table.len() {
+            table[i] = Self::classify(i as u8);
+            i += 1;
+        }
+        table
+    };
+}
+
 struct Lexer<'a, S> {
     b: &'a [u8],
     row: &'a str,
@@ -191,27 +229,33 @@ impl<S: Sink> Lexer<'_, S> {
     }
 
     fn value(&mut self, depth: usize) -> Result<S::Value, Invalid> {
-        match self.peek() {
-            Some(b'{') => self.object(depth + 1),
-            Some(b'[') => self.array(depth + 1),
-            Some(b'"') => {
+        let byte = self.peek().ok_or(Invalid)?;
+        let start = if S::COMPACT_MEMBERS {
+            Start::TABLE[byte as usize]
+        } else {
+            Start::classify(byte)
+        };
+        match start {
+            Start::Object => self.object(depth + 1),
+            Start::Array => self.array(depth + 1),
+            Start::String => {
                 let (start, end, escaped) = self.string()?;
                 Ok(self.sink.string(start, end, escaped))
             }
-            Some(b't') => {
+            Start::True => {
                 self.literal(b"true")?;
                 Ok(self.sink.boolean(true))
             }
-            Some(b'f') => {
+            Start::False => {
                 self.literal(b"false")?;
                 Ok(self.sink.boolean(false))
             }
-            Some(b'n') => {
+            Start::Null => {
                 self.literal(b"null")?;
                 Ok(self.sink.null())
             }
-            Some(b'-' | b'0'..=b'9') => self.number(),
-            _ => Err(Invalid),
+            Start::Number => self.number(),
+            Start::Invalid => Err(Invalid),
         }
     }
 
