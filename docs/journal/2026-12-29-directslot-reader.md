@@ -158,3 +158,19 @@ the result is 38,112 misses against 49,305, with 7,766,908 vs 8,529,635 Ir.
 All five Ir screens pass, though PHP empties has only about 0.6% headroom.
 Try retaining the original eight-byte slots and selecting the initial probe
 position arithmetically. Compare complexity, savings and sensitivity.
+
+The [allocation screen](2026-12-29-directslot-reader/05-whitespace/alloc.jsonl)
+passed and [all five additional checks](2026-12-29-directslot-reader/05-whitespace/stress.jsonl)
+reduced both Ir and Bm vs S1. No measured route or hash differences.
+
+## 6 · Original slots with arithmetic probe selection
+
+[Code 00da00d1](https://github.com/lmmx/polars-genson/commit/00da00d1)
+· [receipts](2026-12-29-directslot-reader/06-home)
+
+Keep the new whitespace and decimal paths. Instead of grouping tags, select
+the second slot when the home slot is occupied by a different tag. Never skip
+an empty slot or a matching tag. Continue with the original linear probe,
+retaining byte equality. Twelve focused tests pass, including wraparound with
+both equal and different tags and checking the four JSON spaces against
+characters U+0000 through U+00FF.
