@@ -212,3 +212,26 @@ and the historical reference hashes. Both arms accepted 92 and both fell
 back on 15. The focused [single-stop](07-digits/tests.txt),
 [decimal-mask](10-dot-mask/tests.txt) and [shared-separator](11-separators/tests.txt)
 tests passed on all three revisions including the grammar sweep.
+
+## Decimal mask on the updated parent
+
+[Stock counters](10-dot-mask/cg.jsonl) · [sites](10-dot-mask/sites.tsv) ·
+[alternative indexing](10-dot-mask/wide-index.jsonl) · [parity](10-dot-mask/check.jsonl)
+
+Stock mixed misses fell only 1.06–1.29% across the three orders, with
+9.91–9.92% fewer instructions. All 18 parity checks match. The mixed
+reader itself contributed 23,476 vs 17,998 misses in pair zero. The
+exponent check at `0x524684` still misses 6,123 times in 6,140 visits.
+In the wider-index experiment, mixed Bm fell 18.45–18.54% and reader
+misses were down to 17,315 vs 17,997 in the first pair. PHP Ir fell only
+0.25%. Prefer the single-stop reader so far on the strength of the stock
+comparison and the smaller change to the number grammar.
+
+Iteration 11 uses [5f16347c](https://github.com/lmmx/polars-genson/commit/5f16347c).
+For iteration 12 extend its whitespace table to distinguish legal number
+boundaries. Accept short numbers directly only on JSON whitespace, comma
+or a closing delimiter. The caller must still check the actual delimiter.
+Everything else, including exponents, uses the ordinary grammar. This tests
+a positive terminator classification in place of an exponent exclusion.
+Compare both changes against S1 independently of the still pending
+matched-feature build and allocation checks.
