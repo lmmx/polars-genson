@@ -528,3 +528,18 @@ Columns always show S1 first. See [raw panel](11-separators/panel.jsonl),
 [repeats](11-separators/repeats.jsonl), [exclusive costs](11-separators/mixed-self.txt)
 and [32 checked profiles](11-separators/profiles.tar.xz). The [readback](11-separators/profile-check.txt)
 agrees with every event field.
+
+The [unmodified-manifest check of iteration 10](common/10-dot-mask/cg.jsonl)
+confirms the lower margin. Mixed Bm improves 1.22–1.28% with unchanged
+feature names, vs 9.61–9.74% for the single-stop reader built the same
+way. The alternate index improves 18.24–18.47%, but the stock reader
+alone is still 30.44% higher than S1. Reject iteration 10 as the
+candidate despite all 18 parity pairs matching.
+
+[Iteration 11's lint run](11-separators/lint.txt.xz) has the same inherited
+format differences and Clippy warnings as iteration 7. Export the pinned
+workspace packages, manifests, lockfile and vendor directory with
+`git archive` into a fresh directory for each revision. Run
+`cargo clippy --locked --offline -j1 -p genson-core --lib --tests --message-format=short`
+there with the locked dependencies cached. Check the `Checking genson-core`
+path in the log against that revision's checkout.
