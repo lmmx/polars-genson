@@ -1330,6 +1330,16 @@
 <a href="https://github.com/lmmx/polars-genson/releases">GitHub Releases</a>.</p>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Schema inference is faster, most of all on nested claims.</strong> The Python
+  package and the CLI now merge record schemas in a form made for records, and write
+  simple Avro schemas without converting a JSON Schema first (except with <code>debug=True</code>). The
+  schemas are unchanged, key order included. Inferring the Avro schema of Wikidata claims
+  takes 28 to 52% less time (97 MB of claims on 4 threads: 372 ms to 180 ms), a few
+  small records 12 to 31% less, and flat or event rows about the same or less. In Rust,
+  these are <code>genson-core</code>'s <code>dag-typed-ir</code> feature, now on by default, and
+  <code>record-avro</code>.</li>
+</ul>
+<ul>
 <li><strong><code>write_parquet</code> writes Arrow data with genson's Parquet writer.</strong> Any object with
   <code>__arrow_c_stream__</code> (a pyarrow table or record batch reader, a Polars frame, genson's
   Arrow stream) is written as genson writes its own output, each row group's leaf columns
