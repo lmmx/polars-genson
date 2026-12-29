@@ -26,7 +26,9 @@ This is the core library that powers both the [genson-cli](https://crates.io/cra
 | Feature | Description | Dependencies |
 |----------|--------------|---------------|
 | `avro` | Enables Avro schema export and normalisation against Avro types | `avrotize` |
+| `dag-typed-ir` *(default)* | Infers through a schema DAG with typed records. The schema is the same without it, and slower to infer | |
 | `parquet` | Enables Parquet schema integration | `arrow`, `parquet` |
+| `record-avro` | Writes the Avro schema of simple records directly, falling back to the usual conversion for the rest. The schema is the same. The CLI and Python package enable it | `avrotize` |
 | `trace` | Enables tracing and visualisation of schema inference using `crustrace` + Mermaid diagrams | `crustrace`, `tracing`, `tracing-subscriber` |
 
 ## Quick Start

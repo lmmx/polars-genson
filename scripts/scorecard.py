@@ -130,8 +130,11 @@ def measure(rev, cache, timing_rounds=0):
     sha = sha_of(rev)
     tree = worktree(cache, sha)
     has_stats = "alloc-stats" in (tree / "genson-core" / "Cargo.toml").read_text()
-    release = build(tree, cache / f"target-{sha[:12]}", True, ["avro"])
-    debug = build(tree, cache / f"target-{sha[:12]}", False, ["avro", "alloc-stats"]) if has_stats else None
+    # As the CLI and the Python package ship: with the direct Avro writer, once they have it
+    ships = "record-avro" in (tree / "genson-cli" / "Cargo.toml").read_text()
+    features = ["avro", "record-avro"] if ships else ["avro"]
+    release = build(tree, cache / f"target-{sha[:12]}", True, features)
+    debug = build(tree, cache / f"target-{sha[:12]}", False, [*features, "alloc-stats"]) if has_stats else None
     corpora = run([str(release), "--list"]).split()
     result = {"rev": rev, "sha": sha, "corpora": {}, "binary": str(release)}
     for corpus in corpora:
