@@ -1,0 +1,76 @@
+# DirectSlot L1 reader experiments
+
+This research branch starts at [the HOLD](../2026-12-29-directslot-qualification.md)
+(`a9e69b7`). Keep that decision and all its failed cells. The original comparator is
+the current head of [#336](https://github.com/lmmx/polars-genson/pull/336),
+`43610e9329c902dcc310bcc578c5e960a3cf8623`. The old reader is `28400ee2`.
+Use the same [closure guards](https://github.com/lmmx/polars-genson/blob/c033a83072bc3988013b69c4d5ecc243172501ac/research/exact_ir/PR336-L1-CLOSURE-FREEZE.md#L60-L81)
+against current S1. No new blind claims. Do not promote a screen to qualification.
+
+## Method fixed before measuring the alternatives
+
+* Run the [HOLD setup](../2026-12-29-directslot-qualification/README.md#collect-independently)
+  through the build of both immutable arms, retaining the original assertions, checkout
+  and manifest. Use the same scratch directory `q` and `CPUS=0-3`.
+* Each experimental code commit identifies a disposable source archive. Build its plain
+  and allocation binaries separately. The probe, features apart from the per-revision
+  package fingerprint, release profile, 1T window and row limits stay fixed. Use Rust
+  1.101.0, Valgrind 3.24.0, Python 3.12 and Linux x86-64. Each record includes the
+  binary SHA-256. Independent processes can vary slightly, including hash table
+  behavior, so retain all individual measurements.
+* For the screen, compare the first 500 mixed rows in S1/experiment, experiment/S1,
+  S1/experiment order. Use Bcm+Bim for total simulated misses. Keep every pair
+  against the 1.02 bound and every Ir comparison. Also check PHP empties, wide
+  shuffle, sparse and required drift. Capture exclusive branch sites in the mixed
+  reader with Callgrind instruction dumps. `sites` contains misses, instruction
+  address, Bc, Bcm, Bi, Bim and function. Exclude inclusive call records.
+  A branch in an inlined function can appear in its caller. Address layout can
+  change predictor collisions. Neither a single symbol nor a simulation establishes
+  physical cost.
+* Run distinct counted-reference parity and allocation checks on full inputs at
+  1T and 4T where defined, including numeric and string churn. Check routes and
+  output hashes against the HOLD receipts. The allocation window includes all
+  tracked drops. Ignore durations and RSS in screens. Rejected implementations
+  remain available by commit. Advance only a credible candidate to the full replay.
+* Keep the historical panels, the new deterministic comparison and cloud lifetime
+  results separate. No defaults, L2Q, Avro implementation or thresholds change.
+
+From the repository root, use a new output directory for each run. For the initial
+HOLD replication set `rev=28400ee2` and skip both builds below.
+
+```sh
+d=docs/journal/2026-12-29-directslot-reader
+export CPUS=0-3 PYTHONDONTWRITEBYTECODE=1
+mkdir "$out"
+python3 "$d/probe.py" "$q" "$rev" plain
+python3 "$d/probe.py" "$q" "$rev" alloc-build
+for stage in cg check alloc; do
+  python3 "$d/probe.py" "$q" "$rev" "$stage" "$out/$stage.jsonl"
+done
+python3 "$d/report.py" "$out"/*.jsonl
+```
+
+The report prints cell, T, pair, metric, S1, experiment and percentage change.
+Allocation rows instead end with requested byte delta and absolute peak delta in bytes.
+For site review use `objdump -dC` on the exact binary at the recorded PC.
+The screen is additional evidence. Full scoring uses the original runner without
+the diagnostic instruction dump.
+
+## Search for the missing input
+
+The local workspace, scratch files and shared downloads did not contain
+`adv_shuffled_key_order.ndjson`. Fetched 82 branch heads, 258 pull request heads
+and the tags of polars-genson. Checked reachable object names, sizes and history
+(`git log --all -G 'adv_shuffl|shuffled_key_order' -- '*.py' '*.rs' '*.sh' '*.ipynb'`).
+No blob had a size from 4,363,120 through 4,383,120 bytes, including the expected
+LF and CRLF sizes. GitHub issue search for the filename stem returned no hits.
+The cost-model generator does not define this input. The benchmark expects an
+external file under `/tmp/perf-swarm-5-data/synth`. The pinned Wikidata branch
+contains the real chunks, without that synthetic.
+
+The [original census](https://github.com/lmmx/polars-genson/blob/2df25ae/research/exact_ir/data/structural_census.json#L1219)
+records 10,000 rows, 810,000 tokens, 90,000 objects, 400,000 key occurrences,
+26 distinct keys and 10,001 ordered shapes. These constraints and schema hashes
+cannot recover the key permutation stream. Keep both cells and the counter slice
+missing until the original bytes or a provenance-backed generator are available.
+The 40-key second-panel shuffle remains its own check.
