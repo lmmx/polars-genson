@@ -45,7 +45,6 @@ use std::sync::Arc;
 // ---------------------------------------------------------------------------
 
 const NO_HINT: u32 = u32::MAX;
-const FORCED_ANY_MAP_HINT: u32 = u32::MAX - 1;
 
 #[derive(Debug)]
 enum MapHintNode {
@@ -70,7 +69,7 @@ fn is_plain_non_null_scalar(node: &DirectNode) -> bool {
 }
 
 #[inline]
-fn is_fixed_flat_scalar_record(node: &DirectNode) -> bool {
+fn is_fixed_flat_scalar_record(node: &DirectNode, infer_cfg: &SchemaInferenceConfig) -> bool {
     match node {
         DirectNode::Record {
             record,
@@ -79,10 +78,15 @@ fn is_fixed_flat_scalar_record(node: &DirectNode) -> bool {
         } => {
             !record.fields.is_empty()
                 && record.fields.len() <= 64
-                && record
-                    .fields
-                    .iter()
-                    .all(|f| f.required && is_plain_non_null_scalar(&f.node))
+                && record.fields.iter().all(|f| {
+                    f.required
+                        && is_plain_non_null_scalar(&f.node)
+                        && !infer_cfg.force_field_types.contains_key(f.name.as_ref())
+                        && !infer_cfg
+                            .force_parent_field_types
+                            .contains_key(f.name.as_ref())
+                        && !infer_cfg.no_unify.contains(f.name.as_ref())
+                })
         }
         _ => false,
     }
@@ -92,21 +96,18 @@ fn is_fixed_flat_scalar_record(node: &DirectNode) -> bool {
 struct MapHintArena {
     nodes: Vec<MapHintNode>,
     root: u32,
-    has_forced_maps: bool,
 }
 
 impl MapHintArena {
-    fn empty(infer_cfg: &SchemaInferenceConfig) -> Self {
-        let has_forced_maps = infer_cfg.force_field_types.values().any(|v| v == "map");
+    fn empty() -> Self {
         Self {
             nodes: Vec::new(),
             root: NO_HINT,
-            has_forced_maps,
         }
     }
 
     fn from_direct_record(rec: &DirectRecord, infer_cfg: &SchemaInferenceConfig) -> Self {
-        let mut arena = Self::empty(infer_cfg);
+        let mut arena = Self::empty();
         arena.root = arena.insert_record(rec, infer_cfg);
         arena
     }
@@ -141,35 +142,25 @@ impl MapHintArena {
     ) -> u32 {
         match node {
             DirectNode::Map { values, .. } => {
-                // Monotonicity soundness (audit B1):
-                // - Unforced (`forced == false`) heuristic maps from the 8-row probe can safely
-                //   stream as `DynNode::Map` ONLY when values are:
-                //   (a) plain non-null scalars (String/Int/Float/Boolean), OR
-                //   (b) flat non-null Records of <= 64 required plain non-null scalars
-                //       (e.g., Wikidata `labels: Map<{language, value}>`) when `!unify_maps`,
-                //       with exact per-entry schema invariance checked on EVERY entry and
-                //       exact cross-block equality checked in `DynSchema::Map::merge_from`.
-                // - Forced (`forced == true`) maps are always maps in S2, subject only to SE-9.
+                // Unified map soundness invariant (audits B1 / R2-B1a,b,c):
+                // Both forced and unforced maps stream as `DynNode::Map` ONLY when probe values
+                // are strictly homogeneous non-null scalars OR fixed flat non-null scalar Records
+                // (e.g. Wikidata `labels: Map<{language, value}>`, `ho_forced_map_nested_10k`),
+                // enforced per entry (with `strict_numeric = true`, zero `null`/`{}`, exact field
+                // & required-mask invariance) and across blocks (`exact_map_val_eq`).
+                // Any deviation bails cleanly so `OnDag::map_value_schema` / `unify_record_schemas`
+                // handles `Int+Float`, nullable containers, optional-field ordering, or SE-9!
                 let plain_scalar = is_plain_non_null_scalar(values.as_ref());
                 let fixed_rec =
-                    !infer_cfg.unify_maps && is_fixed_flat_scalar_record(values.as_ref());
-                let complex_unify = infer_cfg.unify_maps
-                    && !matches!(
-                        values.as_ref(),
-                        DirectNode::String { .. }
-                            | DirectNode::Int { .. }
-                            | DirectNode::Float { .. }
-                            | DirectNode::Boolean { .. }
-                            | DirectNode::NullOnly { .. }
-                    );
-                if (!forced && !plain_scalar && !fixed_rec) || complex_unify {
+                    !infer_cfg.unify_maps && is_fixed_flat_scalar_record(values.as_ref(), infer_cfg);
+                if !plain_scalar && !fixed_rec {
                     NO_HINT
                 } else {
                     let val_id = self.insert_node(values, false, infer_cfg);
                     let id = self.nodes.len() as u32;
                     self.nodes.push(MapHintNode::Map {
                         forced,
-                        allow_fixed_record: !forced && fixed_rec,
+                        allow_fixed_record: fixed_rec,
                         values: val_id,
                     });
                     id
@@ -192,25 +183,20 @@ impl MapHintArena {
 
     /// Resolve child hint ID ONCE when a field is first discovered (zero per-row work).
     #[inline]
-    fn resolve_field(&self, parent_hint: u32, name: &str, infer_cfg: &SchemaInferenceConfig) -> u32 {
-        if parent_hint < FORCED_ANY_MAP_HINT {
+    fn resolve_field(&self, parent_hint: u32, name: &str) -> u32 {
+        if parent_hint != NO_HINT {
             if let MapHintNode::Record(ref m) = self.nodes[parent_hint as usize] {
                 if let Some(&cid) = m.get(name) {
                     return cid;
                 }
             }
         }
-        if self.has_forced_maps
-            && infer_cfg.force_field_types.get(name).map(String::as_str) == Some("map")
-        {
-            return FORCED_ANY_MAP_HINT;
-        }
         NO_HINT
     }
 
     #[inline(always)]
     fn list_item(&self, hint: u32) -> u32 {
-        if hint >= FORCED_ANY_MAP_HINT {
+        if hint == NO_HINT {
             return NO_HINT;
         }
         match self.nodes[hint as usize] {
@@ -223,9 +209,6 @@ impl MapHintArena {
     fn map_info(&self, hint: u32) -> Option<(bool, bool, u32)> {
         if hint == NO_HINT {
             return None;
-        }
-        if hint == FORCED_ANY_MAP_HINT {
-            return Some((true, false, NO_HINT));
         }
         match self.nodes[hint as usize] {
             MapHintNode::Map {
@@ -703,14 +686,13 @@ impl DynSchema {
                 },
             ) => {
                 let any_forced = *fa || fb;
-                if !any_forced
-                    && !unify_maps
-                    && !matches!(va.as_ref(), DynSchema::Empty)
+                if !matches!(va.as_ref(), DynSchema::Empty)
                     && !matches!(vb.as_ref(), DynSchema::Empty)
                     && !va.exact_unforced_map_val_eq(vb.as_ref())
                 {
-                    // Audit B1a/B1b: unforced map values differ across blocks under unify_maps = false
-                    // -> OnDag::same would fail and keep Record!
+                    // Audits B1 / R2-B1a,c: cross-block map value drift (including Int vs Float
+                    // under unify_maps = true or forced maps, and Record field drift) must fall
+                    // back so OnDag::same / map_value_schema / unify_record_schemas stays exact!
                     return false;
                 }
                 *sa |= sb;
@@ -949,6 +931,7 @@ fn ingest_dyn_value<'r>(
     depth: usize,
     scratch: &mut IngestScratch<'r>,
     map_depth: usize,
+    strict_numeric: bool,
 ) -> Result<(), StreamBail> {
     if depth > MAX_DEPTH {
         return Err(StreamBail);
@@ -1038,6 +1021,10 @@ fn ingest_dyn_value<'r>(
                         Ok(())
                     }
                     DynNode::Float { b, .. } => {
+                        if strict_numeric {
+                            // Audit R2-B1a/c: Int into Map<Float> breaks OnDag::same / map_value_schema!
+                            return Err(StreamBail);
+                        }
                         b.append_value(v as f64);
                         Ok(())
                     }
@@ -1063,6 +1050,10 @@ fn ingest_dyn_value<'r>(
                         Ok(())
                     }
                     DynNode::Int { .. } => {
+                        if strict_numeric {
+                            // Audit R2-B1a/c: Float into Map<Int> breaks OnDag::same / map_value_schema!
+                            return Err(StreamBail);
+                        }
                         // Online lossless Int64 -> Float64 widening (SE-6)!
                         node.widen_int_to_float();
                         let DynNode::Float { b, .. } = node else {
@@ -1149,6 +1140,7 @@ fn ingest_dyn_value<'r>(
                     depth + 1,
                     scratch,
                     map_depth,
+                    strict_numeric,
                 )?;
                 count += 1;
                 sc.ws();
@@ -1187,7 +1179,16 @@ fn ingest_dyn_value<'r>(
             }
             match node {
                 DynNode::Struct { .. } => ingest_dyn_struct(
-                    sc, node, arena, hint, infer_cfg, norm_cfg, depth, scratch, map_depth,
+                    sc,
+                    node,
+                    arena,
+                    hint,
+                    infer_cfg,
+                    norm_cfg,
+                    depth,
+                    scratch,
+                    map_depth,
+                    strict_numeric,
                 ),
                 DynNode::Map { .. } => ingest_dyn_map(
                     sc, node, arena, infer_cfg, norm_cfg, depth, scratch, map_depth,
@@ -1210,6 +1211,7 @@ fn ingest_dyn_struct<'r>(
     depth: usize,
     scratch: &mut IngestScratch<'r>,
     map_depth: usize,
+    strict_numeric: bool,
 ) -> Result<(), StreamBail> {
     if depth + 1 > MAX_DEPTH {
         return Err(StreamBail);
@@ -1323,7 +1325,7 @@ fn ingest_dyn_struct<'r>(
                 // Monotonic field addition! O(1) lazy pad via `target_row`!
                 let i = field_names.len();
                 let owned: Box<str> = key.into();
-                let ch_hint = arena.resolve_field(hint, key, infer_cfg);
+                let ch_hint = arena.resolve_field(hint, key);
                 if let Some(ref mut map) = field_index {
                     map.insert(owned.clone(), i);
                 }
@@ -1391,6 +1393,7 @@ fn ingest_dyn_struct<'r>(
             depth + 1,
             scratch,
             map_depth,
+            strict_numeric,
         )?;
 
         sc.ws();
@@ -1447,7 +1450,6 @@ fn ingest_dyn_map<'r>(
         valid,
         keys,
         values,
-        forced,
         allow_fixed_record,
         val_hint,
         ..
@@ -1455,7 +1457,6 @@ fn ingest_dyn_map<'r>(
     else {
         return Err(StreamBail);
     };
-    let is_forced = *forced;
     let is_fixed_rec = *allow_fixed_record;
     let vh = *val_hint;
     sc.i += 1;
@@ -1472,6 +1473,7 @@ fn ingest_dyn_map<'r>(
         return Ok(());
     }
 
+    let check_force = !infer_cfg.force_field_types.is_empty();
     let check_parent_force = !infer_cfg.force_parent_field_types.is_empty();
     let check_no_unify = !infer_cfg.no_unify.is_empty();
     let keys_start = scratch.map_keys.len();
@@ -1489,15 +1491,13 @@ fn ingest_dyn_map<'r>(
         } else {
             Cow::Borrowed(raw_k)
         };
-        if check_parent_force
-            && infer_cfg
-                .force_parent_field_types
-                .contains_key(k_cow.as_ref())
+        if (check_force && infer_cfg.force_field_types.contains_key(k_cow.as_ref()))
+            || (check_parent_force
+                && infer_cfg
+                    .force_parent_field_types
+                    .contains_key(k_cow.as_ref()))
+            || (check_no_unify && infer_cfg.no_unify.contains(k_cow.as_ref()))
         {
-            scratch.map_keys.truncate(keys_start);
-            return Err(StreamBail);
-        }
-        if check_no_unify && infer_cfg.no_unify.contains(k_cow.as_ref()) {
             scratch.map_keys.truncate(keys_start);
             return Err(StreamBail);
         }
@@ -1540,26 +1540,15 @@ fn ingest_dyn_map<'r>(
                 let (vs, ve, vesc) = sc.scan_string()?;
                 push_str_builder(b, &sc.row[vs..ve], vesc)?;
             } else {
-                if !is_forced && matches!(sc.peek(), Some(b'n' | b'{' | b'[')) {
-                    scratch.map_keys.truncate(keys_start);
-                    return Err(StreamBail);
-                }
-                ingest_dyn_value(
-                    sc,
-                    values,
-                    arena,
-                    vh,
-                    infer_cfg,
-                    norm_cfg,
-                    depth + 1,
-                    scratch,
-                    map_depth + 1,
-                )?;
+                // Any non-string value in a string map (null, container, or scalar union) bails!
+                scratch.map_keys.truncate(keys_start);
+                return Err(StreamBail);
             }
-        } else if !is_forced && is_fixed_rec {
-            // Unforced heuristic map of fixed flat non-null scalar Records (e.g., Wikidata `labels`):
+        } else if is_fixed_rec {
+            // Fixed flat non-null scalar Record map (forced or unforced, e.g. Wikidata `labels`):
             // enforce exact per-entry schema invariance (same field set, all required, same
-            // non-null scalar leaf types, zero `{}` or `null`), guaranteeing `OnDag::same == true`.
+            // non-null scalar leaf types, `strict_numeric = true`, zero `{}` or `null`),
+            // guaranteeing exact `OnDag::same` / `map_value_schema` / `unify_record_schemas` parity!
             if sc.peek() != Some(b'{') {
                 scratch.map_keys.truncate(keys_start);
                 return Err(StreamBail);
@@ -1590,6 +1579,7 @@ fn ingest_dyn_map<'r>(
                 depth + 1,
                 scratch,
                 map_depth + 1,
+                true,
             )?;
             let ok_inv = match values.as_ref() {
                 DynNode::Struct {
@@ -1611,7 +1601,19 @@ fn ingest_dyn_map<'r>(
                         } else {
                             (1u64 << field_names.len()) - 1
                         };
-                        *req_lo == full && children.iter().all(|c| c.non_null_scalar_tag() != 0)
+                        let no_field_overrides = (!check_force
+                            && !check_parent_force
+                            && !check_no_unify)
+                            || field_names.iter().all(|nm| {
+                                !infer_cfg.force_field_types.contains_key(nm.as_ref())
+                                    && !infer_cfg
+                                        .force_parent_field_types
+                                        .contains_key(nm.as_ref())
+                                    && !infer_cfg.no_unify.contains(nm.as_ref())
+                            });
+                        *req_lo == full
+                            && no_field_overrides
+                            && children.iter().all(|c| c.non_null_scalar_tag() != 0)
                     } else {
                         field_names.len() == prev_n
                             && *req_lo == prev_req
@@ -1628,8 +1630,9 @@ fn ingest_dyn_map<'r>(
                 return Err(StreamBail);
             }
         } else {
-            let was_int = matches!(values.as_ref(), DynNode::Int { .. });
-            if !is_forced && matches!(sc.peek(), Some(b'n' | b'{' | b'[')) {
+            // Plain non-null scalar map (forced or unforced): reject null/{}/[, and enforce
+            // `strict_numeric = true` so Int <-> Float never coerces in either direction!
+            if matches!(sc.peek(), Some(b'n' | b'{' | b'[')) {
                 scratch.map_keys.truncate(keys_start);
                 return Err(StreamBail);
             }
@@ -1643,15 +1646,8 @@ fn ingest_dyn_map<'r>(
                 depth + 1,
                 scratch,
                 map_depth + 1,
+                true,
             )?;
-            if !is_forced
-                && !infer_cfg.unify_maps
-                && was_int
-                && matches!(values.as_ref(), DynNode::Float { .. })
-            {
-                scratch.map_keys.truncate(keys_start);
-                return Err(StreamBail);
-            }
         }
 
         count += 1;
@@ -2005,7 +2001,7 @@ pub(crate) fn run_dyn_col_one_pass(
 
     // Build flat zero-allocation `MapHintArena` from static `force_field_types` + tiny 8-row probe
     // (only when corpus is large enough that probing 8 rows is < 1/3 of the corpus).
-    let mut arena = MapHintArena::empty(infer_cfg);
+    let mut arena = MapHintArena::empty();
     if rows.len() >= 24 {
         let mut probe: Vec<&str> = Vec::with_capacity(8);
         for s in rows.iter().flatten() {
@@ -2073,7 +2069,7 @@ pub(crate) fn run_dyn_col_one_pass(
                     };
                     let target_row = *len;
                     if field_names.is_empty() {
-                        let ch_hint = arena.resolve_field(arena.root, field.as_str(), infer_cfg);
+                        let ch_hint = arena.resolve_field(arena.root, field.as_str());
                         field_names.push(field.as_str().into());
                         children.push(DynNode::new_null(target_row, false));
                         child_hints.push(ch_hint);
@@ -2093,6 +2089,7 @@ pub(crate) fn run_dyn_col_one_pass(
                         0,
                         &mut scratch,
                         0,
+                        false,
                     )
                     .and_then(|_| sc.end());
                     if r.is_ok() {
@@ -2112,6 +2109,7 @@ pub(crate) fn run_dyn_col_one_pass(
                         0,
                         &mut scratch,
                         0,
+                        false,
                     )
                     .and_then(|_| sc.end())
                 } else {

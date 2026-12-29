@@ -140,10 +140,9 @@ fn apply_tracks_and_check_se4_inner(
             my_req_changed = true;
         }
         if (track.saw_null[rec_id][wi] & bit) != 0 {
-            let was_opt = f.node.is_optional();
-            let was_ns = f.node.is_null_second();
             f.node.set_explicit_null();
-            if f.node.is_optional() != was_opt || f.node.is_null_second() != was_ns {
+            if !f.explicit_null {
+                f.explicit_null = true;
                 child_schema_changed = true;
             }
         }
@@ -160,8 +159,8 @@ fn apply_tracks_and_check_se4_inner(
         return None; // SE-4: Record flipped to Map!
     }
     if info.may_be_map && child_schema_changed {
-        // Audit B2: a child property's schema changed (requiredness or nullability), which could
-        // make previously distinct property schemas `dag.same` and trigger a Record -> Map rewrite!
+        // Audit B2 / R2-B2: a child property's schema changed (requiredness or explicit nullability),
+        // which could make previously distinct property schemas `dag.same` and trigger Record -> Map!
         return None;
     }
     Some(my_req_changed || child_schema_changed)
@@ -189,7 +188,15 @@ fn apply_node_tracks(
             apply_tracks_and_check_se4_inner(record, cid, meta, rec_ids, track)
         }
         DirectNode::Array { items, .. } => apply_node_tracks(items, cid, meta, rec_ids, track),
-        DirectNode::Map { values, .. } => apply_node_tracks(values, cid, meta, rec_ids, track),
+        DirectNode::Map { values, .. } => {
+            let changed = apply_node_tracks(values, cid, meta, rec_ids, track)?;
+            if changed {
+                // Schema drift inside a Map's value Record can invalidate OnDag::same homogeneity
+                // or alter unify_record_schemas field ordering -> abort to exact S2 fallback!
+                return None;
+            }
+            Some(false)
+        }
         _ => Some(false),
     }
 }
@@ -370,6 +377,7 @@ pub(crate) fn run_spec_infer_decode(
                         &compiled.root.fields[slot].node,
                         rec_ids[root_rec_id][slot],
                         &mut children[slot],
+                        infer_cfg,
                         norm_cfg,
                         &rec_ids,
                         &mut track,
@@ -378,6 +386,7 @@ pub(crate) fn run_spec_infer_decode(
                         &mut map_keys,
                         &mut map_seen,
                         0,
+                        false,
                     )
                     .and_then(|saw_null| {
                         if saw_null {
@@ -396,6 +405,7 @@ pub(crate) fn run_spec_infer_decode(
                         &compiled.root,
                         root_rec_id,
                         &mut col,
+                        infer_cfg,
                         norm_cfg,
                         &rec_ids,
                         &mut track,
@@ -404,6 +414,7 @@ pub(crate) fn run_spec_infer_decode(
                         &mut map_keys,
                         &mut map_seen,
                         0,
+                        false,
                     )
                     .and_then(|_| sc.end())
                 } else {
@@ -471,6 +482,7 @@ fn spec_value<'r>(
     node: &DirectNode,
     child_rec_id: Option<usize>,
     col: &mut DirectCol,
+    infer_cfg: &SchemaInferenceConfig,
     cfg: &NormaliseConfig,
     rec_ids: &[Vec<Option<usize>>],
     track: &mut BlockTrack,
@@ -479,6 +491,7 @@ fn spec_value<'r>(
     map_keys: &mut Vec<Cow<'r, str>>,
     map_seen: &mut Vec<FxHashSet<Cow<'r, str>>>,
     map_depth: usize,
+    in_map: bool,
 ) -> Result<bool, StreamBail> {
     if depth > MAX_DEPTH {
         return Err(StreamBail);
@@ -542,6 +555,10 @@ fn spec_value<'r>(
                     Ok(false)
                 }
                 DirectNode::Float { .. } => {
+                    if in_map && n.is_i64() {
+                        // Int inside a Map<Float> breaks OnDag::same / map_value_schema!
+                        return Err(StreamBail);
+                    }
                     let DirectCol::Float(b) = col else {
                         return Err(StreamBail);
                     };
@@ -586,6 +603,7 @@ fn spec_value<'r>(
                     items,
                     child_rec_id,
                     item_col,
+                    infer_cfg,
                     cfg,
                     rec_ids,
                     track,
@@ -594,6 +612,7 @@ fn spec_value<'r>(
                     map_keys,
                     map_seen,
                     map_depth,
+                    in_map,
                 )?;
                 // Array item becoming nullable when previously non-nullable widens item type!
                 if item_was_null && !items.is_optional() {
@@ -618,8 +637,20 @@ fn spec_value<'r>(
             DirectNode::Record { record, .. } => {
                 let cid = child_rec_id.ok_or(StreamBail)?;
                 spec_record(
-                    sc, record, cid, col, cfg, rec_ids, track, depth, key_buf, map_keys, map_seen,
+                    sc,
+                    record,
+                    cid,
+                    col,
+                    infer_cfg,
+                    cfg,
+                    rec_ids,
+                    track,
+                    depth,
+                    key_buf,
+                    map_keys,
+                    map_seen,
                     map_depth,
+                    in_map,
                 )?;
                 Ok(false)
             }
@@ -629,6 +660,7 @@ fn spec_value<'r>(
                     values,
                     child_rec_id,
                     col,
+                    infer_cfg,
                     cfg,
                     rec_ids,
                     track,
@@ -652,6 +684,7 @@ fn spec_record<'r>(
     record: &DirectRecord,
     rec_id: usize,
     col: &mut DirectCol,
+    infer_cfg: &SchemaInferenceConfig,
     cfg: &NormaliseConfig,
     rec_ids: &[Vec<Option<usize>>],
     track: &mut BlockTrack,
@@ -660,6 +693,7 @@ fn spec_record<'r>(
     map_keys: &mut Vec<Cow<'r, str>>,
     map_seen: &mut Vec<FxHashSet<Cow<'r, str>>>,
     map_depth: usize,
+    in_map: bool,
 ) -> Result<(), StreamBail> {
     if depth + 1 > MAX_DEPTH {
         return Err(StreamBail);
@@ -731,6 +765,7 @@ fn spec_record<'r>(
             &record.fields[idx].node,
             rec_ids[rec_id][idx],
             &mut children[idx],
+            infer_cfg,
             cfg,
             rec_ids,
             track,
@@ -739,6 +774,7 @@ fn spec_record<'r>(
             map_keys,
             map_seen,
             map_depth,
+            in_map,
         )?;
         if was_null {
             track.mark_null(rec_id, idx);
@@ -786,6 +822,7 @@ fn spec_map<'r>(
     values_node: &DirectNode,
     child_rec_id: Option<usize>,
     col: &mut DirectCol,
+    infer_cfg: &SchemaInferenceConfig,
     cfg: &NormaliseConfig,
     rec_ids: &[Vec<Option<usize>>],
     track: &mut BlockTrack,
@@ -817,6 +854,9 @@ fn spec_map<'r>(
         }
     }
 
+    let check_force = !infer_cfg.force_field_types.is_empty();
+    let check_parent_force = !infer_cfg.force_parent_field_types.is_empty();
+    let check_no_unify = !infer_cfg.no_unify.is_empty();
     let keys_start = map_keys.len();
     let mut using_set = false;
     let mut count = 0usize;
@@ -831,6 +871,16 @@ fn spec_map<'r>(
         } else {
             Cow::Borrowed(raw_k)
         };
+        if (check_force && infer_cfg.force_field_types.contains_key(k_cow.as_ref()))
+            || (check_parent_force
+                && infer_cfg
+                    .force_parent_field_types
+                    .contains_key(k_cow.as_ref()))
+            || (check_no_unify && infer_cfg.no_unify.contains(k_cow.as_ref()))
+        {
+            map_keys.truncate(keys_start);
+            return Err(StreamBail);
+        }
         if using_set {
             if !map_seen[map_depth].insert(k_cow.clone()) {
                 map_keys.truncate(keys_start);
@@ -853,6 +903,7 @@ fn spec_map<'r>(
             }
             using_set = true;
             if !set.insert(k_cow.clone()) {
+                map_keys.truncate(keys_start);
                 return Err(StreamBail);
             }
         }
@@ -869,6 +920,7 @@ fn spec_map<'r>(
                     values_node,
                     child_rec_id,
                     values,
+                    infer_cfg,
                     cfg,
                     rec_ids,
                     track,
@@ -877,6 +929,7 @@ fn spec_map<'r>(
                     map_keys,
                     map_seen,
                     map_depth + 1,
+                    true,
                 )?
             }
             DirectCol::List { items, .. } => {
@@ -900,6 +953,7 @@ fn spec_map<'r>(
                     values_node,
                     child_rec_id,
                     val_col,
+                    infer_cfg,
                     cfg,
                     rec_ids,
                     track,
@@ -908,6 +962,7 @@ fn spec_map<'r>(
                     map_keys,
                     map_seen,
                     map_depth + 1,
+                    true,
                 )?;
                 entry_valid.append_non_null();
                 *entry_len += 1;

@@ -679,4 +679,136 @@ fn audit_counterexamples_and_se9_parity() {
             &empty_prune,
         );
     }
+
+    // R2-B1a (1): Unforced scalar map Float -> Int coercion under unify_maps = false
+    {
+        let mut rows: Vec<Option<&str>> = vec![Some(r#"{"a":1.5,"b":2.5}"#); 24];
+        rows.push(Some(r#"{"a":1.5,"b":2.5,"c":1}"#));
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        assert_exact_parity("audit_R2_B1a_float_then_int_scalar_map", &rows, &icfg, &ncfg, &empty_prune);
+    }
+
+    // R2-B1a (2): Unforced fixed-record map Float -> Int coercion under unify_maps = false
+    {
+        let mut rows: Vec<Option<&str>> = vec![Some(r#"{"a":{"x":1.5},"b":{"x":2.5}}"#); 24];
+        rows.push(Some(r#"{"a":{"x":1.5},"b":{"x":2.5},"c":{"x":1}}"#));
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        assert_exact_parity("audit_R2_B1a_float_then_int_record_map", &rows, &icfg, &ncfg, &empty_prune);
+    }
+
+    // R2-B1a (3): Unforced Int + Float under unify_maps = true (both same-block and cross-block)
+    {
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: true,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let mut rows: Vec<Option<&str>> = vec![Some(r#"{"a":1,"b":2}"#); 24];
+        rows.push(Some(r#"{"a":1,"b":2,"c":1.5}"#));
+        assert_exact_parity("audit_R2_B1a_unify_maps_int_float", &rows, &icfg, &ncfg, &empty_prune);
+
+        let mut rows_xb: Vec<Option<&str>> = vec![Some(r#"{"a":1,"b":2}"#); 20];
+        rows_xb.extend(std::iter::repeat_n(Some(r#"{"c":1.5,"d":2.5}"#), 20));
+        assert_exact_parity("audit_R2_B1a_unify_maps_cross_block_int_float", &rows_xb, &icfg, &ncfg, &empty_prune);
+    }
+
+    // R2-B1b: Unforced heuristic map receiving late key matching force_field_types
+    {
+        let mut icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        icfg.force_field_types.insert("c".into(), "map".into());
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let mut rows: Vec<Option<&str>> = vec![Some(r#"{"a":1,"b":2}"#); 24];
+        rows.push(Some(r#"{"a":1,"b":2,"c":3}"#));
+        assert_exact_parity("audit_R2_B1b_unforced_map_force_field_key", &rows, &icfg, &ncfg, &empty_prune);
+    }
+
+    // R2-B1c: Forced map Int+Float, nullable Record/Array values, and optional-field Record ordering
+    {
+        let mut icfg = SchemaInferenceConfig {
+            map_threshold: 20,
+            ..Default::default()
+        };
+        icfg.force_field_types.insert("m".into(), "map".into());
+        let ncfg = NormaliseConfig::default();
+
+        // (1a) Int + Float scalar values in forced map (falls back to Map<string>)
+        let mut r1: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":1,"b":2}}"#); 24];
+        r1.push(Some(r#"{"m":{"a":1,"b":1.5}}"#));
+        assert_exact_parity("audit_R2_B1c_forced_map_int_float", &r1, &icfg, &ncfg, &empty_prune);
+
+        // (1b) Int + Float inside Record values of forced map
+        let mut r1b: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":{"x":1},"b":{"x":2}}}"#); 24];
+        r1b.push(Some(r#"{"m":{"a":{"x":1},"b":{"x":1.5}}}"#));
+        assert_exact_parity("audit_R2_B1c_forced_map_record_int_float", &r1b, &icfg, &ncfg, &empty_prune);
+
+        // (2a) Nullable Record value in forced map (["null", Record] NullFirst)
+        let mut r2a: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":{"x":1},"b":{"x":2}}}"#); 24];
+        r2a.push(Some(r#"{"m":{"a":{"x":1},"b":null}}"#));
+        assert_exact_parity("audit_R2_B1c_forced_map_nullable_record", &r2a, &icfg, &ncfg, &empty_prune);
+
+        // (2b) Nullable Array value in forced map (["null", Array] NullFirst)
+        let r2b: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":[1],"b":null}}"#); 24];
+        assert_exact_parity("audit_R2_B1c_forced_map_nullable_array", &r2b, &icfg, &ncfg, &empty_prune);
+
+        // (3) Optional field ordering inside Record values of forced map ([shared, only_a])
+        let mut r3: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":{"only_a":1,"shared":2},"b":{"only_a":3,"shared":4}}}"#); 24];
+        r3.push(Some(r#"{"m":{"a":{"only_a":1,"shared":2},"b":{"shared":3}}}"#));
+        assert_exact_parity("audit_R2_B1c_forced_map_record_field_order", &r3, &icfg, &ncfg, &empty_prune);
+    }
+
+    // R2-B2: Non-required scalar field seeing late explicit null equalizes parent Record -> Map in Org 2
+    {
+        let mut rows: Vec<Option<&str>> = Vec::with_capacity(64);
+        rows.push(Some(r#"{"a":{"x":1},"b":{"x":2}}"#));
+        rows.push(Some(r#"{"a":{"x":null},"b":{}}"#));
+        for _ in 2..16 {
+            rows.push(Some(r#"{"a":{},"b":{"x":2}}"#));
+        }
+        rows.push(Some(r#"{"a":{"x":1},"b":{"x":null}}"#));
+        for _ in 17..64 {
+            rows.push(Some(r#"{"a":{"x":1},"b":{"x":2}}"#));
+        }
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        assert_exact_parity("audit_R2_B2_non_required_scalar_late_null_equalizes_map", &rows, &icfg, &ncfg, &empty_prune);
+    }
 }

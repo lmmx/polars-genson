@@ -26,7 +26,7 @@
 
 ## 2. Exact Parity Verification (`Gate G0`)
 
-- `cargo test -p genson-core --features storage-org --test storage_org_parity`: **PASS** (`SE-1..SE-8`, real fixtures, all `1,200` randomized fuzz corpora × 6 orgs).
+- `cargo test -p genson-core --features storage-org --test storage_org_parity`: **PASS** (`SE-1..SE-9`, real fixtures, audit counterexamples, all `1,200` randomized fuzz corpora × 6 orgs).
 - `storage_org_bench --mode verify` on **all 17 workloads** (`8 train + 6 heldout + 3 adverse`) at `1T` and `4T`: **PASS (`17/17 × 6 orgs × 2 thread counts`)**, verified on every `alloc`, `wall`, and `callgrind` run via output digest parity against `Org 0a`.
 
 ---

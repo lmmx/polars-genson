@@ -72,6 +72,9 @@ pub(crate) struct DirectField {
     pub(crate) name: Box<str>,
     /// Whether this field was in `required` in the inferred JSON Schema.
     pub(crate) required: bool,
+    /// Whether the prefix JSON Schema explicitly permitted `null` (`"type": ["null", T]`,
+    /// `"type": "null"`, or `"anyOf": [Container, {"type": "null"}]`), distinct from `!required`.
+    pub(crate) explicit_null: bool,
     pub(crate) node: DirectNode,
 }
 
@@ -614,6 +617,12 @@ fn build_direct_record(dag: &Dag, id: Id, prune: &HashSet<String>) -> DirectReco
                 Some(set) => set.contains(&key),
                 None => required.iter().any(|&s| dag.is_sym(s, key)),
             };
+            let (child_target, child_null_second) = match unwrap_anyof_null(dag, child) {
+                Some(inner) => (inner, true),
+                None => (child, false),
+            };
+            let (child_ty, child_opt) = kind(dag, child_target).expect("admitted node");
+            let explicit_null = child_null_second || child_opt || child_ty == kw::NULL;
             let node = build_direct_node(dag, child, prune, req);
             has_child_pruning |= node.can_prune();
             if !node.null_is_null() {
@@ -622,6 +631,7 @@ fn build_direct_record(dag: &Dag, id: Id, prune: &HashSet<String>) -> DirectReco
             fields.push(DirectField {
                 name: name.into(),
                 required: req,
+                explicit_null,
                 node,
             });
         }

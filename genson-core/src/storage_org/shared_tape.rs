@@ -224,6 +224,58 @@ impl TapeSchemaNode {
     }
 }
 
+/// Detect any forced `"map"` field whose values are not strictly uniform plain non-null scalars
+/// (since `Org 0a` runs `merge_forced_rows` per row before merging, which can differ from
+/// post-merge `rewrite_dag_root` on nullable containers or mixed `Int+Float` / Record maps).
+fn has_forced_map_ambiguity(node: &TapeSchemaNode, infer_cfg: &SchemaInferenceConfig) -> bool {
+    fn plain_non_null_scalar_tag(n: &TapeSchemaNode) -> u8 {
+        if n.saw_null || n.list_items.is_some() || n.obj.is_some() {
+            return 0;
+        }
+        match (n.saw_bool, n.saw_int, n.saw_float, n.saw_string) {
+            (true, false, false, false) => 1,
+            (false, true, false, false) => 2,
+            (false, false, true, false) => 3,
+            (false, false, false, true) => 4,
+            _ => 0,
+        }
+    }
+    if let Some(ref items) = node.list_items {
+        if has_forced_map_ambiguity(items, infer_cfg) {
+            return true;
+        }
+    }
+    if let Some(ref obj) = node.obj {
+        for (k, child) in &obj.props {
+            if infer_cfg
+                .force_field_types
+                .get(k.as_ref())
+                .map(String::as_str)
+                == Some("map")
+            {
+                let Some(ref mobj) = child.obj else {
+                    return true;
+                };
+                if mobj.props.is_empty() {
+                    return true;
+                }
+                let first_tag = plain_non_null_scalar_tag(&mobj.props[0].1);
+                if first_tag == 0
+                    || mobj
+                        .props
+                        .iter()
+                        .any(|(_, v)| plain_non_null_scalar_tag(v) != first_tag)
+                {
+                    return true;
+                }
+            } else if has_forced_map_ambiguity(child, infer_cfg) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 fn ingest_tok_into_schema(
     row: &str,
     toks: &[Tok],
@@ -447,6 +499,12 @@ pub(crate) fn run_shared_tape(
     let mut merged = TapeSchemaNode::new();
     for b in &blocks {
         merged.merge_from(b.schema.clone());
+    }
+    if infer_cfg.force_field_types.values().any(|t| t == "map")
+        && has_forced_map_ambiguity(&merged, infer_cfg)
+    {
+        drop(blocks);
+        return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
     }
     let mut dag = Dag::new();
     let Some(raw_root) = merged.to_dag(&mut dag) else {
