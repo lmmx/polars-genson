@@ -167,35 +167,6 @@ impl Sink for Tape<'_> {
     }
 }
 
-const fn is_space(byte: u8) -> bool {
-    matches!(byte, b' ' | b'\n' | b'\t' | b'\r')
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Boundary {
-    Other,
-    Space,
-    Separator,
-}
-
-// Only whitespace, a comma or a closing bracket can follow a complete
-// number inside a row. The enclosing parser still checks which is valid.
-const BOUNDARY: [Boundary; 256] = {
-    let mut bytes = [Boundary::Other; 256];
-    let mut i = 0;
-    while i < bytes.len() {
-        bytes[i] = if is_space(i as u8) {
-            Boundary::Space
-        } else if matches!(i as u8, b',' | b']' | b'}') {
-            Boundary::Separator
-        } else {
-            Boundary::Other
-        };
-        i += 1;
-    }
-    bytes
-};
-
 /// A number starting with a nonzero digit, including its terminator
 /// in this chunk. Leave incomplete fractions and exponents to the grammar.
 #[inline]
@@ -215,7 +186,7 @@ fn short_number(word: [u8; 8]) -> Option<(usize, bool)> {
     let next = *word.get(end)?;
     // An integer ends at first, a fraction needs a digit after the dot.
     // The enclosing parser validates the separator after every value.
-    if (end == first + 1) | (BOUNDARY[next as usize] == Boundary::Other) {
+    if (end == first + 1) | matches!(next, b'e' | b'E') {
         return None;
     }
     Some((end, !fraction))
@@ -236,9 +207,21 @@ impl<S: Sink> Lexer<'_, S> {
 
     #[inline]
     fn ws(&mut self) {
+        const fn is_space(byte: u8) -> bool {
+            matches!(byte, b' ' | b'\n' | b'\t' | b'\r')
+        }
+        const SPACE: [bool; 256] = {
+            let mut bytes = [false; 256];
+            let mut i = 0;
+            while i < bytes.len() {
+                bytes[i] = is_space(i as u8);
+                i += 1;
+            }
+            bytes
+        };
         while let Some(byte) = self.peek() {
             let whitespace = if S::TABLE_WHITESPACE {
-                BOUNDARY[byte as usize] == Boundary::Space
+                SPACE[byte as usize]
             } else {
                 is_space(byte)
             };
@@ -260,9 +243,22 @@ impl<S: Sink> Lexer<'_, S> {
     }
 
     fn value(&mut self, depth: usize) -> Result<S::Value, Invalid> {
-        match self.peek() {
-            Some(b'{') => self.object(depth + 1),
-            Some(b'[') => self.array(depth + 1),
+        let first = self.peek();
+        if let Some(open @ (b'{' | b'[')) = first {
+            if depth >= MAX_DEPTH {
+                return Err(Invalid);
+            }
+            // Consume the opening delimiter and any padding once. Each
+            // body starts on its first entry or the closing delimiter.
+            self.i += 1;
+            self.ws();
+            return if open == b'{' {
+                self.object(depth + 1)
+            } else {
+                self.array(depth + 1)
+            };
+        }
+        match first {
             Some(b'"') => {
                 let (start, end, escaped) = self.string()?;
                 Ok(self.sink.string(start, end, escaped))
@@ -315,12 +311,7 @@ impl<S: Sink> Lexer<'_, S> {
     }
 
     fn array(&mut self, depth: usize) -> Result<S::Value, Invalid> {
-        if depth > MAX_DEPTH {
-            return Err(Invalid);
-        }
         let mut list = self.sink.open_list();
-        self.i += 1;
-        self.ws();
         let mut len = 0;
         if self.peek() == Some(b']') {
             self.i += 1;
@@ -338,12 +329,7 @@ impl<S: Sink> Lexer<'_, S> {
     }
 
     fn object(&mut self, depth: usize) -> Result<S::Value, Invalid> {
-        if depth > MAX_DEPTH {
-            return Err(Invalid);
-        }
         let mut object = self.sink.open_object();
-        self.i += 1;
-        self.ws();
         let mut len = 0;
         let mut escaped = false;
         if self.peek() == Some(b'}') {
@@ -613,10 +599,8 @@ fn word_digits_end_only_on_complete_tokens() {
                             .take_while(|b| b.is_ascii_digit())
                             .count();
                     let expected = if (dot && start == end)
-                        || !matches!(
-                            word.get(end),
-                            Some(b',' | b']' | b'}' | b' ' | b'\n' | b'\r' | b'\t')
-                        ) {
+                        || matches!(word.get(end), None | Some(b'e' | b'E'))
+                    {
                         None
                     } else {
                         Some((end, !dot))
@@ -647,5 +631,23 @@ fn container_separators_require_a_following_item() {
             serde_json::from_str::<Value>(text).is_ok(),
             "{text:?}"
         );
+    }
+}
+
+#[test]
+fn mixed_container_depth_counts_only_openers() {
+    let mut tokens = Vec::new();
+    for depth in [0, 1, MAX_DEPTH - 1, MAX_DEPTH, MAX_DEPTH + 1] {
+        for leaf in ["0", "null", r#""text""#] {
+            let mut value = leaf.to_owned();
+            for i in 0..depth {
+                value = if i % 2 == 0 {
+                    format!("[ \t{value} ]")
+                } else {
+                    format!(r#"{{  "a" : {value}  }}"#)
+                };
+            }
+            assert_eq!(lex(&value, &mut tokens).is_ok(), depth <= MAX_DEPTH);
+        }
     }
 }
