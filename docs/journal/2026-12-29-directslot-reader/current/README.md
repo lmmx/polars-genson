@@ -788,3 +788,27 @@ individual deltas. The [eight preserved controls](held-controls.tsv)
 match the original qualification. Mixed 4T had five of six slower by
 over 2% alongside a faster primary. The decision rule did not confirm
 that flag. The preceding ten failed wall limits remain failed.
+
+### Iteration 14 decision
+
+Reject the frame function pointer. The [stock screen](14-reader/cg.jsonl)
+**fails G2 Ir** on PHP, 5,940,320 vs 5,769,713 (+2.96%). Mixed still
+saves 9.72–9.73% Ir and 10.89–11.24% Bm overall, but the reader alone
+has 8.01% more misses than S1. [All 18 parity pairs](14-reader/check.jsonl)
+agree. Keep this guard failure on record.
+
+| Pair zero, stock mixed | Reader Bcm | Reader Bim | Window Bcm | Window Bim |
+|---|---:|---:|---:|---:|
+| [12 profile](14-reader/pair0-f74dbb59.cg.xz) | 14,023 | 2,770 | 28,418 | 3,699 |
+| [14 profile](14-reader/pair0-54090508.cg.xz) | 12,304 | 7,135 | 27,672 | 8,065 |
+
+The new [indirect call](14-reader/sites.tsv) at `0x524e1a` misses
+4,367 times in 12,484 calls. The value dispatch jump still contributes
+2,764. The 1,719 fewer conditional misses in the reader cannot cover
+the indirect cost. See the [exclusive costs](14-reader/lookup.txt)
+including the two extra lookup routines. The full windows count all
+their work. The two raw profiles agree with the event fields and
+reader instruction lists in the respective original screens. Use
+`callgrind_annotate --show=Bcm,Bim,Ir --sort=Bcm --inclusive=no --threshold=100 --auto=no`
+on the uncompressed files and check the rows for `Reading` and the
+lookup functions.

@@ -1,0 +1,12 @@
+f74dbb59  Bcm / Bim / Ir  related symbols, exclusive costs
+10,847 (38.17%) 2,602 (70.34%) 1,330,797 (18.36%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value'2 [/tmp/measure/plain-f74dbb59]
+ 3,176 (11.18%)   168 ( 4.54%) 1,028,284 (14.19%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value [/tmp/measure/plain-f74dbb59]
+ 2,199 ( 7.74%)     1 ( 0.03%)   728,886 (10.06%)  ???:<genson_core::genson_rs::summary::TagWideTable>::find_or_slot [/tmp/measure/plain-f74dbb59]
+   542 ( 1.91%)     .            860,051 (11.87%)  ???:<genson_core::genson_rs::summary::Reading>::key_miss [/tmp/measure/plain-f74dbb59]
+54090508  Bcm / Bim / Ir  related symbols, exclusive costs
+9,512 (34.37%) 4,548 (56.39%) 1,216,587 (16.86%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value'2 [/tmp/measure/plain-54090508]
+2,792 (10.09%) 2,587 (32.08%)   821,115 (11.38%)  ???:<genson_core::tape::Lexer<genson_core::genson_rs::summary::Reading>>::value [/tmp/measure/plain-54090508]
+2,200 ( 7.95%)     1 ( 0.01%)   728,886 (10.10%)  ???:<genson_core::genson_rs::summary::TagWideTable>::find_or_slot [/tmp/measure/plain-54090508]
+  838 ( 3.03%)     .            840,676 (11.65%)  ???:<genson_core::genson_rs::summary::Reading>::key_miss [/tmp/measure/plain-54090508]
+    3 ( 0.01%)     1 ( 0.01%)   263,099 ( 3.65%)  ???:genson_core::genson_rs::summary::positional_key [/tmp/measure/plain-54090508]
+    .              .             45,880 ( 0.64%)  ???:genson_core::genson_rs::summary::general_key [/tmp/measure/plain-54090508]
