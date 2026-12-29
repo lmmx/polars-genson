@@ -60,12 +60,12 @@ pub(crate) struct Unsupported;
 const EMPTY: StateId = 0;
 const NULL: StateId = 1;
 const BOOLEAN: StateId = 2;
-const INTEGER: StateId = 3;
+pub(crate) const INTEGER: StateId = 3;
 const FLOAT: StateId = 4;
 const STRING: StateId = 5;
 
 /// The length from which `ListStrategy::add_object` merges a list's items in parallel.
-const LONG_LIST: usize = 10;
+pub(crate) const LONG_LIST: usize = 10;
 
 /// The states of some rows, each distinct one stored once.
 pub(crate) struct RowStates {
@@ -343,30 +343,9 @@ impl RowStates {
         ndjson: bool,
         wrap_root: Option<&str>,
     ) -> Result<RowState, Unsupported> {
-        if row.trim().is_empty() {
+        let Some(text) = row_text(row, ndjson, wrap_root)? else {
             return Ok(None);
-        }
-        let text = if ndjson {
-            // Each line is a document of its own there
-            if row.contains('\n') {
-                return Err(Unsupported);
-            }
-            row.trim()
-        } else {
-            row
         };
-        // Text the lexer accepts is an object where it opens with a brace
-        let is_object = text.trim_start().starts_with('{');
-        match wrap_root {
-            None if !is_object => return Err(Unsupported),
-            // Without a delimiter the usual path splits the text where its braces close, a
-            // brace in the wrapping key counted too
-            Some(field) if !ndjson && field.contains(['{', '}']) => return Err(Unsupported),
-            _ => {}
-        }
-        if !ndjson && !read_whole(text, wrap_root.is_some()) {
-            return Err(Unsupported);
-        }
         (self.key_at, self.object_at) = (0, 0);
         let mut state = read(text, &mut States { states: self, text }).map_err(|_| Unsupported)?;
         if let Some(field) = wrap_root {
@@ -499,9 +478,41 @@ fn hash_words(words: &[u64]) -> u64 {
     xxhash_rust::xxh64::xxh64(&bytes, 0x9e37_79b9)
 }
 
-/// A number's state: an integer that fits an `i64` is one, any other number a float (an
-/// integer above `i64::MAX` too, as no Avro `long` or Arrow `Int64` holds it). simd-json
-/// rejects a negative integer below `i64::MIN`, and floats near the end of `f64`'s range.
+/// The text of a row to be read as one document, or `None` for a row inference skips
+/// (nothing but whitespace). `Unsupported` where the usual path might split it otherwise: a
+/// row with more than one line, or that is not an object (without `wrap_root`).
+pub(crate) fn row_text<'r>(
+    row: &'r str,
+    ndjson: bool,
+    wrap_root: Option<&str>,
+) -> Result<Option<&'r str>, Unsupported> {
+    if row.trim().is_empty() {
+        return Ok(None);
+    }
+    let text = if ndjson {
+        // Each line is a document of its own there
+        if row.contains('\n') {
+            return Err(Unsupported);
+        }
+        row.trim()
+    } else {
+        row
+    };
+    // Text the lexer accepts is an object where it opens with a brace
+    let is_object = text.trim_start().starts_with('{');
+    match wrap_root {
+        None if !is_object => return Err(Unsupported),
+        // Without a delimiter the usual path splits the text where its braces close, a
+        // brace in the wrapping key counted too
+        Some(field) if !ndjson && field.contains(['{', '}']) => return Err(Unsupported),
+        _ => {}
+    }
+    if !ndjson && !read_whole(text, wrap_root.is_some()) {
+        return Err(Unsupported);
+    }
+    Ok(Some(text))
+}
+
 /// Whether the usual path, without a delimiter, reads `text` (one object, inside the
 /// wrapping object's braces when `wrapped`) as one document. It splits the text after each
 /// `}` that brings its count of braces, those inside strings too, back to zero, and reads
@@ -523,7 +534,10 @@ fn read_whole(text: &str, wrapped: bool) -> bool {
     true
 }
 
-fn number_kind(text: &str) -> Result<StateId, Unsupported> {
+/// A number's state: an integer that fits an `i64` is one, any other number a float (an
+/// integer above `i64::MAX` too, as no Avro `long` or Arrow `Int64` holds it). simd-json
+/// rejects a negative integer below `i64::MIN`, and floats near the end of `f64`'s range.
+pub(crate) fn number_kind(text: &str) -> Result<StateId, Unsupported> {
     let integer = !text.contains(['.', 'e', 'E']);
     if integer {
         if text.starts_with('-') {

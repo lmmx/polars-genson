@@ -9,6 +9,7 @@ use std::collections::HashSet;
 use std::panic::{self, AssertUnwindSafe};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::genson_rs::summary::Summary;
 use crate::genson_rs::{DataType, SchemaBuilder, SchemaNode};
 use crate::value::object;
 
@@ -783,6 +784,7 @@ pub(crate) enum Rewrite {
 }
 
 enum Rewritten {
+    /// Its unions in order
     Json(Value),
     #[cfg(feature = "record-avro")]
     Avro(Value),
@@ -813,47 +815,168 @@ fn rewrite_merged(
                 profile!(config, "Rewriting objects ({})", current_time_hms());
                 rewrite_objects(&mut schema, None, config, true);
             });
-            Rewritten::Json(schema)
+            Rewritten::Json(unions_in_order(schema, config))
         }
         Rewrite::Dag => {
             let mut on = OnDag::new(crate::dag::Dag::new(), config);
             let schema = crate::phase::write_schema(|| builder.to_dag(&mut on.dag));
             rayon::spawn(move || drop(builder));
-            let schema = crate::phase::rewrite(|| {
-                profile!(
-                    config,
-                    "Applying force field types ({})",
-                    current_time_hms()
-                );
-                let schema = match forced_maps {
-                    true => on.preprocess_force_field_types(schema),
-                    false => schema,
-                };
-                profile!(config, "Rewriting objects ({})", current_time_hms());
-                on.rewrite_objects(schema, None, true)
-            });
-            crate::phase::materialise(|| {
-                #[cfg(feature = "record-avro")]
-                if config.avro {
-                    #[cfg(feature = "dag-typed-ir")]
-                    let avro_root = on.dag.materialize_tree_for_avro(schema);
-                    #[cfg(not(feature = "dag-typed-ir"))]
-                    let avro_root = schema;
-                    if let Some(record) = record_avro::compile(&on.dag, avro_root) {
-                        return Rewritten::Avro(record);
-                    }
-                }
-                #[cfg(feature = "dag-typed-ir")]
-                {
-                    Rewritten::Json(on.dag.to_value_reordered(schema))
-                }
-                #[cfg(not(feature = "dag-typed-ir"))]
-                {
-                    Rewritten::Json(on.dag.to_value(schema))
-                }
-            })
+            rewrite_on_dag(on, schema, config)
         }
     }
+}
+
+/// The merged schema `schema`, on `on`'s DAG, rewritten.
+fn rewrite_on_dag(
+    mut on: OnDag,
+    schema: crate::dag::Id,
+    config: &SchemaInferenceConfig,
+) -> Rewritten {
+    let forced_maps = config.force_field_types.values().any(|t| t == "map");
+    let schema = crate::phase::rewrite(|| {
+        profile!(
+            config,
+            "Applying force field types ({})",
+            current_time_hms()
+        );
+        let schema = match forced_maps {
+            true => on.preprocess_force_field_types(schema),
+            false => schema,
+        };
+        profile!(config, "Rewriting objects ({})", current_time_hms());
+        on.rewrite_objects(schema, None, true)
+    });
+    #[cfg(feature = "record-avro")]
+    if config.avro {
+        let record = crate::phase::materialise(|| {
+            #[cfg(feature = "dag-typed-ir")]
+            let schema = on.dag.materialize_tree_for_avro(schema);
+            record_avro::compile(&on.dag, schema)
+        });
+        if let Some(record) = record {
+            return Rewritten::Avro(record);
+        }
+    }
+    #[cfg(feature = "dag-typed-ir")]
+    let schema = crate::phase::materialise(|| on.dag.to_value_reordered(schema));
+    #[cfg(not(feature = "dag-typed-ir"))]
+    let schema = unions_in_order(
+        crate::phase::materialise(|| on.dag.to_value(schema)),
+        config,
+    );
+    Rewritten::Json(schema)
+}
+
+fn unions_in_order(mut schema: Value, config: &SchemaInferenceConfig) -> Value {
+    profile!(config, "Reordering unions ({})", current_time_hms());
+    crate::phase::reorder(|| reorder_unions(&mut schema));
+    schema
+}
+
+/// The rewritten schema, converted to Avro if the config asks.
+fn finish(rewritten: Rewritten, config: &SchemaInferenceConfig) -> Value {
+    // Without `record-avro` the match has only one arm
+    #[cfg_attr(
+        not(feature = "record-avro"),
+        allow(clippy::infallible_destructuring_match)
+    )]
+    let schema = match rewritten {
+        Rewritten::Json(schema) => schema,
+        #[cfg(feature = "record-avro")]
+        Rewritten::Avro(schema) => return schema,
+    };
+    #[cfg(not(feature = "avro"))]
+    let _ = config;
+    #[cfg(feature = "avro")]
+    if config.avro {
+        return crate::phase::avro(|| {
+            SchemaInferenceResult {
+                schema,
+                processed_count: 0, // not read
+            }
+            .to_avro_schema(
+                "genson", // namespace
+                Some(""),
+                Some(""), // base_uri
+                false,    // don't split top-level
+            )
+        });
+    }
+    schema
+}
+
+/// Whether the strings are read on several threads: by default, where there are enough.
+fn reads_in_parallel(strings: usize) -> bool {
+    std::env::var("GENSON_PARALLEL").map_or(strings >= PARALLEL_THRESHOLD, |v| is_on(&v))
+}
+
+/// Whether an environment variable's value turns its setting on.
+fn is_on(value: &str) -> bool {
+    value == "1" || value.to_lowercase() == "true"
+}
+
+/// The schema alone of `infer_json_schema_from_strings`: the same schema, or the same error.
+///
+/// With `GENSON_IN_PLACE=1` in the environment (off by default), rows are read into one
+/// tree in place where that gives the same schema (`Summary`), rather than each into its
+/// own and those merged. That is faster and allocates less on most data, but does not count
+/// the rows' distinct schemas, which `SchemaInferenceResult::processed_count` gives: hence
+/// a function that returns no count. Rows and options it does not cover (a field forced to
+/// be a map, `debug`, too few strings to read on several threads) are inferred as without it.
+pub fn infer_json_schema_only<S: AsRef<str> + Sync>(
+    json_strings: &[S],
+    config: SchemaInferenceConfig,
+) -> Result<Value, String> {
+    if std::env::var("GENSON_IN_PLACE").is_ok_and(|v| is_on(&v)) {
+        if let Some(schema) = infer_in_place(json_strings, &config) {
+            return Ok(schema);
+        }
+    }
+    infer_json_schema_from_strings(json_strings, config).map(|result| result.schema)
+}
+
+/// The rows' schema, read into one tree in place. `None` where the usual paths are to infer
+/// it, or to raise its error.
+fn infer_in_place<S: AsRef<str> + Sync>(
+    json_strings: &[S],
+    config: &SchemaInferenceConfig,
+) -> Option<Value> {
+    let ndjson = match config.delimiter {
+        Some(b'\n') => true,
+        None => false,
+        Some(_) => return None,
+    };
+    // A field forced to be a map is rewritten in each row's schema, which this never has;
+    // debugging reports the count, and rewrites `Value`s
+    let forced_maps = config.force_field_types.values().any(|t| t == "map");
+    if forced_maps || config.debug || !reads_in_parallel(json_strings.len()) {
+        return None;
+    }
+    // A panic is left to the usual paths to repeat, and report
+    panic::catch_unwind(AssertUnwindSafe(|| {
+        let t = std::time::Instant::now();
+        let summary = Summary::of_rows(json_strings, ndjson, config.wrap_root.as_deref());
+        profile!(
+            config,
+            "Reading rows in place {} after {:?}",
+            if summary.is_some() {
+                "ended"
+            } else {
+                "was given up"
+            },
+            t.elapsed()
+        );
+        let summary = summary?;
+        let mut on = OnDag::new(crate::dag::Dag::new(), config);
+        let schema = crate::phase::write_schema(|| {
+            let root = summary.to_dag(&mut on.dag);
+            get_builder(config.schema_uri.as_deref()).document(root, &mut on.dag)
+        });
+        rayon::spawn(move || drop(summary));
+        Some(finish(rewrite_on_dag(on, schema, config), config))
+    }))
+    .ok()
+    .flatten()
 }
 
 /// Infer JSON schema from a collection of JSON strings
@@ -894,11 +1017,7 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
 
             profile!(config, "Starting preparation loop ({})", current_time_hms());
 
-            let use_parallel = std::env::var("GENSON_PARALLEL")
-                .map(|v| v == "1" || v.to_lowercase() == "true")
-                .unwrap_or_else(|_| json_strings.len() >= PARALLEL_THRESHOLD);
-
-            let processed_count = if use_parallel {
+            let processed_count = if reads_in_parallel(json_strings.len()) {
                 match process_json_strings_interned(json_strings, &config, &mut builder) {
                     Some(processed_count) => processed_count,
                     None => crate::phase::rows(|| {
@@ -911,51 +1030,8 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
                 })?
             };
 
-            // Get final schema (without `record-avro` the match has only one arm)
-            #[cfg_attr(
-                not(feature = "record-avro"),
-                allow(clippy::infallible_destructuring_match)
-            )]
-            let mut final_schema = match rewrite_merged(builder, &config, way) {
-                Rewritten::Json(schema) => schema,
-                #[cfg(feature = "record-avro")]
-                Rewritten::Avro(schema) => {
-                    return Ok(SchemaInferenceResult {
-                        schema,
-                        processed_count,
-                    });
-                }
-            };
-            profile!(config, "Reordering unions ({})", current_time_hms());
-            #[cfg(feature = "dag-typed-ir")]
-            if way != Rewrite::Dag {
-                crate::phase::reorder(|| reorder_unions(&mut final_schema));
-            }
-            #[cfg(not(feature = "dag-typed-ir"))]
-            crate::phase::reorder(|| reorder_unions(&mut final_schema));
-
-            #[cfg(feature = "avro")]
-            if config.avro {
-                let avro_schema = crate::phase::avro(|| {
-                    SchemaInferenceResult {
-                        schema: final_schema,
-                        processed_count,
-                    }
-                    .to_avro_schema(
-                        "genson", // namespace
-                        Some(""),
-                        Some(""), // base_uri
-                        false,    // don't split top-level
-                    )
-                });
-                return Ok(SchemaInferenceResult {
-                    schema: avro_schema,
-                    processed_count,
-                });
-            }
-
             Ok(SchemaInferenceResult {
-                schema: final_schema,
+                schema: finish(rewrite_merged(builder, &config, way), &config),
                 processed_count,
             })
         },
@@ -972,4 +1048,9 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
 #[cfg(test)]
 mod tests {
     include!("tests/schema.rs");
+}
+
+#[cfg(test)]
+mod in_place_tests {
+    include!("tests/in_place.rs");
 }

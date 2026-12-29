@@ -1,0 +1,14 @@
+4T infer c0 claims same wall 825->635ms x1.30 cpu x1.52 rss 850->786
+4T avro s30 claims same wall 159->141ms x1.13 cpu x1.14 rss 416->409
+4T expr s30 claims same wall 134->103ms x1.30 cpu x1.30 rss 323->308
+4T norm s30 claims same wall 1394->1331ms x1.05 cpu x1.04 rss 1150->1146
+4T infer c0 labels same wall 53->20ms x2.70 cpu x2.27 rss 136->96
+4T norm c0 labels same wall 316->326ms x0.97 cpu x0.88 rss 331->333
+4T expr s30 aliases same wall 8->8ms x1.05 cpu x1.03 rss 84->84
+1T infer c0 claims same wall 1452->1095ms x1.33 cpu x1.33 rss 822->749
+1T avro s30 claims same wall 442->366ms x1.21 cpu x1.21 rss 333->337
+1T expr s30 claims same wall 332->240ms x1.38 cpu x1.38 rss 294->290
+1T norm s30 claims same wall 3364->3209ms x1.05 cpu x1.05 rss 1144->1144
+1T infer c0 labels same wall 108->45ms x2.43 cpu x2.42 rss 120->85
+1T norm c0 labels same wall 743->670ms x1.11 cpu x1.11 rss 321->314
+1T expr s30 aliases same wall 8->8ms x1.07 cpu x1.07 rss 79->76

@@ -23,7 +23,8 @@ mod value;
 
 // Re-export commonly used items
 pub use schema::{
-    infer_json_schema_from_strings, DebugVerbosity, SchemaInferenceConfig, SchemaInferenceResult,
+    infer_json_schema_from_strings, infer_json_schema_only, DebugVerbosity, SchemaInferenceConfig,
+    SchemaInferenceResult,
 };
 
 /// Helper function to infer JSON schema from a collection of JSON strings
