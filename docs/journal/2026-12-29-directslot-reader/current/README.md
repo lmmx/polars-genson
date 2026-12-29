@@ -812,3 +812,15 @@ reader instruction lists in the respective original screens. Use
 `callgrind_annotate --show=Bcm,Bim,Ir --sort=Bcm --inclusive=no --threshold=100 --auto=no`
 on the uncompressed files and check the rows for `Reading` and the
 lookup functions.
+
+[Alternative predictor](14-reader/wide-index.jsonl) measurements for 14
+retain the PHP Ir failure (+2.96%). The [jump breakdown](attribution.tsv)
+still shows 7,135 indirect misses inside the mixed reader under both
+configurations. Whole mixed Bm with the wider index improves by
+17.13–17.20%, short of 12's improvement under the same diagnostic.
+
+A [code review of the leading design](review.md) covers the exact core
+tree and both full-index patch digests. Its scope includes the generic
+tape and interned sink, the private summary sink, required-key tracking,
+the two numeric exits, held guard and lifetime behavior. It is separate
+from the independent review of the original handoff.
