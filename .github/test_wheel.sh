@@ -14,7 +14,7 @@ fi
 
 venv=$(mktemp -d)/venv
 python3 -m venv "$venv"
-"$venv/bin/python" -m pip install --quiet "${wheels[0]}[polars]" \
+"$venv/bin/python" -m pip install --quiet --only-binary :all: "${wheels[0]}[polars]" \
   "pyarrow>=21.0.0" "pytest>=8.4.1" "pytest-benchmark>=5.1.0"
 
 cd "$(dirname "$0")/../polars-genson-py"

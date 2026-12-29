@@ -193,6 +193,11 @@ jobs:
           before-script-linux: |
             ${{ matrix.platform.before }}
           docker-options: ${{ matrix.platform.dockeropts }}
+      # The newest Python the package lists: its dependencies have wheels for it
+      - uses: actions/setup-python@v7
+        if: matrix.platform.target == 'x86_64'
+        with:
+          python-version: "3.13"
       - name: Test the wheel
         if: matrix.platform.target == 'x86_64'
         run: .github/test_wheel.sh dist
@@ -295,6 +300,11 @@ jobs:
           target: ${{ matrix.platform.target }}
           args: --release --out dist --find-interpreter --manifest-path polars-genson-py/Cargo.toml
           sccache: true
+      # The newest Python the package lists: its dependencies have wheels for it
+      - uses: actions/setup-python@v7
+        if: matrix.platform.target == 'aarch64'
+        with:
+          python-version: "3.13"
       - name: Test the wheel
         if: matrix.platform.target == 'aarch64'
         run: .github/test_wheel.sh dist
