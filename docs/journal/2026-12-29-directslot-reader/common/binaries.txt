@@ -1,0 +1,6 @@
+43610e9329c902dcc310bcc578c5e960a3cf8623 avro,parquet a33f78a6d171792df3cbe9a11130bb9fc16427f5f2cab749b91d8c2e01427a6e Compiling genson-core v1.4.1 (/tmp/measure/common/current/genson-core)
+28400ee2314474b82be7bc607ce72c06212f94ac avro,parquet fdf4187644a433e17b7f2768501cfc8cf038f03df44190b120ae954910eb6acd Compiling genson-core v1.4.1 (/tmp/measure/common/current/genson-core)
+73c8f0f063fa00882f21f0a3101da4d608ceef17 avro,parquet e1678e9d04c21e941837ba97beecd6573c115482735c4a7737ce8dd7bad3b46c Compiling genson-core v1.4.1 (/tmp/measure/common/current/genson-core)
+43610e9329c902dcc310bcc578c5e960a3cf8623 avro,parquet,alloc-stats 77533228025aa30f9f3fbb400e446d31c13284faf9a18b5e4d1c2aaa4e229298 Compiling genson-core v1.4.1 (/tmp/measure/common/current/genson-core)
+28400ee2314474b82be7bc607ce72c06212f94ac avro,parquet,alloc-stats 27f8b91cb7bc2ce6d1076ae004b2a25aee21b720d25420f9f0b80440909bf040 Compiling genson-core v1.4.1 (/tmp/measure/common/current/genson-core)
+73c8f0f063fa00882f21f0a3101da4d608ceef17 avro,parquet,alloc-stats 934886adf9c3dba3bdbddab8d4487e7e74542cf87db687a9d7eb089fc5c053ad Compiling genson-core v1.4.1 (/tmp/measure/common/current/genson-core)

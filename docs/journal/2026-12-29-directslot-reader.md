@@ -1,5 +1,8 @@
 # DirectSlot L1 reader investigation
 
+**For the updated #336, use [the current investigation](2026-12-29-directslot-reader/current/README.md).**
+This first series preserves the measurements against the earlier #336.
+
 **Research only. HOLD remains in force.** Continue from [a9e69b7](2026-12-29-directslot-qualification.md)
 against [#336](https://github.com/lmmx/polars-genson/pull/336) at `43610e93`.
 The [measurement protocol and fixture search](2026-12-29-directslot-reader/README.md)
@@ -405,3 +408,28 @@ verified the four individual final summaries, the copied module digest
 and the Rust compilations for [iteration 6](2026-12-29-directslot-reader/contracts/00da00d1.txt)
 and [iteration 7](2026-12-29-directslot-reader/contracts/73c8f0f0.txt).
 The refreshed builds use the fixed script from the start.
+
+Using identical manifest feature names and a shared checkout location,
+the [old pair's single-stop result](2026-12-29-directslot-reader/common/07-digits/cg.jsonl)
+is 9.56–9.82% fewer total mixed misses on stock and 10.65–10.99%
+fewer on the [wider diagnostic](2026-12-29-directslot-reader/common/07-digits/wide-index.jsonl).
+All 18 routes match. Stock reader-only misses still exceed the reference
+by 15.63–15.64%. Ir falls 9.59–9.60%. Keep these separate from the
+per-revision feature results above.
+
+### Closing the first-series controls
+
+The [six matched-feature executables](2026-12-29-directslot-reader/common/binaries.txt)
+cover separate plain and allocation builds of the old #336, held L1
+and iteration 7. The [audit](2026-12-29-directslot-reader/common/audit.txt)
+retains the held Bm failures. All 18 allocation pairs for [held](2026-12-29-directslot-reader/common/00-hold/alloc.jsonl)
+and [iteration 7](2026-12-29-directslot-reader/common/07-digits/alloc.jsonl)
+meet their screen checks. Mixed 1T requested 168,616 bytes for both
+L1 readers vs 177,028 for the reference. Iteration 7 refused giant
+churn and requested 73,535,137 vs 88,257,936 bytes at 1T and 91,546,845
+vs 150,440,289 at 4T.
+
+This archive keeps `73c8f0f0`'s core tree exactly. All current-parent
+testing, further designs and the physical plan are on the
+[updated research branch](https://github.com/lmmx/polars-genson/tree/research/directslot-l1-reader-current/docs/journal/2026-12-29-directslot-reader/current).
+The original gates and decision remain open there.
