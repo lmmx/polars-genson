@@ -127,3 +127,18 @@ the compiled reader and the full inference window. Prefer the smaller
 grammar change if the extra work in the mask version has no consistent
 benefit. Only the stock, current-head full comparison decides gates.
 Keep paired exploratory and sensitivity data separate from the primary.
+
+The [wider predictor](references/wide-index.jsonl) measured 17,997
+exclusive reader misses on both #336 versions in every pair. The
+whole-window Bm difference in this diagnostic was between −0.21%
+and +0.25%. The [18 parity pairs](references/check.jsonl) matched.
+Taken with the primary difference this is consistent with sensitivity
+to branch placement. It gives no hardware timing estimate.
+
+For the independent build controls use [common.py](../common.py) with
+`DIRECTSLOT_BASE=b07d875a` and both `0ddd1893` and `26cdb83c` as arguments
+after the new scratch path. Reuse dependencies only. This run used a copy
+of the release dependency cache excluding genson-core, Cargo locks and
+`l1_window`. There are no per-arm feature names in these builds. All four
+arms use the identical checkout path in turn. Preserve stock, alternate
+predictor and allocation controls independently.
