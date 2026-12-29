@@ -900,7 +900,11 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
                 })?
             };
 
-            // Get final schema
+            // Get final schema (without `record-avro` the match has only one arm)
+            #[cfg_attr(
+                not(feature = "record-avro"),
+                allow(clippy::infallible_destructuring_match)
+            )]
             let mut final_schema = match rewrite_merged(builder, &config, way) {
                 Rewritten::Json(schema) => schema,
                 #[cfg(feature = "record-avro")]
