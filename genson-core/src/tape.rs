@@ -45,6 +45,7 @@ pub(crate) struct Invalid;
 pub(crate) trait Sink {
     /// Select a table lookup for whitespace in the in-place reader.
     const TABLE_WHITESPACE: bool = false;
+    /// Classify small numbers directly from an eight-byte prefix.
     const WORD_DIGITS: bool = false;
 
     /// What a value is read into
@@ -61,9 +62,15 @@ pub(crate) trait Sink {
     /// `i64` holds)
     fn number(&mut self, start: u32, end: u32, short_integer: bool)
         -> Result<Self::Value, Invalid>;
-    /// A validated fraction with no exponent and at most 300 token bytes.
-    fn decimal(&mut self, start: u32, end: u32) -> Result<Self::Value, Invalid> {
-        self.number(start, end, false)
+    /// A validated integer of at most 18 digits or a fraction with no
+    /// exponent and at most 300 token bytes.
+    fn bounded_number(
+        &mut self,
+        start: u32,
+        end: u32,
+        integer: bool,
+    ) -> Result<Self::Value, Invalid> {
+        self.number(start, end, integer)
     }
     fn open_list(&mut self) -> Self::List;
     fn item(&mut self, list: &mut Self::List, item: Self::Value);
@@ -160,15 +167,29 @@ impl Sink for Tape<'_> {
     }
 }
 
-/// Length of the initial run of decimal digits, in memory order.
+/// A number starting with a nonzero digit, including its terminator
+/// in this chunk. Leave incomplete fractions and exponents to the grammar.
 #[inline]
-fn decimal_prefix(word: [u8; 8]) -> usize {
-    // XOR maps exactly ASCII digits to 0..=9. Adding 118 sets the high
-    // bit for 10..=127. Larger bytes already have it set. Only bytes
-    // after the first non-digit can be affected by a carry.
+fn short_number(word: [u8; 8]) -> Option<(usize, bool)> {
+    // XOR maps ASCII digits to 0..=9. Adding 118 sets the high bit for
+    // 10..=127. Higher bytes already have it. Neither digits nor a dot
+    // (XOR value 30) can carry into later lanes, so after a dot the
+    // second non-digit position is also exact.
     let v = u64::from_le_bytes(word) ^ 0x3030_3030_3030_3030;
-    let stop = (v | v.wrapping_add(0x7676_7676_7676_7676)) & 0x8080_8080_8080_8080;
-    (stop.trailing_zeros() / 8) as usize
+    let stops = (v | v.wrapping_add(0x7676_7676_7676_7676)) & 0x8080_8080_8080_8080;
+    let first = (stops.trailing_zeros() / 8) as usize;
+    let fraction = *word.get(first)? == b'.';
+    // Keep the first stop for an integer. Clear it for a fraction.
+    // The successful lookup above implies that stops is nonzero.
+    let ends = stops & (stops - u64::from(fraction));
+    let end = (ends.trailing_zeros() / 8) as usize;
+    let next = *word.get(end)?;
+    // An integer ends at first, a fraction needs a digit after the dot.
+    // The enclosing parser validates the separator after every value.
+    if (end == first + 1) | matches!(next, b'e' | b'E') {
+        return None;
+    }
+    Some((end, !fraction))
 }
 
 struct Lexer<'a, S> {
@@ -343,17 +364,16 @@ impl<S: Sink> Lexer<'_, S> {
                 1
             }
             Some(b'1'..=b'9') if S::WORD_DIGITS => {
-                if let Some(word) = self.b[self.i..].first_chunk::<8>() {
-                    let n = decimal_prefix(*word);
+                if let Some((n, integer)) = self.b[self.i..]
+                    .first_chunk()
+                    .and_then(|w| short_number(*w))
+                {
                     self.i += n;
-                    if n == 8 {
-                        n + digits(self)
-                    } else {
-                        n
-                    }
-                } else {
-                    digits(self)
+                    return self
+                        .sink
+                        .bounded_number(start as u32, self.i as u32, integer);
                 }
+                digits(self)
             }
             Some(b'1'..=b'9') => digits(self),
             _ => return Err(Invalid),
@@ -385,7 +405,7 @@ impl<S: Sink> Lexer<'_, S> {
                 return Err(Invalid);
             }
         } else if !integer {
-            return self.sink.decimal(start as u32, self.i as u32);
+            return self.sink.bounded_number(start as u32, self.i as u32, false);
         }
         self.sink
             .number(start as u32, self.i as u32, integer && whole <= 18)
@@ -550,17 +570,34 @@ mod unescape_tests {
 }
 
 #[test]
-fn word_digits_stop_at_first_non_digit() {
-    for i in 0..8 {
-        for b in 0..=255 {
-            for fill in [0, b'0', b'9', 255] {
-                let mut word = [fill; 8];
-                word[..i].fill(b'9');
-                word[i] = b;
-                assert_eq!(
-                    decimal_prefix(word),
-                    word.iter().take_while(|b| b.is_ascii_digit()).count()
-                );
+fn word_digits_end_only_on_complete_tokens() {
+    for i in 1..8 {
+        for j in i..8 {
+            for b in 0..=255 {
+                for fill in [0, b'0', b'9', 255] {
+                    let mut word = [fill; 8];
+                    word[..j].fill(b'9');
+                    if i < j {
+                        word[i] = b'.';
+                    }
+                    word[j] = b;
+                    let whole = word.iter().take_while(|b| b.is_ascii_digit()).count();
+                    let dot = word.get(whole) == Some(&b'.');
+                    let start = whole + usize::from(dot);
+                    let end = start
+                        + word[start..]
+                            .iter()
+                            .take_while(|b| b.is_ascii_digit())
+                            .count();
+                    let expected = if (dot && start == end)
+                        || matches!(word.get(end), None | Some(b'e' | b'E'))
+                    {
+                        None
+                    } else {
+                        Some((end, !dot))
+                    };
+                    assert_eq!(short_number(word), expected, "{word:?}");
+                }
             }
         }
     }
