@@ -835,11 +835,22 @@ fn rewrite_merged(
             crate::phase::materialise(|| {
                 #[cfg(feature = "record-avro")]
                 if config.avro {
-                    if let Some(record) = record_avro::compile(&on.dag, schema) {
+                    #[cfg(feature = "dag-typed-ir")]
+                    let avro_root = on.dag.materialize_tree_for_avro(schema);
+                    #[cfg(not(feature = "dag-typed-ir"))]
+                    let avro_root = schema;
+                    if let Some(record) = record_avro::compile(&on.dag, avro_root) {
                         return Rewritten::Avro(record);
                     }
                 }
-                Rewritten::Json(on.dag.to_value(schema))
+                #[cfg(feature = "dag-typed-ir")]
+                {
+                    Rewritten::Json(on.dag.to_value_reordered(schema))
+                }
+                #[cfg(not(feature = "dag-typed-ir"))]
+                {
+                    Rewritten::Json(on.dag.to_value(schema))
+                }
             })
         }
     }
@@ -912,6 +923,11 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
                 }
             };
             profile!(config, "Reordering unions ({})", current_time_hms());
+            #[cfg(feature = "dag-typed-ir")]
+            if way != Rewrite::Dag {
+                crate::phase::reorder(|| reorder_unions(&mut final_schema));
+            }
+            #[cfg(not(feature = "dag-typed-ir"))]
             crate::phase::reorder(|| reorder_unions(&mut final_schema));
 
             #[cfg(feature = "avro")]

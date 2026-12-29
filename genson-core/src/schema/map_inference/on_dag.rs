@@ -20,20 +20,67 @@ mod unification;
 /// No field name: the root, a list's items or a map's values.
 const NO_FIELD: Sym = Sym::MAX;
 
+/// Stack-framed field descriptor for U1 CSR dense-slab record unification.
+#[cfg(feature = "dag-typed-ir")]
+#[derive(Clone, Copy)]
+pub(super) struct UField {
+    pub(super) name: Sym,
+    pub(super) req_count: u32,
+    pub(super) len: u32,
+    pub(super) slab_offset: u32,
+    pub(super) slab_cursor: u32,
+    pub(super) unified: Id,
+}
+
 /// A DAG of the merged schema and what its rewrite has found so far.
 pub(crate) struct OnDag<'c> {
     pub(crate) dag: Dag,
     config: &'c SchemaInferenceConfig,
     /// `non_null` of each schema asked for
+    #[cfg(not(feature = "dag-typed-ir"))]
     non_null: FxHashMap<Id, Id>,
+    #[cfg(feature = "dag-typed-ir")]
+    non_null_vec: Vec<Id>,
+    /// `make_nullable` of each schema asked for (dense cache by arena `Id`)
+    #[cfg(feature = "dag-typed-ir")]
+    make_nullable_vec: Vec<Id>,
     /// `contains_anyof` of each schema asked for
+    #[cfg(not(feature = "dag-typed-ir"))]
     any_of: FxHashMap<Id, bool>,
     /// `rewrite_objects` of each schema, in each field and position met
     rewritten: FxHashMap<(Id, Sym, bool), Id>,
     /// `check_unifiable_schemas` of each pair unified, at each path
     pairs: FxHashMap<(Id, Id, Sym), Option<Id>>,
     /// Each path joined with a field
+    #[cfg(not(feature = "dag-typed-ir"))]
     paths: FxHashMap<(Sym, Sym), Sym>,
+    /// Reusable stack-framed scratch for `(Sym, Id)` entries in record unification
+    #[cfg(feature = "dag-typed-ir")]
+    pair_scratch: Vec<(Sym, Id)>,
+    /// U1 dense-slab unification state (all empty until needed: zero small-schema cost)
+    #[cfg(feature = "dag-typed-ir")]
+    sym_slot: Vec<(u32, u32)>,
+    #[cfg(feature = "dag-typed-ir")]
+    stamp: u32,
+    #[cfg(feature = "dag-typed-ir")]
+    u_fields: Vec<UField>,
+    #[cfg(feature = "dag-typed-ir")]
+    u_slab: Vec<Id>,
+    #[cfg(feature = "dag-typed-ir")]
+    u_pair2: Vec<(Sym, Id, Id, u32)>,
+    #[cfg(feature = "dag-typed-ir")]
+    u_anyofs: Vec<(u32, u32, Sym, Id)>,
+    /// Lazily resolved Sym tables for config overrides (zero SipHash in F2b)
+    #[cfg(feature = "dag-typed-ir")]
+    cfg_resolved_limit: usize,
+    #[cfg(feature = "dag-typed-ir")]
+    cfg_force_field: Vec<(Sym, &'c str)>,
+    #[cfg(feature = "dag-typed-ir")]
+    cfg_force_parent: Vec<(Sym, &'c str)>,
+    #[cfg(feature = "dag-typed-ir")]
+    cfg_force_scalar: Vec<Sym>,
+    #[cfg(feature = "dag-typed-ir")]
+    cfg_no_unify: Vec<Sym>,
 }
 
 impl<'c> OnDag<'c> {
@@ -41,29 +88,169 @@ impl<'c> OnDag<'c> {
         OnDag {
             dag,
             config,
+            #[cfg(not(feature = "dag-typed-ir"))]
             non_null: FxHashMap::default(),
+            #[cfg(feature = "dag-typed-ir")]
+            non_null_vec: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            make_nullable_vec: Vec::new(),
+            #[cfg(not(feature = "dag-typed-ir"))]
             any_of: FxHashMap::default(),
             rewritten: FxHashMap::default(),
             pairs: FxHashMap::default(),
+            #[cfg(not(feature = "dag-typed-ir"))]
             paths: FxHashMap::default(),
+            #[cfg(feature = "dag-typed-ir")]
+            pair_scratch: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            sym_slot: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            stamp: 0,
+            #[cfg(feature = "dag-typed-ir")]
+            u_fields: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            u_slab: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            u_pair2: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            u_anyofs: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            cfg_resolved_limit: 0,
+            #[cfg(feature = "dag-typed-ir")]
+            cfg_force_field: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            cfg_force_parent: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            cfg_force_scalar: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            cfg_no_unify: Vec::new(),
         }
     }
 
+    #[cfg(feature = "dag-typed-ir")]
+    fn ensure_config_syms(&mut self) {
+        if self.cfg_resolved_limit != 0 {
+            return;
+        }
+        let cfg = self.config;
+        if cfg.force_field_types.is_empty()
+            && cfg.force_parent_field_types.is_empty()
+            && cfg.force_scalar_promotion.is_empty()
+            && cfg.no_unify.is_empty()
+        {
+            self.cfg_resolved_limit = usize::MAX;
+            return;
+        }
+        for (k, v) in &cfg.force_field_types {
+            if let Some(s) = self.dag.lookup_sym(k) {
+                self.cfg_force_field.push((s, v.as_str()));
+            }
+        }
+        for (k, v) in &cfg.force_parent_field_types {
+            if let Some(s) = self.dag.lookup_sym(k) {
+                self.cfg_force_parent.push((s, v.as_str()));
+            }
+        }
+        for k in &cfg.force_scalar_promotion {
+            if let Some(s) = self.dag.lookup_sym(k) {
+                self.cfg_force_scalar.push(s);
+            }
+        }
+        for k in &cfg.no_unify {
+            if let Some(s) = self.dag.lookup_sym(k) {
+                self.cfg_no_unify.push(s);
+            }
+        }
+        self.cfg_resolved_limit = self.dag.num_syms();
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline]
+    pub(super) fn force_field_type_sym(&self, field: Sym) -> Option<&'c str> {
+        if self.config.force_field_types.is_empty() {
+            return None;
+        }
+        if (field as usize) < self.cfg_resolved_limit {
+            for &(s, t) in &self.cfg_force_field {
+                if s == field {
+                    return Some(t);
+                }
+            }
+            return None;
+        }
+        self.config
+            .force_field_types
+            .get(self.dag.name(field))
+            .map(String::as_str)
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline]
+    fn is_forced_scalar_sym(&self, field: Sym) -> bool {
+        if self.config.force_scalar_promotion.is_empty() {
+            return false;
+        }
+        if (field as usize) < self.cfg_resolved_limit {
+            return self.cfg_force_scalar.contains(&field);
+        }
+        self.config
+            .force_scalar_promotion
+            .contains(self.dag.name(field))
+    }
+
+    #[cfg(not(feature = "dag-typed-ir"))]
     fn field_name(&self, field: Option<Sym>) -> Option<&str> {
         field.map(|f| self.dag.name(f))
     }
 
+    #[cfg(not(feature = "dag-typed-ir"))]
     fn is_forced_scalar(&self, name: &str) -> bool {
         self.config.force_scalar_promotion.contains(name)
     }
 
+    #[cfg(feature = "dag-typed-ir")]
+    fn in_no_unify_slice(&self, props: &[(Sym, Id)]) -> bool {
+        if self.config.no_unify.is_empty() {
+            return false;
+        }
+        props.iter().any(|&(k, _)| {
+            if (k as usize) < self.cfg_resolved_limit {
+                self.cfg_no_unify.contains(&k)
+            } else {
+                self.config.no_unify.contains(self.dag.name(k))
+            }
+        })
+    }
+
     fn in_no_unify(&self, props: Obj<'_>) -> bool {
+        if self.config.no_unify.is_empty() {
+            return false;
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            return props.keys().any(|k| {
+                if (k as usize) < self.cfg_resolved_limit {
+                    self.cfg_no_unify.contains(&k)
+                } else {
+                    self.config.no_unify.contains(self.dag.name(k))
+                }
+            });
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
         props
             .keys()
             .any(|k| self.config.no_unify.contains(self.dag.name(k)))
     }
 
     /// `contains_anyof`
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline(always)]
+    fn contains_anyof(&mut self, value: Id) -> bool {
+        self.dag.meta(value).contains_anyof()
+    }
+
+    /// `contains_anyof`
+    #[cfg(not(feature = "dag-typed-ir"))]
     fn contains_anyof(&mut self, value: Id) -> bool {
         if let Some(&known) = self.any_of.get(&value) {
             return known;
@@ -85,11 +272,23 @@ impl<'c> OnDag<'c> {
         contains
     }
 
+    #[inline(always)]
+    fn is_dag_object(&self, id: Id) -> bool {
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            self.dag.is_object(id)
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
+        {
+            self.dag.as_object(id).is_some()
+        }
+    }
+
     /// `forced_map_value_schema`
     pub(crate) fn forced_map_value_schema(&mut self, obj: &ObjBuf, field: Option<Sym>) -> Id {
         if let Some(values) = obj
             .get(kw::ADDITIONAL_PROPERTIES)
-            .filter(|&v| self.dag.as_object(v).is_some())
+            .filter(|&v| self.is_dag_object(v))
         {
             return values;
         }
@@ -107,6 +306,25 @@ impl<'c> OnDag<'c> {
                 match t {
                     Some(kw::NULL) => {}
                     Some(kw::OBJECT) => {
+                        #[cfg(feature = "dag-typed-ir")]
+                        {
+                            match self.dag.record_props(branch) {
+                                Some(crate::dag::PropsView::Rec(slice)) => {
+                                    no_unify |= self.in_no_unify_slice(slice);
+                                    values.extend(slice.iter().map(|&(_, v)| v));
+                                }
+                                Some(crate::dag::PropsView::Obj(props)) => {
+                                    no_unify |= self.in_no_unify(props);
+                                    values.extend(props.values());
+                                }
+                                None => values.extend(
+                                    self.dag
+                                        .get(branch, kw::ADDITIONAL_PROPERTIES)
+                                        .filter(|&v| self.is_dag_object(v)),
+                                ),
+                            }
+                        }
+                        #[cfg(not(feature = "dag-typed-ir"))]
                         match self
                             .dag
                             .get(branch, kw::PROPERTIES)
@@ -168,8 +386,12 @@ impl<'c> OnDag<'c> {
             return self.typed(kw::STRING);
         } else {
             let path = field.unwrap_or(kw::EMPTY);
+            #[cfg(feature = "dag-typed-ir")]
+            let u_path = self.normalize_promo(path);
+            #[cfg(not(feature = "dag-typed-ir"))]
+            let u_path = path;
             let unified = self
-                .check_unifiable_schemas(&values, path)
+                .check_unifiable_schemas(&values, u_path)
                 .or_else(|| self.unify_anyof_schemas(&values, path));
             // Values whose types clash within them unify only once rewritten
             let unified = unified.or_else(|| {
@@ -177,7 +399,7 @@ impl<'c> OnDag<'c> {
                     .iter()
                     .map(|&v| self.rewrite_objects(v, None, false))
                     .collect();
-                self.check_unifiable_schemas(&rewritten, path)
+                self.check_unifiable_schemas(&rewritten, u_path)
                     .or_else(|| self.unify_anyof_schemas(&rewritten, path))
             });
             match unified {
@@ -194,6 +416,36 @@ impl<'c> OnDag<'c> {
 
     /// `process_anyof_unions`
     fn process_anyof_unions(&mut self, schema: Id, field: Sym) -> Id {
+        #[cfg(feature = "dag-typed-ir")]
+        if Dag::is_rec_id(schema) {
+            if !self.dag.meta(schema).contains_anyof() {
+                return schema;
+            }
+            let frame = self.pair_scratch.len();
+            self.pair_scratch
+                .extend_from_slice(self.dag.rec_props_slice(schema));
+            let end = self.pair_scratch.len();
+            let mut changed = false;
+            for i in frame..end {
+                let (k, v) = self.pair_scratch[i];
+                let nv = self.process_anyof_unions(v, k);
+                if nv != v {
+                    self.pair_scratch[i].1 = nv;
+                    changed = true;
+                }
+            }
+            let out = if changed {
+                let start = self.dag.entries.len();
+                self.dag
+                    .entries
+                    .extend_from_slice(&self.pair_scratch[frame..end]);
+                self.dag.intern_record_rebuilt(schema, start)
+            } else {
+                schema
+            };
+            self.pair_scratch.truncate(frame);
+            return out;
+        }
         match self.dag.term(schema) {
             Term::Object(obj) => {
                 let mut obj = ObjBuf::of(obj);
@@ -251,6 +503,22 @@ impl<'c> OnDag<'c> {
     /// `check_force_parent_field_types`, of an object's `properties`
     fn check_force_parent_field_types(&self, props: Obj<'_>) -> Option<&'c str> {
         let config = self.config;
+        if config.force_parent_field_types.is_empty() {
+            return None;
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            if self.cfg_force_parent.len() == config.force_parent_field_types.len()
+                || self.dag.num_syms() == self.cfg_resolved_limit
+            {
+                for &(sym, forced_parent_type) in &self.cfg_force_parent {
+                    if props.keys().any(|k| k == sym) {
+                        return Some(forced_parent_type);
+                    }
+                }
+                return None;
+            }
+        }
         for (prop_key, forced_parent_type) in &config.force_parent_field_types {
             if props.keys().any(|k| self.dag.name(k) == prop_key) {
                 return Some(forced_parent_type.as_str());
@@ -261,6 +529,10 @@ impl<'c> OnDag<'c> {
 
     /// `rewrite_objects`, returning the rewritten schema.
     pub(crate) fn rewrite_objects(&mut self, schema: Id, field: Option<Sym>, is_root: bool) -> Id {
+        #[cfg(feature = "dag-typed-ir")]
+        if self.cfg_resolved_limit == 0 {
+            self.ensure_config_syms();
+        }
         let key = (schema, field.unwrap_or(NO_FIELD), is_root);
         if let Some(&known) = self.rewritten.get(&key) {
             return known;
@@ -272,8 +544,27 @@ impl<'c> OnDag<'c> {
 
     fn rewrite_objects_anew(&mut self, schema: Id, field: Option<Sym>, is_root: bool) -> Id {
         let config = self.config;
-        if let Some(promoted) = self.promote_forced_scalar(schema, field) {
-            return promoted;
+        if !config.force_scalar_promotion.is_empty() {
+            if let Some(promoted) = self.promote_forced_scalar(schema, field) {
+                return promoted;
+            }
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            let m = self.dag.meta(schema);
+            if m.tag < 5 {
+                return schema;
+            }
+            if m.is_plain_scalar_obj() {
+                let has_forced = field.is_some_and(|f| self.force_field_type_sym(f).is_some());
+                if !has_forced {
+                    return schema;
+                }
+            }
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        if Dag::is_rec_id(schema) {
+            return self.rewrite_record_anew(schema, field, is_root);
         }
         let mut obj = match self.dag.term(schema) {
             Term::Object(obj) => ObjBuf::of(obj),
@@ -289,11 +580,15 @@ impl<'c> OnDag<'c> {
         };
 
         // --- Forced overrides by field name ---
+        #[cfg(feature = "dag-typed-ir")]
+        let forced = field.and_then(|f| self.force_field_type_sym(f));
+        #[cfg(not(feature = "dag-typed-ir"))]
         let forced = self
             .field_name(field)
-            .and_then(|name| config.force_field_types.get(name));
+            .and_then(|name| config.force_field_types.get(name))
+            .map(String::as_str);
         if let Some(forced) = forced {
-            match forced.as_str() {
+            match forced {
                 "map" => {
                     let values = self.forced_map_value_schema(&obj, field);
                     let values = self.rewrite_objects(values, None, false);
@@ -384,14 +679,20 @@ impl<'c> OnDag<'c> {
                 self.rewrite_fields(&mut obj);
                 return obj.build(&mut self.dag);
             }
+            #[cfg(feature = "dag-typed-ir")]
+            let holds_promoted = !config.force_scalar_promotion.is_empty()
+                && props.keys().any(|k| self.is_forced_scalar_sym(k));
+            #[cfg(not(feature = "dag-typed-ir"))]
             let holds_promoted = props
                 .keys()
                 .any(|k| self.is_forced_scalar(self.dag.name(k)));
-            if self
+            #[cfg(feature = "dag-typed-ir")]
+            let field_promoted = field.is_some_and(|f| self.is_forced_scalar_sym(f));
+            #[cfg(not(feature = "dag-typed-ir"))]
+            let field_promoted = self
                 .field_name(field)
-                .is_some_and(|f| self.is_forced_scalar(f))
-                || holds_promoted
-            {
+                .is_some_and(|f| self.is_forced_scalar(f));
+            if field_promoted || holds_promoted {
                 self.rewrite_fields(&mut obj);
                 return obj.build(&mut self.dag);
             }
@@ -455,40 +756,230 @@ impl<'c> OnDag<'c> {
             ) {
                 continue;
             }
-            if self.dag.as_object(v).is_some() {
+            if self.is_dag_object(v) {
                 obj.0[i].1 = self.rewrite_objects(v, Some(k), false);
             }
         }
         obj.build(&mut self.dag)
     }
 
+    #[cfg(feature = "dag-typed-ir")]
+    fn check_force_parent_field_types_slice(&self, props: &[(Sym, Id)]) -> Option<&'c str> {
+        let config = self.config;
+        if config.force_parent_field_types.is_empty() {
+            return None;
+        }
+        if self.cfg_force_parent.len() == config.force_parent_field_types.len()
+            || self.dag.num_syms() == self.cfg_resolved_limit
+        {
+            for &(sym, forced_parent_type) in &self.cfg_force_parent {
+                if props.iter().any(|&(k, _)| k == sym) {
+                    return Some(forced_parent_type);
+                }
+            }
+            return None;
+        }
+        for (prop_key, forced_parent_type) in &config.force_parent_field_types {
+            if props.iter().any(|&(k, _)| self.dag.name(k) == prop_key) {
+                return Some(forced_parent_type.as_str());
+            }
+        }
+        None
+    }
+
+    /// Zero-`ObjBuf` rewrite path for first-class `RecordTerm`s (`dag-typed-ir`).
+    #[cfg(feature = "dag-typed-ir")]
+    fn rewrite_record_anew(&mut self, schema: Id, field: Option<Sym>, is_root: bool) -> Id {
+        let config = self.config;
+        let forced = field.and_then(|f| self.force_field_type_sym(f));
+        if let Some(f) = forced {
+            match f {
+                "map" => {
+                    let mat = self.dag.materialize_record_shallow(schema);
+                    return self.rewrite_objects_anew(mat, field, is_root);
+                }
+                "record" => {
+                    return self.rewrite_record_fields(schema);
+                }
+                _ => {}
+            }
+        }
+        let props = self.dag.rec_props_slice(schema);
+        if self.check_force_parent_field_types_slice(props) == Some("record") {
+            return self.rewrite_record_fields(schema);
+        }
+        let holds_promoted = !config.force_scalar_promotion.is_empty()
+            && props.iter().any(|&(k, _)| self.is_forced_scalar_sym(k));
+        let field_promoted = field.is_some_and(|f| self.is_forced_scalar_sym(f));
+        if field_promoted || holds_promoted {
+            return self.rewrite_record_fields(schema);
+        }
+
+        let may_be_map = props.len() >= config.map_threshold && !(is_root && config.no_root_map);
+        if may_be_map {
+            if let Some(values) = self.identical_record_values_rec(schema) {
+                let type_id = self.dag.get(schema, kw::TYPE).unwrap();
+                let values = self.rewrite_objects(values, None, false);
+                return self
+                    .dag
+                    .object(&[(kw::TYPE, type_id), (kw::ADDITIONAL_PROPERTIES, values)]);
+            }
+            let required_key_count = self.dag.record_req_len(schema);
+            let few_required = config
+                .map_max_required_keys
+                .is_none_or(|max| required_key_count <= max);
+            if few_required {
+                if let Some(values) = self.unified_values_rec(schema, field) {
+                    let object = self.dag.string(kw::OBJECT);
+                    let values = self.rewrite_objects(values, None, false);
+                    return self
+                        .dag
+                        .object(&[(kw::TYPE, object), (kw::ADDITIONAL_PROPERTIES, values)]);
+                }
+            }
+        }
+        if forced.is_some() {
+            return schema;
+        }
+        self.rewrite_record_fields(schema)
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    fn rewrite_record_fields(&mut self, schema: Id) -> Id {
+        let frame = self.pair_scratch.len();
+        self.pair_scratch
+            .extend_from_slice(self.dag.rec_props_slice(schema));
+        let end = self.pair_scratch.len();
+        let mut changed = false;
+        for i in frame..end {
+            let (k, v) = self.pair_scratch[i];
+            let nv = self.rewrite_objects(v, Some(k), false);
+            if nv != v {
+                self.pair_scratch[i].1 = nv;
+                changed = true;
+            }
+        }
+        let out = if changed {
+            let start = self.dag.entries.len();
+            self.dag
+                .entries
+                .extend_from_slice(&self.pair_scratch[frame..end]);
+            self.dag.intern_record_rebuilt(schema, start)
+        } else {
+            schema
+        };
+        self.pair_scratch.truncate(frame);
+        out
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    fn identical_record_values_rec(&mut self, schema: Id) -> Option<Id> {
+        let props = self.dag.rec_props_slice(schema);
+        if props.len() <= 1 {
+            return None;
+        }
+        let first = props[0].1;
+        let fm = self.dag.meta(first);
+        if !(fm.type_id != crate::dag::UNSET
+            && self.dag.is_sym(fm.type_id, kw::OBJECT)
+            && fm.is_record())
+        {
+            return None;
+        }
+        if props.iter().all(|&(_, v)| v == first) {
+            return Some(first);
+        }
+        let values: Vec<Id> = props.iter().map(|&(_, v)| v).collect();
+        values[1..]
+            .iter()
+            .all(|&v| self.dag.same(v, first))
+            .then_some(first)
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    fn unified_values_rec(&mut self, schema: Id, field: Option<Sym>) -> Option<Id> {
+        let props = self.dag.rec_props_slice(schema);
+        if props.is_empty() {
+            return None;
+        }
+        let no_unify = self.in_no_unify_slice(props);
+        let children: Vec<Id> = props.iter().map(|&(_, v)| v).collect();
+        self.unified_values_children(&children, no_unify, field)
+    }
+
     /// `rewrite_fields`
     fn rewrite_fields(&mut self, obj: &mut ObjBuf) {
-        if let Some(entries) = obj
-            .get(kw::PROPERTIES)
-            .and_then(|p| self.dag.as_object(p))
-            .map(Obj::to_vec)
+        #[cfg(feature = "dag-typed-ir")]
         {
-            let entries: Vec<(Sym, Id)> = entries
-                .into_iter()
-                .map(|(k, v)| (k, self.rewrite_objects(v, Some(k), false)))
-                .collect();
-            let props = self.dag.object(&entries);
-            obj.insert(kw::PROPERTIES, props);
+            if let Some(props_id) = obj.get(kw::PROPERTIES) {
+                if let Some(props_obj) = self.dag.as_object(props_id) {
+                    let frame = self.pair_scratch.len();
+                    self.pair_scratch.extend(props_obj.iter());
+                    let end = self.pair_scratch.len();
+                    let mut changed = false;
+                    for i in frame..end {
+                        let (k, v) = self.pair_scratch[i];
+                        let nv = self.rewrite_objects(v, Some(k), false);
+                        if nv != v {
+                            self.pair_scratch[i].1 = nv;
+                            changed = true;
+                        }
+                    }
+                    if changed {
+                        let start = self.dag.entries.len();
+                        self.dag
+                            .entries
+                            .extend_from_slice(&self.pair_scratch[frame..end]);
+                        let props = self.dag.object_from(start);
+                        obj.insert(kw::PROPERTIES, props);
+                    }
+                    self.pair_scratch.truncate(frame);
+                }
+            }
+            if let Some(items) = obj.get(kw::ITEMS) {
+                let new_items = self.rewrite_objects(items, None, false);
+                if new_items != items {
+                    obj.insert(kw::ITEMS, new_items);
+                }
+            }
+            return;
         }
-        if let Some(items) = obj.get(kw::ITEMS) {
-            let items = self.rewrite_objects(items, None, false);
-            obj.insert(kw::ITEMS, items);
+        #[cfg(not(feature = "dag-typed-ir"))]
+        {
+            if let Some(entries) = obj
+                .get(kw::PROPERTIES)
+                .and_then(|p| self.dag.as_object(p))
+                .map(Obj::to_vec)
+            {
+                let entries: Vec<(Sym, Id)> = entries
+                    .into_iter()
+                    .map(|(k, v)| (k, self.rewrite_objects(v, Some(k), false)))
+                    .collect();
+                let props = self.dag.object(&entries);
+                obj.insert(kw::PROPERTIES, props);
+            }
+            if let Some(items) = obj.get(kw::ITEMS) {
+                let items = self.rewrite_objects(items, None, false);
+                obj.insert(kw::ITEMS, items);
+            }
         }
     }
 
     /// `promote_forced_scalar`: the promoted schema, if promoted.
     fn promote_forced_scalar(&mut self, schema: Id, field: Option<Sym>) -> Option<Id> {
         let name = field?;
-        let name_str = self.dag.name(name);
-        if !self.is_forced_scalar(name_str) || self.config.force_field_types.contains_key(name_str)
-        {
+        #[cfg(feature = "dag-typed-ir")]
+        if !self.is_forced_scalar_sym(name) || self.force_field_type_sym(name).is_some() {
             return None;
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
+        {
+            let name_str = self.dag.name(name);
+            if !self.is_forced_scalar(name_str)
+                || self.config.force_field_types.contains_key(name_str)
+            {
+                return None;
+            }
         }
         let t = self.dag.get(schema, kw::TYPE)?;
         let scalar_type = match self.dag.term(t) {
@@ -511,15 +1002,42 @@ impl<'c> OnDag<'c> {
 
     /// `identical_record_values`
     fn identical_record_values(&mut self, props: Id) -> Option<Id> {
-        let values: Vec<Id> = self.dag.as_object(props)?.values().collect();
-        let &first = values.first()?;
-        let is_record = self
-            .dag
-            .get(first, kw::TYPE)
-            .is_some_and(|t| self.dag.is_sym(t, kw::OBJECT))
-            && self.dag.get(first, kw::PROPERTIES).is_some();
-        (is_record && values.len() > 1 && values[1..].iter().all(|&v| self.dag.same(v, first)))
-            .then_some(first)
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            let props_obj = self.dag.as_object(props)?;
+            if props_obj.len() <= 1 {
+                return None;
+            }
+            let first = props_obj.first()?.1;
+            let fm = self.dag.meta(first);
+            if !(fm.type_id != crate::dag::UNSET
+                && self.dag.is_sym(fm.type_id, kw::OBJECT)
+                && fm.is_record())
+            {
+                return None;
+            }
+            // Fast path: all identical Id (zero allocation!)
+            if props_obj.values().all(|v| v == first) {
+                return Some(first);
+            }
+            let values: Vec<Id> = props_obj.values().collect();
+            return values[1..]
+                .iter()
+                .all(|&v| self.dag.same(v, first))
+                .then_some(first);
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
+        {
+            let values: Vec<Id> = self.dag.as_object(props)?.values().collect();
+            let &first = values.first()?;
+            let is_record = self
+                .dag
+                .get(first, kw::TYPE)
+                .is_some_and(|t| self.dag.is_sym(t, kw::OBJECT))
+                && self.dag.get(first, kw::PROPERTIES).is_some();
+            (is_record && values.len() > 1 && values[1..].iter().all(|&v| self.dag.same(v, first)))
+                .then_some(first)
+        }
     }
 
     /// `unified_values`
@@ -527,9 +1045,19 @@ impl<'c> OnDag<'c> {
         let props_obj = self.dag.as_object(props)?;
         let children: Vec<Id> = props_obj.values().collect();
         let no_unify = self.in_no_unify(props_obj);
+        self.unified_values_children(&children, no_unify, field)
+    }
+
+    fn unified_values_children(
+        &mut self,
+        children: &[Id],
+        no_unify: bool,
+        field: Option<Sym>,
+    ) -> Option<Id> {
         let &first = children.first()?;
         let first = self.non_null(first);
-        let homog_start = std::time::Instant::now();
+        let homog_start =
+            (self.config.profile && children.len() > 50).then(std::time::Instant::now);
         let homogeneous = children.iter().all(|&child| {
             let view = self.non_null(child);
             self.dag.same(view, first)
@@ -539,8 +1067,13 @@ impl<'c> OnDag<'c> {
         } else if !self.config.unify_maps || no_unify {
             None
         } else {
-            let path = field.unwrap_or(kw::EMPTY);
-            let unify_start = std::time::Instant::now();
+            let raw_path = field.unwrap_or(kw::EMPTY);
+            #[cfg(feature = "dag-typed-ir")]
+            let path = self.normalize_promo(raw_path);
+            #[cfg(not(feature = "dag-typed-ir"))]
+            let path = raw_path;
+            let unify_start =
+                (self.config.profile && children.len() > 50).then(std::time::Instant::now);
             let all_arrays = children.iter().all(|&s| {
                 self.dag
                     .get(s, kw::TYPE)
@@ -559,22 +1092,22 @@ impl<'c> OnDag<'c> {
                         self.dag.object(&[(kw::TYPE, array), (kw::ITEMS, items)])
                     })
             } else {
-                self.check_unifiable_schemas(&children, path)
+                self.check_unifiable_schemas(children, path)
             };
-            if self.config.profile && children.len() > 50 {
+            if let Some(us) = unify_start {
                 anstream::eprintln!(
                     "Unification of {} child schemas took {:?}",
                     children.len(),
-                    unify_start.elapsed()
+                    us.elapsed()
                 );
             }
             unified
         };
-        if self.config.profile && children.len() > 50 {
+        if let Some(hs) = homog_start {
             anstream::eprintln!(
                 "Homogeneity check on {} schemas took {:?}",
                 children.len(),
-                homog_start.elapsed()
+                hs.elapsed()
             );
         }
         if let Some(schema) = unified.filter(|&schema| self.contains_anyof(schema)) {
@@ -608,12 +1141,16 @@ impl<'c> OnDag<'c> {
         {
             let branches: Vec<Id> = branches
                 .into_iter()
-                .map(|branch| match self.dag.as_object(branch).map(ObjBuf::of) {
-                    Some(mut b) if b.contains(kw::PROPERTIES) => {
-                        self.preprocess_map_values(&mut b);
-                        b.build(&mut self.dag)
+                .map(|branch| {
+                    #[cfg(feature = "dag-typed-ir")]
+                    let branch = self.dag.materialize_record_shallow(branch);
+                    match self.dag.as_object(branch).map(ObjBuf::of) {
+                        Some(mut b) if b.contains(kw::PROPERTIES) => {
+                            self.preprocess_map_values(&mut b);
+                            b.build(&mut self.dag)
+                        }
+                        _ => self.preprocess_force_field_types(branch),
                     }
-                    _ => self.preprocess_force_field_types(branch),
                 })
                 .collect();
             let branches = self.dag.array(&branches);
@@ -623,6 +1160,13 @@ impl<'c> OnDag<'c> {
 
     /// `preprocess_force_field_types`
     pub(crate) fn preprocess_force_field_types(&mut self, schema: Id) -> Id {
+        #[cfg(feature = "dag-typed-ir")]
+        if self.cfg_resolved_limit == 0 {
+            self.ensure_config_syms();
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        let schema = self.dag.materialize_record_shallow(schema);
+        #[cfg(not(feature = "dag-typed-ir"))]
         let config = self.config;
         match self.dag.term(schema) {
             Term::Object(obj) => {
@@ -635,8 +1179,14 @@ impl<'c> OnDag<'c> {
                     let entries: Vec<(Sym, Id)> = entries
                         .into_iter()
                         .map(|(name, mut field_schema)| {
-                            let forced = config.force_field_types.get(self.dag.name(name));
-                            if forced.is_some_and(|f| f == "map") {
+                            #[cfg(feature = "dag-typed-ir")]
+                            let forced = self.force_field_type_sym(name);
+                            #[cfg(not(feature = "dag-typed-ir"))]
+                            let forced = config
+                                .force_field_types
+                                .get(self.dag.name(name))
+                                .map(String::as_str);
+                            if forced == Some("map") {
                                 field_schema = self.convert_to_map(field_schema, name);
                             }
                             (name, self.preprocess_force_field_types(field_schema))
@@ -679,6 +1229,8 @@ impl<'c> OnDag<'c> {
 
     /// `convert_to_map`
     fn convert_to_map(&mut self, schema: Id, field: Sym) -> Id {
+        #[cfg(feature = "dag-typed-ir")]
+        let schema = self.dag.materialize_record_shallow(schema);
         let null_object = |on: &mut Self| {
             let null = on.dag.string(kw::NULL);
             let object = on.dag.string(kw::OBJECT);

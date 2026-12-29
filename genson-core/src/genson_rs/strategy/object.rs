@@ -32,6 +32,21 @@ pub struct ObjectStrategy {
     /// same states: that one's index (`NOT_SAME` for the rest). The schema is written with
     /// the earlier one's; nothing else reads the properties after `absorb_deferred`.
     same_as: Vec<u32>,
+    /// True only if `required_properties` was ever populated via `add_schema` / `add_schemas`
+    /// (which may contain keys absent from `properties`). Transparent to `PartialEq`.
+    #[cfg(feature = "dag-typed-ir")]
+    required_from_schema: RequiredOrigin,
+}
+
+#[cfg(feature = "dag-typed-ir")]
+#[derive(Clone, Copy, Debug, Default)]
+struct RequiredOrigin(bool);
+
+#[cfg(feature = "dag-typed-ir")]
+impl PartialEq for RequiredOrigin {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
 }
 
 /// A property not left empty by `absorb_deferred`, in `ObjectStrategy::same_as`.
@@ -69,6 +84,8 @@ impl ObjectStrategy {
             required_properties: None,
             include_empty_required: false,
             same_as: Vec::new(),
+            #[cfg(feature = "dag-typed-ir")]
+            required_from_schema: RequiredOrigin(false),
         }
     }
 }
@@ -326,6 +343,10 @@ impl SchemaStrategy for ObjectStrategy {
 
         // Phase 4: Merge required fields (intersection of all sets)
         if !all_required_sets.is_empty() {
+            #[cfg(feature = "dag-typed-ir")]
+            {
+                self.required_from_schema.0 = true;
+            }
             let final_required = all_required_sets
                 .into_iter()
                 .reduce(|acc, set| acc.intersection(&set).cloned().collect())
@@ -630,6 +651,10 @@ impl ObjectStrategy {
             }
         }
 
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            self.required_from_schema.0 |= other.required_from_schema.0;
+        }
         // The keys present in every object `other` has seen: those are what limits this
         // strategy's `required`, including when there are none (which `to_schema` does not
         // write, so merging the schema value would take no account of it)
@@ -742,6 +767,10 @@ impl ObjectStrategy {
     fn merge_required(&mut self, schema_object: &Map<String, Value>) {
         if schema_object.contains_key("required") {
             if let Value::Array(required_fields) = &schema_object["required"] {
+                #[cfg(feature = "dag-typed-ir")]
+                {
+                    self.required_from_schema.0 = true;
+                }
                 if required_fields.is_empty() {
                     // if the input schema object has required fields being empty, that means
                     // including empty required fields in the schema is the desired behavior
@@ -829,31 +858,200 @@ fn absorb_properties(properties: &mut PropMap<SchemaNode>, other: PropMap<Schema
 const PAR_TO_SCHEMA_MIN: usize = 16;
 
 impl ObjectStrategy {
+    /// Classify interned placeholder-only `extra_keywords` to bypass `ObjBuf` & `intern_value`.
+    /// Returns:
+    /// - `Some(0)` for `{}` (empty) -> `[type, properties?, pattern?, add_props?, required?]`
+    /// - `Some(1)` for `{"properties": {}, "required": null}` -> `[properties, required?, type]`
+    /// - `Some(2)` for `{"properties": {}}` -> `[properties, type, required?]`
+    /// - `None` for any other extra keywords -> exact general `to_dag_with_keywords`.
+    #[cfg(feature = "dag-typed-ir")]
+    #[inline]
+    fn placeholder_order(&self) -> Option<u8> {
+        let Value::Object(map) = &self.extra_keywords else {
+            return None;
+        };
+        match map.len() {
+            0 => Some(0),
+            1 if !self.properties.is_empty()
+                && self.pattern_properties.is_empty()
+                && self.additional_properties.is_none() =>
+            {
+                let (k, v) = map.iter().next()?;
+                if k == "properties" && is_empty_object(v) {
+                    Some(2)
+                } else {
+                    None
+                }
+            }
+            2 if !self.properties.is_empty()
+                && self.pattern_properties.is_empty()
+                && self.additional_properties.is_none() =>
+            {
+                let mut it = map.iter();
+                let (k0, v0) = it.next()?;
+                let (k1, v1) = it.next()?;
+                if k0 == "properties" && is_empty_object(v0) && k1 == "required" && v1.is_null() {
+                    Some(1)
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        }
+    }
+
     /// `to_schema` as a DAG.
     pub(crate) fn to_dag(&self, dag: &mut Dag) -> Id {
-        if !is_empty_object(&self.extra_keywords) {
+        #[cfg(feature = "dag-typed-ir")]
+        {
+            return self.to_dag_typed_ir(dag);
+        }
+        #[cfg(not(feature = "dag-typed-ir"))]
+        {
+            if !is_empty_object(&self.extra_keywords) {
+                return self.to_dag_with_keywords(dag);
+            }
+            // Without extra keywords, the schema's keywords in `to_schema`'s order
+            let start = dag.entries.len();
+            let object = dag.string(kw::OBJECT);
+            dag.entries.push((kw::TYPE, object));
+            if !self.properties.is_empty() {
+                let properties = Self::properties_to_dag(&self.properties, &self.same_as, dag);
+                dag.entries.push((kw::PROPERTIES, properties));
+            }
+            if !self.pattern_properties.is_empty() {
+                let patterns = Self::properties_to_dag(&self.pattern_properties, &[], dag);
+                dag.entries.push((kw::PATTERN_PROPERTIES, patterns));
+            }
+            if let Some(values) = &self.additional_properties {
+                let values = values.to_dag(dag);
+                dag.entries.push((kw::ADDITIONAL_PROPERTIES, values));
+            }
+            if let Some(required) = self.required_to_dag(dag) {
+                dag.entries.push((kw::REQUIRED, required));
+            }
+            dag.object_from(start)
+        }
+    }
+
+    #[cfg(feature = "dag-typed-ir")]
+    fn to_dag_typed_ir(&self, dag: &mut Dag) -> Id {
+        let Some(order) = self.placeholder_order() else {
             return self.to_dag_with_keywords(dag);
+        };
+        if self.properties.is_empty()
+            || !self.pattern_properties.is_empty()
+            || self.additional_properties.is_some()
+        {
+            let start = dag.entries.len();
+            let object = dag.string(kw::OBJECT);
+            dag.entries.push((kw::TYPE, object));
+            if !self.properties.is_empty() {
+                let properties = Self::properties_to_dag(&self.properties, &self.same_as, dag);
+                dag.entries.push((kw::PROPERTIES, properties));
+            }
+            if !self.pattern_properties.is_empty() {
+                let patterns = Self::properties_to_dag(&self.pattern_properties, &[], dag);
+                dag.entries.push((kw::PATTERN_PROPERTIES, patterns));
+            }
+            if let Some(values) = &self.additional_properties {
+                let values = values.to_dag(dag);
+                dag.entries.push((kw::ADDITIONAL_PROPERTIES, values));
+            }
+            if let Some(required) = self.required_to_dag(dag) {
+                dag.entries.push((kw::REQUIRED, required));
+            }
+            return dag.object_from(start);
         }
-        // Without extra keywords, the schema's keywords in `to_schema`'s order
         let start = dag.entries.len();
-        let object = dag.string(kw::OBJECT);
-        dag.entries.push((kw::TYPE, object));
-        if !self.properties.is_empty() {
-            let properties = Self::properties_to_dag(&self.properties, &self.same_as, dag);
-            dag.entries.push((kw::PROPERTIES, properties));
+        for (i, (name, node)) in self.properties.iter().enumerate() {
+            let schema = match self.same_as.get(i) {
+                Some(&earlier) if earlier != NOT_SAME => dag.entries[start + earlier as usize].1,
+                _ => node.to_dag(dag),
+            };
+            let sym = dag.sym(name);
+            dag.entries.push((sym, schema));
         }
-        if !self.pattern_properties.is_empty() {
-            let patterns = Self::properties_to_dag(&self.pattern_properties, &[], dag);
-            dag.entries.push((kw::PATTERN_PROPERTIES, patterns));
-        }
-        if let Some(values) = &self.additional_properties {
-            let values = values.to_dag(dag);
-            dag.entries.push((kw::ADDITIONAL_PROPERTIES, values));
-        }
-        if let Some(required) = self.required_to_dag(dag) {
-            dag.entries.push((kw::REQUIRED, required));
-        }
-        dag.object_from(start)
+        let (req_kind, req_a, req_b) = match self.required_properties.as_ref() {
+            None => {
+                if self.include_empty_required {
+                    (crate::dag::REQ_EMPTY, 0, 0)
+                } else {
+                    (crate::dag::REQ_NONE, 0, 0)
+                }
+            }
+            Some(req) if req.is_empty() => {
+                if self.include_empty_required {
+                    (crate::dag::REQ_EMPTY, 0, 0)
+                } else {
+                    (crate::dag::REQ_NONE, 0, 0)
+                }
+            }
+            Some(req) => {
+                let plen = self.properties.len();
+                if !self.required_from_schema.0 && req.len() == plen {
+                    (crate::dag::REQ_ALL_SORTED, 0, 0)
+                } else if plen <= 64 {
+                    let mut mask: u64 = 0;
+                    let mut matched = 0usize;
+                    for (i, (name, _)) in self.properties.iter().enumerate() {
+                        if req.contains(name.as_str()) {
+                            mask |= 1u64 << i;
+                            matched += 1;
+                        }
+                    }
+                    if matched == req.len() {
+                        if matched == plen {
+                            (crate::dag::REQ_ALL_SORTED, 0, 0)
+                        } else {
+                            (
+                                crate::dag::REQ_MASK64_SORTED,
+                                mask as u32,
+                                (mask >> 32) as u32,
+                            )
+                        }
+                    } else {
+                        let rs = dag.rec_req_scratch.len();
+                        for name in req {
+                            let s = dag.sym(name);
+                            dag.rec_req_scratch.push(s);
+                        }
+                        (
+                            crate::dag::REQ_SLICE_SORTED,
+                            rs as u32,
+                            (dag.rec_req_scratch.len() - rs) as u32,
+                        )
+                    }
+                } else {
+                    let rs = dag.rec_req_scratch.len();
+                    let mut filled = false;
+                    if req.len() * 4 >= plen {
+                        for (i, (name, _)) in self.properties.iter().enumerate() {
+                            if req.contains(name.as_str()) {
+                                dag.rec_req_scratch.push(dag.entries[start + i].0);
+                            }
+                        }
+                        if dag.rec_req_scratch.len() - rs == req.len() {
+                            filled = true;
+                        } else {
+                            dag.rec_req_scratch.truncate(rs);
+                        }
+                    }
+                    if !filled {
+                        for name in req {
+                            let s = dag.sym(name);
+                            dag.rec_req_scratch.push(s);
+                        }
+                    }
+                    (
+                        crate::dag::REQ_SLICE_SORTED,
+                        rs as u32,
+                        (dag.rec_req_scratch.len() - rs) as u32,
+                    )
+                }
+            }
+        };
+        dag.intern_record_from_entries(start, req_kind, req_a, req_b, order, false)
     }
 
     /// `to_dag` of an object with extra keywords, which its keywords are inserted into.
@@ -1011,5 +1209,59 @@ mod tests {
             strat1.properties, strat2.properties,
             "OrderMap should treat maps with different insertion order as unequal"
         );
+    }
+
+    #[test]
+    fn test_to_dag_foreign_required_and_extra_keywords_parity() {
+        // PO-3: add_schema with foreign required keys where req.len() == properties.len()
+        // must NOT take the ReqRepr::All shortcut and must emit exact byte-for-byte JSON parity.
+        let cases = [
+            json!({
+                "type": "object",
+                "properties": {"a": {"type": "integer"}, "b": {"type": "string"}},
+                "required": ["a", "ghost"]
+            }),
+            json!({
+                "type": "object",
+                "properties": {"z": {"type": "integer"}, "a": {"type": "string"}},
+                "required": ["ghost1", "ghost2"]
+            }),
+            json!({
+                "type": "object",
+                "required": ["only_ghost"]
+            }),
+            json!({
+                "type": "object",
+                "properties": {"x": {"type": "boolean"}},
+                "required": []
+            }),
+            json!({
+                "type": "object",
+                "title": "custom",
+                "properties": {"b": {"type": "string"}, "a": {"type": "integer"}},
+                "required": ["b", "a"]
+            }),
+        ];
+        for (idx, schema) in cases.iter().enumerate() {
+            let mut strat = ObjectStrategy::new();
+            strat.add_schema(schema);
+            let expected = serde_json::to_string(&strat.to_schema()).unwrap();
+            let mut dag = Dag::new();
+            let id = strat.to_dag(&mut dag);
+            let actual = serde_json::to_string(&dag.to_value(id)).unwrap();
+            assert_eq!(actual, expected, "case {idx} to_dag parity mismatch");
+
+            // Also verify absorb propagates required_from_schema cleanly.
+            let mut absorbed = ObjectStrategy::new();
+            absorbed.absorb(strat);
+            let expected2 = serde_json::to_string(&absorbed.to_schema()).unwrap();
+            let mut dag2 = Dag::new();
+            let id2 = absorbed.to_dag(&mut dag2);
+            let actual2 = serde_json::to_string(&dag2.to_value(id2)).unwrap();
+            assert_eq!(
+                actual2, expected2,
+                "case {idx} absorbed to_dag parity mismatch"
+            );
+        }
     }
 }
