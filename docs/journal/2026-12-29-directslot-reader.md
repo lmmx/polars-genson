@@ -283,3 +283,24 @@ S1 and 2,971 on L1. The 5,672 whole-window improvement cannot all be
 attributed to the lexer. The 2,321 misses on the decimal-point decision
 suggest testing whether the same word could cover both kinds of short
 number. Require a benefit large enough to justify any additional parser logic.
+
+The [supplemental replay](2026-12-29-directslot-reader/qualification/adverse.tsv)
+is byte-identical to the HOLD receipt. All 30 available checks passed,
+including forced sitelinks fallback. Eight entries depend on unavailable
+files, including the original shuffled input. Neither the legacy push-run
+history nor the adjacent Wikidata research branches supplied it. The
+[profile archive](2026-12-29-directslot-reader/07-digits/profiles.tar.xz)
+retains all 24 primary and eight repeat Callgrind outputs for iteration 7.
+
+## 9 · Classify short integers and fractions in the same word
+
+[Code 1d622252](https://github.com/lmmx/polars-genson/commit/1d622252)
+· [receipts](2026-12-29-directslot-reader/09-two-stops)
+
+Select the first non-digit, or the second after a dot. The second stop
+can be trusted after a dot because the dot cannot cause a carry. Leave
+long tokens, leading zeros, exponents and incomplete fractions to the
+ordinary grammar. A single bounded-number event carries the integer
+flag. Check the byte mask across all positions and suffix byte values
+and compare both sinks on the grammar sweep. Separately, rerun the
+selected build without per-arm feature names to check layout sensitivity.

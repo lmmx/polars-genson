@@ -134,3 +134,23 @@ the same fresh directory as the screen receipts, then
 original run, adds two pairs each for mixed and PHP and writes the additional
 profiles with separate filenames under `$q/runs`. Extract the primary
 top ten exclusive symbols with the [HOLD annotation command](../2026-12-29-directslot-qualification/README.md#additional-checks).
+
+A second search covered push runs at the original census, parity, closure
+and cost-model commits (`2df25ae`, `fe3ce19`, `c033a83`, `aa5e897`). GitHub
+returned no push runs there. Also checked `lmmx/wikidata-pq`'s 12
+`research/swarm5*` branches and `bench-results` history for corpus paths,
+and the two research ledgers and scripts for the missing file references.
+Those tracks cover Parquet movement and merging. None provided this input.
+
+### Confirming the candidate independently of per-arm features
+
+A separate build sensitivity check follows the primary screen. Use the same
+build helper to prepare three archives for S1, HOLD and the selected reader.
+Restore each original core manifest before compilation. Compile in turn in
+a single source path with identical features for all three. Force recompilation
+of the changed core sources, verify Cargo actually rebuilt the package and
+retain a separate executable per arm. Repeat both plain and allocation builds.
+Compare the stock 1T counter screen, routes, hashes and allocation controls
+again without per-revision feature names. Keep these numbers separate.
+This tests one source of code layout sensitivity. It cannot prove stability
+under every build. The primary results keep their original binaries.
