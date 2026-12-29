@@ -33,6 +33,14 @@ def occupancy(tasks, p):
         cpu[w].append((c, d))
         intervals.append((a, b))
         peak = max(peak, b - a)
+    for w, records in by_worker.items():
+        require(0 <= w < p, "worker outside pool")
+        stack = []
+        for start, end in sorted(records, key=lambda t: (t[0], -t[1])):
+            while stack and start >= stack[-1]:
+                stack.pop()
+            require(not stack or end <= stack[-1], "crossing worker intervals")
+            stack.append(end)
     busy = union(intervals)
     occupied = sum(map(union, by_worker.values()))
     require(busy <= occupied <= busy * p, "task capacity")
@@ -51,6 +59,8 @@ def inventory(sample, n, chunk, duplicates=None):
     p = sample["p"]
     require(len(sample["events"]) == p and p in (1, 2, 4), "wrong pool")
     require(len(sample["walls"]) == 10, "wrong run count")
+    require(sample["clock"] in (1, 2), "bad capture mode")
+    require(n > 0 and chunk > 0, "bad shape")
     for a, b, c, d, cpu in sample["walls"]:
         require(0 <= a <= b < c <= d and cpu > 0, "bad call")
     events = defaultdict(list)
@@ -59,7 +69,7 @@ def inventory(sample, n, chunk, duplicates=None):
             require(
                 b <= start <= end <= c
                 and 0 <= ca <= cb
-                and (sample["clock"] == 2) == bool(ca)
+                and (sample["clock"] == 2) == bool(ca) == bool(cb)
                 and first >= 0
                 and count >= 0,
                 "bad event",
@@ -171,6 +181,15 @@ def inventory(sample, n, chunk, duplicates=None):
             and all(x[4] == host for x in events["kept"]),
             "duplicate count",
         )
+        require(
+            all(
+                0 <= t[2] < len(forces)
+                and t[3] == 1
+                and forces[t[2]][1] <= t[0] <= t[1] <= stages["merge"][1]
+                for t in events["kept"]
+            ),
+            "kept builder without active force",
+        )
         for i, (group, drop) in enumerate(zip(forks, retire)):
             limit = forks[i + 1][0] if i + 1 < len(forks) else stages["merge"][1]
             start, end = group[2], group[2] + group[3]
@@ -188,6 +207,10 @@ def inventory(sample, n, chunk, duplicates=None):
             remote=sum(t[4] != host and t[2] not in kept for t in forces),
         )
         require(out["retire"] <= out["ordered"], "destructor coverage")
+    if sample["clock"] == 1:
+        for key in ("force_cpu", "parse_cpu", "retire_cpu"):
+            if key in out:
+                out[key] = None
     return out
 
 
