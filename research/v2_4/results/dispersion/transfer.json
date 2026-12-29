@@ -1,0 +1,935 @@
+{
+  "raw": "55d1ce3367b16ff88895f4226b8a3572e6364ff263cbc2618a3b8910e7edf39f",
+  "cells": [
+    {
+      "family": "digits",
+      "block": 16,
+      "trim": 0,
+      "ideal_ns": 24689.75,
+      "loss_ns": 39113.5,
+      "wall_ns": 68342,
+      "methods": {
+        "original": {
+          "loss_ns": 39115.606495659726,
+          "supported": false,
+          "slot_error_us": 0.0021064956597256243,
+          "row_error_pct": 6.638148582628944
+        },
+        "fixed": {
+          "loss_ns": 26413.132797082042,
+          "supported": true,
+          "slot_error_us": 12.700367202917958,
+          "row_error_pct": 25.224777154484734
+        },
+        "duration": {
+          "loss_ns": 29471.01970659612,
+          "supported": true,
+          "slot_error_us": 9.642480293403882,
+          "row_error_pct": 20.750388185016366
+        }
+      }
+    },
+    {
+      "family": "digits",
+      "block": 16,
+      "trim": 12,
+      "ideal_ns": 21282.75,
+      "loss_ns": 26959.5,
+      "wall_ns": 52709,
+      "methods": {
+        "original": {
+          "loss_ns": 38031.04963018884,
+          "supported": false,
+          "slot_error_us": 11.07154963018884,
+          "row_error_pct": 12.530686657285939
+        },
+        "fixed": {
+          "loss_ns": 28154.431099627094,
+          "supported": true,
+          "slot_error_us": 1.1949310996270943,
+          "row_error_pct": 6.207324935728065
+        },
+        "duration": {
+          "loss_ns": 24811.270434239348,
+          "supported": true,
+          "slot_error_us": 2.148229565760652,
+          "row_error_pct": 12.550000124761718
+        }
+      }
+    },
+    {
+      "family": "digits",
+      "block": 64,
+      "trim": 0,
+      "ideal_ns": 55082.0,
+      "loss_ns": 28292.75,
+      "wall_ns": 87571,
+      "methods": {
+        "original": {
+          "loss_ns": 48438.31906944445,
+          "supported": false,
+          "slot_error_us": 20.14556906944445,
+          "row_error_pct": 18.213014661753824
+        },
+        "fixed": {
+          "loss_ns": 32975.48533972371,
+          "supported": true,
+          "slot_error_us": 4.68273533972371,
+          "row_error_pct": 0.5555324704796138
+        },
+        "duration": {
+          "loss_ns": 41312.230830814726,
+          "supported": true,
+          "slot_error_us": 13.019480830814725,
+          "row_error_pct": 10.075516815857677
+        }
+      }
+    },
+    {
+      "family": "digits",
+      "block": 64,
+      "trim": 12,
+      "ideal_ns": 61664.75,
+      "loss_ns": 45580.25,
+      "wall_ns": 106620,
+      "methods": {
+        "original": {
+          "loss_ns": 48728.643884114426,
+          "supported": false,
+          "slot_error_us": 3.148393884114426,
+          "row_error_pct": 3.5391051248494065
+        },
+        "fixed": {
+          "loss_ns": 43545.93579078165,
+          "supported": true,
+          "slot_error_us": 2.034314209218348,
+          "row_error_pct": 1.3218103631760791
+        },
+        "duration": {
+          "loss_ns": 40559.33568558219,
+          "supported": true,
+          "slot_error_us": 5.0209143144178086,
+          "row_error_pct": 4.122973470660107
+        }
+      }
+    },
+    {
+      "family": "digits",
+      "block": 256,
+      "trim": 0,
+      "ideal_ns": 204721.75,
+      "loss_ns": 57642.75,
+      "wall_ns": 262342,
+      "methods": {
+        "original": {
+          "loss_ns": 64033.143691406294,
+          "supported": false,
+          "slot_error_us": 6.390393691406294,
+          "row_error_pct": 2.444478463763433
+        },
+        "fixed": {
+          "loss_ns": 76434.0473420631,
+          "supported": true,
+          "slot_error_us": 18.791297342063103,
+          "row_error_pct": 7.171477438634732
+        },
+        "duration": {
+          "loss_ns": 66243.01638193386,
+          "supported": true,
+          "slot_error_us": 8.600266381933864,
+          "row_error_pct": 3.286841749294389
+        }
+      }
+    },
+    {
+      "family": "digits",
+      "block": 256,
+      "trim": 12,
+      "ideal_ns": 193350.0,
+      "loss_ns": 83263.0,
+      "wall_ns": 280261,
+      "methods": {
+        "original": {
+          "loss_ns": 61453.430578747735,
+          "supported": false,
+          "slot_error_us": 21.809569421252267,
+          "row_error_pct": 9.083521938925598
+        },
+        "fixed": {
+          "loss_ns": 74362.90489413792,
+          "supported": true,
+          "slot_error_us": 8.900095105862086,
+          "row_error_pct": 4.477289064786783
+        },
+        "duration": {
+          "loss_ns": 65530.32299448932,
+          "supported": true,
+          "slot_error_us": 17.732677005510684,
+          "row_error_pct": 7.628844900114784
+        }
+      }
+    },
+    {
+      "family": "digits",
+      "block": 1024,
+      "trim": 0,
+      "ideal_ns": 764941.5,
+      "loss_ns": 108617.5,
+      "wall_ns": 893381,
+      "methods": {
+        "original": {
+          "loss_ns": 67816.25000000012,
+          "supported": false,
+          "slot_error_us": 40.80124999999988,
+          "row_error_pct": 6.785822622151116
+        },
+        "fixed": {
+          "loss_ns": 118005.42304373046,
+          "supported": true,
+          "slot_error_us": 9.387923043730465,
+          "row_error_pct": 1.167931370408548
+        },
+        "duration": {
+          "loss_ns": 53224.4600769747,
+          "supported": true,
+          "slot_error_us": 55.393039923025306,
+          "row_error_pct": 8.419144790747202
+        }
+      }
+    },
+    {
+      "family": "digits",
+      "block": 1024,
+      "trim": 12,
+      "ideal_ns": 742514.5,
+      "loss_ns": 86489.75,
+      "wall_ns": 849068,
+      "methods": {
+        "original": {
+          "loss_ns": 66198.33833661792,
+          "supported": false,
+          "slot_error_us": 20.291411663382082,
+          "row_error_pct": 4.75287746839853
+        },
+        "fixed": {
+          "loss_ns": 117209.49377071577,
+          "supported": true,
+          "slot_error_us": 30.719743770715766,
+          "row_error_pct": 1.2550224211389072
+        },
+        "duration": {
+          "loss_ns": 54418.670004190084,
+          "supported": true,
+          "slot_error_us": 32.07107999580992,
+          "row_error_pct": 6.140242006036023
+        }
+      }
+    },
+    {
+      "family": "digits",
+      "block": 3072,
+      "trim": 0,
+      "ideal_ns": 2228354.75,
+      "loss_ns": 170906.25,
+      "wall_ns": 2730528,
+      "methods": {
+        "original": {
+          "loss_ns": 67816.25000000047,
+          "supported": false,
+          "slot_error_us": 103.08999999999953,
+          "row_error_pct": 15.907436217464156
+        },
+        "fixed": {
+          "loss_ns": 250727.5284704478,
+          "supported": true,
+          "slot_error_us": 79.82127847044781,
+          "row_error_pct": 9.20868496970374
+        },
+        "duration": {
+          "loss_ns": 59819.248297827464,
+          "supported": true,
+          "slot_error_us": 111.08700170217254,
+          "row_error_pct": 16.200310039017097
+        }
+      }
+    },
+    {
+      "family": "digits",
+      "block": 3072,
+      "trim": 12,
+      "ideal_ns": 2277206.0,
+      "loss_ns": 299229.75,
+      "wall_ns": 2596059,
+      "methods": {
+        "original": {
+          "loss_ns": 66152.89339127252,
+          "supported": false,
+          "slot_error_us": 233.07685660872747,
+          "row_error_pct": 9.7339893511175
+        },
+        "fixed": {
+          "loss_ns": 255666.05520236152,
+          "supported": true,
+          "slot_error_us": 43.56369479763848,
+          "row_error_pct": 2.433956423857786
+        },
+        "duration": {
+          "loss_ns": 60799.57053892303,
+          "supported": true,
+          "slot_error_us": 238.43017946107696,
+          "row_error_pct": 9.940198950065348
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 16,
+      "trim": 0,
+      "ideal_ns": 88888.25,
+      "loss_ns": 75085.25,
+      "wall_ns": 162013,
+      "methods": {
+        "original": {
+          "loss_ns": 55487.4065690104,
+          "supported": false,
+          "slot_error_us": 19.597843430989595,
+          "row_error_pct": 10.88637543344645
+        },
+        "fixed": {
+          "loss_ns": 42290.786700509045,
+          "supported": true,
+          "slot_error_us": 32.79446329949096,
+          "row_error_pct": 19.031783436817385
+        },
+        "duration": {
+          "loss_ns": 47312.32834064319,
+          "supported": true,
+          "slot_error_us": 27.77292165935681,
+          "row_error_pct": 15.93231509777413
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 16,
+      "trim": 12,
+      "ideal_ns": 86164.75,
+      "loss_ns": 50768.75,
+      "wall_ns": 136045,
+      "methods": {
+        "original": {
+          "loss_ns": 50764.34235211671,
+          "supported": false,
+          "slot_error_us": 0.0044076478832867,
+          "row_error_pct": 0.6498528811178073
+        },
+        "fixed": {
+          "loss_ns": 75194.55889941119,
+          "supported": true,
+          "slot_error_us": 24.42580889941119,
+          "row_error_pct": 18.607305596979806
+        },
+        "duration": {
+          "loss_ns": 39771.662462004984,
+          "supported": true,
+          "slot_error_us": 10.997087537995016,
+          "row_error_pct": 7.430326390528885
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 64,
+      "trim": 0,
+      "ideal_ns": 280566.25,
+      "loss_ns": 60514.0,
+      "wall_ns": 341131,
+      "methods": {
+        "original": {
+          "loss_ns": 67816.24999999994,
+          "supported": false,
+          "slot_error_us": 7.302249999999942,
+          "row_error_pct": 2.125722962732768
+        },
+        "fixed": {
+          "loss_ns": 87440.86486362955,
+          "supported": true,
+          "slot_error_us": 26.926864863629554,
+          "row_error_pct": 7.8785319609269155
+        },
+        "duration": {
+          "loss_ns": 64467.23685173386,
+          "supported": true,
+          "slot_error_us": 3.9532368517338616,
+          "row_error_pct": 1.1439848186573176
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 64,
+      "trim": 12,
+      "ideal_ns": 278960.75,
+      "loss_ns": 69880.0,
+      "wall_ns": 371218,
+      "methods": {
+        "original": {
+          "loss_ns": 62760.6102419871,
+          "supported": false,
+          "slot_error_us": 7.119389758012898,
+          "row_error_pct": 7.945907730232071
+        },
+        "fixed": {
+          "loss_ns": 92272.61106572633,
+          "supported": true,
+          "slot_error_us": 22.392611065726335,
+          "row_error_pct": 0.004138017479293765
+        },
+        "duration": {
+          "loss_ns": 65198.80701408678,
+          "supported": true,
+          "slot_error_us": 4.6811929859132215,
+          "row_error_pct": 7.289097777024079
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 256,
+      "trim": 0,
+      "ideal_ns": 1067514.0,
+      "loss_ns": 135523.5,
+      "wall_ns": 1234310,
+      "methods": {
+        "original": {
+          "loss_ns": 67816.24999999977,
+          "supported": false,
+          "slot_error_us": 67.70725000000023,
+          "row_error_pct": 8.01903492639614
+        },
+        "fixed": {
+          "loss_ns": 139714.82580200725,
+          "supported": true,
+          "slot_error_us": 4.1913258020072535,
+          "row_error_pct": 2.1940334436237885
+        },
+        "duration": {
+          "loss_ns": 54587.9857652613,
+          "supported": true,
+          "slot_error_us": 80.9355142347387,
+          "row_error_pct": 9.09074821031497
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 256,
+      "trim": 12,
+      "ideal_ns": 1093478.0,
+      "loss_ns": 129795.0,
+      "wall_ns": 1203863,
+      "methods": {
+        "original": {
+          "loss_ns": 62395.30082392041,
+          "supported": false,
+          "slot_error_us": 67.3996991760796,
+          "row_error_pct": 3.986309004934918
+        },
+        "fixed": {
+          "loss_ns": 145303.5406574283,
+          "supported": true,
+          "slot_error_us": 15.508540657428297,
+          "row_error_pct": 2.900541063013673
+        },
+        "duration": {
+          "loss_ns": 59183.63503917962,
+          "supported": true,
+          "slot_error_us": 70.61136496082038,
+          "row_error_pct": 4.253089011027034
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 1024,
+      "trim": 0,
+      "ideal_ns": 5000662.75,
+      "loss_ns": 265470.25,
+      "wall_ns": 5794122,
+      "methods": {
+        "original": {
+          "loss_ns": 67816.24999999907,
+          "supported": false,
+          "slot_error_us": 197.65400000000093,
+          "row_error_pct": 12.523778408531971
+        },
+        "fixed": {
+          "loss_ns": 470684.46704425884,
+          "supported": true,
+          "slot_error_us": 205.21421704425885,
+          "row_error_pct": 5.570728109552081
+        },
+        "duration": {
+          "loss_ns": 72541.62359916812,
+          "supported": true,
+          "slot_error_us": 192.9286264008319,
+          "row_error_pct": 12.442223798546737
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 1024,
+      "trim": 12,
+      "ideal_ns": 4348883.25,
+      "loss_ns": 174889.5,
+      "wall_ns": 4552009,
+      "methods": {
+        "original": {
+          "loss_ns": 62303.02513833996,
+          "supported": false,
+          "slot_error_us": 112.58647486166004,
+          "row_error_pct": 3.093638981418101
+        },
+        "fixed": {
+          "loss_ns": 437976.7006341667,
+          "supported": true,
+          "slot_error_us": 263.0872006341667,
+          "row_error_pct": 5.159281333454446
+        },
+        "duration": {
+          "loss_ns": 73309.56876701933,
+          "supported": true,
+          "slot_error_us": 101.57993123298067,
+          "row_error_pct": 2.8518436855678564
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 3072,
+      "trim": 0,
+      "ideal_ns": 13598747.5,
+      "loss_ns": 1211624.25,
+      "wall_ns": 15319823,
+      "methods": {
+        "original": {
+          "loss_ns": 67816.25000000186,
+          "supported": false,
+          "slot_error_us": 1143.8079999999982,
+          "row_error_pct": 10.79163414616473
+        },
+        "fixed": {
+          "loss_ns": 917111.8746521862,
+          "supported": true,
+          "slot_error_us": 294.5123753478138,
+          "row_error_pct": 5.247864974339544
+        },
+        "duration": {
+          "loss_ns": 67816.25000000186,
+          "supported": false,
+          "slot_error_us": 1143.8079999999982,
+          "row_error_pct": 10.79163414616473
+        }
+      }
+    },
+    {
+      "family": "mixture",
+      "block": 3072,
+      "trim": 12,
+      "ideal_ns": 12921305.0,
+      "loss_ns": 1209032.5,
+      "wall_ns": 14163671,
+      "methods": {
+        "original": {
+          "loss_ns": 62256.03997893818,
+          "supported": false,
+          "slot_error_us": 1146.776460021062,
+          "row_error_pct": 8.331949817395945
+        },
+        "fixed": {
+          "loss_ns": 884505.5205702314,
+          "supported": true,
+          "slot_error_us": 324.52697942976863,
+          "row_error_pct": 2.526608246052653
+        },
+        "duration": {
+          "loss_ns": 62256.03997893818,
+          "supported": false,
+          "slot_error_us": 1146.776460021062,
+          "row_error_pct": 8.331949817395945
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 16,
+      "trim": 0,
+      "ideal_ns": 89789.75,
+      "loss_ns": 57058.0,
+      "wall_ns": 143796,
+      "methods": {
+        "original": {
+          "loss_ns": 55553.9156705729,
+          "supported": false,
+          "slot_error_us": 1.5040843294271036,
+          "row_error_pct": 1.0762925746007568
+        },
+        "fixed": {
+          "loss_ns": 42556.51422724666,
+          "supported": true,
+          "slot_error_us": 14.501485772753337,
+          "row_error_pct": 7.962485585658385
+        },
+        "duration": {
+          "loss_ns": 47472.33094090528,
+          "supported": true,
+          "slot_error_us": 9.585669059094718,
+          "row_error_pct": 4.543880955725266
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 16,
+      "trim": 12,
+      "ideal_ns": 85242.0,
+      "loss_ns": 58376.5,
+      "wall_ns": 132568,
+      "methods": {
+        "original": {
+          "loss_ns": 50642.5830115173,
+          "supported": false,
+          "slot_error_us": 7.733916988482699,
+          "row_error_pct": 2.501797576728393
+        },
+        "fixed": {
+          "loss_ns": 75036.32228200287,
+          "supported": true,
+          "slot_error_us": 16.659822282002875,
+          "row_error_pct": 20.90272334349381
+        },
+        "duration": {
+          "loss_ns": 39584.24901523582,
+          "supported": true,
+          "slot_error_us": 18.792250984764177,
+          "row_error_pct": 5.839833885073453
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 64,
+      "trim": 0,
+      "ideal_ns": 211802.0,
+      "loss_ns": 66644.5,
+      "wall_ns": 292708,
+      "methods": {
+        "original": {
+          "loss_ns": 64555.49651041662,
+          "supported": false,
+          "slot_error_us": 2.0890034895833813,
+          "row_error_pct": 5.585943496448131
+        },
+        "fixed": {
+          "loss_ns": 78521.0327232988,
+          "supported": true,
+          "slot_error_us": 11.876532723298805,
+          "row_error_pct": 0.8147940188519498
+        },
+        "duration": {
+          "loss_ns": 66077.24347791712,
+          "supported": true,
+          "slot_error_us": 0.5672565220828838,
+          "row_error_pct": 5.066057819425129
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 64,
+      "trim": 12,
+      "ideal_ns": 212968.75,
+      "loss_ns": 93802.75,
+      "wall_ns": 299970,
+      "methods": {
+        "original": {
+          "loss_ns": 59319.83433673915,
+          "supported": false,
+          "slot_error_us": 34.48291566326085,
+          "row_error_pct": 9.228061360556339
+        },
+        "fixed": {
+          "loss_ns": 83383.55495132439,
+          "supported": true,
+          "slot_error_us": 10.419195048675611,
+          "row_error_pct": 1.2060189514536912
+        },
+        "duration": {
+          "loss_ns": 65088.41040727093,
+          "supported": true,
+          "slot_error_us": 28.71433959272907,
+          "row_error_pct": 7.305010365279552
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 256,
+      "trim": 0,
+      "ideal_ns": 723027.5,
+      "loss_ns": 112452.5,
+      "wall_ns": 833952,
+      "methods": {
+        "original": {
+          "loss_ns": 67816.25000000012,
+          "supported": false,
+          "slot_error_us": 44.63624999999988,
+          "row_error_pct": 5.169152421242451
+        },
+        "fixed": {
+          "loss_ns": 115360.6081165418,
+          "supported": true,
+          "slot_error_us": 2.9081081165418,
+          "row_error_pct": 0.5319380631669146
+        },
+        "duration": {
+          "loss_ns": 54107.70345568395,
+          "supported": true,
+          "slot_error_us": 58.34479654431605,
+          "row_error_pct": 6.812957645561857
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 256,
+      "trim": 12,
+      "ideal_ns": 745877.25,
+      "loss_ns": 87493.0,
+      "wall_ns": 873088,
+      "methods": {
+        "original": {
+          "loss_ns": 61373.94700413593,
+          "supported": false,
+          "slot_error_us": 26.11905299586407,
+          "row_error_pct": 7.540683527418091
+        },
+        "fixed": {
+          "loss_ns": 119288.41859579031,
+          "supported": true,
+          "slot_error_us": 31.79541859579031,
+          "row_error_pct": 0.9073920846706995
+        },
+        "duration": {
+          "loss_ns": 56660.66763215385,
+          "supported": true,
+          "slot_error_us": 30.832332367846153,
+          "row_error_pct": 8.080523654871696
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 1024,
+      "trim": 0,
+      "ideal_ns": 2717869.5,
+      "loss_ns": 223732.5,
+      "wall_ns": 2833542,
+      "methods": {
+        "original": {
+          "loss_ns": 67816.25000000047,
+          "supported": false,
+          "slot_error_us": 155.91624999999954,
+          "row_error_pct": 1.6889197336760642
+        },
+        "fixed": {
+          "loss_ns": 297540.45728395303,
+          "supported": true,
+          "slot_error_us": 73.80795728395303,
+          "row_error_pct": 6.418396384594027
+        },
+        "duration": {
+          "loss_ns": 62025.21855758402,
+          "supported": true,
+          "slot_error_us": 161.707281442416,
+          "row_error_pct": 1.8932940271369159
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 1024,
+      "trim": 12,
+      "ideal_ns": 2838077.25,
+      "loss_ns": 282288.25,
+      "wall_ns": 3275828,
+      "methods": {
+        "original": {
+          "loss_ns": 61590.45542677166,
+          "supported": false,
+          "slot_error_us": 220.69779457322835,
+          "row_error_pct": 11.482907361840377
+        },
+        "fixed": {
+          "loss_ns": 309847.9162823353,
+          "supported": true,
+          "slot_error_us": 27.559666282335296,
+          "row_error_pct": 3.904442898640126
+        },
+        "duration": {
+          "loss_ns": 65397.49908336942,
+          "supported": true,
+          "slot_error_us": 216.8907509166306,
+          "row_error_pct": 11.366691136306006
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 3072,
+      "trim": 0,
+      "ideal_ns": 8123788.75,
+      "loss_ns": 247050.0,
+      "wall_ns": 8441190,
+      "methods": {
+        "original": {
+          "loss_ns": 67816.24999999907,
+          "supported": false,
+          "slot_error_us": 179.23375000000092,
+          "row_error_pct": 2.9567513585169958
+        },
+        "fixed": {
+          "loss_ns": 632842.5620563969,
+          "supported": true,
+          "slot_error_us": 385.79256205639683,
+          "row_error_pct": 3.7369294146488263
+        },
+        "duration": {
+          "loss_ns": 86976.71875040588,
+          "supported": true,
+          "slot_error_us": 160.07328124959412,
+          "row_error_pct": 2.7297635907922224
+        }
+      }
+    },
+    {
+      "family": "rotate",
+      "block": 3072,
+      "trim": 12,
+      "ideal_ns": 10837737.25,
+      "loss_ns": 309067.5,
+      "wall_ns": 10917105,
+      "methods": {
+        "original": {
+          "loss_ns": 61747.23222557828,
+          "supported": false,
+          "slot_error_us": 247.32026777442172,
+          "row_error_pct": 0.16140284236911828
+        },
+        "fixed": {
+          "loss_ns": 775790.8648023163,
+          "supported": true,
+          "slot_error_us": 466.72336480231627,
+          "row_error_pct": 6.379192238256537
+        },
+        "duration": {
+          "loss_ns": 102119.05518679498,
+          "supported": true,
+          "slot_error_us": 206.94844481320501,
+          "row_error_pct": 0.20840053463619945
+        }
+      }
+    }
+  ],
+  "pooled": {
+    "original": {
+      "cells": 30,
+      "used": 0,
+      "slot_error_us": 30.30098432956246,
+      "row_error_pct": 6.71198560239003
+    },
+    "fixed": {
+      "cells": 30,
+      "used": 30,
+      "slot_error_us": 23.40920998256876,
+      "row_error_pct": 4.190865981713454
+    },
+    "duration": {
+      "cells": 30,
+      "used": 28,
+      "slot_error_us": 31.451706181828037,
+      "row_error_pct": 7.367668377904218
+    }
+  },
+  "families": {
+    "digits": {
+      "original": {
+        "cells": 10,
+        "used": 0,
+        "slot_error_us": 20.218490366413263,
+        "row_error_pct": 7.934672280538357
+      },
+      "fixed": {
+        "cells": 10,
+        "used": 10,
+        "slot_error_us": 11.044145123324212,
+        "row_error_pct": 3.4556227443222847
+      },
+      "duration": {
+        "cells": 10,
+        "used": 10,
+        "slot_error_us": 15.376078918162705,
+        "row_error_pct": 9.179671870406274
+      }
+    },
+    "rotate": {
+      "original": {
+        "cells": 10,
+        "used": 0,
+        "slot_error_us": 39.559582831630365,
+        "row_error_pct": 4.062951889879724
+      },
+      "fixed": {
+        "cells": 10,
+        "used": 10,
+        "slot_error_us": 22.109744282169085,
+        "row_error_pct": 3.8206861566444763
+      },
+      "duration": {
+        "cells": 10,
+        "used": 10,
+        "slot_error_us": 44.5885644560811,
+        "row_error_pct": 5.452945852249291
+      }
+    },
+    "mixture": {
+      "original": {
+        "cells": 10,
+        "used": 0,
+        "slot_error_us": 67.5534745880399,
+        "row_error_pct": 7.982471328314105
+      },
+      "fixed": {
+        "cells": 10,
+        "used": 10,
+        "slot_error_us": 29.860664081560255,
+        "row_error_pct": 5.203573153896995
+      },
+      "duration": {
+        "cells": 10,
+        "used": 8,
+        "slot_error_us": 75.77343959777954,
+        "row_error_pct": 7.881138103962415
+      }
+    }
+  },
+  "tests": {
+    "cpu_cv_pct": true,
+    "slots_ns": true,
+    "vs_original": true,
+    "vs_duration": true,
+    "row": true
+  },
+  "warrants_trial": true
+}

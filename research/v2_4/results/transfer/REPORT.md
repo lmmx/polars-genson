@@ -114,5 +114,5 @@ retain the 90.06-point primary magnitude error.
 The [post-score study](../followup/README.md) checks structural work
 and scheduling separately. Its observations are development evidence.
 No earlier forecast, timing or gate may be replaced. The 4T bias and
-the unsupported near-tie actions limit extrapolation beyond this
+unstable measured effects limit extrapolation beyond this
 guest. This research result does not authorize production dispatch.
