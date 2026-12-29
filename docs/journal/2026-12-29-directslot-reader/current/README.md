@@ -418,3 +418,29 @@ misses on the first stock run. Check depth and consume the opener
 and initial whitespace before dispatching to the object or array
 body. Compare the new dispatch on all five slices. Avoid a change
 that merely moves misses across functions.
+
+The shared separator implementation matched all 107 [available parity
+pairs](11-separators/parity.jsonl) including 15 common fallbacks. The
+[decimal-mask allocation screen](10-dot-mask/audit.txt) passed with the
+same 168,616 mixed 1T requested bytes as the single-stop and held arms.
+
+## Iteration 13 · Group container opening
+
+[Code aa8d75c9](https://github.com/lmmx/polars-genson/commit/aa8d75c9)
+· [16 tests](13-openers/tests.txt)
+
+Return to the numeric classification from iteration 11. Both opening
+delimiters now share the limit check, opener consumption and padding
+scan. Test the 127-container boundary with alternating lists and objects
+and different scalar leaves. A scalar at depth 127 remains valid. A new
+container there would be the 128th and must be rejected.
+
+[variants.py](variants.py) checks each new code commit changes only the
+lexer from its immediate parent, retains the held schema and test files,
+and keeps the same summary as iteration 10. It checks the complete file
+set outside the three journals and verifies the unmodified HOLD and
+integration evidence against a9e69b7. Compare with [the core trees and
+diff digests](variants.tsv) using
+`python3 "$d/current/variants.py" | diff -u "$d/current/variants.tsv" -`.
+Pass the selected revision and the final research head instead to check
+that selection restores the measured code exactly.

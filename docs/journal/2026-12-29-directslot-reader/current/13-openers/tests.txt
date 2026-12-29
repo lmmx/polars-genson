@@ -1,0 +1,20 @@
+running 16 tests
+test genson_rs::summary::tests::numeric_dispatch_matches_number_kind_at_boundaries ... ok
+test genson_rs::summary::tests::probe_collisions_verify_bytes_and_wrap ... ok
+test genson_rs::summary::tests::whitespace_between_members_uses_json_rules ... ok
+test schema::in_place_tests::malformed_value_after_repeated_keys_refuses_the_block ... ok
+test genson_rs::summary::tests::giant_row_stops_growing_at_the_first_checkpoint ... ok
+test schema::in_place_tests::test_left_to_the_usual_paths ... ok
+test schema::in_place_tests::test_long_lists ... ok
+test schema::in_place_tests::required_prefix_and_distinct_schema_count ... ok
+test schema::in_place_tests::test_required ... ok
+reader grammar cases 30158, valid 3467
+test genson_rs::summary::reader_grammar_sweep ... ok
+test tape::container_separators_require_a_following_item ... ok
+test tape::mixed_container_depth_counts_only_openers ... ok
+test tape::word_digits_end_only_on_complete_tokens ... ok
+test schema::in_place_tests::test_order_of_list_and_object ... ok
+test schema::in_place_tests::wide_keys_change_type_and_order ... ok
+test schema::in_place_tests::churn_across_small_blocks_retries_the_whole_input ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 6.54s

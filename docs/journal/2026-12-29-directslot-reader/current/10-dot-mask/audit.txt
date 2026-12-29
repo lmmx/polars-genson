@@ -1,0 +1,4 @@
+10-dot-mask mixed requested bytes 177028 168616
+10-dot-mask 26cdb83c cg mixed Ir 0.900778..0.900860 Bm 0.987108..0.989385
+10-dot-mask 26cdb83c wide-index mixed Ir 0.900722..0.900894 Bm 0.814583..0.815465
+stock misses []
