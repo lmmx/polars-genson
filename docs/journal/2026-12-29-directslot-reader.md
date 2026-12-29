@@ -124,3 +124,14 @@ Classify each initial value byte with a 256-entry table derived at compile
 time from the same function that other sinks use. All validation still runs
 in the existing parsers. Eleven targeted tests pass. Check whether transferring
 work from conditional branches to an indirect jump actually lowers total Bm.
+
+**Reject.** Stock Bm exceeds S1 by 5.49–5.67% despite 9.34–9.35% fewer
+instructions. The indexed jump alone misses 10,685 times in 12,984 visits
+in pair zero. The wider predictor improves on S1 but cannot replace stock.
+Return to the ordinary leading-byte match. Try a single whitespace table
+in place of both compact separator branches.
+
+Separately, the [expanded stock panel for iteration 3](2026-12-29-directslot-reader/03-decimal/panel.tsv)
+has fewer Ir and Bm in all 12 available slices. Giant Ir falls 7.91% and
+both arms bail. The [raw counter records](2026-12-29-directslot-reader/03-decimal/panel.jsonl)
+use the original window without instruction dumps. The missing slice stays open.
