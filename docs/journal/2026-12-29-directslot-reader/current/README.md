@@ -24,8 +24,9 @@ ordinary pre-existing output formats for the same parity and cost checks.
 | Decimal mask | [26cdb83c](https://github.com/lmmx/polars-genson/commit/26cdb83c) | `93fd6b14` |
 
 The three-file held patch applied directly. Only `summary.rs` and
-`tape.rs` differ between the held and experimental readers. The code at
-those paths matches the named first-series commits exactly. Retain the
+`tape.rs` differ between the held and experimental readers. For the
+three ports in this table those files match the named first-series
+commits exactly. Iterations 11–16 extend the ports on `b07d875a`. Retain the
 one-worker drop behavior in all L1 arms. No change to the Avro paths,
 feature list, default settings, dependency versions or public API.
 
@@ -53,7 +54,8 @@ panels and score functions are unchanged.
 set -eu
 export DIRECTSLOT_BASE=b07d875a CPUS=0-3 PYTHONDONTWRITEBYTECODE=1
 d=docs/journal/2026-12-29-directslot-reader
-for rev in b07d875a f82d65e0 0ddd1893 26cdb83c; do
+for rev in b07d875a f82d65e0 0ddd1893 26cdb83c 5f16347c f74dbb59 \
+           aa8d75c9 54090508 0ac6bcad 729f7d78; do
   python3 "$d/probe.py" "$q" "$rev" plain
   python3 "$d/probe.py" "$q" "$rev" alloc-build
 done
@@ -935,3 +937,27 @@ as PHP against 12, with the same conditions on instructions and misses.
 
 [Matched-feature allocation probes for 10](common/10-dot-mask/alloc.jsonl)
 also agree on all 18 routes and pass the memory screen.
+
+## Iteration 16 · A single digit and a terminator
+
+[729f7d78](https://github.com/lmmx/polars-genson/commit/729f7d78)
+restores iteration 12 and adds one positive test. If two bytes are
+available after an optional sign, check for a digit followed by space,
+tab, CR, LF, comma or a closing delimiter. The enclosing grammar still
+owns that delimiter. Everything else goes through 12's code. Compare
+`git diff f74dbb59 729f7d78 -- genson-core` to see this change alone.
+[Source and patch digests](variants.tsv) include all six new designs.
+
+For selection, look for a reduction of the PHP branch cost with the
+instruction and mixed branch savings intact, including exclusive reader
+misses. Check the second build and stress inputs for sensitivity.
+Additional paths should earn their place. Prefer the simpler reader in
+the absence of a clear improvement. Select using the untimed evidence
+before collecting cloud walls. Keep every original guard.
+
+The [15 focused tests](16-single/tests.txt) pass. [Allocation checks
+for iteration 14](14-reader/audit.txt) are complete. They confirm the
+same 168,616 bytes on mixed 1T and all required fallbacks. On [five
+other inputs](14-reader/stress.tsv), mixed Bm falls 9.51–24.53% from
+S1. Every one still costs more misses than 12. The PHP G2 instruction
+failure remains.

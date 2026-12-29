@@ -1,0 +1,4 @@
+14-reader mixed requested bytes 177028 168616
+14-reader 54090508 cg mixed Ir 0.902702..0.902814 Bm 0.887626..0.891125
+14-reader 54090508 wide-index mixed Ir 0.902755..0.902824 Bm 0.827995..0.828686
+stock misses [('php_empties_500', 0, 1.0295694083917173, 1.0491842284160435)]

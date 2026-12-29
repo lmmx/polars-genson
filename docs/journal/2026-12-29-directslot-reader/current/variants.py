@@ -10,6 +10,7 @@ NEW = [
     "aa8d75c967dd0ce500c0ae4c18599ee011735244",
     "54090508e92dc8b1be0a9a62667a7b7c4a659c4b",
     "0ac6bcad7b7e10ebe8a6ee609152641a8146d8c7",
+    "729f7d780ad3dccdf1a36a9517c44751073f783e",
 ]
 JOURNAL = "docs/journal/2026-12-29-directslot-"
 
