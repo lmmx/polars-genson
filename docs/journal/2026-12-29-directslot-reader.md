@@ -313,6 +313,26 @@ shows 2,166 misses at `0x5257e7`, the check for a dot before deciding
 whether the fraction was empty. The slow grammar dot check contributes
 another 154. Together these cost almost exactly the prior 2,321.
 The [scalar oracle](2026-12-29-directslot-reader/short_words.rs) agrees on
-4,194,304 candidate words. Try making the stop mask include a dot only
-when no valid fraction is possible. A stop exactly one byte after the
+4,194,304 candidate words. Try clearing the first stop only
+when it marks a dot. A stop exactly one byte after the
 first can only mean a dot with no digit.
+
+All 18 [allocation pairs](2026-12-29-directslot-reader/09-two-stops/alloc.jsonl),
+13 targeted tests and 30,158 grammar inputs passed on iteration 9. The
+separate wide-index counter experiments save 11.48–11.73% mixed Bm vs S1.
+
+## 10 · Remove an initial dot from the stop mask
+
+[Code 93fd6b14](https://github.com/lmmx/polars-genson/commit/93fd6b14)
+· [receipts](2026-12-29-directslot-reader/10-dot-mask)
+
+After finding the first non-digit, clear its bit with `mask & (mask - 1)`
+only when it marks a dot. Subtract zero for an integer. The distance
+between the first and final stops distinguishes no dot (0), missing
+fractional digit (1) and a fraction with at least one digit (≥2).
+A successful checked lookup of the first stop proves that mask is nonzero.
+The same scalar oracle passed with overflow checks enabled.
+
+For the physical plan, the [narrow runner](2026-12-29-directslot-reader/narrow.py)
+applies the frozen guards to the subset. Its [HOLD readback](2026-12-29-directslot-reader/qualification/narrow-hold.txt)
+reproduces both G3, both G4 and the G1 Bm failures and missing rows in scope.

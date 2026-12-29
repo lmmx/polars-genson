@@ -63,3 +63,35 @@ contract guards, including all 34 second-panel cells and the strict geometric
 mean. No aggregate offsets a cell. Keep the original held-out labels historical.
 Make a new primary run and preserve its identity. Never pool cloud and physical
 samples or count missing inputs as successes.
+
+## Commands for the subset
+
+Use the [build and input instructions](README.md) up through the plain and
+allocation binaries. Start with a fresh scratch path `q` without any `runs`
+directory. Set `CPUS` to the chosen physical CPU list and `rev` to the measured
+revision in the journal. Run from the repository root with the pinned
+historical references available. Save the command output along with the machine
+record. The [wrapper](narrow.py) filters the workload inventory only. It uses
+the original collection and scoring functions, including G5 on all eligible
+cells. The runner may schedule two simulated windows or two untimed checks
+concurrently. Timed and allocation runs are serial.
+
+```sh
+set -eu
+d=docs/journal/2026-12-29-directslot-reader
+export CPUS PYTHONDONTWRITEBYTECODE=1
+test -n "$CPUS"
+test ! -e "$q/runs"
+for stage in check cg wall; do
+  python3 "$d/narrow.py" "$q" "$rev" "$stage" > "$q/$stage.log"
+done
+python3 "$d/narrow.py" "$q/runs" "$rev" report > "$q/triage.txt"
+cat "$q/triage.txt"
+```
+
+The report always leaves promotion on HOLD. It lists S1 then the candidate.
+Missing shuffled inputs are explicit. When escalating, use a separate
+primary output directory so that the subset cannot replace a failure.
+For an offline check on the historical receipts, run
+`python3 "$d/narrow.py" docs/journal/2026-12-29-directslot-qualification/raw.jsonl 28400ee2 report`
+and compare with [the archived subset](qualification/narrow-hold.txt).

@@ -1,0 +1,18 @@
+Triage only 43610e93 28400ee2
+wd_r90_claims-2 full_ms 14.070189 17.733639 G4-wall
+wd_c0_claims-2 full_ms 939.583686 1018.454254 G4-wall
+blind_r70_claims-2 full_ms 35.026681 28.924853 ok
+blind_s90_claims-2 full_ms 338.914620 289.574723 ok
+pr336_mixed-1 full_ms 12.088055 8.208132 ok
+pr336_mixed-4 full_ms 10.525623 6.545232 ok
+adv_shuffled_order-1 MISSING
+adv_shuffled_order-4 MISSING
+pr336_php_empties-1 full_ms 16.778531 10.106861 ok
+pr336_php_empties-4 full_ms 9.342278 9.303331 ok
+churn_giant-1 full_ms 170.230598 170.994025 G3-wall
+churn_giant-4 full_ms 118.863603 153.979927 G3-wall
+pr336_mixed_500 Ir 7991767 7472898 Bm 42089 55593 G1-Bm
+adv_shuffled_500 MISSING
+php_empties_500 Ir 5769963 5646077 Bm 28930 29648 ok
+churn_giant_16 Ir 1283369191 1179848408 Bm 3141153 2865061 ok
+HOLD pending full qualification
