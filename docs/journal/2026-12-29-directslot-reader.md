@@ -393,3 +393,15 @@ artifact. Each enabled exactly the expected features. In the secondary
 the old HOLD excess was 37.62–37.95% rather than 31.84–31.97%. The S1
 miss count changed more than the held reader's. These are diagnostics
 on the original head.
+
+The [iteration 7 Python rerun](2026-12-29-directslot-reader/contracts/73c8f0f0-python.tar.xz)
+on the verified extension completed with 722 passes, three skips and
+two expected failures **per switch combination**. Both flags independently
+took the values 0 and 1. The [iteration 6 outputs](2026-12-29-directslot-reader/contracts/00da00d1-python.tar.xz)
+show the same counts. Its wrapper returned 127 after all four test commands
+had completed because the shell script was edited during execution.
+The [receipt audit](2026-12-29-directslot-reader/test_receipts.py)
+verified the four individual final summaries, the copied module digest
+and the Rust compilations for [iteration 6](2026-12-29-directslot-reader/contracts/00da00d1.txt)
+and [iteration 7](2026-12-29-directslot-reader/contracts/73c8f0f0.txt).
+The refreshed builds use the fixed script from the start.

@@ -1,0 +1,8 @@
+contracts-00da00d1 default 180 passed 2 ignored
+contracts-00da00d1 replay 6 passed 0 ignored
+contracts-00da00d1 extra 176 passed 3 ignored
+contracts-00da00d1 extension df109ab20ccea767ec351fa083d4ba545c6e0bad5b41b563255cbd99a71eef79
+contracts-00da00d1 python-0-0 722 passed, 3 skipped, 2 xfailed in 278.59s (0:04:38)
+contracts-00da00d1 python-0-1 722 passed, 3 skipped, 2 xfailed in 190.52s (0:03:10)
+contracts-00da00d1 python-1-0 722 passed, 3 skipped, 2 xfailed in 169.64s (0:02:49)
+contracts-00da00d1 python-1-1 722 passed, 3 skipped, 2 xfailed in 261.37s (0:04:21)
