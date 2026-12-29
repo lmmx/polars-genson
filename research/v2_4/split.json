@@ -1,0 +1,67 @@
+{
+  "version": "2.4-A",
+  "external": "https://github.com/vega/vega-datasets.git",
+  "revision": "d6242eb1a61366ad9a1ff8ad6b7a50680bf3d171",
+  "blobs": {
+    "cars": "1d56d3fa6da01af9ece2d6397892fe5bb6f47c3d",
+    "movies": "e38178f99454568c5160fc759184a1a1471cc558",
+    "earthquakes": "ed4c47436c09d5cc5f428c233fbd8074c0346fd0",
+    "jobs": "69d386f47305f4d8fd2886e805004fbdd71568e9",
+    "flights-20k": "20c920b46db4f664bed3e1420b8348527cd7c41e"
+  },
+  "generated": {
+    "delta": [413001, 2381, 25],
+    "reef": [413002, 3763, 167],
+    "strata": [413003, 193, 840],
+    "constellation": [413004, 1901, 37],
+    "ripple": [413005, 4397, 5],
+    "grove": [413006, 2039, 18],
+    "ledger": [413007, 6727, 9],
+    "observatory": [413008, 1553, 41]
+  },
+  "specs": {
+    "plain": ["infer", "item", "default_ndjson"],
+    "serial": ["infer", "item", "default_ndjson", "sequential"],
+    "claims": ["infer", "claims", "claims_infer"],
+    "sites": ["infer", "sitelinks", "sitelinks_forced"],
+    "automatic": ["infer", "labels", "map_labels"],
+    "forced": ["infer", "labels", "labels_forced"],
+    "cold": ["cold_pipe", "labels", "map_labels"],
+    "known": ["pipe", "labels", "map_labels_pipe", "labels.avsc"]
+  },
+  "workloads": {
+    "cars": ["plain","serial"],
+    "movies": ["plain","serial"],
+    "earthquakes": ["plain"],
+    "jobs": ["plain"],
+    "flights-20k": ["plain"],
+    "delta": ["claims"],
+    "reef": ["claims"],
+    "strata": ["claims"],
+    "constellation": ["sites","sites.cluster"],
+    "ripple": ["sites","sites.reverse"],
+    "grove": ["automatic","forced","cold","known"],
+    "ledger": ["automatic","forced","cold","known","known.groups","known.raw"],
+    "observatory": ["cold","known","known.groups"]
+  },
+  "pairs": [
+    ["serial", "cars", "plain", "serial"],
+    ["serial", "movies", "plain", "serial"],
+    ["fork locality", "constellation", "sites", "sites.cluster"],
+    ["reverse order", "ripple", "sites", "sites.reverse"],
+    ["force map", "grove", "automatic", "forced"],
+    ["force map", "ledger", "automatic", "forced"],
+    ["schema reuse", "grove", "cold", "known"],
+    ["schema reuse", "ledger", "cold", "known"],
+    ["schema reuse", "observatory", "cold", "known"],
+    ["row groups", "ledger", "known", "known.groups"],
+    ["row groups", "observatory", "known", "known.groups"],
+    ["compression", "ledger", "known", "known.raw"]
+  ],
+  "intended_near_ties": ["reverse order", "row groups", "compression"],
+  "threads": [1,2,4],
+  "blocks": 3,
+  "runs": 11,
+  "skip": 3,
+  "band": 5
+}
