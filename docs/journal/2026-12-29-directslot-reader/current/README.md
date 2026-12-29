@@ -235,3 +235,44 @@ Everything else, including exponents, uses the ordinary grammar. This tests
 a positive terminator classification in place of an exponent exclusion.
 Compare both changes against S1 independently of the still pending
 matched-feature build and allocation checks.
+
+### Untimed confirmation for 0ddd1893
+
+The [full stock panel](07-digits/panel.tsv) saves instructions in all 12
+available counter windows. Giant churn still bails and saves 7.91% Ir
+against its 5% minimum. Two diagnostic Bm increases remain, 7.14% for
+nested empties and 1.68% for r70 sitelinks. All available gated Ir and Bm
+checks pass. Missing shuffled remains open. See [raw profiles](07-digits/profiles.tar.xz),
+[the exclusive breakdown](07-digits/mixed-self.txt) and the independent
+[profile readback](07-digits/profile-check.txt).
+
+| Stock order | S1 Ir | Reader Ir | S1 Bm | Reader Bm | Mixed Bm ratio | PHP Ir ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| S1 first, primary | 7,991,788 | 7,225,471 | 40,229 | 36,341 | 0.903353 | 0.997153 |
+| Reader first | 7,991,655 | 7,225,161 | 40,226 | 36,327 | 0.903073 | 0.997174 |
+| S1 first | 7,991,610 | 7,225,330 | 40,278 | 36,366 | 0.902875 | 0.997187 |
+
+Only the primary counts towards qualification. To replay the two extra
+pairs, run `python3 "$d/repeat.py" "$q" 0ddd1893 "$d/current/07-digits"`
+in a fresh experiment directory with its `panel.jsonl` already collected.
+The [extra receipts](07-digits/repeats.jsonl) contain no instruction dumps.
+
+The [decimal-mask jumps](10-dot-mask/directions.tsv) confirm that the
+exponent branch took the same direction on all 6,140 visits. The site
+sharing low seven bits at `0x524e04` went the opposite way on all 12,484
+visits. With wider indexing the first site missed twice and the second
+site did not miss.
+
+Iteration 12 [f74dbb59](https://github.com/lmmx/polars-genson/commit/f74dbb59)
+passed 15 [targeted tests](12-boundaries/tests.txt), including 30,158 grammar
+cases, and 4,194,304 [suffix combinations](12-boundaries/word-test.txt).
+Reproduce the latter with overflow checks. The [scalar implementation](boundary_words.rs)
+tests the legal boundary bytes directly.
+
+```sh
+{ git show f74dbb59:genson-core/src/tape.rs | sed -n '/^const fn is_space(/,/^struct Lexer/{/^struct Lexer/!p;}'
+  cat "$d/current/boundary_words.rs"
+} >"$q/boundary_words.rs"
+rustc --edition 2021 --test -O -C overflow-checks=yes "$q/boundary_words.rs" -o "$q/boundary_words"
+"$q/boundary_words"
+```

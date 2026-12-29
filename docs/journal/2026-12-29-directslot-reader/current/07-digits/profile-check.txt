@@ -1,0 +1,7 @@
+32 stock Callgrind profiles, summary and totals agree with every event receipt
+pr336_mixed_500 0 Ir 0.904112 Bm 0.903353 ok
+pr336_mixed_500 1 Ir 0.904088 Bm 0.903073 ok
+pr336_mixed_500 2 Ir 0.904114 Bm 0.902875 ok
+php_empties_500 0 Ir 0.997153 Bm 0.906750 ok
+php_empties_500 1 Ir 0.997174 Bm 0.907157 ok
+php_empties_500 2 Ir 0.997187 Bm 0.907487 ok
