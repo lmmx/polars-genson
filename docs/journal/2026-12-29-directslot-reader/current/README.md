@@ -543,3 +543,26 @@ workspace packages, manifests, lockfile and vendor directory with
 `cargo clippy --locked --offline -j1 -p genson-core --lib --tests --message-format=short`
 there with the locked dependencies cached. Check the `Checking genson-core`
 path in the log against that revision's checkout.
+
+## Iteration 12 · Positive number boundaries
+
+[Code f74dbb59](https://github.com/lmmx/polars-genson/commit/f74dbb59)
+· [raw counters](12-boundaries/cg.jsonl) · [sites](12-boundaries/sites.tsv)
+· [routes](12-boundaries/check.jsonl) · [differential](12-boundaries/differential.txt)
+
+This is the first refreshed implementation below the reference for
+both the full mixed window and the two exclusive reader contexts.
+The three stock pairs save 9.32–9.33% Ir, preserving the 6.49% held
+saving with additional headroom. Whole-window Bm falls 20.19–20.24%.
+Reader-only misses fall from 17,998 to 16,793, 16,794 and 16,793.
+The dominant remaining sites are the leading-byte range branch
+(4,569), slot eligibility (3,289), indirect value dispatch (2,764),
+comma (2,234) and string discriminator (2,129). All 18 route pairs
+agree. PHP Ir falls 1.75% with a diagnostic 5.19% Bm increase.
+Wide sparse, 40-key shuffled and required drift save 12.44%, 20.00%
+and 36.48% Bm. Advance to the full panel and the separate build.
+
+Both [iteration 12](12-boundaries/lint.txt.xz) and
+[iteration 13](13-openers/lint.txt.xz) complete Clippy successfully
+with the same inherited diagnostics. Their reader files are clean
+under rustfmt. The test-file formatting exception above remains.
