@@ -43,6 +43,10 @@ pub(crate) struct Invalid;
 /// text: a value's parts before the value (a container's contents, a member's key before
 /// its value). A sink may refuse a value (`Invalid`), which ends the reading.
 pub(crate) trait Sink {
+    /// For a reader dominated by compact objects, check member separators
+    /// directly before entering the general whitespace loops.
+    const COMPACT_MEMBERS: bool = false;
+
     /// What a value is read into
     type Value;
     /// A list's reading while its items are read
@@ -268,12 +272,20 @@ impl<S: Sink> Lexer<'_, S> {
                 let (key_start, key_end, key_escaped) = self.string()?;
                 escaped |= key_escaped;
                 self.sink.key(&mut object, key_start, key_end, key_escaped);
-                self.ws();
-                self.expect(b':')?;
+                if S::COMPACT_MEMBERS && self.peek() == Some(b':') {
+                    self.i += 1;
+                } else {
+                    self.ws();
+                    self.expect(b':')?;
+                }
                 self.ws();
                 let value = self.value(depth)?;
                 self.sink.member(&mut object, value);
                 len += 1;
+                if S::COMPACT_MEMBERS && self.peek() == Some(b',') {
+                    self.i += 1;
+                    continue;
+                }
                 self.ws();
                 match self.peek() {
                     Some(b',') => self.i += 1,
