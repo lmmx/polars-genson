@@ -34,6 +34,7 @@ from evaluate import outside_band
 from placebo import load, save
 
 DRIVER = REC.with_name("matched27")
+BUILT = "6af44f7e4539f09069a0720052d431a2513cd09259aa20a78e692143adcea4c9"
 COUNTS = HERE / "counts.json"
 RAW = HERE / "observations.json.gz"
 REPORT = HERE / "results.json"
@@ -146,6 +147,7 @@ def ratio(x, y):
 
 def analyze(d):
     lock = locked()
+    check(d["driver"] == BUILT, "pair build")
     check(
         d["score"] == digest(RESULT)
         and d["source"] == digest(HERE / "pair.rs")
