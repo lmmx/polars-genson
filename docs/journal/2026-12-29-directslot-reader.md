@@ -236,3 +236,21 @@ on HOLD, 7 and 8 checks the summary and token tape against serde_json
 including malformed numbers, truncated members and depth boundaries.
 All three versions agree on 30,158 inputs (3,467 valid), within the
 common supported domain.
+
+**Reject for this task.** The entry change saves more Ir (10.72% mixed,
+4.02% PHP) and clears the five screens. But the first stock mixed
+comparison has 40,040 total and 23,782 exclusive misses, vs 36,495
+and 20,048 for iteration 7. The wider-index results are close. Keep
+the stronger repeated stock result and avoid moving whitespace scans
+in the generic array and object loops. The entry change is preserved
+in history. This is a scope and counter decision, not a wall-time ranking.
+
+## Selection · Return to 73c8f0f0
+
+The [expanded stock comparison](2026-12-29-directslot-reader/07-digits/panel.tsv)
+against current S1 passes the available deterministic gates. Mixed Ir is
+7,225,174 vs 7,992,094, Bm 36,446 vs 42,118. Giant churn falls 7.91% in
+Ir with fallback in both arms. The 0.28% PHP Ir saving is thin. Bm on
+nested empties increased 8.55%, outside the G1 Bm scope. Keep these
+facts visible for physical work. The original shuffled case is still
+unavailable. Proceed to full verification with no changes to this code.
