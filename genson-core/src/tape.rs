@@ -43,6 +43,10 @@ pub(crate) struct Invalid;
 /// text: a value's parts before the value (a container's contents, a member's key before
 /// its value). A sink may refuse a value (`Invalid`), which ends the reading.
 pub(crate) trait Sink {
+    /// Select a table lookup for whitespace in the in-place reader.
+    const TABLE_WHITESPACE: bool = false;
+    const WORD_DIGITS: bool = false;
+
     /// What a value is read into
     type Value;
     /// A list's reading while its items are read
@@ -57,6 +61,10 @@ pub(crate) trait Sink {
     /// `i64` holds)
     fn number(&mut self, start: u32, end: u32, short_integer: bool)
         -> Result<Self::Value, Invalid>;
+    /// A validated fraction with no exponent and at most 300 token bytes.
+    fn decimal(&mut self, start: u32, end: u32) -> Result<Self::Value, Invalid> {
+        self.number(start, end, false)
+    }
     fn open_list(&mut self) -> Self::List;
     fn item(&mut self, list: &mut Self::List, item: Self::Value);
     fn close_list(&mut self, list: Self::List, len: u32) -> Result<Self::Value, Invalid>;
@@ -152,6 +160,17 @@ impl Sink for Tape<'_> {
     }
 }
 
+/// Length of the initial run of decimal digits, in memory order.
+#[inline]
+fn decimal_prefix(word: [u8; 8]) -> usize {
+    // XOR maps exactly ASCII digits to 0..=9. Adding 118 sets the high
+    // bit for 10..=127. Larger bytes already have it set. Only bytes
+    // after the first non-digit can be affected by a carry.
+    let v = u64::from_le_bytes(word) ^ 0x3030_3030_3030_3030;
+    let stop = (v | v.wrapping_add(0x7676_7676_7676_7676)) & 0x8080_8080_8080_8080;
+    (stop.trailing_zeros() / 8) as usize
+}
+
 struct Lexer<'a, S> {
     b: &'a [u8],
     row: &'a str,
@@ -167,7 +186,27 @@ impl<S: Sink> Lexer<'_, S> {
 
     #[inline]
     fn ws(&mut self) {
-        while let Some(b' ' | b'\n' | b'\t' | b'\r') = self.peek() {
+        const fn is_space(byte: u8) -> bool {
+            matches!(byte, b' ' | b'\n' | b'\t' | b'\r')
+        }
+        const SPACE: [bool; 256] = {
+            let mut bytes = [false; 256];
+            let mut i = 0;
+            while i < bytes.len() {
+                bytes[i] = is_space(i as u8);
+                i += 1;
+            }
+            bytes
+        };
+        while let Some(byte) = self.peek() {
+            let whitespace = if S::TABLE_WHITESPACE {
+                SPACE[byte as usize]
+            } else {
+                is_space(byte)
+            };
+            if !whitespace {
+                break;
+            }
             self.i += 1;
         }
     }
@@ -202,11 +241,7 @@ impl<S: Sink> Lexer<'_, S> {
                 self.literal(b"null")?;
                 Ok(self.sink.null())
             }
-            Some(b'-' | b'0'..=b'9') => {
-                let start = self.i;
-                let short_integer = self.number()?;
-                self.sink.number(start as u32, self.i as u32, short_integer)
-            }
+            Some(b'-' | b'0'..=b'9') => self.number(),
             _ => Err(Invalid),
         }
     }
@@ -289,8 +324,8 @@ impl<S: Sink> Lexer<'_, S> {
     }
 
     /// A number in JSON's grammar; one that might be out of `f64`'s range is checked with
-    /// `serde_json` itself. Whether it is an integer of 18 digits or fewer.
-    fn number(&mut self) -> Result<bool, Invalid> {
+    /// `serde_json` itself. Pass on the classification learned while scanning.
+    fn number(&mut self) -> Result<S::Value, Invalid> {
         let start = self.i;
         let digits = |s: &mut Self| {
             let from = s.i;
@@ -306,6 +341,19 @@ impl<S: Sink> Lexer<'_, S> {
             Some(b'0') => {
                 self.i += 1;
                 1
+            }
+            Some(b'1'..=b'9') if S::WORD_DIGITS => {
+                if let Some(word) = self.b[self.i..].first_chunk::<8>() {
+                    let n = decimal_prefix(*word);
+                    self.i += n;
+                    if n == 8 {
+                        n + digits(self)
+                    } else {
+                        n
+                    }
+                } else {
+                    digits(self)
+                }
             }
             Some(b'1'..=b'9') => digits(self),
             _ => return Err(Invalid),
@@ -336,8 +384,11 @@ impl<S: Sink> Lexer<'_, S> {
             if serde_json::from_str::<Value>(token).is_err() {
                 return Err(Invalid);
             }
+        } else if !integer {
+            return self.sink.decimal(start as u32, self.i as u32);
         }
-        Ok(integer && whole <= 18)
+        self.sink
+            .number(start as u32, self.i as u32, integer && whole <= 18)
     }
 
     /// A string: the range of its text inside the quotes, and whether it holds an escape.
@@ -494,6 +545,23 @@ mod unescape_tests {
             assert!(lex(&quoted, &mut Vec::new()).is_ok(), "{quoted}");
             let expected: String = serde_json::from_str(&quoted).unwrap();
             assert_eq!(unescape(&s), expected, "{s}");
+        }
+    }
+}
+
+#[test]
+fn word_digits_stop_at_first_non_digit() {
+    for i in 0..8 {
+        for b in 0..=255 {
+            for fill in [0, b'0', b'9', 255] {
+                let mut word = [fill; 8];
+                word[..i].fill(b'9');
+                word[i] = b;
+                assert_eq!(
+                    decimal_prefix(word),
+                    word.iter().take_while(|b| b.is_ascii_digit()).count()
+                );
+            }
         }
     }
 }

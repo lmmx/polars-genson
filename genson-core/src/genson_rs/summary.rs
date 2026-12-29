@@ -164,7 +164,12 @@ impl TagWideTable {
     ) -> Result<usize, usize> {
         let mask = self.slots.len() - 1;
         let tag = (h >> 32) as u32;
-        let mut pos = (h as usize) & mask;
+        let home = (h as usize) & mask;
+        let (first_tag, first_slot) = self.slots[home];
+        // Select the second slot only on a definite collision. An empty
+        // home slot ends the probe and a matching tag still needs byte equality.
+        let skip = (first_slot != NONE) & (first_tag != tag);
+        let mut pos = (home + usize::from(skip)) & mask;
         loop {
             let (st, slot) = self.slots[pos];
             if slot == NONE {
@@ -838,6 +843,8 @@ impl Reading<'_, '_> {
 }
 
 impl Sink for Reading<'_, '_> {
+    const TABLE_WHITESPACE: bool = true;
+    const WORD_DIGITS: bool = true;
     type Value = ();
     type List = OpenList;
     type Object = OpenObject;
@@ -869,6 +876,16 @@ impl Sink for Reading<'_, '_> {
             }
         };
         self.record_scalar(bit);
+        Ok(())
+    }
+    #[inline]
+    fn decimal(&mut self, _: u32, _: u32) -> Result<(), Invalid> {
+        if self.bailed {
+            return Err(Invalid);
+        }
+        // Without an exponent, a 300-byte fraction has magnitude below
+        // 10^300. It always passes number_kind's strict 10^308 bound.
+        self.record_scalar(BIT_FLOAT);
         Ok(())
     }
     #[inline]
@@ -1430,6 +1447,84 @@ mod tests {
             let mut summary = Summary::new();
             assert!(summary.ingest_row_text(&row, summary.root).is_err());
             assert_eq!(summary.equiv_nodes, GUARD_SMALL_EQUIV);
+        }
+    }
+
+    #[test]
+    fn probe_collisions_verify_bytes_and_wrap() {
+        let mut slab = KeySlab::new();
+        let mut props = Vec::new();
+        let mut table = TagWideTable::from_props(&slab, &props);
+        // Alternate zero and nonzero tags at the last slot. Both equal-tag
+        // and different-tag collisions must wrap around to the next slot.
+        let home = (table.slots.len() - 1) as u64;
+        let hash = |byte: u8| home | (u64::from(byte % 2) << 32);
+        for byte in 0u8..10 {
+            let key = [byte];
+            let slot = table
+                .find_or_slot(&slab, &props, &key, hash(byte))
+                .unwrap_err();
+            let (off, len) = slab.push(&key);
+            props.push(CompactProp { off, len, child: 0 });
+            table.insert_at(&slab, &props, slot, hash(byte), byte.into());
+        }
+        for byte in 0u8..10 {
+            assert_eq!(
+                table.find_or_slot(&slab, &props, &[byte], hash(byte)),
+                Ok(byte.into())
+            );
+        }
+        assert_eq!(table.find_or_slot(&slab, &props, &[10], hash(10)), Err(9));
+    }
+
+    #[test]
+    fn numeric_dispatch_matches_number_kind_at_boundaries() {
+        let mut cases = [
+            "-0.0",
+            "1.5",
+            "1e-320",
+            "1e308",
+            "-1.0e308",
+            "1e309",
+            "1.2E+03",
+            "0",
+            "-9223372036854775808",
+            "-9223372036854775809",
+            "18446744073709551616",
+        ]
+        .map(str::to_string)
+        .to_vec();
+        for digits in [297, 298, 299, 307, 308, 309] {
+            cases.push(format!("{}.0", "9".repeat(digits)));
+            cases.push(format!("-0.{}1", "0".repeat(digits)));
+        }
+        for token in cases {
+            let mut s = Summary::new();
+            let ok = s.ingest_row_text(&token, s.root).is_ok();
+            let expected = number_kind(&token);
+            assert_eq!(ok, expected.is_ok(), "{token}");
+            if let Ok(kind) = expected {
+                let bit = if kind == INTEGER { BIT_INT } else { BIT_FLOAT };
+                assert_eq!(s.nodes[s.root as usize].scalars, bit, "{token}");
+            }
+        }
+        for bad in ["1.", "01.0", "-.0", "1.2e", "1.0e+", "0.1.1"] {
+            let mut s = Summary::new();
+            assert!(s.ingest_row_text(bad, s.root).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn whitespace_between_members_uses_json_rules() {
+        for byte in 0..=u8::MAX {
+            let ch = char::from(byte);
+            let text = format!(r#"{{"a"{ch}:{ch}1.25{ch},{ch}"b":2}}"#);
+            let mut s = Summary::new();
+            assert_eq!(
+                s.ingest_row_text(&text, s.root).is_ok(),
+                matches!(ch, ' ' | '\n' | '\r' | '\t'),
+                "{text:?}"
+            );
         }
     }
 }
