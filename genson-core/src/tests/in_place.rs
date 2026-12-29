@@ -230,6 +230,19 @@ fn test_required() {
     assert_same(&rows, &config);
     let required = &infer_in_place(&rows, &config).unwrap()["required"];
     assert_eq!(required.as_array().unwrap().len(), 148);
+    // Objects of up to 64 keys and of more, one in another, any of whose keys can be missing
+    for keys in [1, 63, 64, 65, 130] {
+        let object = |skip: usize, first: &str| {
+            let members = (0..keys).rev().filter(|i| *i != skip);
+            let members: String = members.map(|i| format!(r#","k{i}":1"#)).collect();
+            format!(r#"{{"first":{first}{members}}}"#)
+        };
+        for skip in [0, keys / 2, keys - 1, keys] {
+            let mut rows = vec![object(keys, &object(keys, "1")); 12];
+            rows[5] = object(skip, &object(keys - 1, "2.5"));
+            assert_same(&rows, &config);
+        }
+    }
     let twice = [
         r#"{"a":1,"b":{"x":1},"a":"s","b":{"y":2}}"#,
         r#"{"b":{"x":1,"y":null},"a":2.5}"#,

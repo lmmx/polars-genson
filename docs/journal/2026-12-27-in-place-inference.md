@@ -139,6 +139,14 @@ Peak memory is the same in all. **This will not speed up a normal release:** non
   in too. It works on the rewritten DAG, so rows read in place go through it as others do:
   `rewrite_on_dag` tries it for both, and `finish` passes its Avro on as it is.
 
+- **`dag-typed-ir` (#338)**, which gives map inference a DAG with records of their own, takes the
+  tree's objects as those records (`Summary::write_record`), as it does the shipped path's. In
+  each of the four combinations of it and `record-avro`, the genson-core tests pass and rows read
+  in place give the shipped schemas. On 15 inputs at 1 and 4 threads all builds gave one schema
+  each, and in place kept its gain with either feature (`results/features.txt`): 96 MB of claims
+  took 414 ms as shipped, 309 in place, 217 with the typed DAG and 157 with both, on 4 threads.
+  Without the features, merging #338 changed the instructions of four inputs by under 0.02%.
+
 ## Checks
 
 - Tests compare 12,000 random sets of rows and configs with the shipped path, as text, and more
@@ -153,7 +161,9 @@ Peak memory is the same in all. **This will not speed up a normal release:** non
   cases read in place on 1 to 64 threads, 6,000 against master with the switch unset, and 3,600
   comparisons of Python calls, with no difference. Its corrections are in the costs table, and the
   test that the switch is off by default was its request.
-- Shipped behaviour it noticed, not changed here: with several bad rows, which one the error
+- A third reviewer, given the merge with #338: about 59,000 more comparisons read in place over the
+  four combinations of its feature and `record-avro`, with no schema different.
+- Shipped behaviour the first noticed, not changed here: with several bad rows, which one the error
   names varies between runs; and with `force_parent_field_types` naming a `record` and a `map`
   parent in one object, so can the schema.
 - The three `b1_syn_*` inputs of S1's held-out set cannot be rebuilt, as their generator was
