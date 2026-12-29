@@ -47,8 +47,8 @@ const REC_TAG: u32 = 0xC000_0000;
 /// Maximum payload fitting in 30 bits while keeping `UNSET = u32::MAX` disjoint from `REC_TAG`.
 const MAX_PAYLOAD: usize = 0x3FFF_FFFE;
 
-/// Fixed immediate IDs (`IMM_TAG | code`).
-const ID_NULL: Id = IMM_TAG | 0;
+/// Fixed immediate IDs (`IMM_TAG | code`), `null` being code 0.
+const ID_NULL: Id = IMM_TAG;
 const ID_FALSE: Id = IMM_TAG | 1;
 const ID_TRUE: Id = IMM_TAG | 2;
 const ID_EMPTY_OBJ: Id = IMM_TAG | 3;
@@ -1494,10 +1494,11 @@ impl Dag {
             if eh == h {
                 let idx = (existing as usize) - kw::COUNT;
                 let (st, en) = self.sym_spans[idx];
-                if (en - st) as usize == b.len() && self.sym_prefixes[idx] == prefix {
-                    if b.len() <= 8 || &self.sym_buf.as_bytes()[st as usize..en as usize] == b {
-                        return Some(existing);
-                    }
+                if (en - st) as usize == b.len()
+                    && self.sym_prefixes[idx] == prefix
+                    && (b.len() <= 8 || &self.sym_buf.as_bytes()[st as usize..en as usize] == b)
+                {
+                    return Some(existing);
                 }
             }
             slot = (slot + 1) & mask;
@@ -1527,10 +1528,11 @@ impl Dag {
                 if eh == h {
                     let idx = (existing as usize) - kw::COUNT;
                     let (st, en) = self.sym_spans[idx];
-                    if (en - st) as usize == b.len() && self.sym_prefixes[idx] == prefix {
-                        if b.len() <= 8 || &self.sym_buf.as_bytes()[st as usize..en as usize] == b {
-                            return existing;
-                        }
+                    if (en - st) as usize == b.len()
+                        && self.sym_prefixes[idx] == prefix
+                        && (b.len() <= 8 || &self.sym_buf.as_bytes()[st as usize..en as usize] == b)
+                    {
+                        return existing;
                     }
                 }
                 slot = (slot + 1) & mask;
@@ -1713,6 +1715,7 @@ impl Dag {
     }
 
     /// Intern a `RecordTerm` sharing already-stored `rec_props` and `rec_reqs` slices (zero copy!).
+    #[allow(clippy::too_many_arguments)]
     fn intern_record_shared(
         &mut self,
         props_start: u32,
@@ -1769,9 +1772,9 @@ impl Dag {
                     && er.is_nullable() == nullable
                     && er.req_kind == req_kind
                     && er.props_len == props_len
-                    && &self.rec_props
+                    && self.rec_props
                         [er.props_start as usize..(er.props_start + er.props_len) as usize]
-                        == &self.rec_props[ps..ps + pl]
+                        == self.rec_props[ps..ps + pl]
                 {
                     let req_eq = match req_kind {
                         REQ_MASK64_SORTED => er.req_a == req_a && er.req_b == req_b,
@@ -2649,12 +2652,11 @@ impl Dag {
             let mat = self.materialize_record_shallow(schema);
             return self.with_key_direct(mat, key, value);
         }
-        if key == kw::TYPE {
-            if (TYPED_BASE..TYPED_BASE + 7).contains(&schema)
-                || (NULLABLE_TYPED_BASE..NULLABLE_TYPED_BASE + 6).contains(&schema)
-            {
-                return self.object(&[(kw::TYPE, value)]);
-            }
+        if key == kw::TYPE
+            && ((TYPED_BASE..TYPED_BASE + 7).contains(&schema)
+                || (NULLABLE_TYPED_BASE..NULLABLE_TYPED_BASE + 6).contains(&schema))
+        {
+            return self.object(&[(kw::TYPE, value)]);
         }
         if (schema & TAG_MASK) != ARENA_TAG {
             let Some(raw) = Self::imm_obj_slice(schema) else {

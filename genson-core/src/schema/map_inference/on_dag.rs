@@ -942,7 +942,6 @@ impl<'c> OnDag<'c> {
                     obj.insert(kw::ITEMS, new_items);
                 }
             }
-            return;
         }
         #[cfg(not(feature = "dag-typed-ir"))]
         {
@@ -1021,10 +1020,10 @@ impl<'c> OnDag<'c> {
                 return Some(first);
             }
             let values: Vec<Id> = props_obj.values().collect();
-            return values[1..]
+            values[1..]
                 .iter()
                 .all(|&v| self.dag.same(v, first))
-                .then_some(first);
+                .then_some(first)
         }
         #[cfg(not(feature = "dag-typed-ir"))]
         {

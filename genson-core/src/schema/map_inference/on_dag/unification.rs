@@ -356,7 +356,7 @@ impl OnDag<'_> {
             if !self.dag.sym_has_dot(field) {
                 return field;
             }
-            return self.join_with_dots(path, field);
+            self.join_with_dots(path, field)
         }
         #[cfg(not(feature = "dag-typed-ir"))]
         {
@@ -408,7 +408,7 @@ impl OnDag<'_> {
             if path == kw::EMPTY {
                 return self.dag.sym("value");
             }
-            return path;
+            path
         }
         #[cfg(not(feature = "dag-typed-ir"))]
         {
@@ -723,10 +723,6 @@ impl OnDag<'_> {
             self.unify_field_schemas_halves(field, schemas, path)
         }
     }
-
-    /// Exact specialized 2-record unification reusing `pair_scratch` and `dag` stack frames.
-    /// Falls back to general `unify_record_schemas` if any field contains `anyOf` (preserving
-    /// `unified_anyofs` deferral order) or if a record has > 32 properties (avoiding quadratic scan).
 
     #[cfg(feature = "dag-typed-ir")]
     #[inline]
@@ -1087,8 +1083,7 @@ impl OnDag<'_> {
             }
             if !invalid {
                 // Pass 1b: deferred unified anyOf fields (preserves exact `unified_anyofs` order).
-                for k in anyofs_frame..anyofs_end {
-                    let name = u_anyofs[k].2;
+                for &(_, _, name, _) in &u_anyofs[anyofs_frame..anyofs_end] {
                     let ns_idx = name as usize;
                     if sym_slot[ns_idx].0 == my_stamp {
                         let slot = sym_slot[ns_idx].1 as usize;
@@ -1151,8 +1146,7 @@ impl OnDag<'_> {
                     }
                 }
                 // Pass 2b: scatter deferred unified anyOf schemas at tail of each field's slice.
-                for k in anyofs_frame..anyofs_end {
-                    let (_, _, name, unified) = u_anyofs[k];
+                for &(_, _, name, unified) in &u_anyofs[anyofs_frame..anyofs_end] {
                     let slot = sym_slot[name as usize].1 as usize;
                     let pos = u_fields[slot].slab_cursor as usize;
                     u_fields[slot].slab_cursor += 1;
@@ -1222,7 +1216,7 @@ impl OnDag<'_> {
             if let &[a, b] = schemas {
                 return self.unify_two_records_slab(a, b, path);
             }
-            return self.unify_record_schemas_slab(schemas, path);
+            self.unify_record_schemas_slab(schemas, path)
         }
         #[cfg(not(feature = "dag-typed-ir"))]
         self.unify_record_schemas_general(schemas, path)

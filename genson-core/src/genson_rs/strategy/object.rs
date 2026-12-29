@@ -904,7 +904,7 @@ impl ObjectStrategy {
     pub(crate) fn to_dag(&self, dag: &mut Dag) -> Id {
         #[cfg(feature = "dag-typed-ir")]
         {
-            return self.to_dag_typed_ir(dag);
+            self.to_dag_typed_ir(dag)
         }
         #[cfg(not(feature = "dag-typed-ir"))]
         {
