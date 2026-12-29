@@ -253,6 +253,9 @@ fn has_forced_map_ambiguity(node: &TapeSchemaNode, infer_cfg: &SchemaInferenceCo
                 .map(String::as_str)
                 == Some("map")
             {
+                if child.saw_null {
+                    return true;
+                }
                 let Some(ref mobj) = child.obj else {
                     return true;
                 };
@@ -261,10 +264,12 @@ fn has_forced_map_ambiguity(node: &TapeSchemaNode, infer_cfg: &SchemaInferenceCo
                 }
                 let first_tag = plain_non_null_scalar_tag(&mobj.props[0].1);
                 if first_tag == 0
-                    || mobj
-                        .props
-                        .iter()
-                        .any(|(_, v)| plain_non_null_scalar_tag(v) != first_tag)
+                    || mobj.props.iter().any(|(mk, v)| {
+                        plain_non_null_scalar_tag(v) != first_tag
+                            || infer_cfg.force_field_types.contains_key(mk.as_ref())
+                            || infer_cfg.force_parent_field_types.contains_key(mk.as_ref())
+                            || infer_cfg.no_unify.contains(mk.as_ref())
+                    })
                 {
                     return true;
                 }

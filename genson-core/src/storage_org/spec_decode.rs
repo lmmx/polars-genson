@@ -128,6 +128,7 @@ fn apply_tracks_and_check_se4_inner(
     meta: &SpecMeta,
     rec_ids: &[Vec<Option<usize>>],
     track: &BlockTrack,
+    infer_cfg: &SchemaInferenceConfig,
 ) -> Option<bool> {
     let mut req_count = 0usize;
     let mut my_req_changed = false;
@@ -140,6 +141,15 @@ fn apply_tracks_and_check_se4_inner(
             my_req_changed = true;
         }
         if (track.saw_null[rec_id][wi] & bit) != 0 {
+            if infer_cfg
+                .force_field_types
+                .get(f.name.as_ref())
+                .map(String::as_str)
+                == Some("map")
+            {
+                // Audit R3-B2a: forced map + explicit null strips anyOf in OnDag -> abort!
+                return None;
+            }
             f.node.set_explicit_null();
             if !f.explicit_null {
                 f.explicit_null = true;
@@ -150,7 +160,8 @@ fn apply_tracks_and_check_se4_inner(
             req_count += 1;
         }
         if let Some(cid) = rec_ids[rec_id][i] {
-            let sub_changed = apply_node_tracks(&mut f.node, cid, meta, rec_ids, track)?;
+            let sub_changed =
+                apply_node_tracks(&mut f.node, cid, meta, rec_ids, track, infer_cfg)?;
             child_schema_changed |= sub_changed;
         }
     }
@@ -172,8 +183,9 @@ fn apply_tracks_and_check_se4(
     meta: &SpecMeta,
     rec_ids: &[Vec<Option<usize>>],
     track: &BlockTrack,
+    infer_cfg: &SchemaInferenceConfig,
 ) -> bool {
-    apply_tracks_and_check_se4_inner(rec, rec_id, meta, rec_ids, track).is_some()
+    apply_tracks_and_check_se4_inner(rec, rec_id, meta, rec_ids, track, infer_cfg).is_some()
 }
 
 fn apply_node_tracks(
@@ -182,14 +194,17 @@ fn apply_node_tracks(
     meta: &SpecMeta,
     rec_ids: &[Vec<Option<usize>>],
     track: &BlockTrack,
+    infer_cfg: &SchemaInferenceConfig,
 ) -> Option<bool> {
     match node {
         DirectNode::Record { record, .. } => {
-            apply_tracks_and_check_se4_inner(record, cid, meta, rec_ids, track)
+            apply_tracks_and_check_se4_inner(record, cid, meta, rec_ids, track, infer_cfg)
         }
-        DirectNode::Array { items, .. } => apply_node_tracks(items, cid, meta, rec_ids, track),
+        DirectNode::Array { items, .. } => {
+            apply_node_tracks(items, cid, meta, rec_ids, track, infer_cfg)
+        }
         DirectNode::Map { values, .. } => {
-            let changed = apply_node_tracks(values, cid, meta, rec_ids, track)?;
+            let changed = apply_node_tracks(values, cid, meta, rec_ids, track, infer_cfg)?;
             if changed {
                 // Schema drift inside a Map's value Record can invalidate OnDag::same homogeneity
                 // or alter unify_record_schemas field ordering -> abort to exact S2 fallback!
@@ -201,29 +216,55 @@ fn apply_node_tracks(
     }
 }
 
-/// Check whether a `DirectRecord` contains any map whose values are complex under `unify_maps` (SE-9).
-fn has_unify_risk(node: &DirectNode, unify_maps: bool) -> bool {
+/// Check whether a `DirectRecord` contains any `DirectNode::Map` whose prefix value schema
+/// could absorb a narrower/heterogeneous late key without aborting (audits SE-9 / R3-B2b).
+/// Mirrors `Org 3`'s strict admissibility: only plain non-null scalars or fixed flat non-null
+/// all-required scalar Records (`!unify_maps`) are safe to speculate as Maps.
+fn has_unsafe_map_values(node: &DirectNode, infer_cfg: &SchemaInferenceConfig) -> bool {
+    fn is_plain_non_null_scalar(n: &DirectNode) -> bool {
+        matches!(
+            n,
+            DirectNode::String { optional: false }
+                | DirectNode::Int { optional: false }
+                | DirectNode::Float { optional: false }
+                | DirectNode::Boolean { optional: false }
+        )
+    }
     match node {
         DirectNode::Map { values, .. } => {
-            if unify_maps {
-                // Under unify_maps, heterogeneous record/array map values risk SE-9
-                !matches!(
-                    values.as_ref(),
-                    DirectNode::String { .. }
-                        | DirectNode::Int { .. }
-                        | DirectNode::Float { .. }
-                        | DirectNode::Boolean { .. }
-                        | DirectNode::NullOnly { .. }
-                )
+            if is_plain_non_null_scalar(values.as_ref()) {
+                false
+            } else if !infer_cfg.unify_maps {
+                match values.as_ref() {
+                    DirectNode::Record {
+                        record,
+                        optional: false,
+                        null_second: false,
+                    } => {
+                        record.fields.is_empty()
+                            || record.fields.len() > 64
+                            || !record.fields.iter().all(|f| {
+                                f.required
+                                    && !f.explicit_null
+                                    && is_plain_non_null_scalar(&f.node)
+                                    && !infer_cfg.force_field_types.contains_key(f.name.as_ref())
+                                    && !infer_cfg
+                                        .force_parent_field_types
+                                        .contains_key(f.name.as_ref())
+                                    && !infer_cfg.no_unify.contains(f.name.as_ref())
+                            })
+                    }
+                    _ => true,
+                }
             } else {
-                has_unify_risk(values, unify_maps)
+                true
             }
         }
-        DirectNode::Array { items, .. } => has_unify_risk(items, unify_maps),
+        DirectNode::Array { items, .. } => has_unsafe_map_values(items, infer_cfg),
         DirectNode::Record { record, .. } => record
             .fields
             .iter()
-            .any(|f| has_unify_risk(&f.node, unify_maps)),
+            .any(|f| has_unsafe_map_values(&f.node, infer_cfg)),
         _ => false,
     }
 }
@@ -299,7 +340,7 @@ pub(crate) fn run_spec_infer_decode(
     if !compiled.direct_admitted
         || compiled.fields.is_empty()
         || compiled.root.has_pruning
-        || has_unify_risk(&root_node_check, infer_cfg.unify_maps)
+        || has_unsafe_map_values(&root_node_check, infer_cfg)
         || has_empty_array(&root_node_check)
     {
         let mut out = run_direct_pipe(rows, infer_cfg, norm_cfg, prune)?;
@@ -441,8 +482,14 @@ pub(crate) fn run_spec_infer_decode(
             batches.push(arr);
         }
         let mut final_root = compiled.root;
-        if apply_tracks_and_check_se4(&mut final_root, root_rec_id, &meta, &rec_ids, &merged_track)
-        {
+        if apply_tracks_and_check_se4(
+            &mut final_root,
+            root_rec_id,
+            &meta,
+            &rec_ids,
+            &merged_track,
+            infer_cfg,
+        ) {
             let (avro_json, coll) = emit_avro_json_from_direct(&final_root);
             let avro_schema_json = if coll {
                 emit_avro_json_disambiguated(&final_root)
@@ -542,7 +589,13 @@ fn spec_value<'r>(
             Ok(false)
         }
         Some(b'-' | b'0'..=b'9') => {
+            let num_start = sc.i;
             let n = sc.scan_number()?;
+            // Guard `-0`: genson_rs::interned classifies `-0` as INTEGER while serde_json parses
+            // it as f64(-0.0), so bail for exact parity (audits B4a / R3-B2c).
+            if sc.i - num_start == 2 && &sc.row[num_start..sc.i] == "-0" {
+                return Err(StreamBail);
+            }
             match node {
                 DirectNode::Int { .. } => {
                     if !n.is_i64() {

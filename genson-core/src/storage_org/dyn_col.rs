@@ -582,6 +582,74 @@ impl DynSchema {
         }
     }
 
+    /// Detect any field forced to `"map"` in `infer_cfg.force_field_types` whose merged `DynSchema`
+    /// could diverge from `Org 0a`'s per-row `merge_forced_rows` (audit R3-B1):
+    /// - A non-null `DynSchema::Map` with non-empty values is safe (all entries were verified
+    ///   strictly identical non-null scalars or fixed flat non-null scalar records).
+    /// - A non-null non-empty `DynSchema::Struct` whose entries all share ONE plain non-null
+    ///   scalar schema (and have no key overrides) is safe.
+    /// - Anything else (explicit `null`, empty `{}`-only, mixed `Int+Float`, container/record
+    ///   values ingested as `Struct`) returns `true` so caller delegates cleanly to `run_direct_pipe`.
+    fn has_forced_map_ambiguity(&self, infer_cfg: &SchemaInferenceConfig) -> bool {
+        fn plain_non_null_scalar_tag(s: &DynSchema) -> u8 {
+            match s {
+                DynSchema::Bool { saw_null: false } => 1,
+                DynSchema::Int { saw_null: false } => 2,
+                DynSchema::Float { saw_null: false } => 3,
+                DynSchema::String { saw_null: false } => 4,
+                _ => 0,
+            }
+        }
+        match self {
+            DynSchema::List { items, .. } => items.has_forced_map_ambiguity(infer_cfg),
+            DynSchema::Map { values, .. } => values.has_forced_map_ambiguity(infer_cfg),
+            DynSchema::Struct { fields, .. } => {
+                for (k, child, _) in fields {
+                    if infer_cfg
+                        .force_field_types
+                        .get(k.as_ref())
+                        .map(String::as_str)
+                        == Some("map")
+                    {
+                        match child {
+                            DynSchema::Map {
+                                saw_null: false,
+                                values,
+                                ..
+                            } if !matches!(values.as_ref(), DynSchema::Empty) => {}
+                            DynSchema::Struct {
+                                fields: mfields,
+                                saw_null: false,
+                                ..
+                            } if !mfields.is_empty() => {
+                                let first_tag = plain_non_null_scalar_tag(&mfields[0].1);
+                                if first_tag == 0
+                                    || mfields.iter().any(|(mk, mv, _)| {
+                                        plain_non_null_scalar_tag(mv) != first_tag
+                                            || infer_cfg
+                                                .force_field_types
+                                                .contains_key(mk.as_ref())
+                                            || infer_cfg
+                                                .force_parent_field_types
+                                                .contains_key(mk.as_ref())
+                                            || infer_cfg.no_unify.contains(mk.as_ref())
+                                    })
+                                {
+                                    return true;
+                                }
+                            }
+                            _ => return true,
+                        }
+                    } else if child.has_forced_map_ambiguity(infer_cfg) {
+                        return true;
+                    }
+                }
+                false
+            }
+            _ => false,
+        }
+    }
+
     /// Exact schema equality for unforced heuristic map values under `unify_maps == false`:
     /// matches `OnDag::same` for plain non-null scalars and fixed flat non-null scalar records.
     fn exact_unforced_map_val_eq(&self, other: &DynSchema) -> bool {
@@ -2146,6 +2214,7 @@ pub(crate) fn run_dyn_col_one_pass(
     }
 
     // STAGE 2: Merge ONLY the B tiny per-block schemas in exact order 0..B-1!
+    let has_forced_map_cfg = infer_cfg.force_field_types.values().any(|t| t == "map");
     let all_fast = fast_blocks_pass1 == total_blocks;
     let merged_dag_pair: Option<(Dag, Id)> = if all_fast {
         let mut merged = DynSchema::Empty;
@@ -2157,6 +2226,13 @@ pub(crate) fn run_dyn_col_one_pass(
                     break;
                 }
             }
+        }
+        if merge_ok && has_forced_map_cfg && merged.has_forced_map_ambiguity(infer_cfg) {
+            // Audit R3-B1: Org 0a runs per-row `merge_forced_rows` when `force_field_types`
+            // has `"map"`; delegate cleanly whenever a forced map field was ingested as a
+            // heterogeneous/nullable `DynSchema::Struct` or saw explicit `null`!
+            drop(outcomes);
+            return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
         }
         if merge_ok {
             let mut dag = Dag::new();
@@ -2175,14 +2251,14 @@ pub(crate) fn run_dyn_col_one_pass(
     let (dag, rewritten_root) = match merged_dag_pair {
         Some(pair) => pair,
         None => {
-            // Audit B1b/B1c: if any fast block collapsed an object into `DynSchema::Map`,
-            // never mix `additionalProperties` with `properties` from a fallback block or
-            // re-interpret an unforced map heterogeneity inside `SchemaBuilder` — delegate
-            // cleanly to `Org 1` for exact full-corpus Layer-1 inference!
-            let any_fast_map = outcomes.iter().any(|o| match o {
-                BlockOutcome::Fast { schema, .. } => schema.has_any_map(),
-                BlockOutcome::Fallback => false,
-            });
+            // Audits B1b/B1c/R3-B1: if any fast block collapsed an object into `DynSchema::Map`,
+            // OR `force_field_types` contains `"map"` (requiring per-row `merge_forced_rows`),
+            // delegate cleanly to `Org 1` for exact full-corpus Layer-1 inference!
+            let any_fast_map = has_forced_map_cfg
+                || outcomes.iter().any(|o| match o {
+                    BlockOutcome::Fast { schema, .. } => schema.has_any_map(),
+                    BlockOutcome::Fallback => false,
+                });
             if any_fast_map {
                 drop(outcomes);
                 return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);

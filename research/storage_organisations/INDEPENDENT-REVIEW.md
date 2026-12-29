@@ -48,6 +48,21 @@
 
 ---
 
-## Round 3 Re-Audit
+## Round 3 Audit (Fresh Read-Only Subagent at `26b1720`)
 
-*Pending fresh read-only auditor verification of Round 2 fixes.*
+**Verdict:** **BLOCKED** — All Round 2 fixes (`R2-B1a`, `R2-B1b`, `R2-B1c` on `DynNode::Map`, `R2-B2`), `shared_tape.rs`'s `has_forced_map_ambiguity`, all 10 Round 2 tests, doc nits, `FROZEN-GATES.json` SHA-256, zero `unsafe`, and `Cargo.lock` **PASSED**; `4` edge cases uncovered (`R3-B1`, `R3-B2a`, `R3-B2b`, `R3-B2c`).
+
+### Round 3 Blocking Findings & Exact Resolutions
+
+| ID | Location | Finding | Resolution & Verification |
+| :--- | :--- | :--- | :--- |
+| **`R3-B1`** | [`dyn_col.rs`](../../genson-core/src/storage_org/dyn_col.rs) | Forced `"map"` fields ingested as `DynNode::Struct` (when `rows < 24`, probe returned `NO_HINT`, `unify_maps = true`, or late-arriving field) bypassed `Org 0a`'s per-row `merge_forced_rows`. | Added `DynSchema::has_forced_map_ambiguity` (requiring forced `"map"` fields to be strictly-verified non-null `DynSchema::Map` or uniform plain non-null scalar `DynSchema::Struct` with no key overrides) and delegated hybrid fallback to `run_direct_pipe` whenever `force_field_types` has `"map"` (also tightened `shared_tape.rs`'s guard for `child.saw_null` and key overrides). Verified by 4 `audit_R3_B1_*` tests while keeping `ho_forced_map_nested_10k` at `16/16` fast blocks. |
+| **`R3-B2a`** | [`spec_decode.rs`](../../genson-core/src/storage_org/spec_decode.rs) | Forced `"map"` field seeing a late explicit `null` set `null_second = true` in `Org 2` (`[Map, "null"]`), whereas `Org 0a`'s `convert_to_map` strips `anyOf` and emits non-nullable `Map`. | Threaded `infer_cfg` into `apply_tracks_and_check_se4_inner` and aborted (`return None`) whenever a forced `"map"` field sees `track.saw_null`. Verified by `audit_R3_B2a_forced_map_late_null`. |
+| **`R3-B2b`** | [`spec_decode.rs`](../../genson-core/src/storage_org/spec_decode.rs) | Unforced `DirectNode::Map` with a non-strict prefix value schema (optional/nullable Record field, `Array`, or nullable container) absorbed narrower/heterogeneous late keys without aborting. | Replaced `has_unify_risk` with `has_unsafe_map_values`, mirroring `Org 3`'s strict map-value admissibility (only plain non-null scalars or fixed flat non-null all-required scalar Records under `!unify_maps` are speculated). Verified by 4 `audit_R3_B2b_*` tests while keeping `real_labels_pq` and `ho_forced_map_nested_10k` at `org2_abort = false`. |
+| **`R3-B2c`** | [`spec_decode.rs`](../../genson-core/src/storage_org/spec_decode.rs) | Literal `"-0"` inside `Map<Float>` was accepted as `f64(-0.0)` by `Org 2`, whereas `genson_rs::interned` classifies `"-0"` as `INTEGER` (`integer != number` -> Record in `Org 0a`). | Guarded literal `"-0"` before `match node` in `spec_value` (identical to `dyn_col.rs`). Verified by `audit_R3_B2c_neg_zero_in_float_map`. |
+
+---
+
+## Round 4 Re-Audit
+
+*Pending fresh read-only auditor verification of Round 3 fixes.*

@@ -811,4 +811,97 @@ fn audit_counterexamples_and_se9_parity() {
         };
         assert_exact_parity("audit_R2_B2_non_required_scalar_late_null_equalizes_map", &rows, &icfg, &ncfg, &empty_prune);
     }
+
+    // R3-B1: Forced map ingested as DynNode::Struct (rows < 24, late field, array+null, unify_maps=true)
+    {
+        let mut icfg = SchemaInferenceConfig {
+            map_threshold: 20,
+            ..Default::default()
+        };
+        icfg.force_field_types.insert("m".into(), "map".into());
+        let ncfg = NormaliseConfig::default();
+
+        // (1a) rows.len() = 16 (< 24 probe threshold): Int + Float in separate rows -> Map<float>
+        let mut r1a: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":1}}"#); 8];
+        r1a.extend(std::iter::repeat_n(Some(r#"{"m":{"b":1.5}}"#), 8));
+        assert_exact_parity("audit_R3_B1_forced_map_16rows_int_float", &r1a, &icfg, &ncfg, &empty_prune);
+
+        // (1a-late) m first appears after 8-row probe -> Map<float>
+        let mut r1a_late: Vec<Option<&str>> = vec![Some(r#"{"id":1}"#); 10];
+        r1a_late.extend(std::iter::repeat_n(Some(r#"{"id":2,"m":{"a":1}}"#), 10));
+        r1a_late.extend(std::iter::repeat_n(Some(r#"{"id":3,"m":{"b":1.5}}"#), 10));
+        assert_exact_parity("audit_R3_B1_forced_map_late_field_int_float", &r1a_late, &icfg, &ncfg, &empty_prune);
+
+        // (1b) Array + Null across rows -> Map<[Array<int>, "null"]> (NullSecond)
+        let mut r1b: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":[1]}}"#); 15];
+        r1b.extend(std::iter::repeat_n(Some(r#"{"m":{"b":null}}"#), 15));
+        assert_exact_parity("audit_R3_B1_forced_map_array_and_null", &r1b, &icfg, &ncfg, &empty_prune);
+
+        // (1c) unify_maps = true with Record values -> field order ["x", "y"]
+        let mut icfg_u = icfg.clone();
+        icfg_u.unify_maps = true;
+        let mut r1c: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":{"x":1,"y":2}}}"#); 15];
+        r1c.extend(std::iter::repeat_n(Some(r#"{"m":{"b":{"y":3}}}"#), 15));
+        assert_exact_parity("audit_R3_B1_forced_map_unify_record_order", &r1c, &icfg_u, &ncfg, &empty_prune);
+    }
+
+    // R3-B2a: Forced map seeing late explicit null (49 rows >= 48 Org 2 threshold)
+    {
+        let mut icfg = SchemaInferenceConfig {
+            map_threshold: 20,
+            ..Default::default()
+        };
+        icfg.force_field_types.insert("m".into(), "map".into());
+        let mut rows: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":1,"b":2}}"#); 48];
+        rows.push(Some(r#"{"m":null}"#));
+        assert_exact_parity("audit_R3_B2a_forced_map_late_null", &rows, &icfg, &NormaliseConfig::default(), &empty_prune);
+    }
+
+    // R3-B2b: Unforced Map with non-strict prefix values receiving narrower/heterogeneous late key (49 rows)
+    {
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig::default();
+
+        // (3a) Map<Record> with optional field y
+        let mut r3a: Vec<Option<&str>> = Vec::with_capacity(49);
+        r3a.push(Some(r#"{"m":{"a":{"x":1,"y":2},"b":{"x":3,"y":4}}}"#));
+        r3a.extend(std::iter::repeat_n(Some(r#"{"m":{"a":{"x":1},"b":{"x":3}}}"#), 47));
+        r3a.push(Some(r#"{"m":{"a":{"x":1},"b":{"x":3},"c":{"x":5,"y":6}}}"#));
+        assert_exact_parity("audit_R3_B2b_map_optional_record_late_key", &r3a, &icfg, &ncfg, &empty_prune);
+
+        // (3b) Map<Record> with nullable scalar field x
+        let mut r3b: Vec<Option<&str>> = Vec::with_capacity(49);
+        r3b.push(Some(r#"{"m":{"a":{"x":1},"b":{"x":2}}}"#));
+        r3b.extend(std::iter::repeat_n(Some(r#"{"m":{"a":{"x":null},"b":{"x":null}}}"#), 47));
+        r3b.push(Some(r#"{"m":{"a":{"x":1},"b":{"x":2},"c":{"x":3}}}"#));
+        assert_exact_parity("audit_R3_B2b_map_nullable_scalar_record_late_key", &r3b, &icfg, &ncfg, &empty_prune);
+
+        // (3c) Map<Array<Int>> receiving [] on new key
+        let mut r3c: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":[1],"b":[2]}}"#); 48];
+        r3c.push(Some(r#"{"m":{"a":[1],"b":[2],"c":[]}}"#));
+        assert_exact_parity("audit_R3_B2b_map_array_empty_late_key", &r3c, &icfg, &ncfg, &empty_prune);
+
+        // (3d) Map<nullable Record> receiving non-null Record on new key
+        let mut r3d: Vec<Option<&str>> = Vec::with_capacity(49);
+        r3d.push(Some(r#"{"m":{"a":{"x":1},"b":{"x":2}}}"#));
+        r3d.extend(std::iter::repeat_n(Some(r#"{"m":{"a":null,"b":null}}"#), 47));
+        r3d.push(Some(r#"{"m":{"a":{"x":1},"b":{"x":2},"c":{"x":3}}}"#));
+        assert_exact_parity("audit_R3_B2b_map_nullable_container_late_key", &r3d, &icfg, &ncfg, &empty_prune);
+    }
+
+    // R3-B2c: Literal -0 inside Map<Float> (49 rows >= 48 Org 2 threshold)
+    {
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            ..Default::default()
+        };
+        let mut rows: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":1.5,"b":2.5}}"#); 48];
+        rows.push(Some(r#"{"m":{"a":1.5,"b":2.5,"c":-0}}"#));
+        assert_exact_parity("audit_R3_B2c_neg_zero_in_float_map", &rows, &icfg, &NormaliseConfig::default(), &empty_prune);
+    }
 }
