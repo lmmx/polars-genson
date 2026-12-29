@@ -48,7 +48,9 @@ All measurements bracket the full cold-pipe lifetime (`S1..S4` + explicit output
 
 ## 3. Full-Lifetime Heap & Allocation Counts (`alloc-stats`)
 
-### Peak live heap (`MB`) at `1T` and `4T` (`Gate G2`: `<= 1.25×` `Org 0b`)
+### Peak live heap (`MB`) at `1T` and `4T` (`Gate G3`: `<= 1.05×` baseline; `Gate G4` `Org 4` bloat `>= +40%`)
+
+> **Baseline feature note:** Because `record-avro` is a compile-time Cargo feature in `genson-core`, the single `storage_org_bench` binary compiled with `--features storage-org,record-avro` uses `record-avro` in both `Org 0a` (`BaselineTape`) and `Org 0b` (`BaselineStream`). `Org 0a` is therefore a conservative `Tape + record-avro` comparator (faster than default `avrotize` on wide schemas); `Org 3`'s gains vs default `avrotize` are equal or larger.
 
 | Workload | `0b` 1T | `Org 2` 1T | `Org 3` 1T (`3/0b`) | `Org 4` 1T (`4/0b`) | `0b` 4T | `Org 3` 4T (`3/0b`) | `Org 4` 4T (`4/0b`) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -105,9 +107,9 @@ Each `(workload, org, threads)` cell ran `3` interleaved fresh processes in bala
 
 ### 5.1 Formal Rejection of `Org 4 (SharedTape)` (Preserved Control)
 **Status:** **REJECTED** (kept intact in `genson-core/src/storage_org/shared_tape.rs` with full receipts).
-- **Primary failure (`Gate G2`):** Peak live heap is `2.10×–3.91×` `Org 0b` (`real_labels_pq`: `2.31×`, `syn_flat_50k`: `3.39×`, `syn_nested_records_10k`: `3.91×`, `syn_optional_drift_20k`: `1.70×`, `adv_union_late_10k`: `2.31×`), directly confirming the `STORAGE-EFFECTS.md` prediction that retaining a flat `Vec<Tok>` slab across `S1 -> S4` violates `Q_5`'s live-footprint bound.
+- **Primary failure (`Gate G3` / confirmed `Gate G4` bloat):** Peak live heap is `2.10×–3.91×` `Org 0b` (`real_labels_pq`: `2.31×`, `syn_flat_50k`: `3.39×`, `syn_nested_records_10k`: `3.91×`, `syn_optional_drift_20k`: `1.70×`, `adv_union_late_10k`: `2.31×`), directly confirming the `STORAGE-EFFECTS.md` prediction that retaining a flat `Vec<Tok>` slab across `S1 -> S4` violates `Q_5`'s live-footprint bound (`<= 1.05×`).
 - **Secondary failure (`Dominance`):** Strictly dominated by `Org 2` and `Org 3` on `Ir`, `allocs`, `peak_live_bytes`, and `4T` wall across steady-state and drift workloads (`syn_wide_500` `4T` regresses `+82%` vs `Org 0b`).
-- **Honest nuance recorded:** On `real_claims_pq` (`-18.8% Ir`) and `adv_struct_to_map_late_5k` (`-15.8% Ir`), retaining tokens saved a second lex pass where `Org 2`/`Org 3` fell back — confirming the exit-conditioned tradeoff in `STORAGE-EFFECTS.md`, while still failing `G2` (`2.03×` heap on `adv_struct_to_map_late_5k`).
+- **Honest nuance recorded:** On `real_claims_pq` (`-18.8% Ir`) and `adv_struct_to_map_late_5k` (`-15.8% Ir`), retaining tokens saved a second lex pass where `Org 2`/`Org 3` fell back — confirming the exit-conditioned tradeoff in `STORAGE-EFFECTS.md`, while still failing `G3` (`2.03×` heap on `adv_struct_to_map_late_5k`).
 
 ### 5.2 Exact Iteration 1 Root Causes Identified by `callgrind_annotate` (Targets for Iteration 2)
 

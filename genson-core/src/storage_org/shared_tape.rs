@@ -246,6 +246,9 @@ fn ingest_tok_into_schema(
         }
         Tok::Num(s, e) => {
             let txt = &row[s as usize..e as usize];
+            if txt == "-0" {
+                return None;
+            }
             if txt.parse::<i64>().is_ok() {
                 node.saw_int = true;
             } else {
@@ -355,6 +358,8 @@ pub(crate) fn run_shared_tape(
 ) -> Result<ColdPipeOutput, String> {
     let native_map = norm_cfg.map_encoding == MapEncoding::Mapping;
     if infer_cfg.debug
+        || !rows.iter().any(|r| r.is_some())
+        || infer_cfg.wrap_root != norm_cfg.wrap_root
         || norm_cfg.map_encoding == MapEncoding::Entries
         || !matches!(infer_cfg.delimiter, None | Some(b'\n'))
         || !prune.is_empty()

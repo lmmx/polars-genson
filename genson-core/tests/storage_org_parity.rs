@@ -457,3 +457,226 @@ fn differential_fuzz_1200_corpora() {
         assert_exact_parity(&format!("fuzz_seed_{seed}"), &refs, &icfg, &ncfg, &prune);
     }
 }
+
+#[test]
+fn audit_counterexamples_and_se9_parity() {
+    let empty_prune = HashSet::new();
+
+    // B1a: Non-forced heuristic map with nested record heterogeneity under unify_maps = false
+    {
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        // Extra field in later entry
+        let mut rows: Vec<Option<&str>> = vec![Some(r#"{"a":{"x":1},"b":{"x":2}}"#); 24];
+        rows.push(Some(r#"{"a":{"x":1},"b":{"x":2,"y":"hi"}}"#));
+        assert_exact_parity("audit_B1a_unforced_nested_record_map", &rows, &icfg, &ncfg, &empty_prune);
+
+        // Missing field in later entry
+        let mut rows_miss: Vec<Option<&str>> = vec![Some(r#"{"a":{"x":1,"y":"ok"},"b":{"x":2,"y":"ok"}}"#); 24];
+        rows_miss.push(Some(r#"{"a":{"x":1,"y":"ok"},"b":{"x":2}}"#));
+        assert_exact_parity("audit_B1a_missing_field_in_record_map", &rows_miss, &icfg, &ncfg, &empty_prune);
+
+        // Null scalar in later entry
+        let mut rows_null: Vec<Option<&str>> = vec![Some(r#"{"a":{"x":1},"b":{"x":2}}"#); 24];
+        rows_null.push(Some(r#"{"a":{"x":1},"b":{"x":null}}"#));
+        assert_exact_parity("audit_B1a_null_field_in_record_map", &rows_null, &icfg, &ncfg, &empty_prune);
+
+        // Cross-block fixed-record drift (Block 0 homogeneous {x}, Block 1 homogeneous {x,y})
+        let mut rows_xb: Vec<Option<&str>> = vec![Some(r#"{"a":{"x":1},"b":{"x":2}}"#); 20];
+        rows_xb.extend(std::iter::repeat_n(Some(r#"{"c":{"x":1,"y":"hi"},"d":{"x":2,"y":"yo"}}"#), 20));
+        assert_exact_parity("audit_B1a_cross_block_record_drift", &rows_xb, &icfg, &ncfg, &empty_prune);
+    }
+
+    // B1b: Cross-block Int vs Float in unforced heuristic map under unify_maps = false
+    {
+        let mut rows: Vec<Option<&str>> = vec![Some(r#"{"a":1,"b":2}"#); 20];
+        rows.extend(std::iter::repeat_n(Some(r#"{"c":1.5,"d":2.5}"#), 20));
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        assert_exact_parity("audit_B1b_cross_block_int_float_unforced_map", &rows, &icfg, &ncfg, &empty_prune);
+    }
+
+    // B1c: Hybrid fast+fallback block with heuristic map AND forced map
+    {
+        let mut rows: Vec<Option<&str>> = vec![Some(r#"{"a":1,"b":2}"#); 20];
+        rows.extend(std::iter::repeat_n(Some(r#"{"a":1,"b":2,"c":"str"}"#), 20));
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        assert_exact_parity("audit_B1c_hybrid_heuristic_map_fallback", &rows, &icfg, &ncfg, &empty_prune);
+
+        let mut forced_icfg = SchemaInferenceConfig {
+            map_threshold: 20,
+            ..Default::default()
+        };
+        forced_icfg.force_field_types.insert("m".into(), "map".into());
+        let mut frows: Vec<Option<&str>> = vec![Some(r#"{"m":{"a":1,"b":2}}"#); 20];
+        frows.extend(std::iter::repeat_n(Some(r#"{"m":{"a":1,"a":2}}"#), 20));
+        assert_exact_parity(
+            "audit_B1c_hybrid_forced_map_fallback",
+            &frows,
+            &forced_icfg,
+            &NormaliseConfig::default(),
+            &empty_prune,
+        );
+    }
+
+    // B2a & B2b: SpecInferDecode Record -> Map schema equalization via late absent / late null
+    {
+        let mut rows: Vec<Option<&str>> = Vec::with_capacity(64);
+        rows.push(Some(r#"{"a":{"x":1},"b":{"x":2}}"#));
+        for _ in 1..16 {
+            rows.push(Some(r#"{"a":{},"b":{"x":2}}"#));
+        }
+        rows.push(Some(r#"{"a":{"x":1},"b":{}}"#));
+        for _ in 17..64 {
+            rows.push(Some(r#"{"a":{"x":1},"b":{"x":2}}"#));
+        }
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 2,
+            unify_maps: false,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        assert_exact_parity("audit_B2a_spec_absent_equalizes_to_map", &rows, &icfg, &ncfg, &empty_prune);
+
+        let mut null_rows: Vec<Option<&str>> = Vec::with_capacity(64);
+        null_rows.push(Some(r#"{"a":{"x":1},"b":{"x":2}}"#));
+        for _ in 1..16 {
+            null_rows.push(Some(r#"{"a":{"x":null},"b":{"x":2}}"#));
+        }
+        null_rows.push(Some(r#"{"a":{"x":1},"b":{"x":null}}"#));
+        for _ in 17..64 {
+            null_rows.push(Some(r#"{"a":{"x":1},"b":{"x":2}}"#));
+        }
+        assert_exact_parity("audit_B2b_spec_null_equalizes_to_map", &null_rows, &icfg, &ncfg, &empty_prune);
+    }
+
+    // B3: All-None block followed by non-nullable Record child block (both 1T and 4T chunking)
+    {
+        let mut rows: Vec<Option<&str>> = vec![None; 16];
+        rows.extend(std::iter::repeat_n(Some(r#"{"r":{"x":1}}"#), 16));
+        assert_exact_parity(
+            "audit_B3_all_none_block_non_nullable_record",
+            &rows,
+            &SchemaInferenceConfig::default(),
+            &NormaliseConfig::default(),
+            &empty_prune,
+        );
+    }
+
+    // B4a: Literal `-0` numeric inference (Int64 and mixed Float64)
+    {
+        let rows_int: Vec<Option<&str>> = vec![Some(r#"{"v":-0}"#); 24];
+        assert_exact_parity(
+            "audit_B4a_neg_zero_int",
+            &rows_int,
+            &SchemaInferenceConfig::default(),
+            &NormaliseConfig::default(),
+            &empty_prune,
+        );
+        let mut rows_flt: Vec<Option<&str>> = vec![Some(r#"{"v":-0}"#); 20];
+        rows_flt.push(Some(r#"{"v":1.5}"#));
+        assert_exact_parity(
+            "audit_B4a_neg_zero_float",
+            &rows_flt,
+            &SchemaInferenceConfig::default(),
+            &NormaliseConfig::default(),
+            &empty_prune,
+        );
+    }
+
+    // B4b: All-None corpus must return Err across all 6 orgs identically
+    {
+        let all_none: Vec<Option<&str>> = vec![None, None, None];
+        let icfg = SchemaInferenceConfig::default();
+        let ncfg = NormaliseConfig::default();
+        let base_err = run_cold_pipe(&all_none, &icfg, &ncfg, &empty_prune, StorageOrg::BaselineTape);
+        assert!(base_err.is_err(), "baseline should error on all-None corpus");
+        for org in ALL_ORGS {
+            let res = run_cold_pipe(&all_none, &icfg, &ncfg, &empty_prune, org);
+            assert!(
+                res.is_err(),
+                "[audit_B4b_all_none] {} returned Ok instead of Err",
+                org.name()
+            );
+        }
+    }
+
+    // B4c: Mismatched infer_cfg.wrap_root vs norm_cfg.wrap_root (falls back safely without wrong schema)
+    {
+        let rows: Vec<Option<&str>> = vec![Some(r#"{"a":1}"#); 24];
+        let icfg = SchemaInferenceConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig::default();
+        for org in ALL_ORGS {
+            let _ = run_cold_pipe(&rows, &icfg, &ncfg, &empty_prune, org);
+        }
+        // Check exact parity with matching baseline
+        assert_exact_parity("audit_B4c_mismatched_wrap_root", &rows, &icfg, &ncfg, &empty_prune);
+    }
+
+    // SE-9: unify_maps = true with N = 60 (> 50 threshold) heterogeneous record map values
+    {
+        let mut owned = Vec::with_capacity(30);
+        for r in 0..30 {
+            let mut s = String::from("{\"m\":{");
+            for k in 0..60 {
+                if k > 0 {
+                    s.push(',');
+                }
+                if k % 3 == 0 {
+                    let _ = write!(s, "\"k{k}\":{{\"a\":{},\"b\":\"x\"}}", r + k);
+                } else if k % 3 == 1 {
+                    let _ = write!(s, "\"k{k}\":{{\"a\":{},\"c\":true}}", r + k);
+                } else {
+                    let _ = write!(s, "\"k{k}\":{{\"b\":\"y\",\"d\":1.5}}");
+                }
+            }
+            s.push_str("}}");
+            owned.push(Some(s));
+        }
+        let refs: Vec<Option<&str>> = owned.iter().map(|o| o.as_deref()).collect();
+        let icfg = SchemaInferenceConfig {
+            map_threshold: 20,
+            unify_maps: true,
+            ..Default::default()
+        };
+        assert_exact_parity(
+            "SE-9_unify_maps_n60",
+            &refs,
+            &icfg,
+            &NormaliseConfig::default(),
+            &empty_prune,
+        );
+    }
+}

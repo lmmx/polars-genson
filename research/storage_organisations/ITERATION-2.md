@@ -75,14 +75,16 @@ Full-lifetime `Ir` (`S1..S4` + explicit output drop + `rayon::broadcast(|_| {})`
 | **`ho_late_field_last_30k`** | **heldout** | 1.80 | 1.08 (`0.60×`) | 4.44 (`2.47×`) | 1.07 (`0.59×`) | 14.21±0.59 | **6.68±1.06** (`-53.0%`) | 7.99±2.80 | **2.36±1.29** (`-70.5%`) | 35.8 -> **27.8** |
 | **`ho_late_int_to_float_30k`** | **heldout** | 1.80 | 0.99 (`0.55×`) | 4.76 (`2.64×`) | 0.96 (`0.52×`) | 17.38±3.99 | **6.89±1.27** (`-60.3%`) | 7.38±1.75 | **2.97±0.89** (`-59.8%`) | 30.2 -> **27.7** |
 | **`ho_forced_map_nested_10k`** | **heldout** | 4.89 | 1.78 (`0.36×`) | 4.99 (`1.02×`) | 1.79 (`0.23×`) | 35.98±5.51 | **10.08±0.71** (`-72.0%`) | 18.38±1.21 | **4.25±0.29** (`-76.9%`) | 42.0 -> **25.7** |
-| **`ho_wide_collision_400`** | **heldout** | 14.55 | 14.63 (`1.01×`) | 15.82 (`1.10×`) | 52.76 (`1.02×`) | 49.91±2.89 | **34.00±1.60** (`-31.9%`) | 51.22±43.54 | **28.49±14.50** (`-44.4%`) | 114.9 -> **95.9** |
+| **`ho_wide_collision_400`** | **heldout** | 14.55 | 14.63 (`1.01×`) | 15.82 (`1.09×`) | 52.76 (`1.02×`) | 49.91±2.89 | **34.00±1.60** (`-31.9%`) | 51.22±43.54 | **28.49±14.50** (`-44.4%`) | 114.9 -> **95.9** |
 | **`ho_cross_block_order_20k`** | **heldout** | 1.64 | 0.94 (`0.57×`) | 3.06 (`1.87×`) | 0.93 (`0.56×`) | 13.46±0.48 | **5.57±0.17** (`-58.6%`) | 5.65±1.74 | **2.81±1.25** (`-50.3%`) | 34.1 -> **26.1** |
 | `adv_struct_to_map_late_5k` | adverse | 2.15 | 2.16 (`1.00×`) | 4.36 (`2.03×`) | 2.19 (`1.01×`) | 19.83±1.04 | **18.50±1.99** (`-6.7%`) | 5.80±2.62 | 5.97±2.13 (`+3.0%`) | 33.9 -> 33.7 |
 | `adv_dup_keys_10k` | adverse | 0.82 | 0.50 (`0.60×`) | 1.32 (`1.60×`) | 0.46 (`0.55×`) | 4.80±0.78 | **3.75±0.26** (`-21.8%`) | 2.61±0.93 | **1.82±0.42** (`-30.1%`) | 28.0 -> **19.9** |
 | `adv_union_late_10k` | adverse | 0.83 | 0.50 (`0.60×`) | 1.91 (`2.31×`) | 0.50 (`0.59×`) | 5.30±0.60 | **5.12±0.23** (`-3.5%`) | 3.17±0.35 | **2.71±0.80** (`-14.8%`) | 27.9 -> **19.8** |
 
+> **Baseline feature note:** Because `record-avro` is a compile-time Cargo feature in `genson-core`, the `storage_org_bench` binary compiled with `--features storage-org,record-avro` uses `record-avro` in both `Org 0a` (`BaselineTape`) and `Org 0b` (`BaselineStream`). `Org 0a` is therefore a conservative `Tape + record-avro` comparator; `Org 3`'s true reductions against unfeatured default `avrotize` are equal or larger.
+
 **Footnotes distinguishing architectural defects (`[DERIVED]`) from VM/host scheduling variance (`[UNCERTAIN]`):**
-- **† `real_x1818_l12_def` (`4T` wall `+240%`, `4T` heap `1.22×`):** A real architectural defect in [`storage_org/mod.rs:220-239`](../../genson-core/src/storage_org/mod.rs#L220-L239) — when `DirectPipeIR`'s `decode_chunk_direct` bails on all 12 giant rows, fallback chunks are decoded in a sequential `for` loop on 1 thread instead of `.into_par_iter()`, AND Pass 1 in `DynColOnePass` attempts 4 concurrent giant-row `DynNode`s before bailing (`1.22×` 4T heap). We intentionally left this unpatched after opening the held-out split to preserve zero post-heldout code edits, and document the exact fix in [`DECISION-JOURNAL.md`](DECISION-JOURNAL.md).
+- **† `real_x1818_l12_def` (`4T` wall `+240%`, `4T` heap `1.22×`):** A real architectural defect in [`storage_org/mod.rs:220-239`](../../genson-core/src/storage_org/mod.rs#L220-L239) — when `DirectPipeIR`'s `decode_chunk_direct` bails on all 12 giant rows, fallback chunks are decoded in a sequential `for` loop on 1 thread instead of `.into_par_iter()`, AND Pass 1 in `DynColOnePass` attempts 4 concurrent giant-row `DynNode`s before bailing (`1.22×` 4T heap). We intentionally left this unpatched after opening the held-out split to preserve zero post-heldout performance tuning, and document the exact fix in [`DECISION-JOURNAL.md`](DECISION-JOURNAL.md).
 - **‡ `syn_wide_500` (`4T` wall `24.42±24.19 ms`):** Classic `[UNCERTAIN]` 2-physical-core KVM HT / mimalloc scheduling variance (`IQR = ±24.19 ms` on a 16-block wide run; the identical binary produced `15.84 ms` = `-19.0%` vs `0b` in the preceding run, and deterministic `1T` `Ir` is `-41.1%` vs `0b` with `1T` wall `22.79±1.75 ms` = `-37.4%` vs `0b`).
 
 ---
@@ -91,14 +93,14 @@ Full-lifetime `Ir` (`S1..S4` + explicit output drop + `rayon::broadcast(|_| {})`
 
 | Architecture | Regime | Frozen Pre-Build Prediction (`Ir` vs `0a`) | Measured Iter 2 Actual (`Ir` vs `0a`) | Calibration Assessment |
 | :--- | :--- | :---: | :---: | :--- |
-| `Org 1` (`DirectPipeIR`) | `R1` flat/narrow | `[-30%, -18%]` | `-16.6%` to `-21.6%` | Slightly milder than upper bound; `record-avro` already shrinks S3 |
-| `Org 1` (`DirectPipeIR`) | `R3` wide | `[-52%, -36%]` | `-15.9%` to `-18.8%` | Over-predicted because 400–500 cols has much smaller S3 share than 2000 cols |
+| `Org 1` (`DirectPipeIR`) | `R1` flat/narrow | `[-30%, -18%]` | `-16.6%` to `-20.5%` | Slightly milder than upper bound; `record-avro` already shrinks S3 |
+| `Org 1` (`DirectPipeIR`) | `R3` wide | `[-52%, -36%]` | `-15.9%` to `-18.8%` | Over-predicted because 400–500 cols has much smaller S3 share than 2000 cols (and `0a` has `record-avro`) |
 | `Org 2` (`SpecInferDecode`) | `R1` flat/narrow | `[-68%, -52%]` | `-57.7%` to `-60.5%` | **Inside interval** |
 | `Org 2` (`SpecInferDecode`) | `R2` homog maps | `[-66%, -50%]` | `-56.1%` to `-69.3%` | **Inside / beat interval** |
-| `Org 2` (`SpecInferDecode`) | `R4` monotonic late drift | `[+15%, +45%]` | `+16.9%` to `+19.4%` (`+45..47%` vs `0b`) | **Inside interval** (abort cliff confirmed) |
+| `Org 2` (`SpecInferDecode`) | `R4` monotonic late drift | `[+15%, +45%]` | `+16.9%` to `+19.4%` on heldout (`+45..47%` vs `0b`); `-14.1%` (`+7.5%` vs `0b`) on early-abort `syn_optional_drift_20k` | **Inside interval** on late-drift abort cliff; early abort pays less wasted scan |
 | `Org 3` (`DynColOnePass`) | `R1` flat/narrow | `[-66%, -50%]` | `-58.6%` to `-61.3%` | **Inside interval** |
 | `Org 3` (`DynColOnePass`) | `R2` homog maps | `[-64%, -48%]` | `-56.5%` to `-71.7%` | **Inside / beat interval** |
-| `Org 3` (`DynColOnePass`) | `R3` wide | `[-72%, -56%]` | `-45.3%` to `-49.9%` | Milder by ~6–10 pp due to per-block `Box<str>` + `FxHashMap` overhead |
+| `Org 3` (`DynColOnePass`) | `R3` wide | `[-72%, -56%]` | `-45.3%` to `-49.9%` (`+19.0%` on giant mixed-union `real_x1818_l12_def`) | Milder on 400–500 col wide due to per-block `Box<str>` + `FxHashMap`; giant-row mixed-union falls back |
 | `Org 3` (`DynColOnePass`) | `R4` monotonic late drift | `[-63%, -47%]` | **`-62.4%` to `-64.1%`** | **Exact match** |
 | `Org 3` (`DynColOnePass`) | `R5` adverse structural fallback | `[-5%, +20%]` | **`-34.9%`, `-21.3%`, `-8.4%`** | **Beat interval** (per-block isolation saved S1 + fast sibling blocks) |
-| `Org 4` (`SharedTape` — rejected) | Peak live heap delta | `[+50%, +250%]` | **`+60%` to `+291%`** (`1.60×–3.91×`) | **Confirmed; formally rejected** |
+| `Org 4` (`SharedTape` — rejected) | Peak live heap delta | `[+50%, +250%]` | **`+60%` to `+291%`** (`1.60×–3.91×` on 11/17 workloads) | **Confirmed; formally rejected** |

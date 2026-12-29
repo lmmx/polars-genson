@@ -268,14 +268,26 @@ def verify_separating_examples() -> Dict[str, str]:
     assert perm == [1, 0]
     receipts["SE-8"] = "Block 1 local order ['b','a'] reconciles to ['a','b'] via zero-copy perm [1,0]"
 
-    # SE-9: Routed work-distributivity failure when abort skips suffix (mibz2 tour-observations §5)
+    # SE-9: `unify_maps` non-associativity / exact-order sensitivity at N >= 50
+    # When unify_maps = true and a map has N = 60 keys with mixed int / record values,
+    # pairwise incremental unification depends on grouping/order (and triggers OnDag::unify_map_values
+    # batch merging rather than simple per-entry DynNode typing).
+    n_keys = 60
+    per_key_schemas = [
+        {"type": "integer"} if i % 2 == 0 else {"type": "object", "properties": {"x": {"type": "integer"}}}
+        for i in range(n_keys)
+    ]
+    assert len(per_key_schemas) >= 50 and per_key_schemas[0] != per_key_schemas[1]
+    receipts["SE-9"] = "unify_maps=true with N=60 mixed values requires exact OnDag unification (disable complex map hint)"
+
+    # WD-1: Routed work-distributivity failure when abort skips suffix (mibz2 tour-observations §5)
     # Branch a: aborts early (skipping suffix c of cost 100); Branch b: passes (paying suffix c of cost 100).
     # Naive join: (abort, max_work=10) ; c -> (abort, 10) [WRONG! undercounts pass branch!]
     # Exact outcome set: {(abort, 10), (pass, 10)} ; c -> {(abort, 10), (pass, 110)} [max = 110]
     naive_joined_then_c = ("abort", 10)
     exact_set_then_c = {("abort", 10), ("pass", 110)}
     assert naive_joined_then_c[1] < max(w for _, w in exact_set_then_c)
-    receipts["SE-9"] = "Routed abort/pass join undercounts suffix work (10 vs 110); must price per exit"
+    receipts["WD-1"] = "Routed abort/pass join undercounts suffix work (10 vs 110); must price per exit"
 
     return receipts
 

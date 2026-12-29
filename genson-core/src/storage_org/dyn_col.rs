@@ -49,9 +49,43 @@ const FORCED_ANY_MAP_HINT: u32 = u32::MAX - 1;
 
 #[derive(Debug)]
 enum MapHintNode {
-    Map { forced: bool, values: u32 },
+    Map {
+        forced: bool,
+        allow_fixed_record: bool,
+        values: u32,
+    },
     List(u32),
     Record(FxHashMap<Box<str>, u32>),
+}
+
+#[inline]
+fn is_plain_non_null_scalar(node: &DirectNode) -> bool {
+    matches!(
+        node,
+        DirectNode::String { optional: false }
+            | DirectNode::Int { optional: false }
+            | DirectNode::Float { optional: false }
+            | DirectNode::Boolean { optional: false }
+    )
+}
+
+#[inline]
+fn is_fixed_flat_scalar_record(node: &DirectNode) -> bool {
+    match node {
+        DirectNode::Record {
+            record,
+            optional: false,
+            null_second: _,
+        } => {
+            !record.fields.is_empty()
+                && record.fields.len() <= 64
+                && record
+                    .fields
+                    .iter()
+                    .all(|f| f.required && is_plain_non_null_scalar(&f.node))
+        }
+        _ => false,
+    }
 }
 
 #[derive(Debug)]
@@ -107,6 +141,18 @@ impl MapHintArena {
     ) -> u32 {
         match node {
             DirectNode::Map { values, .. } => {
+                // Monotonicity soundness (audit B1):
+                // - Unforced (`forced == false`) heuristic maps from the 8-row probe can safely
+                //   stream as `DynNode::Map` ONLY when values are:
+                //   (a) plain non-null scalars (String/Int/Float/Boolean), OR
+                //   (b) flat non-null Records of <= 64 required plain non-null scalars
+                //       (e.g., Wikidata `labels: Map<{language, value}>`) when `!unify_maps`,
+                //       with exact per-entry schema invariance checked on EVERY entry and
+                //       exact cross-block equality checked in `DynSchema::Map::merge_from`.
+                // - Forced (`forced == true`) maps are always maps in S2, subject only to SE-9.
+                let plain_scalar = is_plain_non_null_scalar(values.as_ref());
+                let fixed_rec =
+                    !infer_cfg.unify_maps && is_fixed_flat_scalar_record(values.as_ref());
                 let complex_unify = infer_cfg.unify_maps
                     && !matches!(
                         values.as_ref(),
@@ -116,13 +162,14 @@ impl MapHintArena {
                             | DirectNode::Boolean { .. }
                             | DirectNode::NullOnly { .. }
                     );
-                if complex_unify {
+                if (!forced && !plain_scalar && !fixed_rec) || complex_unify {
                     NO_HINT
                 } else {
                     let val_id = self.insert_node(values, false, infer_cfg);
                     let id = self.nodes.len() as u32;
                     self.nodes.push(MapHintNode::Map {
                         forced,
+                        allow_fixed_record: !forced && fixed_rec,
                         values: val_id,
                     });
                     id
@@ -173,15 +220,19 @@ impl MapHintArena {
     }
 
     #[inline(always)]
-    fn map_info(&self, hint: u32) -> Option<(bool, u32)> {
+    fn map_info(&self, hint: u32) -> Option<(bool, bool, u32)> {
         if hint == NO_HINT {
             return None;
         }
         if hint == FORCED_ANY_MAP_HINT {
-            return Some((true, NO_HINT));
+            return Some((true, false, NO_HINT));
         }
         match self.nodes[hint as usize] {
-            MapHintNode::Map { forced, values } => Some((forced, values)),
+            MapHintNode::Map {
+                forced,
+                allow_fixed_record,
+                values,
+            } => Some((forced, allow_fixed_record, values)),
             _ => None,
         }
     }
@@ -232,6 +283,7 @@ enum DynNode {
         values: Box<DynNode>,
         saw_null: bool,
         forced: bool,
+        allow_fixed_record: bool,
         val_hint: u32,
     },
     Struct {
@@ -271,7 +323,7 @@ impl DynNode {
         }
     }
 
-    fn new_map(forced: bool, val_hint: u32) -> Self {
+    fn new_map(forced: bool, allow_fixed_record: bool, val_hint: u32) -> Self {
         DynNode::Map {
             offsets: vec![0],
             valid: NullBufferBuilder::new(0),
@@ -279,7 +331,20 @@ impl DynNode {
             values: Box::new(DynNode::new_null(0, false)),
             saw_null: false,
             forced,
+            allow_fixed_record,
             val_hint,
+        }
+    }
+
+    /// Returns a non-zero scalar tag iff `self` is a plain non-null scalar (`Bool`/`Int`/`Float`/`Utf8`).
+    #[inline(always)]
+    fn non_null_scalar_tag(&self) -> u8 {
+        match self {
+            DynNode::Bool { saw_null: false, .. } => 1,
+            DynNode::Int { saw_null: false, .. } => 2,
+            DynNode::Float { saw_null: false, .. } => 3,
+            DynNode::Utf8 { saw_null: false, .. } => 4,
+            _ => 0,
         }
     }
 
@@ -525,9 +590,54 @@ impl DynSchema {
         }
     }
 
+    fn has_any_map(&self) -> bool {
+        match self {
+            DynSchema::Map { .. } => true,
+            DynSchema::List { items, .. } => items.has_any_map(),
+            DynSchema::Struct { fields, .. } => fields.iter().any(|(_, c, _)| c.has_any_map()),
+            _ => false,
+        }
+    }
+
+    /// Exact schema equality for unforced heuristic map values under `unify_maps == false`:
+    /// matches `OnDag::same` for plain non-null scalars and fixed flat non-null scalar records.
+    fn exact_unforced_map_val_eq(&self, other: &DynSchema) -> bool {
+        match (self, other) {
+            (DynSchema::Bool { saw_null: false }, DynSchema::Bool { saw_null: false })
+            | (DynSchema::Int { saw_null: false }, DynSchema::Int { saw_null: false })
+            | (DynSchema::Float { saw_null: false }, DynSchema::Float { saw_null: false })
+            | (DynSchema::String { saw_null: false }, DynSchema::String { saw_null: false }) => {
+                true
+            }
+            (
+                DynSchema::Struct {
+                    fields: fa,
+                    saw_null: false,
+                    ..
+                },
+                DynSchema::Struct {
+                    fields: fb,
+                    saw_null: false,
+                    ..
+                },
+            ) => {
+                !fa.is_empty()
+                    && fa.len() == fb.len()
+                    && fa.iter().all(|(ka, va, ra)| {
+                        *ra && fb
+                            .iter()
+                            .find(|(kb, _, _)| kb == ka)
+                            .is_some_and(|(_, vb, rb)| *rb && va.exact_unforced_map_val_eq(vb))
+                    })
+            }
+            _ => false,
+        }
+    }
+
     /// Merge `other` into `self` in exact block order. Returns `false` if a cross-block
-    /// multi-type union or `Struct`/`Map` mismatch occurs (caller falls back to exact `SchemaBuilder`).
-    fn merge_from(&mut self, other: DynSchema) -> bool {
+    /// multi-type union, `Struct`/`Map` mismatch, or unforced map value heterogeneity
+    /// under `unify_maps == false` occurs (caller falls back cleanly).
+    fn merge_from(&mut self, other: DynSchema, unify_maps: bool) -> bool {
         match (&mut *self, other) {
             (_, DynSchema::Empty) => true,
             (DynSchema::Empty, o) => {
@@ -578,7 +688,7 @@ impl DynSchema {
                 },
             ) => {
                 *sa |= sb;
-                ia.merge_from(*ib)
+                ia.merge_from(*ib, unify_maps)
             }
             (
                 DynSchema::Map {
@@ -592,9 +702,20 @@ impl DynSchema {
                     forced: fb,
                 },
             ) => {
+                let any_forced = *fa || fb;
+                if !any_forced
+                    && !unify_maps
+                    && !matches!(va.as_ref(), DynSchema::Empty)
+                    && !matches!(vb.as_ref(), DynSchema::Empty)
+                    && !va.exact_unforced_map_val_eq(vb.as_ref())
+                {
+                    // Audit B1a/B1b: unforced map values differ across blocks under unify_maps = false
+                    // -> OnDag::same would fail and keep Record!
+                    return false;
+                }
                 *sa |= sb;
-                *fa |= fb;
-                va.merge_from(*vb)
+                *fa = any_forced;
+                va.merge_from(*vb, unify_maps)
             }
             (
                 DynSchema::Struct {
@@ -633,7 +754,7 @@ impl DynSchema {
                         Some(p) => {
                             seen_in_b[p] = true;
                             fa[p].2 &= req_b;
-                            if !fa[p].1.merge_from(vb) {
+                            if !fa[p].1.merge_from(vb, unify_maps) {
                                 return false;
                             }
                         }
@@ -902,7 +1023,13 @@ fn ingest_dyn_value<'r>(
             }
         }
         Some(b'-' | b'0'..=b'9') => {
+            let num_start = sc.i;
             let n = sc.scan_number()?;
+            // Guard `-0` (genson_rs::interned::number_kind classifies `-0` as integer,
+            // whereas serde_json parses `-0` as f64(-0.0)): bail for exact parity (audit B4a).
+            if sc.i - num_start == 2 && &sc.row[num_start..sc.i] == "-0" {
+                return Err(StreamBail);
+            }
             if n.is_i64() {
                 let v = n.as_i64().unwrap();
                 match node {
@@ -1042,8 +1169,8 @@ fn ingest_dyn_value<'r>(
             if let DynNode::NullOnly { len, saw_null } = node {
                 let l = *len;
                 let sn = *saw_null;
-                if let Some((forced, val_hint)) = arena.map_info(hint) {
-                    let mut m = DynNode::new_map(forced, val_hint);
+                if let Some((forced, allow_fixed_record, val_hint)) = arena.map_info(hint) {
+                    let mut m = DynNode::new_map(forced, allow_fixed_record, val_hint);
                     m.pad(l);
                     if let DynNode::Map { saw_null: msn, .. } = &mut m {
                         *msn = sn;
@@ -1321,6 +1448,7 @@ fn ingest_dyn_map<'r>(
         keys,
         values,
         forced,
+        allow_fixed_record,
         val_hint,
         ..
     } = node
@@ -1328,6 +1456,7 @@ fn ingest_dyn_map<'r>(
         return Err(StreamBail);
     };
     let is_forced = *forced;
+    let is_fixed_rec = *allow_fixed_record;
     let vh = *val_hint;
     sc.i += 1;
     sc.ws();
@@ -1405,13 +1534,13 @@ fn ingest_dyn_map<'r>(
 
         push_str_builder(keys, raw_k, kesc)?;
 
-        // Hot fast path for map-of-strings (e.g., Wikidata `labels`): zero recursion!
+        // Hot fast path for map-of-strings: zero recursion!
         if let DynNode::Utf8 { b, .. } = values.as_mut() {
             if sc.peek() == Some(b'"') {
                 let (vs, ve, vesc) = sc.scan_string()?;
                 push_str_builder(b, &sc.row[vs..ve], vesc)?;
             } else {
-                if !is_forced && sc.peek() == Some(b'n') {
+                if !is_forced && matches!(sc.peek(), Some(b'n' | b'{' | b'[')) {
                     scratch.map_keys.truncate(keys_start);
                     return Err(StreamBail);
                 }
@@ -1427,9 +1556,80 @@ fn ingest_dyn_map<'r>(
                     map_depth + 1,
                 )?;
             }
+        } else if !is_forced && is_fixed_rec {
+            // Unforced heuristic map of fixed flat non-null scalar Records (e.g., Wikidata `labels`):
+            // enforce exact per-entry schema invariance (same field set, all required, same
+            // non-null scalar leaf types, zero `{}` or `null`), guaranteeing `OnDag::same == true`.
+            if sc.peek() != Some(b'{') {
+                scratch.map_keys.truncate(keys_start);
+                return Err(StreamBail);
+            }
+            let mut prev_n = 0usize;
+            let mut prev_req = 0u64;
+            let mut prev_tags = [0u8; 64];
+            if let DynNode::Struct {
+                field_names,
+                children,
+                req_lo,
+                ..
+            } = values.as_ref()
+            {
+                prev_n = field_names.len();
+                prev_req = *req_lo;
+                for (j, ch) in children.iter().enumerate().take(64) {
+                    prev_tags[j] = ch.non_null_scalar_tag();
+                }
+            }
+            ingest_dyn_value(
+                sc,
+                values,
+                arena,
+                vh,
+                infer_cfg,
+                norm_cfg,
+                depth + 1,
+                scratch,
+                map_depth + 1,
+            )?;
+            let ok_inv = match values.as_ref() {
+                DynNode::Struct {
+                    field_names,
+                    children,
+                    req_lo,
+                    saw_null,
+                    saw_empty_obj,
+                    obj_count,
+                    ..
+                } if !*saw_null
+                    && !*saw_empty_obj
+                    && !field_names.is_empty()
+                    && field_names.len() <= 64 =>
+                {
+                    if *obj_count == 1 {
+                        let full = if field_names.len() == 64 {
+                            u64::MAX
+                        } else {
+                            (1u64 << field_names.len()) - 1
+                        };
+                        *req_lo == full && children.iter().all(|c| c.non_null_scalar_tag() != 0)
+                    } else {
+                        field_names.len() == prev_n
+                            && *req_lo == prev_req
+                            && children
+                                .iter()
+                                .enumerate()
+                                .all(|(j, c)| c.non_null_scalar_tag() == prev_tags[j])
+                    }
+                }
+                _ => false,
+            };
+            if !ok_inv {
+                scratch.map_keys.truncate(keys_start);
+                return Err(StreamBail);
+            }
         } else {
             let was_int = matches!(values.as_ref(), DynNode::Int { .. });
-            if !is_forced && sc.peek() == Some(b'n') {
+            if !is_forced && matches!(sc.peek(), Some(b'n' | b'{' | b'[')) {
                 scratch.map_keys.truncate(keys_start);
                 return Err(StreamBail);
             }
@@ -1517,12 +1717,14 @@ fn can_reconcile(dyn_node: &DynNode, target: &DirectNode) -> bool {
 }
 
 /// Build an all-null Arrow array matching `target`'s exact nullability contract:
-/// non-nullable Records (`optional: false`) materialize as a non-null Struct (`nulls: None`)
-/// whose children are all null (matching `values_to_struct_array` / `normalise.rs`).
+/// non-nullable Records (`optional: false`) are null at row `i` iff their parent Struct is null
+/// at row `i` (`parent_nulls`), matching `normalise/typed.rs:416-443` for top-level `None` rows
+/// AND `normalise/plan.rs` for absent/null fields inside non-null parent objects.
 fn new_null_for_target(
     target: &DirectNode,
     target_dt: &DataType,
     len: usize,
+    parent_nulls: Option<&NullBuffer>,
 ) -> Result<ArrayRef, String> {
     if let (
         DirectNode::Record {
@@ -1534,13 +1736,21 @@ fn new_null_for_target(
     ) = (target, target_dt)
     {
         if fields.is_empty() {
-            return Ok(Arc::new(StructArray::new_empty_fields(len, None)));
+            return Ok(Arc::new(StructArray::new_empty_fields(
+                len,
+                parent_nulls.cloned(),
+            )));
         }
         let mut cols = Vec::with_capacity(fields.len());
         for (f, tf) in record.fields.iter().zip(fields.iter()) {
-            cols.push(new_null_for_target(&f.node, tf.data_type(), len)?);
+            cols.push(new_null_for_target(
+                &f.node,
+                tf.data_type(),
+                len,
+                parent_nulls,
+            )?);
         }
-        return StructArray::try_new(fields.clone(), cols, None)
+        return StructArray::try_new(fields.clone(), cols, parent_nulls.cloned())
             .map(|a| Arc::new(a) as ArrayRef)
             .map_err(|e| e.to_string());
     }
@@ -1554,9 +1764,12 @@ fn reconcile_node(
     target: &DirectNode,
     target_dt: &DataType,
     native_map: bool,
+    parent_nulls: Option<&NullBuffer>,
 ) -> Result<ArrayRef, String> {
     match (dyn_node, target, target_dt) {
-        (DynNode::NullOnly { len, .. }, target, dt) => new_null_for_target(target, dt, len),
+        (DynNode::NullOnly { len, .. }, target, dt) => {
+            new_null_for_target(target, dt, len, parent_nulls)
+        }
         (DynNode::Bool { mut b, .. }, DirectNode::Boolean { .. }, DataType::Boolean) => {
             Ok(Arc::new(b.finish()))
         }
@@ -1592,7 +1805,7 @@ fn reconcile_node(
             DirectNode::Array { items: t_items, .. },
             DataType::List(field),
         ) => {
-            let item_arr = reconcile_node(*items, t_items, field.data_type(), native_map)?;
+            let item_arr = reconcile_node(*items, t_items, field.data_type(), native_map, None)?;
             let nulls = valid.finish().filter(|n| n.null_count() > 0);
             Ok(Arc::new(
                 ListArray::try_new(
@@ -1621,11 +1834,17 @@ fn reconcile_node(
                     let DataType::Struct(kv_fields) = entry_field.data_type() else {
                         return Err("map entries not struct".into());
                     };
-                    let val_arr =
-                        reconcile_node(*values, t_vals, kv_fields[1].data_type(), native_map)?;
+                    let val_arr = reconcile_node(
+                        *values,
+                        t_vals,
+                        kv_fields[1].data_type(),
+                        native_map,
+                        None,
+                    )?;
                     let key_arr: ArrayRef = Arc::new(keys.finish());
-                    let entries = StructArray::try_new(kv_fields.clone(), vec![key_arr, val_arr], None)
-                        .map_err(|e| e.to_string())?;
+                    let entries =
+                        StructArray::try_new(kv_fields.clone(), vec![key_arr, val_arr], None)
+                            .map_err(|e| e.to_string())?;
                     Ok(Arc::new(
                         MapArray::try_new(
                             entry_field.clone(),
@@ -1641,8 +1860,13 @@ fn reconcile_node(
                     let DataType::Struct(kv_fields) = entry_field.data_type() else {
                         return Err("kv entries not struct".into());
                     };
-                    let val_arr =
-                        reconcile_node(*values, t_vals, kv_fields[1].data_type(), native_map)?;
+                    let val_arr = reconcile_node(
+                        *values,
+                        t_vals,
+                        kv_fields[1].data_type(),
+                        native_map,
+                        None,
+                    )?;
                     let key_arr: ArrayRef = Arc::new(keys.finish());
                     let entries: ArrayRef = Arc::new(
                         StructArray::try_new(kv_fields.clone(), vec![key_arr, val_arr], None)
@@ -1678,7 +1902,7 @@ fn reconcile_node(
                 valid.finish().filter(|n| n.null_count() > 0)
             } else {
                 let _ = valid.finish();
-                None
+                parent_nulls.cloned()
             };
             let arr = reconcile_struct(
                 len,
@@ -1720,9 +1944,20 @@ fn reconcile_struct(
         let col_arr = match opt_child {
             Some(mut ch) => {
                 ch.pad(len);
-                reconcile_node(ch, &target_rec.fields[slot].node, tf.data_type(), native_map)?
+                reconcile_node(
+                    ch,
+                    &target_rec.fields[slot].node,
+                    tf.data_type(),
+                    native_map,
+                    nulls.as_ref(),
+                )?
             }
-            None => new_null_for_target(&target_rec.fields[slot].node, tf.data_type(), len)?,
+            None => new_null_for_target(
+                &target_rec.fields[slot].node,
+                tf.data_type(),
+                len,
+                nulls.as_ref(),
+            )?,
         };
         out_cols.push(col_arr);
     }
@@ -1755,8 +1990,9 @@ pub(crate) fn run_dyn_col_one_pass(
     let native_map = norm_cfg.map_encoding == MapEncoding::Mapping;
 
     // Eligibility guard for single-pass ingestion
-    let eligible = !rows.is_empty()
+    let eligible = rows.iter().any(|r| r.is_some())
         && prune.is_empty()
+        && infer_cfg.wrap_root == norm_cfg.wrap_root
         && !infer_cfg.debug
         && matches!(infer_cfg.delimiter, None | Some(b'\n'))
         && norm_cfg.map_encoding != MapEncoding::Entries
@@ -1918,7 +2154,7 @@ pub(crate) fn run_dyn_col_one_pass(
         let mut merge_ok = true;
         for o in &outcomes {
             if let BlockOutcome::Fast { schema, .. } = o {
-                if !merged.merge_from(schema.clone()) {
+                if !merged.merge_from(schema.clone(), infer_cfg.unify_maps) {
                     merge_ok = false;
                     break;
                 }
@@ -1941,6 +2177,18 @@ pub(crate) fn run_dyn_col_one_pass(
     let (dag, rewritten_root) = match merged_dag_pair {
         Some(pair) => pair,
         None => {
+            // Audit B1b/B1c: if any fast block collapsed an object into `DynSchema::Map`,
+            // never mix `additionalProperties` with `properties` from a fallback block or
+            // re-interpret an unforced map heterogeneity inside `SchemaBuilder` — delegate
+            // cleanly to `Org 1` for exact full-corpus Layer-1 inference!
+            let any_fast_map = outcomes.iter().any(|o| match o {
+                BlockOutcome::Fast { schema, .. } => schema.has_any_map(),
+                BlockOutcome::Fallback => false,
+            });
+            if any_fast_map {
+                drop(outcomes);
+                return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
+            }
             let mut builder = get_builder(infer_cfg.schema_uri.as_deref());
             let mut tmp_dag = Dag::new();
             for (b_idx, o) in outcomes.iter_mut().enumerate() {
@@ -2017,6 +2265,7 @@ pub(crate) fn run_dyn_col_one_pass(
                             &target_root_node,
                             &target_root_dt,
                             native_map,
+                            None,
                         )?;
                         let struct_arr = arr_ref
                             .as_any()

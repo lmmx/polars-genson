@@ -62,3 +62,7 @@ ignored = ["crustrace", "tracing"]
 [[bench]]
 harness = false
 name = "schema_inference"
+
+[[example]]
+name = "storage_org_bench"
+required-features = ["storage-org"]

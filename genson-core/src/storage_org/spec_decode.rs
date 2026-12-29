@@ -29,6 +29,8 @@ struct SpecMeta {
 
 #[derive(Clone, Copy)]
 struct SpecRecInfo {
+    /// True iff `fields.len() >= map_threshold && !(is_root && no_root_map)`.
+    may_be_map: bool,
     /// True iff dropping `required` count to `<= max_req` could flip this Record to a Map (SE-4).
     near_map_threshold: bool,
     max_req: usize,
@@ -50,6 +52,7 @@ fn assign_record_ids(
         _ => (false, 0),
     };
     out_infos.push(SpecRecInfo {
+        may_be_map,
         near_map_threshold,
         max_req,
         words: rec.fields.len().div_ceil(64),
@@ -116,8 +119,54 @@ impl BlockTrack {
 }
 
 /// Apply merged `(absent, saw_null)` masks back onto `DirectRecord` (SE-2, SE-3) and verify
-/// global `map_max_required_keys` (SE-4) across all blocks. Returns `false` if any record
-/// crossed `map_max_required_keys` (requiring fallback to S2 rewrite).
+/// global `map_max_required_keys` (SE-4) and child-schema equalization (audit B2) across all
+/// blocks. Returns `Some(subtree_schema_changed)` if valid, or `None` if a Record could flip
+/// to a Map (requiring fallback to S2 rewrite).
+fn apply_tracks_and_check_se4_inner(
+    rec: &mut DirectRecord,
+    rec_id: usize,
+    meta: &SpecMeta,
+    rec_ids: &[Vec<Option<usize>>],
+    track: &BlockTrack,
+) -> Option<bool> {
+    let mut req_count = 0usize;
+    let mut my_req_changed = false;
+    let mut child_schema_changed = false;
+    for (i, f) in rec.fields.iter_mut().enumerate() {
+        let wi = i / 64;
+        let bit = 1u64 << (i % 64);
+        if (track.absent[rec_id][wi] & bit) != 0 && f.required {
+            f.required = false;
+            my_req_changed = true;
+        }
+        if (track.saw_null[rec_id][wi] & bit) != 0 {
+            let was_opt = f.node.is_optional();
+            let was_ns = f.node.is_null_second();
+            f.node.set_explicit_null();
+            if f.node.is_optional() != was_opt || f.node.is_null_second() != was_ns {
+                child_schema_changed = true;
+            }
+        }
+        if f.required {
+            req_count += 1;
+        }
+        if let Some(cid) = rec_ids[rec_id][i] {
+            let sub_changed = apply_node_tracks(&mut f.node, cid, meta, rec_ids, track)?;
+            child_schema_changed |= sub_changed;
+        }
+    }
+    let info = meta.records[rec_id];
+    if info.near_map_threshold && req_count <= info.max_req {
+        return None; // SE-4: Record flipped to Map!
+    }
+    if info.may_be_map && child_schema_changed {
+        // Audit B2: a child property's schema changed (requiredness or nullability), which could
+        // make previously distinct property schemas `dag.same` and trigger a Record -> Map rewrite!
+        return None;
+    }
+    Some(my_req_changed || child_schema_changed)
+}
+
 fn apply_tracks_and_check_se4(
     rec: &mut DirectRecord,
     rec_id: usize,
@@ -125,30 +174,7 @@ fn apply_tracks_and_check_se4(
     rec_ids: &[Vec<Option<usize>>],
     track: &BlockTrack,
 ) -> bool {
-    let mut req_count = 0usize;
-    for (i, f) in rec.fields.iter_mut().enumerate() {
-        let wi = i / 64;
-        let bit = 1u64 << (i % 64);
-        if (track.absent[rec_id][wi] & bit) != 0 {
-            f.required = false;
-        }
-        if (track.saw_null[rec_id][wi] & bit) != 0 {
-            f.node.set_explicit_null();
-        }
-        if f.required {
-            req_count += 1;
-        }
-        if let Some(cid) = rec_ids[rec_id][i] {
-            if !apply_node_tracks(&mut f.node, cid, meta, rec_ids, track) {
-                return false;
-            }
-        }
-    }
-    let info = meta.records[rec_id];
-    if info.near_map_threshold && req_count <= info.max_req {
-        return false; // SE-4: Record flipped to Map!
-    }
-    true
+    apply_tracks_and_check_se4_inner(rec, rec_id, meta, rec_ids, track).is_some()
 }
 
 fn apply_node_tracks(
@@ -157,14 +183,14 @@ fn apply_node_tracks(
     meta: &SpecMeta,
     rec_ids: &[Vec<Option<usize>>],
     track: &BlockTrack,
-) -> bool {
+) -> Option<bool> {
     match node {
         DirectNode::Record { record, .. } => {
-            apply_tracks_and_check_se4(record, cid, meta, rec_ids, track)
+            apply_tracks_and_check_se4_inner(record, cid, meta, rec_ids, track)
         }
         DirectNode::Array { items, .. } => apply_node_tracks(items, cid, meta, rec_ids, track),
         DirectNode::Map { values, .. } => apply_node_tracks(values, cid, meta, rec_ids, track),
-        _ => true,
+        _ => Some(false),
     }
 }
 
@@ -220,6 +246,7 @@ pub(crate) fn run_spec_infer_decode(
     // Eligibility guard: only speculate when corpus is large enough and options are sound
     let eligible = rows.len() >= 48
         && !infer_cfg.debug
+        && infer_cfg.wrap_root == norm_cfg.wrap_root
         && matches!(infer_cfg.delimiter, None | Some(b'\n'))
         && norm_cfg.map_encoding != MapEncoding::Entries
         && infer_cfg.force_parent_field_types.is_empty()
