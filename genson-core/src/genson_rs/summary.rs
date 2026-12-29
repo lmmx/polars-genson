@@ -605,7 +605,7 @@ struct Reading<'a, 't> {
     arena: &'a mut Summary,
     text: &'t str,
     mixed: u32,
-    // Only number and close_list can stop the lexer early. Once the copy
+    // Numbers and close_list can stop the lexer early. Once the copy
     // guard trips, discard pending insertions and reject even a strings-only
     // row when read() returns. The summary is never emitted after bailout.
     bailed: bool,
@@ -879,13 +879,13 @@ impl Sink for Reading<'_, '_> {
         Ok(())
     }
     #[inline]
-    fn decimal(&mut self, _: u32, _: u32) -> Result<(), Invalid> {
+    fn bounded_number(&mut self, _: u32, _: u32, integer: bool) -> Result<(), Invalid> {
         if self.bailed {
             return Err(Invalid);
         }
         // Without an exponent, a 300-byte fraction has magnitude below
         // 10^300. It always passes number_kind's strict 10^308 bound.
-        self.record_scalar(BIT_FLOAT);
+        self.record_scalar(if integer { BIT_INT } else { BIT_FLOAT });
         Ok(())
     }
     #[inline]
@@ -1434,7 +1434,7 @@ mod tests {
     // the whole tree. Check the amount actually retained at refusal.
     #[test]
     fn giant_row_stops_growing_at_the_first_checkpoint() {
-        for value in ["1", r#""text""#] {
+        for value in ["1", "1.25", "1e2", r#""text""#] {
             let fields = (0..30)
                 .map(|i| format!(r#""f{i}":{value}"#))
                 .collect::<Vec<_>>()
