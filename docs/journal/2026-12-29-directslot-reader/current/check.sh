@@ -56,3 +56,6 @@ compare "$c/compare-costs.tsv" python3 "$c/compare_costs.py"
 echo 'Reconciled exclusive reader, byte comparison and remaining costs'
 compare "$c/trace/replay.txt" python3 "$c/trace/replay.py"
 echo 'Verified every traced branch prediction and exclusive reader miss count'
+compare "$c/attribution.tsv" python3 "$c/attribution.py"
+compare "$c/audit.txt" python3 "$d/audit.py"
+python3 "$c/variants.py" f74dbb59 HEAD

@@ -1,0 +1,36 @@
+00-hold mixed requested bytes 177028 168616
+00-hold f82d65e0 cg mixed Ir 0.935038..0.935056 Bm 1.340630..1.342405
+00-hold f82d65e0 wide-index mixed Ir 0.935018..0.935045 Bm 1.021824..1.022670
+stock misses [('pr336_mixed_500', 0, 0.9350534706196566, 1.3423122883887673), ('pr336_mixed_500', 1, 0.9350380636345891, 1.3406295808591517), ('pr336_mixed_500', 2, 0.9350559697290479, 1.3424050947808348)]
+07-digits mixed requested bytes 177028 168616
+07-digits 0ddd1893 cg mixed Ir 0.904080..0.904150 Bm 0.901894..0.905853
+07-digits 0ddd1893 wide-index mixed Ir 0.904056..0.904082 Bm 0.891631..0.892388
+stock misses []
+10-dot-mask mixed requested bytes 177028 168616
+10-dot-mask 26cdb83c cg mixed Ir 0.900778..0.900860 Bm 0.987108..0.989385
+10-dot-mask 26cdb83c wide-index mixed Ir 0.900722..0.900894 Bm 0.814583..0.815465
+stock misses []
+11-separators mixed requested bytes 177028 168616
+11-separators 5f16347c cg mixed Ir 0.895945..0.896078 Bm 0.888657..0.891304
+11-separators 5f16347c wide-index mixed Ir 0.895963..0.896026 Bm 0.817590..0.819246
+stock misses []
+12-boundaries mixed requested bytes 177028 168616
+12-boundaries f74dbb59 cg mixed Ir 0.906657..0.906763 Bm 0.797579..0.798073
+12-boundaries f74dbb59 wide-index mixed Ir 0.906717..0.906842 Bm 0.808962..0.810836
+stock misses []
+13-openers mixed requested bytes 177028 168616
+13-openers aa8d75c9 cg mixed Ir 0.898367..0.898524 Bm 0.861811..0.862831
+13-openers aa8d75c9 wide-index mixed Ir 0.898491..0.898545 Bm 0.818073..0.819620
+stock misses []
+14-reader mixed requested bytes 177028 168616
+14-reader 54090508 cg mixed Ir 0.902702..0.902814 Bm 0.887626..0.891125
+14-reader 54090508 wide-index mixed Ir 0.902755..0.902824 Bm 0.827995..0.828686
+stock misses [('php_empties_500', 0, 1.0295694083917173, 1.0491842284160435)]
+15-first mixed requested bytes 177028 168616
+15-first 0ac6bcad cg mixed Ir 0.949945..0.950041 Bm 1.004145..1.006964
+15-first 0ac6bcad wide-index mixed Ir 0.949951..0.950008 Bm 0.765837..0.767076
+stock misses [('php_empties_500', 0, 1.0688422526013233, 0.8194392523364487)]
+16-single mixed requested bytes 177028 168616
+16-single 729f7d78 cg mixed Ir 0.904501..0.904548 Bm 0.924751..0.925878
+16-single 729f7d78 wide-index mixed Ir 0.904497..0.904520 Bm 0.870862..0.872157
+stock misses []

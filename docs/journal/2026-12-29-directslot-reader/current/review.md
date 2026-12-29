@@ -105,6 +105,16 @@ implementation are unchanged. The inherited upstream feature
   [The independent oracle](boundary_words.rs) checks 4,194,304 words
   from representative suffix classes with overflow checks enabled.
   The in-tree test also varies each possible byte at the stop.
+* [Callback equivalence](12-boundaries/callbacks.txt) covers 109,022
+  input rows and 192,071 forced refusals at a numeric token or list
+  close, in both reader modes. The guard on the row length before
+  [ingestion][merge] keeps every token offset inside the u32 range.
+* [Rust and Python receipts](contracts/f74dbb59.txt) cover 182 default
+  Rust passes, six replays, 178 expanded library passes, and 722
+  passes under each of four Python configurations. Two default and
+  three expanded Rust tests were ignored. Python skipped three with
+  two expected failures in each configuration. [Raw logs](contracts/f74dbb59.tar.xz)
+  include a fresh extension build and the digest of the loaded library.
 * [Parity](12-boundaries/parity.jsonl) covers 107 cells and the
   [supplement](12-boundaries/adverse.tsv) covers 30. The shuffled
   fixture remains missing. The historical 20-row c0 slice uses the
@@ -115,7 +125,10 @@ implementation are unchanged. The inherited upstream feature
   of the improvement against S1 lies outside both symbols. The
   comparison against held L1 is more useful for isolating the change
   to the reader. The [PHP cost](12-boundaries/whole.tsv) and target
-  sensitivity to predictor aliasing warrant physical checks.
+  sensitivity to predictor aliasing warrant physical checks. The
+  [ordered trace](trace/README.md) shows the key comparison was the last
+  update at the exact predictor entry for 8,655 of 8,706 held whitespace
+  misses. The new reader still saves misses in a full-address simulation.
 * All measurements use one x86-64 toolchain. The simulation cannot
   establish performance on a physical processor. Existing test-file
   formatting differences and the upstream Clippy warning are retained

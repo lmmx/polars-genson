@@ -1,0 +1,5 @@
+   Compiling genson-core v1.4.1 (/tmp/measure/callbacks-f74dbb59/genson-core)
+running 1 test
+Coverage { rows: 109022, accepted: 1322, callbacks: 536472, numeric_refusals: 180997, list_refusals: 11074 }
+test callbacks::every_callback ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 9.34s

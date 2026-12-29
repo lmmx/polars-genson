@@ -1,0 +1,8 @@
+contracts-f74dbb59 default 182 passed 2 ignored
+contracts-f74dbb59 replay 6 passed 0 ignored
+contracts-f74dbb59 extra 178 passed 3 ignored
+contracts-f74dbb59 extension 4548b6a70f469d9ce572989bf7c2863921c5546b2376ab3d5ca8716487309aa0
+contracts-f74dbb59 python-0-0 722 passed, 3 skipped, 2 xfailed in 258.30s (0:04:18)
+contracts-f74dbb59 python-0-1 722 passed, 3 skipped, 2 xfailed in 241.56s (0:04:01)
+contracts-f74dbb59 python-1-0 722 passed, 3 skipped, 2 xfailed in 253.41s (0:04:13)
+contracts-f74dbb59 python-1-1 722 passed, 3 skipped, 2 xfailed in 295.59s (0:04:55)

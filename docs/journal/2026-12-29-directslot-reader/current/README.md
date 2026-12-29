@@ -1035,3 +1035,50 @@ cost is a physical risk to measure. Keep the original full panel,
 including the missing cells, and report cloud failures independently.
 The decision is a research HOLD pending the remaining controls, the
 missing G1 input and a clean qualification.
+
+## Candidate contract checks
+
+[Default, replay, expanded and Python results](contracts/f74dbb59.txt)
+and [all nine logs](contracts/f74dbb59.tar.xz) are for the restored
+candidate. 182 default tests pass (113 library tests, two ignored).
+All six replay tests pass. The expanded library suite has 178 passes
+and three ignores. The two ignored schema diagnostics and one large
+Parquet case retain their upstream annotations. Each combination of
+the two Python switches passes 722 tests, with three skipped and two
+expected failures. [The receipt checker](receipts.py) matches the
+loaded extension digest to this run. All three tested reader extensions
+differ by digest. No `record-avro` build was used.
+
+### Parser callbacks
+
+Run `bash "$d/current/callbacks.sh" "$q"` with a fresh output directory.
+An [observer](callbacks.rs) implements both sink interfaces. Each value
+is represented by its event index. Compare every argument, including
+parent and value indices, source offsets, escape flags, short-integer
+classification, lengths, success or refusal and returned root index.
+Exercise both the default reader and the summary's whitespace and word
+flags against the held parser. Default forwarding of `bounded_number`
+lets the observer see the equivalent original callback. The actual
+summary override is covered by the separate state comparison above.
+
+[All 109,022 rows](12-boundaries/callbacks.txt) match across both
+modes. 1,322 were accepted. These include truncations, changes around
+numbers and delimiters, duplicate keys, escapes, and arrays, objects and
+mixed nesting at depths 125–129. Baseline reads emitted 536,472
+callbacks. For each reachable numeric or list-close refusal point
+(180,997 and 11,074 respectively), rerun with a sink that stops right
+there. All three parsers stopped on exactly that event. The [initial
+observer build](12-boundaries/observer-build-error.log.xz) failed to
+compile because formatting inserted a comma between two macro items.
+The [corrected harness](12-boundaries/callbacks.log.xz) takes identifiers.
+There was no production change.
+
+### Remaining screen receipts
+
+All [20 regular binaries](features.tsv) have distinct matching Cargo
+outputs. [Every allocation screen](audit.txt) passes, including the
+[final single-digit experiment](16-single/audit.txt). That arm saves
+6.07–21.83% Bm on the [other five mixed inputs](16-single/stress.tsv).
+Its mixed instruction gain does not offset its compiled reader cost.
+The [common build of iteration 13](common/13-openers/cg.jsonl) still
+costs 19,356 reader Bm against S1's 17,998.
