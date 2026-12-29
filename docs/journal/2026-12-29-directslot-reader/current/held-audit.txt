@@ -1,0 +1,7 @@
+Checking scope at a9e69b78bf7008d536a093387f55eba14539e6f8
+Lifetime samples and routing checked for 43 cells at three revisions
+Original qualification blind cells 42
+Replaying historical guards at c033a83072bc3988013b69c4d5ecc243172501ac
+closure_panel pr336_summary 43 full wall -11.51% over +2% blind_r70_claims/2T churn_records/4T late_churn/1T
+new_blind pr336_summary 34 full wall -7.53% over +2% nb_s70_sitelinks/1T nb_s70_sitelinks/4T nb_wide_shuffled_40/1T nb_wide_shuffled_40/2T nb_wide_req_80_drift/1T nb_deep_escape_unions/4T
+pr336_head_43610e9_churn pr336_head_43610e9 21 full wall -11.51% over +2% small_block_churn_500/8T small_block_churn_500/16T churn_records/1T

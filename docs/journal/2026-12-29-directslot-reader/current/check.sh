@@ -29,6 +29,10 @@ compare "$c/held-walls.tsv" python3 "$c/wall_review.py" times "$held"
 compare "$c/held-controls.tsv" python3 "$c/wall_review.py" controls "$held"
 (
     unset DIRECTSLOT_BASE
+    git diff --exit-code 45fb140584fef94a2f340752885ff2906be1f51a HEAD -- \
+        "$d"/[0-9]* "$d/common" "$d/qualification" "$d/contracts"
+    compare "$d/qualification/screens.txt" python3 "$d/audit.py"
+    compare "$d/common/audit.txt" python3 "$d/audit.py" "$d/common/"[0-9]*
     rescore "$held" 28400ee2
     compare "$d/qualification/narrow-hold.txt" python3 "$d/narrow.py" "$held/raw.jsonl" 28400ee2 report
 )

@@ -1117,3 +1117,17 @@ r=$d/current/public
 bash "$r/build.sh" "$q"
 python3 "$r/observe.py" "$q/reader-public-raw" "$q" > "$q/reader-public.tsv"
 ```
+
+### Historical audit scope
+
+The [unchanged integration audit](../../2026-12-29-directslot-integration/audit.py)
+checks that the original handoff code is in the ancestry and unmodified.
+It correctly rejected an invocation from the refreshed checkout. Run it
+at `a9e69b78bf7008d536a093387f55eba14539e6f8` in a separate checkout
+with the archived objects available. [Its output](held-audit.txt)
+matches the historical panels. This is a readback of receipts. No
+ablation was run. The offline checker here verifies the first-series
+screen tables and byte identity of the raw directories against
+[45fb1405](https://github.com/lmmx/polars-genson/commit/45fb140584fef94a2f340752885ff2906be1f51a).
+The [common-feature allocation run for 11](common/11-separators/alloc.jsonl)
+also passes all 18 checks.
