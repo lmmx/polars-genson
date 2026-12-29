@@ -413,3 +413,20 @@ fewer on the [wider diagnostic](2026-12-29-directslot-reader/common/07-digits/wi
 All 18 routes match. Stock reader-only misses still exceed the reference
 by 15.63–15.64%. Ir falls 9.59–9.60%. Keep these separate from the
 per-revision feature results above.
+
+### Closing the first-series controls
+
+The [six matched-feature executables](2026-12-29-directslot-reader/common/binaries.txt)
+cover separate plain and allocation builds of the old #336, held L1
+and iteration 7. The [audit](2026-12-29-directslot-reader/common/audit.txt)
+retains the held Bm failures. All 18 allocation pairs for [held](2026-12-29-directslot-reader/common/00-hold/alloc.jsonl)
+and [iteration 7](2026-12-29-directslot-reader/common/07-digits/alloc.jsonl)
+meet their screen checks. Mixed 1T requested 168,616 bytes for both
+L1 readers vs 177,028 for the reference. Iteration 7 refused giant
+churn and requested 73,535,137 vs 88,257,936 bytes at 1T and 91,546,845
+vs 150,440,289 at 4T.
+
+This archive keeps `73c8f0f0`'s core tree exactly. All current-parent
+testing, further designs and the physical plan are on the
+[updated research branch](https://github.com/lmmx/polars-genson/tree/research/directslot-l1-reader-current/docs/journal/2026-12-29-directslot-reader/current).
+The original gates and decision remain open there.
