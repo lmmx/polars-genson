@@ -66,3 +66,6 @@ python3 "$c/variants.py" f74dbb59 HEAD
 compare "$c/public/observations.tsv" python3 "$c/public/observe.py"
 compare "$c/public/layout.tsv" python3 "$c/public/layout.py"
 echo 'Verified 18 public calls and nine reader disassemblies'
+compare "$c/common/audit.txt" python3 "$d/audit.py" "$c/common/"[0-9]*
+compare "$c/screens.tsv" python3 "$c/screens.py"
+echo 'Verified all screen pairs against 40 current binary digests and the reference-only control'

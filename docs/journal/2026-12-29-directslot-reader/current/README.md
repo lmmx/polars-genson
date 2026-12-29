@@ -1191,3 +1191,35 @@ the historical 9,752-byte excess in that 4T diagnostic. Pass
 `"$d/current"` to audit only the regular builds. Columns are ratios
 against the corresponding comparator, with min/max over all three
 mixed pairs. PHP is one pair per build and predictor.
+
+### Final confirmation before cloud walls
+
+[All build and predictor comparisons](screens.tsv) ·
+[Regular audit](audit.txt) · [Matched-feature audit](common/audit.txt) ·
+[Matched-feature binaries](common/binaries.txt).
+
+Both standard builds cover all nine designs including the held port.
+Each uses independent plain and allocation binaries, with a separately
+built S1. All 324 allocation pairs in these screens meet their memory
+checks. The older-vs-newer S1 diagnostic failure is separate. The
+[matched single-digit screen](common/16-single/cg.jsonl) increases
+mixed reader Bm by 19.73% and PHP Bm by 9.19%. The rejection stands.
+This is the final selection record before collecting cloud lifetimes.
+
+The table gives the **highest** stock L1/S1 ratio among all six mixed
+pairs across both builds in each column. Each pair uses its own
+comparator. PHP Ir shows the higher of the two single pairs. This
+table describes the additional screens. It cannot replace the primary
+measurements. No gate is defined on exclusive reader Bm.
+
+| Arm | Mixed Ir | Total Bm | Reader Bm | PHP Ir |
+|---|---:|---:|---:|---:|
+| [00-hold](00-hold) | 0.9351 | 1.3795 | 1.8696 | 0.9785 |
+| [07-digits](07-digits) | 0.9042 | 0.9059 | 1.1566 | 0.9971 |
+| [10-dot-mask](10-dot-mask) | 0.9009 | 0.9894 | 1.3045 | 0.9975 |
+| [11-separators](11-separators) | 0.8961 | 0.8951 | 1.1101 | 0.9714 |
+| [12-boundaries](12-boundaries) | 0.9068 | 0.8030 | 0.9331 | 0.9825 |
+| [13-openers](13-openers) | 0.8985 | 0.8628 | 1.0755 | 0.9917 |
+| [14-reader](14-reader) | 0.9028 | 0.8911 | 1.0801 | 1.0296 |
+| [15-first](15-first) | 0.9501 | 1.0070 | 1.1719 | 1.0689 |
+| [16-single](16-single) | 0.9046 | 0.9259 | 1.1982 | 0.9558 |
