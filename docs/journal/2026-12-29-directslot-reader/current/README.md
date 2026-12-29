@@ -762,3 +762,29 @@ first and subsequent separator paths, including escaped keys in each
 position, malformed tails, and length and escape tracking. The [source
 check](variants.tsv) covers the two-file restore in the immediate history
 and single-file difference from 12.
+
+### Repeatability before the wall replay
+
+The [same-build control](12-boundaries/self.jsonl) ran six independent
+processes for each diagnostic. Mixed 1T spans 7,246,632–7,246,885 Ir
+and 32,087–32,150 Bm. The [matched S1 control](references/self.tsv)
+spans 7,991,799–7,992,421 and 40,171–40,332 respectively. PHP Bm
+ranges from 30,951 to 31,016 on 12. All 1T requests are identical
+within each binary and case. Giant 4T varies from 90,776,753 to
+91,290,769 bytes on [12](12-boundaries/self.tsv) and 150,428,465 to
+150,444,113 on S1. Mixed 4T requests vary more in percentage terms,
+287,208–299,456 vs 320,912–330,864. These ranges describe separate
+processes. Do not pair extremes or replace primary observations.
+
+The [same-manifest held allocation checks](common/00-hold/alloc.jsonl)
+also pass. The three stock Bm misses on that build still fail G1.
+[Iteration 15's lint log](15-first/lint.txt.xz) shows the same inherited
+test formatting and Clippy warnings.
+
+The `controls` mode of [wall_review.py](wall_review.py) recomputes
+each smoke diagnostic from all six alternating pairs and its primary,
+checks the reference order and all reported fields, and exports the
+individual deltas. The [eight preserved controls](held-controls.tsv)
+match the original qualification. Mixed 4T had five of six slower by
+over 2% alongside a faster primary. The decision rule did not confirm
+that flag. The preceding ten failed wall limits remain failed.
