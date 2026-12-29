@@ -42,7 +42,7 @@ Sources: `data/iter2_stage_ir.json`, `data/iter2_alloc.json`, `data/iter1_stage_
 | `real_x1818_l12_wiki` | 4.74 | -80.38% | 9.21 | 0.00 | **13.96** | **-87.93%** | **-79.30%** | -34.08% | **348 (-99.57%)** | **1.17 MB (-91.28%)** | -48.62% |
 | `real_claims_pq` | 4.47 | -80.07% | 9.11 | 0.00 | **13.59** | **-87.47%** | **-79.02%** | -34.44% | **269 (-99.62%)** | **1.37 MB (-89.04%)** | -29.57% |
 | `real_x1818_l26_def` | 18.67 | -79.01% | 4.51 | 0.00 | **23.19** | **-75.86%** | **-71.78%** | -25.94% | **1,119 (-93.89%)** | **1.71 MB (-48.26%)** | **-50.03%** |
-| `real_prune_sensors` | 0.03 | -23.89% | 0.03 | 0.00 | **0.06** | **-48.00%** | **-9.64%** | -9.75% | **70 (-74.17%)** | **6.18 KB (-58.02%)** | -43.73% |
+| `real_prune_sensors` | 0.03 | -23.89% | 0.03 | 0.00 | **0.06** | **-48.00%** | **-9.64%** | -9.75% | **70 (-74.17%)** | **6.16 KB (-58.02%)** | -43.73% |
 
 **Gate 1 check:** `5 / 5` claims corpora clear `>= 65%` `Ir` reduction (`-83.95%` to `-87.93%`), `5 / 5` clear `>= 75%` allocation reduction (`-99.57%` to `-99.81%`, up to `518×` fewer), `5 / 5` clear `>= 35%` further `Ir` reduction over `c1` (`-66.68%` to `-79.30%`), `syn_sc_claims` `F1` is `-65.83%` (`<= 0.0%`), and `real_x1818_l26_def` `F1` bytes is `-50.03%` (`<= 0.0%`).
 
@@ -67,7 +67,7 @@ Sources: `data/iter2_lt_claims.json`, `data/iter2_alloc.json`, `data/iter2_wall_
 | `pipe` | `real_x1818_l12_wiki` | **-37.20%** | -27.25% | +0.00% | **-34.58% (16/16)** | **-35.60% (15/16)** | +0.46% / +0.58% |
 | `pipe` | `real_claims_pq` | **-35.30%** | -22.22% | -5.45% | **-28.11% (15/16)** | **-37.38% (15/16)** | -4.50% / -3.08% |
 
-\* Note on cloud-VM burst throttling: in `real_pp_claims_30` `pipe` 1T, individual samples split into two discrete clusters (`1.37–2.04s` vs `3.42–4.29s` across both arms, `8/16` wins; `r2u1`'s fast cluster was `1.37–1.86s` vs `base`'s `1.54–2.18s`), while `4T` (`-27.16%`, `14/16`) and deterministic `Ir` (`-15.57%`) were unaffected.
+\* Note on cloud-VM burst throttling: in `real_pp_claims_30` `pipe` 1T, individual samples split into two discrete clusters (`1.37–2.04s` vs `3.42–4.29s` across both arms, `8/16` wins; `r2u1`'s fast cluster was `1.37–2.04s` vs `base`'s `1.54–2.18s`), while `4T` (`-27.16%`, `14/16`) and deterministic `Ir` (`-15.57%`) were unaffected.
 
 **Gate 2 vs `base` check:**
 - Avro `Ir`: `5 / 5` clear `>= 20%`; Avro both-width wall: **`4 / 5`** clear `>= 20%` (gate `>= 3`).

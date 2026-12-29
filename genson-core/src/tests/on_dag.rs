@@ -613,3 +613,96 @@ fn test_rewrite_on_dag_matches_on_maps_of_null_values() {
         "{changed} changed, {nullable} nullable"
     );
 }
+
+#[test]
+fn test_rewrite_on_dag_edge_cases_audit() {
+    let base_cfg = SchemaInferenceConfig {
+        map_threshold: 2,
+        unify_maps: true,
+        ..Default::default()
+    };
+    let cases_json = [
+        // 1. >= 6 distinct non-standard type names in type union (kinds_clash must not panic).
+        json!({"type": ["a", "b", "c", "d", "e", "f"]}),
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": ["a", "b", "c", "d", "e", "f", "g", "null", "string"]},
+                "k2": {"type": ["a", "b", "c", "d", "e", "f", "g", "null", "integer"]}
+            }
+        }),
+        // 2. Bare IMM_TAG nullable-array wrappers (["null", "string"], nested, and all 6 types).
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {"x": ["null", "string"]}},
+                "k2": {"type": "object", "properties": {"x": "string"}}
+            }
+        }),
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {"x": ["null", ["null", "string"]]}},
+                "k2": {"type": "object", "properties": {"x": "string"}}
+            }
+        }),
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {"x": ["null", "string"]}},
+                "k2": {"type": "object", "properties": {"x": ["null", "string"], "y": {"type": "integer"}}}
+            }
+        }),
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {
+                    "o": ["null", "object"], "a": ["null", "array"], "s": ["null", "string"],
+                    "n": ["null", "number"], "i": ["null", "integer"], "b": ["null", "boolean"]
+                }},
+                "k2": {"type": "object", "properties": {
+                    "o": "object", "a": "array", "s": "string",
+                    "n": "number", "i": "integer", "b": "boolean"
+                }}
+            }
+        }),
+        // 3. Property literally named "anyOf" inside unified records.
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {"anyOf": {"type": "integer"}}},
+                "k2": {"type": "object", "properties": {"anyOf": {"type": "string"}}}
+            }
+        }),
+        // 4. Dotted and empty property names under promotion / quotient path homomorphism.
+        json!({
+            "type": "object",
+            "properties": {
+                "k1": {"type": "object", "properties": {
+                    "a.b": {"type": "integer"}, ".items": {"type": "string"}, "...": {"type": "boolean"}, "": {"type": "integer"}
+                }},
+                "k2": {"type": "object", "properties": {
+                    "a.b": {"type": "object", "properties": {"v": {"type": "integer"}}},
+                    ".items": {"type": "object", "properties": {"v": {"type": "string"}}},
+                    "...": {"type": "string"},
+                    "": {"type": "object", "properties": {"v": {"type": "integer"}}}
+                }}
+            }
+        }),
+    ];
+
+    for (idx, root) in cases_json.iter().enumerate() {
+        for coerce in [false, true] {
+            let mut cfg = base_cfg.clone();
+            cfg.coerce_strings = coerce;
+            cfg.force_scalar_promotion = ["b", "items", ""].iter().map(|s| s.to_string()).collect();
+            let by_values = rewrite_with_values(root, &cfg, 1);
+            let on_dag = rewrite_on_dag(root, &cfg);
+            assert_eq!(
+                by_values, on_dag,
+                "audit case {idx} (coerce={coerce}) diverged:\nroot={root}\nby_values={by_values}\non_dag={on_dag}"
+            );
+        }
+    }
+}
+

@@ -875,6 +875,16 @@ impl Dag {
     }
 
     #[inline(always)]
+    pub(crate) fn unwrap_nullable_arr_imm(id: Id) -> Id {
+        let off = id.wrapping_sub(NULLABLE_ARR_BASE);
+        if off < 6 {
+            STR_TAG | (kw::OBJECT + off)
+        } else {
+            id
+        }
+    }
+
+    #[inline(always)]
     pub(crate) fn is_rec_id(id: Id) -> bool {
         (id & TAG_MASK) == REC_TAG
     }

@@ -25,7 +25,7 @@ fn normalise_nullable_dag(dag: &crate::dag::Dag, mut schema: Id) -> Id {
             }
             schema = m.nullable_inner;
         }
-        return schema;
+        return crate::dag::Dag::unwrap_nullable_arr_imm(schema);
     }
     #[cfg(not(feature = "dag-typed-ir"))]
     loop {
@@ -83,7 +83,7 @@ impl OnDag<'_> {
             }
             schema = m.nullable_inner;
         }
-        schema
+        crate::dag::Dag::unwrap_nullable_arr_imm(schema)
     }
 
     /// `nullable_type`
@@ -2299,7 +2299,7 @@ impl OnDag<'_> {
         // Bit assignments: NULL skipped, STRING=0, INTEGER=1, NUMBER=2, BOOLEAN=3, ARRAY=4, OBJECT=5.
         let mut mask: u8 = 0;
         let mut extra_count: u8 = 0;
-        let mut extra = [0 as Sym; 4];
+        let mut extra_sym: Sym = 0;
         for t in kinds {
             match t {
                 kw::NULL => {}
@@ -2310,12 +2310,12 @@ impl OnDag<'_> {
                 kw::ARRAY => mask |= 1 << 4,
                 kw::OBJECT => mask |= 1 << 5,
                 other => {
-                    let seen = extra[..extra_count as usize].contains(&other);
-                    if !seen {
-                        if (extra_count as usize) < extra.len() {
-                            extra[extra_count as usize] = other;
-                        }
-                        extra_count = extra_count.saturating_add(1);
+                    if extra_count == 0 {
+                        extra_sym = other;
+                        extra_count = 1;
+                    } else if other != extra_sym {
+                        // Two distinct non-null non-standard types unconditionally clash.
+                        return true;
                     }
                 }
             }

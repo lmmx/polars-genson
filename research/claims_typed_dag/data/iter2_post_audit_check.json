@@ -1,0 +1,48 @@
+{
+  "verify_checks": 264,
+  "mismatches": 0,
+  "callgrind_stage_ir": {
+    "real_pp_claims_30": {
+      "f1": 86405009,
+      "f2b": 119938674,
+      "dd": 8824,
+      "total": 206352507
+    },
+    "real_prune_sensors": {
+      "f1": 26233,
+      "f2b": 28461,
+      "dd": 1261,
+      "total": 55955
+    }
+  },
+  "sensors_avro_4t": [
+    {
+      "corpus": "real_prune_sensors",
+      "consumer": "avro",
+      "threads": 4,
+      "rotated": false,
+      "n": 16,
+      "base_med_ms": 0.4617,
+      "r2u1_med_ms": 0.47,
+      "wall_delta_pct": 1.8,
+      "wins": 11,
+      "base_cpu_us": 786.5,
+      "r2u1_cpu_us": 755.5,
+      "cpu_delta_pct": -3.94
+    },
+    {
+      "corpus": "real_prune_sensors",
+      "consumer": "avro",
+      "threads": 4,
+      "rotated": true,
+      "n": 16,
+      "base_med_ms": 0.4767,
+      "r2u1_med_ms": 0.4369,
+      "wall_delta_pct": -8.35,
+      "wins": 10,
+      "base_cpu_us": 762.0,
+      "r2u1_cpu_us": 720.0,
+      "cpu_delta_pct": -5.51
+    }
+  ]
+}
