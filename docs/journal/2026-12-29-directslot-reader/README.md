@@ -184,3 +184,25 @@ and the old non-merged path. The Python suite tests all four inference and
 decode switch combinations against the copied extension. Retain the
 individual raw logs, module digest and build identity checks. The original
 shared-target retry for iteration 7 is recorded separately in the journal.
+
+[Check Cargo identities](fingerprints.py) with the same Rust toolchain,
+passing the scratch path followed by the eight-digit revision prefixes.
+For each arm, this matches the copied plain and allocation executables
+byte-for-byte to the Cargo build outputs and checks the complete enabled
+feature set, compiler, binary target and profile. The supplemental forced
+probes are separate debug builds. Generate the [recorded table](qualification/features.tsv)
+with the following command.
+
+```sh
+python3 "$d/fingerprints.py" "$q" 43610e93 28400ee2 69122c53 245b5854 \
+  3db59cb6 6a51a888 3e9ed1d3 00da00d1 73c8f0f0 00a78392 1d622252 93fd6b14
+```
+
+For the separate matched-feature check, prepare a fresh directory
+`$q/common` and symlink `inputs`, `bench-data` and `target` from `$q`
+into it. Run `python3 "$d/common.py" "$q/common" 73c8f0f0` to compile both
+reference arms and the single-stop variant without the additional empty
+features. Run `cg`, `check`, `alloc` and the wide-index diagnostic against
+`$q/common` as in the ordinary screen. Audit these in a separate invocation
+of `audit.py`, passing the matched-feature output directories explicitly.
+The digests are intentionally different between builds.

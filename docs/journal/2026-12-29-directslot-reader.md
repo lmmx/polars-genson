@@ -382,3 +382,14 @@ directly off that #336 head. Port the L1 diff in isolation. Keep the new
 upstream code untouched and `record-avro` disabled. Remeasure before
 drawing any current-head conclusion. Do not run or pool an obsolete
 primary lifetime comparison.
+
+All 18 allocation controls for iteration 10 pass. The [full first-series
+audit](2026-12-29-directslot-reader/qualification/screens.txt) verifies
+pairing, identities and memory across all eleven screens including HOLD.
+The [feature receipts](2026-12-29-directslot-reader/qualification/features.tsv)
+verify every one of the 24 measurement executables against its Cargo
+artifact. Each enabled exactly the expected features. In the secondary
+[matched-feature build](2026-12-29-directslot-reader/common/00-hold/cg.jsonl)
+the old HOLD excess was 37.62–37.95% rather than 31.84–31.97%. The S1
+miss count changed more than the held reader's. These are diagnostics
+on the original head.

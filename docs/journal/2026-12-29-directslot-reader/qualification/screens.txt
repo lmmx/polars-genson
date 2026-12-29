@@ -34,3 +34,11 @@ stock misses []
 08-entry 00a78392 cg mixed Ir 0.892782..0.892809 Bm 0.949120..0.949828
 08-entry 00a78392 wide-index mixed Ir 0.892776..0.892796 Bm 0.890129..0.891030
 stock misses []
+09-two-stops mixed requested bytes 177028 168616
+09-two-stops 1d622252 cg mixed Ir 0.899211..0.899254 Bm 0.888009..0.888567
+09-two-stops 1d622252 wide-index mixed Ir 0.899168..0.899227 Bm 0.882718..0.885214
+stock misses []
+10-dot-mask mixed requested bytes 177028 168616
+10-dot-mask 93fd6b14 cg mixed Ir 0.900745..0.900851 Bm 0.926075..0.930199
+10-dot-mask 93fd6b14 wide-index mixed Ir 0.900763..0.900817 Bm 0.814136..0.815743
+stock misses []
