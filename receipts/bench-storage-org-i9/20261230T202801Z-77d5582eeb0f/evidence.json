@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-storage-org-i9/20261230T202801Z-77d5582eeb0f",
+ "bundle": "storage-org-i9/20261230T202805Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "f437556772c911f7f9f5005c8fea571b9bae2b8b",
+ "head": "",
+ "outcome": "FAIL_CLOSED: 182 checks, 0 deterministic and 11 physical failures",
+ "repo": "lmmx/polars-genson",
+ "run": "storage-org-i9/20261230T202805Z",
+ "schema": 1,
+ "sha256": "fde4fc5bb46ddbc38e10f1eae415b752d097aeb9ca9e6404df6b50485d2b02cc",
+ "size": 6744472
+}
