@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-storage-org-i9/20261230T194058Z-f6efd23f7906",
+ "bundle": "storage-org-i9/20261230T194102Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "d49540c2c185bf1234839ad52b8dc7729ae5b55a",
+ "head": "",
+ "outcome": "VOID: the user's cargo configuration changes the code generated (cargo-config.txt)",
+ "repo": "lmmx/polars-genson",
+ "run": "storage-org-i9/20261230T194102Z",
+ "schema": 1,
+ "sha256": "183706140aa01067315b0f8e4d3f25bc60cff83dfd9887b797874cd890e781dc",
+ "size": 686
+}
