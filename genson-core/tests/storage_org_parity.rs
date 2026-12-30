@@ -1162,6 +1162,34 @@ fn phase2_audit_remediation_parity() {
             &ncfg,
             &empty_prune,
         );
+
+        // Audit P2-R2-B1: single stripped 1-key `{"type": "object"}` branch beside a non-scalar
+        // `array` branch must move to the end of `anyOf` (matching SchemaNode::to_dag).
+        let rows3: Vec<Option<&str>> = vec![Some(r#"{"x":{}}"#), Some(r#"{"x":[1]}"#)];
+        assert_exact_parity(
+            if wrap_scalars {
+                "audit_P2_R2_B1_empty_obj_arr_wrap_true"
+            } else {
+                "audit_P2_R2_B1_empty_obj_arr_wrap_false"
+            },
+            &rows3,
+            &icfg,
+            &ncfg,
+            &empty_prune,
+        );
+
+        let rows4: Vec<Option<&str>> = vec![Some(r#"{"x":{}}"#), Some(r#"{"x":[]}"#)];
+        assert_exact_parity(
+            if wrap_scalars {
+                "audit_P2_R2_B1_empty_obj_empty_arr_wrap_true"
+            } else {
+                "audit_P2_R2_B1_empty_obj_empty_arr_wrap_false"
+            },
+            &rows4,
+            &icfg,
+            &ncfg,
+            &empty_prune,
+        );
     }
 
     // Audit P2-B2: all-None Fast block paired with scalar / blank / array / null Fallback block

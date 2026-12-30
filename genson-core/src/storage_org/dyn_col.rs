@@ -1187,7 +1187,7 @@ fn strip_empty_required(dag: &mut Dag, id: Id) -> Id {
                     other_branches.push(b);
                 }
             }
-            if type_branch_count >= 2 {
+            if type_branch_count >= 1 {
                 type_syms.sort_unstable_by(|&a, &b| dag.name(a).cmp(dag.name(b)));
                 type_syms.dedup();
                 let collapsed_type_id = if type_syms.len() == 1 {
@@ -2283,7 +2283,6 @@ fn has_map_candidate_node(node: &DynNode, infer_cfg: &SchemaInferenceConfig, dep
 /// (avoids cloning `compiled.root` on wide schemas).
 fn can_reconcile_root(dyn_node: &DynNode, target_rec: &DirectRecord) -> bool {
     match dyn_node {
-        DynNode::NullOnly { .. } => true,
         DynNode::Struct { keys, children, .. } => {
             for (i, ch) in children.iter().enumerate() {
                 let nm = keys.get(i);
