@@ -22,10 +22,11 @@ permissions:
   contents: read
 
 env:
-  # A release publishes each wheel from the job that builds it, as soon as it is built,
-  # and the sdist once every wheel's job has ended. "false": every wheel and the sdist
-  # together, once all have built
-  PUBLISH_EACH_WHEEL: "true"
+  # "false": a release publishes every wheel and the sdist together, once all have built and
+  # the x86_64 Linux and Apple Silicon wheels have passed the Python tests, then the
+  # crates. "true": each wheel is published from the job that builds it, as soon as it is
+  # built, and the sdist once every wheel's job has ended
+  PUBLISH_EACH_WHEEL: "false"
 
 jobs:
   check-commit:
@@ -192,6 +193,14 @@ jobs:
           before-script-linux: |
             ${{ matrix.platform.before }}
           docker-options: ${{ matrix.platform.dockeropts }}
+      # The newest Python the package lists: its dependencies have wheels for it
+      - uses: actions/setup-python@v7
+        if: matrix.platform.target == 'x86_64'
+        with:
+          python-version: "3.13"
+      - name: Test the wheel
+        if: matrix.platform.target == 'x86_64'
+        run: .github/test_wheel.sh dist
       - name: Upload wheels
         uses: actions/upload-artifact@v7
         if: matrix.platform.skip != true
@@ -291,6 +300,14 @@ jobs:
           target: ${{ matrix.platform.target }}
           args: --release --out dist --find-interpreter --manifest-path polars-genson-py/Cargo.toml
           sccache: true
+      # The newest Python the package lists: its dependencies have wheels for it
+      - uses: actions/setup-python@v7
+        if: matrix.platform.target == 'aarch64'
+        with:
+          python-version: "3.13"
+      - name: Test the wheel
+        if: matrix.platform.target == 'aarch64'
+        run: .github/test_wheel.sh dist
       - name: Upload wheels
         uses: actions/upload-artifact@v7
         if: matrix.platform.skip != true
@@ -337,8 +354,9 @@ jobs:
     name: Publish crates
     environment: crates-io
     runs-on: ubuntu-latest
+    # After the wheels are on PyPI: a crate version cannot be taken back
     if: ${{ startsWith(github.ref, 'refs/tags/py-') }}
-    needs: [check-commit]
+    needs: [release]
     permissions:
       contents: write
       id-token: write
