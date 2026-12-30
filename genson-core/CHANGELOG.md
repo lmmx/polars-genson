@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0](https://github.com/lmmx/polars-genson/compare/genson-core-v1.4.1...genson-core-v1.5.0) - 2026-12-30
+
+### <!-- 1 -->Features
+
+- decode typed rows in one pass, with a row-level fallback (opt-in) ([#335](https://github.com/lmmx/polars-genson/pull/335))
+
+### <!-- 3 -->Performance
+
+- infer through the typed-record DAG and direct Avro writer by default ([#341](https://github.com/lmmx/polars-genson/pull/341))
+- read rows into one tree in place (opt-in) ([#336](https://github.com/lmmx/polars-genson/pull/336))
+- typed-record DAG for claims-scale map inference behind dag-typed-ir ([#338](https://github.com/lmmx/polars-genson/pull/338))
+- compile simple inferred record trees to Avro behind record-avro ([#337](https://github.com/lmmx/polars-genson/pull/337))
+
+### <!-- 8 -->Styling
+
+- allow the one-armed match clippy flags without record-avro ([#340](https://github.com/lmmx/polars-genson/pull/340))
+
 ## [1.4.1](https://github.com/lmmx/polars-genson/compare/genson-core-v1.4.0...genson-core-v1.4.1) - 2026-12-24
 
 ### <!-- 2 -->Bug Fixes

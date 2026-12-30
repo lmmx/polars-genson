@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.8](https://github.com/lmmx/polars-genson/compare/genson-cli-v1.1.7...genson-cli-v1.1.8) - 2026-12-30
+
+### <!-- 3 -->Performance
+
+- infer through the typed-record DAG and direct Avro writer by default ([#341](https://github.com/lmmx/polars-genson/pull/341))
+
 ## [1.1.7](https://github.com/lmmx/polars-genson/compare/genson-cli-v1.1.6...genson-cli-v1.1.7) - 2026-12-24
 
 ### <!-- 9 -->Other

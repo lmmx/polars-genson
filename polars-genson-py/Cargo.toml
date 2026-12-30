@@ -1,7 +1,11 @@
 [dependencies]
 anstream = { workspace = true }
 arrow = { features = ["ffi"], version = "60.2.0" }
-genson-core = { features = ["avro", "parquet"], workspace = true }
+genson-core = { features = [
+  "avro",
+  "parquet",
+  "record-avro",
+], workspace = true }
 openssl = { optional = true, version = "0.10" }
 polars.workspace = true
 polars-arrow.workspace = true

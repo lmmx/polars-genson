@@ -30,9 +30,13 @@ simd-json.workspace = true
 # Counting allocations by stage (`genson_core::phase`), for the performance scorecard
 alloc-stats = []
 avro = ["avrotize"]
-default = []
+# Split typed-IR DAG with dense-slab unification for map inference. On by default: without
+# it, `dag.rs` is the DAG, which gives the same schema.
+dag-typed-ir = []
+default = ["dag-typed-ir"]
 parquet = ["dep:arrow", "dep:parquet", "dep:pq-glue"]
-# Compile simple inferred records directly to Avro on the DAG path.
+# Compile simple inferred records directly to Avro on the DAG path. The CLI and the Python
+# package enable it. Not in `default`, as it brings avrotize.
 record-avro = ["avro"]
 trace = ["crustrace", "crustrace-mermaid", "tracing", "tracing-subscriber"]
 
@@ -47,7 +51,7 @@ license.workspace = true
 name = "genson-core"
 readme = "README.md"
 repository.workspace = true
-version = "1.4.1"
+version = "1.5.0"
 
 [dev-dependencies]
 criterion = { features = ["html_reports"], version = "0.8" }

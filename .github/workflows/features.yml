@@ -1,0 +1,80 @@
+# Tests genson-core and the CLI with and without the features that inference runs on, as
+# the wheels are only built, not tested.
+#
+# The CLI and the Python package ship with dag-typed-ir (genson-core's default) and
+# record-avro. dag-typed-ir replaces the DAG that inference runs on (dag.rs) with another
+# (dag_typed_ir.rs), so the older one is only tested without default features.
+name: Feature tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    paths:
+      - "genson-core/**"
+      - "genson-cli/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/features.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: features-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: default
+            flags: ""
+          - name: as shipped
+            flags: --features genson-core/record-avro
+          - name: older DAG
+            flags: --no-default-features
+          - name: older DAG, record-avro
+            flags: --no-default-features --features genson-core/record-avro
+    env:
+      FLAGS: ${{ matrix.flags }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test genson-core with these features alone
+        run: cargo test --locked -p genson-core $FLAGS
+      - name: Test genson-core with parquet, for the decoded Arrow values
+        run: cargo test --locked -p genson-core --lib $FLAGS --features genson-core/parquet
+      # A debug build runs a quarter of the random cases
+      - name: Compare the DAG and in-place routes with the values on every random case
+        run: cargo test --locked --release -p genson-core --lib $FLAGS --features genson-core/parquet -- on_dag in_place
+      - name: Test the CLI as it ships
+        if: matrix.name == 'as shipped'
+        run: cargo test --locked -p genson-cli
+
+  clippy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Lint genson-core and the CLI as they ship
+        run: cargo clippy --locked -p genson-core -p genson-cli --all-targets -- -D warnings
+      - name: Lint genson-core on the older DAG
+        run: cargo clippy --locked -p genson-core --all-targets --no-default-features -- -D warnings
+      - name: Lint genson-core and the CLI with every feature
+        run: cargo clippy --locked -p genson-core -p genson-cli --all-targets --all-features -- -D warnings

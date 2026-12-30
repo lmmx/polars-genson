@@ -223,15 +223,25 @@ impl SchemaBuilder {
 
     /// `to_schema` as a DAG.
     pub(crate) fn to_dag(&self, dag: &mut Dag) -> Id {
-        let mut schema = ObjBuf::default();
-        match self.schema_uri.as_deref() {
-            Some(NULL_SCHEMA_URI) => {}
-            uri => {
-                let uri = dag.str(uri.unwrap_or(DEFAULT_SCHEMA_URI));
-                schema.insert(kw::SCHEMA, uri);
-            }
-        }
         let node = self.root_node.to_dag(dag);
+        self.document(node, dag)
+    }
+
+    /// The schema of the root node `node` as `to_dag` writes it: after the `$schema`, if any.
+    pub(crate) fn document(&self, node: Id, dag: &mut Dag) -> Id {
+        let mut schema = ObjBuf::default();
+        if let Some(uri) = self.emitted_schema_uri() {
+            let uri = dag.str(uri);
+            schema.insert(kw::SCHEMA, uri);
+        }
+        #[cfg(feature = "dag-typed-ir")]
+        let node = {
+            if schema.0.is_empty() {
+                assert!(dag.is_object(node), "node schema must be an object");
+                return node;
+            }
+            dag.materialize_record_shallow(node)
+        };
         let Some(node) = dag.as_object(node) else {
             panic!("node schema must be an object")
         };

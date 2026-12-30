@@ -1,5 +1,5 @@
 use genson_core::normalise::{normalise_to_json, MapEncoding, NormaliseConfig, NormalisePlan};
-use genson_core::{infer_json_schema_from_strings, DebugVerbosity, SchemaInferenceConfig};
+use genson_core::{infer_json_schema_only, DebugVerbosity, SchemaInferenceConfig};
 use polars::prelude::*;
 use polars_jsonschema_bridge::deserialise::{schema_to_polars_fields, SchemaFormat};
 use pyo3_polars::derive::polars_expr;
@@ -137,8 +137,7 @@ impl GensonKwargs {
             profile: self.profile,
             verbosity: self.verbosity,
         };
-        infer_json_schema_from_strings(json_strings, config)
-            .map(|result| result.schema)
+        infer_json_schema_only(json_strings, config)
             .map_err(|e| format!("Schema inference failed: {e}"))
     }
 }
@@ -262,12 +261,12 @@ pub fn infer_json_schema(inputs: &[Series], kwargs: GensonKwargs) -> PolarsResul
                 verbosity: kwargs.verbosity,
             };
 
-            let schema_result = infer_json_schema_from_strings(&json_strings, config)
+            let schema = infer_json_schema_only(&json_strings, config)
                 .map_err(|e| format!("Genson error: {}", e))?;
 
             drop(json_strings);
 
-            serde_json::to_string_pretty(&schema_result.schema)
+            serde_json::to_string_pretty(&schema)
                 .map_err(|e| format!("JSON serialization error: {}", e))
         });
 
@@ -312,9 +311,9 @@ pub fn infer_json_schema(inputs: &[Series], kwargs: GensonKwargs) -> PolarsResul
                     verbosity: kwargs.verbosity,
                 };
 
-                let single_result = infer_json_schema_from_strings(from_ref(json_str), config)
+                let schema = infer_json_schema_only(from_ref(json_str), config)
                     .map_err(|e| format!("Individual genson error: {}", e))?;
-                individual_schemas.push(single_result.schema);
+                individual_schemas.push(schema);
             }
             drop(json_strings);
             Ok(individual_schemas)
@@ -404,7 +403,7 @@ pub fn infer_polars_schema(inputs: &[Series], kwargs: GensonKwargs) -> PolarsRes
             verbosity: kwargs.verbosity,
         };
 
-        let schema_result = infer_json_schema_from_strings(&json_strings, config)
+        let schema = infer_json_schema_only(&json_strings, config)
             .map_err(|e| format!("Genson error: {}", e))?;
 
         drop(json_strings);
@@ -416,8 +415,8 @@ pub fn infer_polars_schema(inputs: &[Series], kwargs: GensonKwargs) -> PolarsRes
         };
 
         // Convert JSON schema to Polars field mappings
-        let polars_fields = schema_to_polars_fields(&schema_result.schema, format, kwargs.debug)
-            .map_err(|e| e.to_string())?;
+        let polars_fields =
+            schema_to_polars_fields(&schema, format, kwargs.debug).map_err(|e| e.to_string())?;
         Ok(polars_fields)
     });
 

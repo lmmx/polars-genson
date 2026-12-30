@@ -3,7 +3,12 @@ compile_error!("genson-core requires panic=unwind to catch genson-rs panics. Set
 
 #[cfg(feature = "parquet")]
 pub mod conform;
+#[cfg(not(feature = "dag-typed-ir"))]
 mod dag;
+#[cfg(feature = "dag-typed-ir")]
+mod dag_typed_ir;
+#[cfg(feature = "dag-typed-ir")]
+use dag_typed_ir as dag;
 pub mod extract;
 pub mod genson_rs;
 #[cfg(feature = "avro")]
@@ -18,7 +23,8 @@ mod value;
 
 // Re-export commonly used items
 pub use schema::{
-    infer_json_schema_from_strings, DebugVerbosity, SchemaInferenceConfig, SchemaInferenceResult,
+    infer_json_schema_from_strings, infer_json_schema_only, DebugVerbosity, SchemaInferenceConfig,
+    SchemaInferenceResult,
 };
 
 /// Helper function to infer JSON schema from a collection of JSON strings

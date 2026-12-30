@@ -1,0 +1,18 @@
+/tmp/g1.jsonl crash 0 err 0
+misfit/p50-13   same=True base cpu 0.569 wall 568ms | 10 cpu 1.07 wall 1.07 [1.04-1.10] rss +1 | 01 cpu 1.11 wall 1.11 [1.08-1.16] rss +0 | 11 cpu 1.20 wall 1.20 [1.16-1.22] rss +1
+misfit/p50-7    same=True base cpu 0.487 wall 485ms | 10 cpu 1.07 wall 1.06 [1.04-1.08] rss +0 | 01 cpu 1.12 wall 1.12 [1.09-1.14] rss +0 | 11 cpu 1.22 wall 1.21 [1.17-1.26] rss +0
+misfit/p50-8    same=True base cpu 0.429 wall 427ms | 10 cpu 1.07 wall 1.07 [1.03-1.08] rss -0 | 01 cpu 1.16 wall 1.16 [1.12-1.20] rss +0 | 11 cpu 1.22 wall 1.21 [1.16-1.27] rss -0
+misfit/tail-1   same=True base cpu 1.670 wall 1669ms | 10 cpu 1.04 wall 1.04 [1.02-1.06] rss -2 | 01 cpu 1.19 wall 1.19 [1.17-1.22] rss -0 | 11 cpu 1.25 wall 1.24 [1.16-1.28] rss -0
+misfit/tail-10  same=True base cpu 0.425 wall 423ms | 10 cpu 1.08 wall 1.07 [0.97-1.10] rss +1 | 01 cpu 1.14 wall 1.14 [1.08-1.19] rss +0 | 11 cpu 1.24 wall 1.23 [1.22-1.26] rss +1
+misfit/tail-5   same=True base cpu 0.404 wall 403ms | 10 cpu 1.03 wall 1.02 [0.99-1.06] rss -1 | 01 cpu 1.08 wall 1.08 [1.03-1.12] rss -0 | 11 cpu 1.12 wall 1.12 [1.07-1.19] rss -2
+fits/p25-5      same=True base cpu 0.382 wall 382ms | 10 cpu 0.99 wall 0.99 [0.97-1.04] rss -0 | 01 cpu 1.14 wall 1.14 [1.06-1.19] rss -0 | 11 cpu 1.15 wall 1.15 [1.12-1.16] rss -1
+fits/tail-1     same=True base cpu 0.954 wall 955ms | 10 cpu 1.02 wall 1.02 [0.99-1.04] rss +3 | 01 cpu 1.21 wall 1.21 [1.17-1.25] rss +2 | 11 cpu 1.22 wall 1.22 [1.20-1.26] rss +1
+/tmp/g4.jsonl crash 0 err 0
+misfit/p50-13   same=True base cpu 0.613 wall 228ms | 10 cpu 1.05 wall 1.03 [0.96-1.21] rss -2 | 01 cpu 1.12 wall 1.11 [1.01-1.31] rss -2 | 11 cpu 1.19 wall 1.16 [1.06-1.34] rss -2
+misfit/p50-7    same=True base cpu 0.548 wall 200ms | 10 cpu 1.06 wall 1.04 [0.96-1.09] rss -1 | 01 cpu 1.15 wall 1.12 [1.01-1.20] rss +1 | 11 cpu 1.27 wall 1.20 [1.10-1.27] rss -1
+misfit/p50-8    same=True base cpu 0.466 wall 175ms | 10 cpu 1.05 wall 1.03 [1.00-1.09] rss -1 | 01 cpu 1.14 wall 1.11 [1.01-1.14] rss +1 | 11 cpu 1.21 wall 1.15 [1.05-1.24] rss -0
+misfit/tail-1   same=True base cpu 1.673 wall 519ms | 10 cpu 1.04 wall 1.05 [0.97-1.11] rss +2 | 01 cpu 1.18 wall 1.16 [1.08-1.30] rss +2 | 11 cpu 1.23 wall 1.21 [1.07-1.33] rss +4
+misfit/tail-10  same=True base cpu 0.456 wall 172ms | 10 cpu 1.05 wall 1.03 [0.93-1.08] rss -5 | 01 cpu 1.11 wall 1.07 [0.94-1.12] rss +0 | 11 cpu 1.21 wall 1.13 [1.01-1.19] rss -5
+misfit/tail-5   same=True base cpu 0.446 wall 168ms | 10 cpu 1.04 wall 1.03 [0.98-1.08] rss +1 | 01 cpu 1.10 wall 1.10 [1.03-1.13] rss +5 | 11 cpu 1.16 wall 1.14 [1.08-1.16] rss +2
+fits/p25-5      same=True base cpu 0.389 wall 145ms | 10 cpu 1.00 wall 1.00 [0.97-1.05] rss +1 | 01 cpu 1.14 wall 1.08 [1.00-1.21] rss +0 | 11 cpu 1.14 wall 1.07 [0.91-1.14] rss +1
+fits/tail-1     same=True base cpu 0.958 wall 312ms | 10 cpu 1.00 wall 1.00 [0.96-1.02] rss +2 | 01 cpu 1.20 wall 1.15 [0.98-1.21] rss +1 | 11 cpu 1.21 wall 1.17 [1.13-1.22] rss +3
