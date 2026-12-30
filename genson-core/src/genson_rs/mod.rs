@@ -153,17 +153,21 @@ fn add_schema_from_object_par_iter<'a>(
     builder: &mut SchemaBuilder,
 ) {
     let combined_builder = object_iter
+        // Reuse the decoder's scratch space within each chunk of objects.
         .fold(
-            || SchemaBuilder::new(None),
-            |mut chunk_builder, object| {
-                let trimmed_object = trim_to_object(object);
-                if trimmed_object.is_empty() {
-                    return chunk_builder;
+            || (SchemaBuilder::new(None), None, simd_json::Tape(Vec::new())),
+            |(mut chunk, mut buffers, mut tape), object| {
+                let object = trim_to_object(object);
+                if !object.is_empty() {
+                    let scratch =
+                        buffers.get_or_insert_with(|| simd_json::Buffers::new(object.len()));
+                    simd_json::fill_tape(object, scratch, &mut tape).unwrap();
+                    chunk.add_object(tape.as_value());
                 }
-                build_single_json_object_schema(&mut chunk_builder, trimmed_object);
-                chunk_builder
+                (chunk, buffers, tape)
             },
         )
+        .map(|(chunk, _, _)| chunk)
         .reduce_with(|mut builder1, builder2| {
             builder1.add_builder(builder2);
             builder1
