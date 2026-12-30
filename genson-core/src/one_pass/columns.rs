@@ -1,5 +1,5 @@
 //! Columns that take their types from the rows as they are read.
-//
+//!
 //! A batch's rows are read straight into Arrow builders (`DynNode`), which keep what
 //! inference needs to know of them: field names in the order first seen, which were always
 //! present, whether a null was seen, and where integers became floats. Then:
@@ -8,8 +8,11 @@
 //!    inference's own rules.
 //! 2. Each batch's columns are fitted to the result: fields put in its order and missing
 //!    ones filled with nulls, neither copying a value, and integer columns cast to float.
-//! 3. A batch the rewrite changed in another way (a record that became a map, a union, a
-//!    repeated key) is decoded from its text against the schema. Inference is not repeated.
+//! 3. A batch the rewrite changed in another way (a record that became a map) is decoded
+//!    from its text against the schema. Inference is not repeated.
+//!
+//! Where any batch cannot be read so (a union, a repeated key, an object with ever new keys),
+//! the batches are dropped, and the rows inferred and then decoded.
 
 use super::direct::{
     admitted, compile_from_dag, decode_chunk_direct, kind, materialize_avro_value_for_fallback,
@@ -18,10 +21,9 @@ use super::direct::{
 };
 use super::{infer_then_decode, infer_then_decode_with, Decoded, GIANT_ROW_BYTES};
 use crate::dag::{kw, Dag, Id};
-use crate::genson_rs::get_builder;
 use crate::normalise::{MapEncoding, NormaliseConfig};
 use crate::schema::core::SchemaInferenceConfig;
-use crate::schema::{infer_to_builder, infer_to_rewritten_dag, rewrite_dag_root};
+use crate::schema::{infer_to_rewritten_dag, rewrite_dag_root};
 use crate::tape::{unescape_into, MAX_DEPTH};
 use arrow::array::builder::{
     ArrayBuilder, BooleanBuilder, Float64Builder, Int64Builder, NullBufferBuilder, StringBuilder,
@@ -34,7 +36,7 @@ use rustc_hash::{FxHashMap, FxHashSet, FxHasher};
 use std::borrow::Cow;
 use std::collections::HashSet;
 use std::hash::Hasher;
-use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 use std::sync::Arc;
 
 // ---------------------------------------------------------------------------
@@ -116,14 +118,25 @@ impl MapHintArena {
     /// throwaway `DirectRecord`s, Arrow `Fields`, or Avro JSON strings.
     fn from_dag(dag: &Dag, root: Id, infer_cfg: &SchemaInferenceConfig) -> Self {
         let mut arena = Self::empty();
-        arena.root = arena.insert_record_dag(dag, root, infer_cfg);
+        arena.root = arena.insert_record_dag(dag, root, true, infer_cfg);
         arena
     }
 
-    fn insert_record_dag(&mut self, dag: &Dag, id: Id, infer_cfg: &SchemaInferenceConfig) -> u32 {
+    fn insert_record_dag(
+        &mut self,
+        dag: &Dag,
+        id: Id,
+        is_root: bool,
+        infer_cfg: &SchemaInferenceConfig,
+    ) -> u32 {
         let Some(props) = dag.get(id, kw::PROPERTIES).and_then(|p| dag.as_object(p)) else {
             return NO_HINT;
         };
+        // An object that may itself become a map is judged on its values as records: were
+        // they read as maps, values with different keys would look alike
+        if props.len() >= infer_cfg.map_threshold && !(is_root && infer_cfg.no_root_map) {
+            return NO_HINT;
+        }
         let mut map: FxHashMap<Box<str>, u32> = FxHashMap::default();
         for (key, child) in props.iter() {
             let name = dag.name(key);
@@ -177,7 +190,7 @@ impl MapHintArena {
                         nid
                     }
                 } else {
-                    self.insert_record_dag(dag, target, infer_cfg)
+                    self.insert_record_dag(dag, target, false, infer_cfg)
                 }
             }
             kw::ARRAY => {
@@ -247,7 +260,20 @@ struct IngestScratch<'r> {
     map_seen: Vec<FxHashSet<Cow<'r, str>>>,
     seen_hi_stack: Vec<Vec<u64>>,
     cap_hint: usize,
+    /// Slots the builders were made with room for
+    reserved: usize,
+    /// Nulls that fields absent from earlier rows were padded with
+    padded: usize,
+    /// Bytes of the rows read so far
+    bytes: usize,
 }
+
+/// Nulls a batch may be padded with, beyond one for each byte of its rows. An object whose
+/// keys are ever new (a map read as a record) would otherwise take the square of its rows.
+const PADDING_ALLOWANCE: usize = 1 << 18;
+
+/// Slots a batch's builders are given room for before each starts small.
+const RESERVE_LIMIT: usize = 1 << 20;
 
 impl<'r> IngestScratch<'r> {
     fn with_capacity_hint(cap_hint: usize) -> Self {
@@ -257,6 +283,29 @@ impl<'r> IngestScratch<'r> {
             map_seen: Vec::new(),
             seen_hi_stack: Vec::new(),
             cap_hint: cap_hint.clamp(16, 1024),
+            reserved: 0,
+            padded: 0,
+            bytes: 0,
+        }
+    }
+
+    /// The room to give a builder that starts with `len` nulls.
+    fn capacity(&mut self, len: usize) -> usize {
+        let hint = match self.reserved < RESERVE_LIMIT {
+            true => self.cap_hint,
+            false => 16,
+        };
+        let capacity = hint.max(len + 1);
+        self.reserved += capacity;
+        capacity
+    }
+
+    /// Count `nulls` of padding, giving the batch up once they outgrow its rows.
+    fn pad(&mut self, nulls: usize) -> Result<(), StreamBail> {
+        self.padded += nulls;
+        match self.padded > PADDING_ALLOWANCE + self.bytes {
+            true => Err(StreamBail),
+            false => Ok(()),
         }
     }
 }
@@ -796,6 +845,24 @@ impl DynSchema {
         }
     }
 
+    /// Whether an object that may become a map holds a value read as a map: the rewrite
+    /// judges such an object on its values' own keys, which reading them as maps loses.
+    fn has_map_within_candidate(&self, infer_cfg: &SchemaInferenceConfig, is_root: bool) -> bool {
+        match self {
+            DynSchema::List { items, .. } => items.has_map_within_candidate(infer_cfg, false),
+            DynSchema::Map { values, .. } => values.has_any_map(),
+            DynSchema::Struct { fields, .. } => {
+                let candidate =
+                    fields.len() >= infer_cfg.map_threshold && !(is_root && infer_cfg.no_root_map);
+                fields.iter().any(|(child, _)| {
+                    (candidate && child.has_any_map())
+                        || child.has_map_within_candidate(infer_cfg, false)
+                })
+            }
+            _ => false,
+        }
+    }
+
     /// Detect any field forced to `"map"` in `infer_cfg.force_field_types` whose merged `DynSchema`
     /// could differ from the per-row `merge_forced_rows` of inference.
     fn has_forced_map_ambiguity(&self, infer_cfg: &SchemaInferenceConfig) -> bool {
@@ -1030,14 +1097,6 @@ impl DynSchema {
     }
 
     fn to_dag(&self, dag: &mut Dag) -> Option<Id> {
-        self.to_dag_impl(dag, false)
-    }
-
-    fn to_dag_for_merge(&self, dag: &mut Dag) -> Option<Id> {
-        self.to_dag_impl(dag, true)
-    }
-
-    fn to_dag_impl(&self, dag: &mut Dag, emit_empty_required: bool) -> Option<Id> {
         let make_type = |dag: &mut Dag, sym: crate::dag::Sym, saw_null: bool| -> Id {
             if saw_null && sym != kw::NULL {
                 let n = dag.string(kw::NULL);
@@ -1081,7 +1140,7 @@ impl DynSchema {
             }
             DynSchema::List { items, saw_null } => {
                 let t = dag.string(kw::ARRAY);
-                let iid = items.to_dag_impl(dag, emit_empty_required)?;
+                let iid = items.to_dag(dag)?;
                 let arr = dag.object(&[(kw::TYPE, t), (kw::ITEMS, iid)]);
                 wrap_anyof_null(dag, arr, *saw_null)
             }
@@ -1094,7 +1153,7 @@ impl DynSchema {
                         let nt = dag.string(kw::NULL);
                         dag.object(&[(kw::TYPE, nt)])
                     }
-                    other => other.to_dag_impl(dag, emit_empty_required)?,
+                    other => other.to_dag(dag)?,
                 };
                 let map_obj = dag.object(&[(kw::TYPE, t), (kw::ADDITIONAL_PROPERTIES, vid)]);
                 wrap_anyof_null(dag, map_obj, *saw_null)
@@ -1103,15 +1162,9 @@ impl DynSchema {
                 keys,
                 fields,
                 saw_null,
-                obj_count,
+                ..
             } => {
                 if fields.is_empty() {
-                    if emit_empty_required && *obj_count > 0 {
-                        let t = dag.string(kw::OBJECT);
-                        let req_id = dag.array(&[]);
-                        let rec = dag.object(&[(kw::TYPE, t), (kw::REQUIRED, req_id)]);
-                        return Some(wrap_anyof_null(dag, rec, *saw_null));
-                    }
                     let t = make_type(dag, kw::OBJECT, *saw_null);
                     return Some(dag.object(&[(kw::TYPE, t)]));
                 }
@@ -1120,7 +1173,7 @@ impl DynSchema {
                 let mut req_names: Vec<&str> = Vec::new();
                 for (i, (child, req)) in fields.iter().enumerate() {
                     let name = keys.get(i);
-                    let cid = child.to_dag_impl(dag, emit_empty_required)?;
+                    let cid = child.to_dag(dag)?;
                     let sym = dag.sym(name);
                     prop_entries.push((sym, cid));
                     if *req {
@@ -1134,97 +1187,12 @@ impl DynSchema {
                     let req_ids: Vec<Id> = req_names.into_iter().map(|s| dag.str(s)).collect();
                     let req_id = dag.array(&req_ids);
                     entries.push((kw::REQUIRED, req_id));
-                } else if emit_empty_required && *obj_count > 0 {
-                    let req_id = dag.array(&[]);
-                    entries.push((kw::REQUIRED, req_id));
                 }
                 let rec = dag.object(&entries);
                 wrap_anyof_null(dag, rec, *saw_null)
             }
         })
     }
-}
-
-/// Remove synthetic empty `"required": []` entries introduced solely to force `ObjectStrategy::merge_required`
-/// to intersect with the empty set during hybrid fast+fallback block merging, and re-apply
-/// `SchemaNode::to_dag`'s 1-key `{"type": ...}` collapsing rule across all `anyOf` branches so
-/// stripped bare `{"type": "object"}` branches merge as they do in inference.
-fn strip_empty_required(dag: &mut Dag, id: Id) -> Id {
-    if let Some(arr) = dag.as_array(id) {
-        let items: Vec<Id> = arr.to_vec();
-        let new_items: Vec<Id> = items
-            .into_iter()
-            .map(|c| strip_empty_required(dag, c))
-            .collect();
-        return dag.array(&new_items);
-    }
-    let Some(obj) = dag.as_object(id) else {
-        return id;
-    };
-    let entries: Vec<(crate::dag::Sym, Id)> = obj.iter().collect();
-    let mut new_entries = Vec::with_capacity(entries.len());
-    for (k, v) in entries {
-        if k == kw::REQUIRED && dag.as_array(v).is_some_and(|a| a.is_empty()) {
-            continue;
-        }
-        let nv = strip_empty_required(dag, v);
-        new_entries.push((k, nv));
-    }
-    // Re-collapse 1-key `{"type": ...}` branches inside `anyOf` (matching `SchemaNode::to_dag`
-    // in `genson_rs/node.rs:647-680`), unwrapping `anyOf` if only one branch remains.
-    if let Some(anyof_pos) = new_entries.iter().position(|(k, _)| *k == kw::ANY_OF) {
-        if let Some(branches_slice) = dag.as_array(new_entries[anyof_pos].1) {
-            let branches: Vec<Id> = branches_slice.to_vec();
-            let mut type_syms: Vec<crate::dag::Sym> = Vec::new();
-            let mut type_branch_count = 0usize;
-            let mut other_branches: Vec<Id> = Vec::with_capacity(branches.len());
-            for b in branches {
-                let mut extracted: Option<Vec<crate::dag::Sym>> = None;
-                if let Some(bo) = dag.as_object(b) {
-                    if bo.len() == 1 {
-                        if let Some(tv) = dag.get(b, kw::TYPE) {
-                            if let Some(sym) = dag.as_sym(tv) {
-                                extracted = Some(vec![sym]);
-                            } else if let Some(arr) = dag.as_array(tv) {
-                                let syms: Option<Vec<crate::dag::Sym>> =
-                                    arr.iter().map(|&x| dag.as_sym(x)).collect();
-                                if let Some(s) = syms {
-                                    if !s.is_empty() {
-                                        extracted = Some(s);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if let Some(syms) = extracted {
-                    type_branch_count += 1;
-                    type_syms.extend(syms);
-                } else {
-                    other_branches.push(b);
-                }
-            }
-            if type_branch_count >= 1 {
-                type_syms.sort_unstable_by(|&a, &b| dag.name(a).cmp(dag.name(b)));
-                type_syms.dedup();
-                let collapsed_type_id = if type_syms.len() == 1 {
-                    dag.string(type_syms[0])
-                } else {
-                    let ids: Vec<Id> = type_syms.into_iter().map(|s| dag.string(s)).collect();
-                    dag.array(&ids)
-                };
-                if other_branches.is_empty() {
-                    new_entries[anyof_pos] = (kw::TYPE, collapsed_type_id);
-                } else {
-                    let collapsed_branch = dag.object(&[(kw::TYPE, collapsed_type_id)]);
-                    other_branches.push(collapsed_branch);
-                    let new_anyof = dag.array(&other_branches);
-                    new_entries[anyof_pos] = (kw::ANY_OF, new_anyof);
-                }
-            }
-        }
-    }
-    dag.object(&new_entries)
 }
 
 // ---------------------------------------------------------------------------
@@ -1258,7 +1226,7 @@ fn ingest_dyn_value<'r>(
             match node {
                 DynNode::Utf8 { b, .. } => push_str_builder(b, raw, esc),
                 DynNode::NullOnly { len, saw_null } => {
-                    let cap = scratch.cap_hint.max(*len + 1);
+                    let cap = scratch.capacity(*len);
                     let mut b = StringBuilder::with_capacity(cap, cap * 8);
                     if *len > 0 {
                         b.append_nulls(*len);
@@ -1281,7 +1249,7 @@ fn ingest_dyn_value<'r>(
                     Ok(())
                 }
                 DynNode::NullOnly { len, saw_null } => {
-                    let mut b = BooleanBuilder::with_capacity(scratch.cap_hint.max(*len + 1));
+                    let mut b = BooleanBuilder::with_capacity(scratch.capacity(*len));
                     if *len > 0 {
                         b.append_nulls(*len);
                     }
@@ -1303,7 +1271,7 @@ fn ingest_dyn_value<'r>(
                     Ok(())
                 }
                 DynNode::NullOnly { len, saw_null } => {
-                    let mut b = BooleanBuilder::with_capacity(scratch.cap_hint.max(*len + 1));
+                    let mut b = BooleanBuilder::with_capacity(scratch.capacity(*len));
                     if *len > 0 {
                         b.append_nulls(*len);
                     }
@@ -1341,7 +1309,7 @@ fn ingest_dyn_value<'r>(
                         Ok(())
                     }
                     DynNode::NullOnly { len, saw_null } => {
-                        let mut b = Int64Builder::with_capacity(scratch.cap_hint.max(*len + 1));
+                        let mut b = Int64Builder::with_capacity(scratch.capacity(*len));
                         if *len > 0 {
                             b.append_nulls(*len);
                         }
@@ -1375,7 +1343,7 @@ fn ingest_dyn_value<'r>(
                         Ok(())
                     }
                     DynNode::NullOnly { len, saw_null } => {
-                        let mut b = Float64Builder::with_capacity(scratch.cap_hint.max(*len + 1));
+                        let mut b = Float64Builder::with_capacity(scratch.capacity(*len));
                         if *len > 0 {
                             b.append_nulls(*len);
                         }
@@ -1624,6 +1592,7 @@ fn ingest_dyn_struct<'r>(
                 // Monotonic field addition!
                 let i = keys.insert(key)?;
                 let ch_hint = arena.resolve_field(hint, key);
+                scratch.pad(target_row)?;
                 children.push(DynNode::new_null(target_row, false));
                 child_hints.push(ch_hint);
                 if i < 64 {
@@ -1665,6 +1634,7 @@ fn ingest_dyn_struct<'r>(
 
         let child = &mut children[idx];
         if child.len() != target_row {
+            scratch.pad(target_row - child.len())?;
             child.pad(target_row);
         }
         let ch_hint = child_hints[idx];
@@ -2266,9 +2236,8 @@ enum BlockOutcome {
         root: DynNode,
         schema: Option<DynSchema>,
     },
-    /// Block hit duplicate key, union, syntax error, or map-homogeneity bail.
-    /// Partial buffers are dropped immediately; fast interned `infer_to_builder` runs
-    /// only if at least one sibling block stayed fast (otherwise `infer_then_decode` handles all).
+    /// The batch hit a repeated key, a union, a syntax error, a map of differing values or
+    /// the limit on padding, or stopped because another had: `infer_then_decode` reads the rows.
     Fallback,
 }
 
@@ -2360,6 +2329,9 @@ pub(crate) fn read_once(
     let ndjson = infer_cfg.delimiter == Some(b'\n');
     let batch_rows = rows.len().div_ceil(rayon::current_num_threads() * 4).max(1);
 
+    // Set once any batch cannot be read this way, for the others to stop
+    let given_up = AtomicBool::new(false);
+
     let ingest_rows_into = |root: &mut DynNode,
                             chunk: &[Option<&str>],
                             arena_ref: &MapHintArena,
@@ -2367,10 +2339,14 @@ pub(crate) fn read_once(
      -> bool {
         let mut scratch = IngestScratch::with_capacity_hint(cap_hint);
         for opt_row in chunk {
+            if given_up.load(Relaxed) {
+                return false;
+            }
             let Some(raw) = opt_row else {
                 root.pad(root.len() + 1);
                 continue;
             };
+            scratch.bytes += raw.len();
             if raw.trim().is_empty() || (ndjson && raw.contains('\n')) {
                 return false;
             }
@@ -2468,6 +2444,7 @@ pub(crate) fn read_once(
         } else {
             // Drop partial buffers immediately to keep peak live heap minimal.
             drop(root);
+            given_up.store(true, Relaxed);
             BlockOutcome::Fallback
         }
     };
@@ -2563,6 +2540,7 @@ pub(crate) fn read_once(
                     }
                 } else {
                     drop(b0_root);
+                    given_up.store(true, Relaxed);
                     BlockOutcome::Fallback
                 }
             },
@@ -2611,118 +2589,30 @@ pub(crate) fn read_once(
             .collect()
     };
 
-    let total_blocks = outcomes.len();
-    let fast_blocks_pass1 = outcomes
-        .iter()
-        .filter(|o| matches!(o, BlockOutcome::Fast { .. }))
-        .count();
-
-    // If ZERO blocks survived Pass 1 (e.g., corpus-wide union or deep exotic schema),
-    // infer first and decode after.
-    if fast_blocks_pass1 == 0 {
+    // A batch that could not be read this way leaves the schema to inference: only all the
+    // rows' text gives it exactly.
+    let mut merged = DynSchema::Empty;
+    let merge_ok = outcomes.iter_mut().all(|o| match o {
+        BlockOutcome::Fast { root, schema } => {
+            merged.merge_from(schema.take().unwrap_or_else(|| root.extract_schema()))
+        }
+        BlockOutcome::Fallback => false,
+    });
+    // As it is where a forced map was read as an object of differing values, or saw a null
+    // (inference merges those row by row), or a map lies within an object that may be a map.
+    if !merge_ok
+        || (has_forced_map_cfg && merged.has_forced_map_ambiguity(infer_cfg))
+        || merged.has_map_within_candidate(infer_cfg, true)
+    {
         drop(outcomes);
-        return infer_then_decode_with(rows, infer_cfg, norm_cfg, false);
+        return infer_then_decode(rows, infer_cfg, norm_cfg);
     }
-
-    // Merge the batches' schemas in order.
-    let all_fast = fast_blocks_pass1 == total_blocks;
-    let merged_dag_pair: Option<(Dag, Id)> = if all_fast {
-        let mut merged = DynSchema::Empty;
-        let mut merge_ok = true;
-        for o in &mut outcomes {
-            if let BlockOutcome::Fast { schema, .. } = o {
-                if let Some(sc) = schema.take() {
-                    if !merged.merge_from(sc) {
-                        merge_ok = false;
-                        break;
-                    }
-                }
-            }
-        }
-        if merge_ok && has_forced_map_cfg && merged.has_forced_map_ambiguity(infer_cfg) {
-            // Inference runs per-row `merge_forced_rows` when `force_field_types`
-            // has `"map"`; delegate cleanly whenever a forced map field was ingested as a
-            // heterogeneous/nullable `DynSchema::Struct` or saw explicit `null`.
-            drop(outcomes);
-            return infer_then_decode(rows, infer_cfg, norm_cfg);
-        }
-        if merge_ok {
-            let mut dag = Dag::new();
-            merged
-                .to_dag(&mut dag)
-                .map(|raw_root| rewrite_dag_root(dag, raw_root, infer_cfg))
-        } else {
-            None
-        }
-    } else {
-        None
+    let mut dag = Dag::new();
+    let Some(raw_root) = merged.to_dag(&mut dag) else {
+        drop(outcomes);
+        return infer_then_decode(rows, infer_cfg, norm_cfg);
     };
-
-    // If some blocks fell back OR cross-block merge hit a multi-type union, merge block schemas
-    // via exact `SchemaBuilder` using fast interned `infer_to_builder` only for failed blocks.
-    let (mut dag, rewritten_root) = match merged_dag_pair {
-        Some(pair) => pair,
-        None => {
-            // If any fast block collapsed an object into `DynSchema::Map`,
-            // OR `force_field_types` contains `"map"` (requiring per-row `merge_forced_rows`),
-            // infer from all the rows' text first.
-            let any_fast_map = has_forced_map_cfg
-                || outcomes.iter_mut().any(|o| match o {
-                    BlockOutcome::Fast { root, schema } => schema
-                        .get_or_insert_with(|| root.extract_schema())
-                        .has_any_map(),
-                    BlockOutcome::Fallback => false,
-                });
-            if any_fast_map {
-                drop(outcomes);
-                return infer_then_decode(rows, infer_cfg, norm_cfg);
-            }
-            let mut builder = get_builder(infer_cfg.schema_uri.as_deref());
-            let mut tmp_dag = Dag::new();
-            let mut added_any = false;
-            for (b_idx, o) in outcomes.iter_mut().enumerate() {
-                match o {
-                    BlockOutcome::Fast { root, schema } => {
-                        let sc = schema.get_or_insert_with(|| root.extract_schema());
-                        if !matches!(sc, DynSchema::Empty) {
-                            if let Some(id) = sc.to_dag_for_merge(&mut tmp_dag) {
-                                let val = tmp_dag.to_value(id);
-                                builder.add_schema(val);
-                                added_any = true;
-                            }
-                        }
-                    }
-                    BlockOutcome::Fallback => {
-                        let start = b_idx * batch_rows;
-                        let end = (start + batch_rows).min(rows.len());
-                        let present: Vec<&str> = rows[start..end]
-                            .iter()
-                            .flatten()
-                            .copied()
-                            .filter(|s| !s.trim().is_empty())
-                            .collect();
-                        if !present.is_empty() {
-                            let fb = infer_to_builder(&present, infer_cfg)?;
-                            builder.add_builder(fb);
-                            added_any = true;
-                        }
-                    }
-                }
-            }
-            drop(tmp_dag);
-            if !added_any {
-                drop(outcomes);
-                return infer_then_decode(rows, infer_cfg, norm_cfg);
-            }
-            let mut dag = Dag::new();
-            let raw_root = builder.to_dag(&mut dag);
-            #[cfg(feature = "dag-typed-ir")]
-            let raw_root = dag.materialize_tree_for_avro(raw_root);
-            let raw_root = strip_empty_required(&mut dag, raw_root);
-            rayon::spawn(move || drop(builder));
-            rewrite_dag_root(dag, raw_root, infer_cfg)
-        }
-    };
+    let (mut dag, rewritten_root) = rewrite_dag_root(dag, raw_root, infer_cfg);
 
     // Compile the schema without cloning `compiled.root`.
     let compiled = compile_from_dag(&mut dag, rewritten_root, native_map)?;

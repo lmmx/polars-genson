@@ -7,10 +7,12 @@ Release notes for earlier versions are on
 
 - **Typed output reads each row once.** `normalise_from_parquet(typed=True)` and
   `normalise_json(decode=True)` inferred the schema from the rows and then read them again to
-  decode them. They now do both in one read. The output and the errors are the same. Most
-  inputs measured took 20 to 65% less time, and wide rows need far less memory. Large rows
-  (over 32 KB) that mix objects with other values in one field take about 5% longer, and some
-  very small inputs under a millisecond longer. In Rust,
+  decode them. They now do both in one read, with the same output and errors. Most inputs
+  measured took 20 to 65% less time, and wide rows need up to a quarter less memory. Some
+  inputs take longer. Rows over 32 KB that mix objects with other values in one field took
+  about 6% longer (2 ms) on 4 and 8 threads. Rows with a repeated key, or a field of two
+  types, are read again the old way: 10,000 took up to 1 ms longer, and 50,000 up to 4.5 ms.
+  Some inputs of a few rows took up to half a millisecond longer. In Rust,
   `genson_core::one_pass::infer_and_decode`.
 
 - **Schema inference is faster, most of all on nested claims.** Except with

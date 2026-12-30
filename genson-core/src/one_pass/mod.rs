@@ -5,8 +5,9 @@
 //! their types from the values as they come (`columns`). The batches' schemas are then
 //! merged and rewritten as inference would, and each batch's columns fitted to the result:
 //! fields reordered, missing ones filled with nulls, integers widened to floats. A batch
-//! that cannot be fitted (a union, a record that turns out to be a map, a repeated key) is
-//! decoded from its text, against the schema already inferred.
+//! that cannot be fitted (a record that turns out to be a map) is decoded from its text,
+//! against the schema already inferred. Where any batch cannot be read into columns at all (a
+//! union, a repeated key), all the rows are inferred and then decoded.
 //!
 //! The schema and the values are those of the usual route. Where that is not certain,
 //! `infer_and_decode` returns `None` and the caller takes the usual route.
@@ -42,8 +43,9 @@ pub struct Decoded {
 /// Infer the rows' Avro schema and normalise them against it, reading each row once where
 /// the data allows.
 ///
-/// `None` where the options are not covered (or `GENSON_IN_PLACE` asks for another reader), or the rows fail to be read: the caller then
-/// infers and normalises separately, which gives the result or raises the error.
+/// `None` where the options are not covered (or `GENSON_IN_PLACE` asks for another reader),
+/// or the rows fail to be read: the caller then infers and normalises separately, which gives
+/// the result or raises the error.
 pub fn infer_and_decode(
     rows: &[Option<&str>],
     infer_cfg: &SchemaInferenceConfig,

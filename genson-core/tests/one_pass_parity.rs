@@ -1531,3 +1531,328 @@ fn random_rows_agree() {
 fn rng_keep(row: &str) -> bool {
     serde_json::from_str::<Value>(row).is_ok() || row.len().is_multiple_of(16)
 }
+
+/// `n` rows, the i-th from `row(i)`.
+fn rows_of(n: usize, row: impl Fn(usize) -> String) -> Vec<String> {
+    (0..n).map(row).collect()
+}
+
+/// Rows that change after the first batches have been read: what each batch saw alone is not
+/// what the rows as a whole say.
+#[test]
+fn late_changes_agree() {
+    let user = r#"{"id":1,"first":"a","last":"b"}"#;
+    let late = |n: usize, from: usize, i: usize, before: &str, after: &str| {
+        assert!(from < n);
+        if i < from { before } else { after }.to_string()
+    };
+    let cases: Vec<(&str, Vec<String>)> = vec![
+        // Like fields that first appear in a batch where another field has two types
+        (
+            "siblings beside a union",
+            rows_of(1000, |i| {
+                let user = late(1000, 900, i, r#"{"id":1}"#, user);
+                let q = if i >= 900 && i % 2 == 1 { "\"x\"" } else { "1" };
+                format!(r#"{{"id":{i},"user":{user},"q":{q}}}"#)
+            }),
+        ),
+        // The same, beside a list both null and empty
+        (
+            "siblings beside a null and an empty list",
+            rows_of(10_000, |i| {
+                let user = late(10_000, 5000, i, r#"{"id":1}"#, user);
+                let q = match (i < 5000, i % 2) {
+                    (true, _) => "[1]",
+                    (_, 0) => "[]",
+                    _ => "null",
+                };
+                format!(r#"{{"id":{i},"user":{user},"q":{q}}}"#)
+            }),
+        ),
+        // The same, beside a repeated key
+        (
+            "siblings beside a repeated key",
+            rows_of(1000, |i| {
+                let user = late(1000, 900, i, r#"{"id":1}"#, user);
+                let again = if i == 950 { r#","id":2"# } else { "" };
+                format!(r#"{{"id":{i},"user":{user}{again}}}"#)
+            }),
+        ),
+        // An object empty where the union is, so that its field is not always there
+        (
+            "an empty object beside a union",
+            [
+                r#"{"q":1}"#,
+                r#"{"q":"x"}"#,
+                r#"{"p":{},"q":1}"#,
+                r#"{"q":"x"}"#,
+                r#"{"p":{"m":1},"q":1}"#,
+            ]
+            .map(String::from)
+            .to_vec(),
+        ),
+        // Maps within an object of as many keys: a record of maps, not a map of maps
+        (
+            "maps within a wide object",
+            rows_of(40, |i| {
+                let inner = |a: usize| {
+                    let pairs: Vec<String> =
+                        (0..22).map(|b| format!(r#""w{a}_{b}":{b}"#)).collect();
+                    format!(r#""k{a}":{{{}}}"#, pairs.join(","))
+                };
+                let outer: Vec<String> = (0..22).map(inner).collect();
+                format!(r#"{{"id":{i},"x":{{{}}}}}"#, outer.join(","))
+            }),
+        ),
+        // The same, where the object is wide enough only over all the rows
+        (
+            "maps within an object that widens",
+            rows_of(400, |i| {
+                let pairs: Vec<String> = (0..25)
+                    .map(|b| format!(r#""w{}_{b}":{b}"#, i / 16))
+                    .collect();
+                format!(
+                    r#"{{"id":{i},"x":{{"k{}":{{{}}}}}}}"#,
+                    i / 16,
+                    pairs.join(",")
+                )
+            }),
+        ),
+        // Keys never seen twice, past the limit on padding
+        (
+            "ever new keys",
+            rows_of(6000, |i| {
+                format!(r#"{{"id":{i},"items":{{"a{i}":[{i}],"b{i}":[1,2]}}}}"#)
+            }),
+        ),
+    ];
+    let (icfg, ncfg) = Default::default();
+    for (label, rows) in &cases {
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        for threads in [1, 4, 8] {
+            let pool = rayon::ThreadPoolBuilder::new()
+                .num_threads(threads)
+                .build()
+                .unwrap();
+            let label = format!("{label}, {threads} threads");
+            pool.install(|| assert_exact_parity(&label, &refs, &icfg, &ncfg));
+        }
+    }
+}
+
+/// What a column holds, for `drifting_rows_agree`.
+#[derive(Clone, Debug)]
+enum Shape {
+    Int,
+    Float,
+    Text,
+    Bool,
+    Null,
+    Either(Vec<Shape>),
+    List(Box<Shape>),
+    /// Each field's name, its shape, and in how many of ten objects it is
+    Record(Vec<(String, Shape, u64)>),
+    /// Values under keys drawn from the number given
+    Map(Box<Shape>, u64),
+    EmptyObject,
+    EmptyList,
+}
+
+impl Shape {
+    fn any(rng: &mut Rng, depth: u8) -> Self {
+        match rng.below(if depth > 3 { 8 } else { 20 }) {
+            0..=2 => Shape::Int,
+            3 => Shape::Float,
+            4..=6 => Shape::Text,
+            7 => Shape::Bool,
+            8..=10 => Shape::List(Box::new(Shape::any(rng, depth + 1))),
+            11..=13 => Shape::record(rng, depth + 1),
+            14..=17 => Shape::Map(Box::new(Shape::any(rng, depth + 1)), 1 + rng.below(30)),
+            18 => Shape::EmptyObject,
+            _ => Shape::EmptyList,
+        }
+    }
+
+    fn record(rng: &mut Rng, depth: u8) -> Self {
+        let mut fields: Vec<(String, Shape, u64)> = Vec::new();
+        for _ in 0..rng.below(7) {
+            fields.push(Shape::field(rng, depth));
+        }
+        fields.sort_by(|a, b| a.0.cmp(&b.0));
+        fields.dedup_by(|a, b| a.0 == b.0);
+        Shape::Record(fields)
+    }
+
+    fn field(rng: &mut Rng, depth: u8) -> (String, Shape, u64) {
+        let name = format!("f{}", rng.below(12));
+        let share = [10, 10, 5, 1][rng.below(4) as usize];
+        (name, Shape::any(rng, depth), share)
+    }
+
+    /// The shape, changed somewhere.
+    fn drifted(&self, rng: &mut Rng, depth: u8) -> Self {
+        match self {
+            Shape::Record(fields) => {
+                let mut fields = fields.clone();
+                let at = rng.below(fields.len().max(1) as u64) as usize;
+                match rng.below(5) {
+                    // Two at once, since what goes wrong with like fields takes two
+                    0 | 1 => {
+                        for _ in 0..2 {
+                            let field = Shape::field(rng, depth);
+                            if fields.iter().all(|f| f.0 != field.0) {
+                                fields.push(field);
+                            }
+                        }
+                    }
+                    2 if !fields.is_empty() => {
+                        fields.remove(at);
+                    }
+                    _ if !fields.is_empty() => fields[at].1 = fields[at].1.drifted(rng, depth + 1),
+                    _ => {}
+                }
+                Shape::Record(fields)
+            }
+            Shape::List(items) => match rng.below(4) {
+                0 => Shape::EmptyList,
+                _ => Shape::List(Box::new(items.drifted(rng, depth + 1))),
+            },
+            Shape::Map(values, keys) => match rng.below(3) {
+                0 => Shape::Map(values.clone(), keys + 1 + rng.below(40)),
+                1 => Shape::EmptyObject,
+                _ => Shape::Map(Box::new(values.drifted(rng, depth + 1)), *keys),
+            },
+            Shape::Int => match rng.below(4) {
+                0 | 1 => Shape::Float,
+                2 => Shape::Null,
+                _ => Shape::Either(vec![Shape::Int, Shape::Text]),
+            },
+            Shape::Float => Shape::Int,
+            Shape::Text => match rng.below(3) {
+                0 => Shape::Either(vec![Shape::Text, Shape::Bool]),
+                _ => Shape::Null,
+            },
+            _ => Shape::any(rng, depth + 1),
+        }
+    }
+
+    /// Write one value. `nulls`: one in how many is null, or 0 for none.
+    fn write(&self, rng: &mut Rng, nulls: u64, out: &mut String) {
+        let comma = |out: &mut String, first: &mut bool| {
+            if !std::mem::take(first) {
+                out.push(',');
+            }
+        };
+        match self {
+            Shape::Int => {
+                let _ = write!(out, "{}", rng.below(2000) as i64 - 1000);
+            }
+            Shape::Float => {
+                let _ = write!(out, "{}.{}", rng.below(100), rng.below(100));
+            }
+            Shape::Text => {
+                let text = ["", "x", "{}[],:", "\\\"", "\\u00e9", "1"];
+                let _ = write!(out, "\"{}\"", text[rng.below(6) as usize]);
+            }
+            Shape::Bool => out.push_str(["true", "false"][rng.below(2) as usize]),
+            Shape::Null => out.push_str("null"),
+            Shape::EmptyObject => out.push_str("{}"),
+            Shape::EmptyList => out.push_str("[]"),
+            Shape::Either(shapes) => {
+                shapes[rng.below(shapes.len() as u64) as usize].write_or_null(rng, nulls, out)
+            }
+            Shape::List(items) => {
+                out.push('[');
+                let mut first = true;
+                for _ in 0..rng.below(4) {
+                    comma(out, &mut first);
+                    items.write_or_null(rng, nulls, out);
+                }
+                out.push(']');
+            }
+            Shape::Record(fields) => {
+                out.push('{');
+                let mut first = true;
+                for (name, shape, share) in fields {
+                    if rng.below(10) < *share {
+                        comma(out, &mut first);
+                        let _ = write!(out, "\"{name}\":");
+                        shape.write_or_null(rng, nulls, out);
+                    }
+                }
+                out.push('}');
+            }
+            Shape::Map(values, keys) => {
+                out.push('{');
+                let mut first = true;
+                for key in 0..*keys {
+                    if rng.below(1 + keys / 4) == 0 {
+                        comma(out, &mut first);
+                        let _ = write!(out, "\"m{key}\":");
+                        values.write_or_null(rng, nulls, out);
+                    }
+                }
+                out.push('}');
+            }
+        }
+    }
+
+    fn write_or_null(&self, rng: &mut Rng, nulls: u64, out: &mut String) {
+        if nulls > 0 && rng.below(nulls) == 0 {
+            out.push_str("null");
+        } else {
+            self.write(rng, nulls, out);
+        }
+    }
+}
+
+/// Rows of a random shape that changes a few times on the way, under random options.
+#[test]
+fn drifting_rows_agree() {
+    let cases = if cfg!(debug_assertions) { 150 } else { 3_000 };
+    let mut rng = Rng(0x05ee_d0fd_21f7);
+    let pools: Vec<rayon::ThreadPool> = [1, 2, 8]
+        .iter()
+        .map(|&n| {
+            rayon::ThreadPoolBuilder::new()
+                .num_threads(n)
+                .build()
+                .unwrap()
+        })
+        .collect();
+    let mut read_once = 0;
+    for case in 0..cases {
+        let n = [20, 60, 200, 600][rng.below(4) as usize] + rng.below(20);
+        let nulls = [0, 0, 8, 100][rng.below(4) as usize];
+        let changes: Vec<u64> = (0..rng.below(4)).map(|_| rng.below(n)).collect();
+        let mut shape = Shape::record(&mut rng, 0);
+        let rows: Vec<String> = (0..n)
+            .map(|i| {
+                if changes.contains(&i) {
+                    shape = shape.drifted(&mut rng, 0);
+                }
+                let mut row = String::new();
+                shape.write(&mut rng, nulls, &mut row);
+                row
+            })
+            .collect();
+        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+        let icfg = SchemaInferenceConfig {
+            schema_uri: None,
+            map_threshold: [1, 2, 3, 5, 10, 20, 20][rng.below(7) as usize],
+            map_max_required_keys: [None, None, Some(0), Some(3)][rng.below(4) as usize],
+            unify_maps: rng.below(2) == 0,
+            wrap_scalars: rng.below(2) == 0,
+            no_root_map: rng.below(6) > 0,
+            ..Default::default()
+        };
+        let ncfg = NormaliseConfig {
+            empty_as_null: rng.below(2) == 0,
+            ..Default::default()
+        };
+        let label = format!("drift case {case}, {n} rows, {icfg:?}, {shape:?}");
+        let pool = &pools[rng.below(3) as usize];
+        read_once += usize::from(pool.install(|| assert_agrees(&label, &refs, &icfg, &ncfg)));
+    }
+    assert!(read_once > cases / 2, "{read_once} of {cases}");
+}
