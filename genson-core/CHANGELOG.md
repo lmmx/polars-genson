@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1](https://github.com/lmmx/polars-genson/compare/genson-core-v1.5.0...genson-core-v1.5.1) - 2026-12-30
+
+### <!-- 2 -->Bug Fixes
+
+- *(core)* ignore braces inside JSON strings during schema inference ([#344](https://github.com/lmmx/polars-genson/pull/344))
+
 ## [1.5.0](https://github.com/lmmx/polars-genson/compare/genson-core-v1.4.1...genson-core-v1.5.0) - 2026-12-30
 
 ### <!-- 1 -->Features
