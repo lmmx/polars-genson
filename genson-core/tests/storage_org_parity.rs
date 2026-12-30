@@ -1027,3 +1027,98 @@ fn phase2_target_a_giant_row_scout_parity() {
     );
 }
 
+#[test]
+fn phase2_target_b_wide_and_probe_parity() {
+    use std::fmt::Write as _;
+    let icfg_wide = SchemaInferenceConfig {
+        schema_uri: None,
+        map_threshold: 500,
+        ..Default::default()
+    };
+    let ncfg = NormaliseConfig::default();
+    let empty_prune = HashSet::new();
+
+    // 1. Wide 150-field schema with cross-block key reversal + 30 late post-probe drift fields
+    {
+        let mut owned: Vec<String> = Vec::with_capacity(120);
+        for i in 0..120usize {
+            let mut s = String::with_capacity(2048);
+            s.push('{');
+            if i < 60 {
+                for f in 0..150 {
+                    if f > 0 {
+                        s.push(',');
+                    }
+                    let _ = write!(s, "\"k{f}\":{}", i + f);
+                }
+            } else {
+                // Reversed key order in second half + 30 brand-new late fields after row 90
+                for f in (0..150).rev() {
+                    if f < 149 {
+                        s.push(',');
+                    }
+                    let _ = write!(s, "\"k{f}\":{}", i + f);
+                }
+                if i >= 90 {
+                    for d in 0..30 {
+                        let _ = write!(s, ",\"late_{d}\":\"v{d}\"");
+                    }
+                }
+            }
+            s.push('}');
+            owned.push(s);
+        }
+        let refs: Vec<Option<&str>> = owned.iter().map(|s| Some(s.as_str())).collect();
+        let outs = assert_exact_parity(
+            "p2_target_b_wide_150_perm_and_late_drift",
+            &refs,
+            &icfg_wide,
+            &ncfg,
+            &empty_prune,
+        );
+        assert_eq!(outs[4].stats.blocks_fallback, 0, "Org 3 reconciles wide late drift in 1 pass");
+    }
+
+    // 2. Block-0 prefix kept (`probe_end <= batch_rows`), then Block-0 tail hits dup key (SE-5)
+    {
+        let mut owned: Vec<String> = (0..128).map(|i| format!(r#"{{"a":{i},"b":"v{i}"}}"#)).collect();
+        owned[10] = r#"{"a":10,"b":"x","b":"y"}"#.to_string(); // inside Block 0 AFTER 8-row probe!
+        let refs: Vec<Option<&str>> = owned.iter().map(|s| Some(s.as_str())).collect();
+        let icfg = SchemaInferenceConfig {
+            schema_uri: None,
+            ..Default::default()
+        };
+        assert_exact_parity("p2_target_b_block0_tail_dup_key", &refs, &icfg, &ncfg, &empty_prune);
+    }
+
+    // 3. Multi-byte UTF-8 keys, escaped keys, and empty key "" in KeyTable (> 8 keys to exercise hash index)
+    {
+        let mut owned: Vec<String> = Vec::with_capacity(48);
+        for i in 0..48 {
+            owned.push(format!(
+                r#"{{"":{i},"日本語":"v{i}","αβγ":{},"é\nç":true,"k4":{i},"k5":{i},"k6":{i},"k7":{i},"k8":{i},"k9":{i},"🚀":"ok"}}"#,
+                i as f64 + 0.5
+            ));
+        }
+        let refs: Vec<Option<&str>> = owned.iter().map(|s| Some(s.as_str())).collect();
+        let icfg = SchemaInferenceConfig {
+            schema_uri: None,
+            ..Default::default()
+        };
+        let outs = assert_exact_parity("p2_target_b_utf8_and_empty_keys", &refs, &icfg, &ncfg, &empty_prune);
+        assert_eq!(outs[4].stats.blocks_fallback, 0, "Org 3 handles UTF-8/empty/escaped keys in 1 pass");
+    }
+
+    // 4. Forced map with heterogeneous values inside first 8 probe rows (DynNode probe -> !admitted)
+    {
+        let mut icfg = SchemaInferenceConfig {
+            schema_uri: None,
+            ..Default::default()
+        };
+        icfg.force_field_types.insert("m".into(), "map".into());
+        let rows: Vec<Option<&str>> = vec![Some(r#"{"id":1,"m":{"a":1,"b":"str"}}"#); 40];
+        assert_exact_parity("p2_target_b_forced_map_probe_heterog", &rows, &icfg, &ncfg, &empty_prune);
+    }
+}
+
+

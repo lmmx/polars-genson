@@ -24,11 +24,19 @@ use avrotize::converter::{
     structs::{create_array_type, create_avro_record, create_map_type, nullable},
 };
 use avrotize::dependency_resolver::adjust_resolved_dependencies;
-use rustc_hash::{FxHashMap, FxHashSet};
+use rustc_hash::{FxHashSet, FxHasher};
 use serde_json::{Number, Value};
 use std::borrow::Cow;
 use std::collections::HashSet;
+use std::hash::Hasher;
 use std::sync::Arc;
+
+#[inline(always)]
+pub(crate) fn fxhash_bytes(b: &[u8]) -> usize {
+    let mut h = FxHasher::default();
+    h.write(b);
+    h.finish() as usize
+}
 
 /// Owned, compact schema IR compiled directly from a rewritten `Dag` (zero `serde_json::Value`).
 #[derive(Clone, Debug)]
@@ -62,8 +70,9 @@ pub(crate) struct DirectRecord {
     /// Field names matched by `prune` (excluded from output `fields` and Avro JSON,
     /// tracked so active pruning cleanly triggers exact row/batch fallback).
     pub(crate) pruning: Vec<Box<str>>,
-    /// Lookup table for wide records (`> 8` fields) mapping field name -> slot index.
-    pub(crate) slots: Option<FxHashMap<Box<str>, usize>>,
+    /// Flat power-of-two open-addressed lookup table for wide records (`> 8` fields), storing
+    /// `field_idx + 1` (`0` = empty). Zero per-field `Box<str>` clones.
+    pub(crate) slots: Vec<u32>,
     pub(crate) has_pruning: bool,
     pub(crate) has_non_nullable_record_child: bool,
 }
@@ -204,8 +213,20 @@ impl DirectRecord {
                 return Some(hint);
             }
         }
-        if let Some(ref map) = self.slots {
-            map.get(key).copied()
+        if !self.slots.is_empty() {
+            let mask = self.slots.len() - 1;
+            let mut slot = fxhash_bytes(key.as_bytes()) & mask;
+            loop {
+                let entry = self.slots[slot];
+                if entry == 0 {
+                    return None;
+                }
+                let idx = (entry - 1) as usize;
+                if self.fields[idx].name.as_ref() == key {
+                    return Some(idx);
+                }
+                slot = (slot + 1) & mask;
+            }
         } else {
             self.fields.iter().position(|f| f.name.as_ref() == key)
         }
@@ -231,7 +252,7 @@ pub(crate) struct CompiledDirect {
 /// Unwrap `{"anyOf": [<container>, {"type": "null"}]}` emitted by `genson_rs::SchemaNode::to_dag`
 /// when a non-empty container (`object` with `properties`/`additionalProperties`, or `array`)
 /// also observed an explicit JSON `null`.
-fn unwrap_anyof_null(dag: &Dag, id: Id) -> Option<Id> {
+pub(crate) fn unwrap_anyof_null(dag: &Dag, id: Id) -> Option<Id> {
     let obj = dag.as_object(id)?;
     if obj.len() != 1 {
         return None;
@@ -331,7 +352,7 @@ pub(crate) fn admitted(dag: &Dag, id: Id, depth: u8, seen: &mut FxHashSet<(Id, u
     }
 }
 
-fn kind(dag: &Dag, id: Id) -> Option<(Sym, bool)> {
+pub(crate) fn kind(dag: &Dag, id: Id) -> Option<(Sym, bool)> {
     let ty = dag.get(id, kw::TYPE)?;
     if let Some(sym) = dag.as_sym(ty) {
         return Some((sym, false));
@@ -637,13 +658,21 @@ fn build_direct_record(dag: &Dag, id: Id, prune: &HashSet<String>) -> DirectReco
             });
         }
     }
-    let slots = (fields.len() > 8).then(|| {
-        fields
-            .iter()
-            .enumerate()
-            .map(|(i, f)| (f.name.clone(), i))
-            .collect()
-    });
+    let slots = if fields.len() > 8 {
+        let cap = (fields.len() * 2).next_power_of_two().max(16);
+        let mut table = vec![0u32; cap];
+        let mask = cap - 1;
+        for (i, f) in fields.iter().enumerate() {
+            let mut slot = fxhash_bytes(f.name.as_bytes()) & mask;
+            while table[slot] != 0 {
+                slot = (slot + 1) & mask;
+            }
+            table[slot] = (i as u32) + 1;
+        }
+        table
+    } else {
+        Vec::new()
+    };
     let has_pruning = !pruning.is_empty() || has_child_pruning;
     DirectRecord {
         fields,
@@ -738,7 +767,7 @@ pub(crate) fn compile_from_dag(
         root: DirectRecord {
             fields: Vec::new(),
             pruning: Vec::new(),
-            slots: None,
+            slots: Vec::new(),
             has_pruning: !prune.is_empty(),
             has_non_nullable_record_child: false,
         },
