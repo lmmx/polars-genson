@@ -272,6 +272,10 @@ struct IngestScratch<'r> {
 /// keys are ever new (a map read as a record) would otherwise take the square of its rows.
 const PADDING_ALLOWANCE: usize = 1 << 18;
 
+/// Fields an object may have. One with more is rather a map, whose keys cost far less as a
+/// schema than as a column each.
+const MAX_FIELDS: usize = 1 << 13;
+
 /// Slots a batch's builders are given room for before each starts small.
 const RESERVE_LIMIT: usize = 1 << 20;
 
@@ -1588,6 +1592,9 @@ fn ingest_dyn_struct<'r>(
             None => {
                 if key.starts_with("#/") {
                     return Err(StreamBail); // avrotize $defs pointer edge case
+                }
+                if keys.len() == MAX_FIELDS {
+                    return Err(StreamBail);
                 }
                 // Monotonic field addition!
                 let i = keys.insert(key)?;

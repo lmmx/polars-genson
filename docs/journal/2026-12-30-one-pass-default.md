@@ -23,6 +23,8 @@ The verdict stands as it fell. The gates, the checker and the receipt are unchan
 
 Under "Performance acceptance" in `DEVELOPMENT.md`, adopted the same day. It postdates the run, so it
 decides what to do about the verdict and not what the verdict is. "Shipped" is 1.7.0's default route.
+The i9 figures here are all of the research candidate `a0a1c39`. The code released differs, and has its
+own figures under "As integrated".
 
 ### `real_x1818_l12_def` is slower than shipped: two checks
 
@@ -77,17 +79,22 @@ before it, had covered. Each was reproduced against the published 1.7.1, then fi
   repeated key, a list both null and empty), the batches' schemas were merged with a schema inferred
   from the others' text. Two new fields of one type in such a batch left the second untyped, and its
   values null, with no error. The same merge could write a field as always present when it was not.
-  Research commit `a0a1c39` has the same merge. Now, if any batch cannot be read once, all the rows
+  Now, if any batch cannot be read once, all the rows
   are inferred and then decoded.
 - **Maps of maps.** An object of 20 or more objects with differing keys is a record of maps. Its
   values were read as maps early, so they looked alike and it became a map of maps. Maps are no
   longer read early within an object that could itself become a map.
 - **Memory in the square of the rows.** Where each row brought new keys whose values were not plain,
   every key was padded with nulls for every row before it: 60,000 rows (5 MB) took 3.3 GB, against
-  0.26 GB in 1.7.1. A batch now gives up once its padding outgrows its rows, and takes 0.26 GB.
+  0.26 GB in 1.7.1. A batch now gives up once its padding outgrows its rows, and takes 0.26 GB. It
+  gives up at 8,192 fields in one object too, since one row of 800,000 keys took 922 MB against 402.
 
-The suites missed these because their rows did not change late, across batches. The i9 figures above
-are of the candidate before these fixes. The run was not repeated.
+**The qualified candidate has all three faults.** Run on the same shapes, `a0a1c39` lost the values
+and the optional field on 1 thread, made the map of maps, and took 1.8 GB for 40,000 rows where the
+shipped route took 0.13. The qualification's output checks passed because no workload had these shapes.
+
+The suites missed these because their rows did not change late, across batches. The run was
+not repeated on the fixed code.
 
 ## As integrated
 
@@ -104,7 +111,7 @@ are of the candidate before these fixes. The run was not repeated.
   for the faults fail on the code before the fixes.
 - A separate fuzzer, not kept, found no mismatch in 44,600 cases over three seeds and both DAGs. Some
   40 of them were cut short by a 7 GB limit on memory. The one looked into needed 13 GB on the old
-  route as well.
+  route as well. A second review's own generator found none in 67,000 more.
 - Through Python, 722 cases gave the same tables, metadata and error messages as 1.7.1.
 
 End to end through Python ([all timings](2026-12-30-one-pass-default/python-end-to-end.tsv), a
@@ -119,16 +126,19 @@ End to end through Python ([all timings](2026-12-30-one-pass-default/python-end-
 - **20 rows of Wikidata labels:** up to 0.5 ms longer (25%). Under 24 rows, maps are not looked for
   first, so rows read as records are read again.
 - `prune_sensors` without its prune: up to 0.2 ms longer (15%) on 4 threads.
-- `x1818` was from 11% faster to 7% slower and Wikidata claims, which take the old route, from 2%
-  faster to 10% slower, which gives the noise of this machine.
+- `x1818` was from 11% faster to 7% slower. That fits the i9's slowdown within this machine's noise:
+  Wikidata claims, which take the old route in both, were from 2% faster to 10% slower.
+- One row read as JSON on 4 threads: 0.39 to 0.44 ms.
+
+`profile=True` no longer splits inference into its steps where the rows are read once.
 
 ## Decision
 
 **Adopted as the default**, by the project's owner on 30 December 2026, on the i9 results. The later
-findings were then fixed, and their cost weighed under the same policy: a few milliseconds at most on
-rows that cannot be read once, and under a millisecond on some very small inputs. The cost is bounded
-by one wasted read. The gains are about half the time on ordinary records. The drawbacks are
-proportionate.
+findings were then fixed, and their cost weighed under the same policy: rows that cannot be read once
+take up to 15% longer at 50,000 rows and 44% at 10,000, and some very small inputs under a
+millisecond. The cost grows with the rows, and is bounded by one wasted read. The gains are about half
+the time on ordinary records. The drawbacks are proportionate.
 
 It would be reopened by any output that differs from the two-read route, by a common workload more
 than a few percent slower, or by memory that grows faster than the rows where the old route's does not.
