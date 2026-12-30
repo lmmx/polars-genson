@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-storage-org-i9/20261230T194058Z-f6efd23f7906",
+ "ended_at": "2026-12-30T19:41:12Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/polars-genson/workstation/logs/await-submit-bench-storage-org-i9-20261230T194049Z.log",
+ "outcome": "failed",
+ "pin": "f6efd23f790678379e951ef515c6dc22b38c7070",
+ "recipe": "bench-storage-org-i9",
+ "schema": 1,
+ "started_at": "2026-12-30T19:40:58Z"
+}
