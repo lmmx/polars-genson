@@ -55,9 +55,33 @@ SUMS
 # 2. the machine
 [[ $(rustc -V) == 'rustc 1.99.1 '* ]] || void "rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"
 { rustc -vV; cargo -V; } > "$O/toolchain.txt"
-unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_BUILD_RUSTFLAGS RUSTC_WRAPPER
-cat "${CARGO_HOME:-$HOME/.cargo}"/config.toml > "$O/cargo-config.txt" 2>/dev/null || echo none > "$O/cargo-config.txt"
-! grep -qE 'rustflags|target-cpu' "$O/cargo-config.txt" || void "the user's cargo configuration changes the code generated (cargo-config.txt)"
+# Every build uses the toolchain's own flags and linker, as in the off-i9 checks: an empty
+# CARGO_ENCODED_RUSTFLAGS overrides the rustflags of every configuration file and CARGO_TARGET_*.
+unset RUSTFLAGS RUSTC RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER RUSTC_BOOTSTRAP CARGO_INCREMENTAL GENSON_PARALLEL GENSON_IN_PLACE
+for v in $(compgen -e | grep -E '^(CARGO_(BUILD|PROFILE|TARGET|UNSTABLE)_|((TARGET|HOST)_)?(CC|CXX|CFLAGS|CXXFLAGS)(_|$))' || true); do unset "$v"; done
+export CARGO_ENCODED_RUSTFLAGS='' CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=cc
+command -v cc > /dev/null || void "cc is not installed"
+# What those do not override voids: any configuration file cargo would read here may name only
+# rustflags and a linker for a target, and settings that do not reach a build.
+python3 -I - "$PWD" "${CARGO_HOME:-$HOME/.cargo}" > "$O/cargo-config.txt" <<'PY' || void "the cargo configuration may change the code generated (cargo-config.txt)"
+import sys, tomllib
+from pathlib import Path
+here, home = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
+bad = []
+for d in dict.fromkeys([*(p / ".cargo" for p in (here, *here.parents)), home]):
+    for f in (d / "config", d / "config.toml"):
+        try:
+            text = f.read_text()
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        c = tomllib.loads(text)  # shown without the sections that can hold a credential
+        print(f"{f}:", {k: v if k in ("build", "target") else "(present, not shown)" for k, v in c.items()})
+        bad += [f"{f}: {k}" for k in c.keys() - {"build", "target", "alias", "term", "net", "http", "registry", "registries", "cargo-new", "install"}]
+        bad += [f"{f}: build.{k}" for k in c.get("build", {}).keys() - {"rustflags", "rustdocflags", "jobs", "target-dir"}]
+        bad += [f"{f}: target.{t}.{k}" for t, v in c.get("target", {}).items() for k in v.keys() - {"rustflags", "linker"}]
+print("# refused:", bad or "nothing")
+sys.exit(bool(bad))
+PY
 lscpu > "$O/lscpu.txt"; lscpu -e > "$O/lscpu-e.txt" || true
 cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null | sort | uniq -c > "$O/governor.txt" || true
 { cat /sys/devices/system/cpu/intel_pstate/no_turbo; cat /proc/sys/kernel/nmi_watchdog; } > "$O/turbo-watchdog.txt" 2>/dev/null || true
@@ -110,6 +134,17 @@ build bench_cg storage-org,record-avro
 build unfeat_cg storage-org
 unset CARGO_PROFILE_RELEASE_STRIP CARGO_PROFILE_RELEASE_DEBUG
 (cd "$B/bin" && sha256sum ./*) | tee "$O/binaries.sha256"
+
+# The registered Callgrind command once on each binary it will count: a count of nothing would
+# otherwise first show in step B.
+stage "Callgrind rehearsal"
+for b in bench_cg unfeat_cg; do
+  valgrind --tool=callgrind --collect-atstart=no '--toggle-collect=*measured_window*' --callgrind-out-file="$B/$b.cg" \
+    "$B/bin/$b" --mode callgrind --workload real_prune_sensors --org org3 --threads 1 > /dev/null 2>> "$O/callgrind-rehearsal.txt" \
+    || void "the Callgrind rehearsal failed ($b)"
+  ir=$(awk '/^summary:/ {print $2}' "$B/$b.cg"); echo "$b summary $ir" | tee -a "$O/callgrind-rehearsal.txt"
+  [[ $ir =~ ^[1-9][0-9]*$ ]] || void "Callgrind counts nothing in $b"
+done
 
 # The registered PMU command on the shortest workload, where an event is likeliest to go uncounted:
 # run_bench.py would stop on one only after most of a panel. The enabled share of each count is kept.

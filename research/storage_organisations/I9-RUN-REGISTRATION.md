@@ -64,3 +64,23 @@ Read `outcome.txt`. Exit 0 means there is a verdict, not that it is a pass.
   change it.
 - **`PASS_PHYSICAL_QUALIFICATION`:** earns the minimal opt-in integration behind
   `--features storage-org`. Defaults stay `["dag-typed-ir"]` until the heap gate is resolved.
+
+## Signals
+
+1. **`f6efd23f`, 30 December 2026, 19:40 UTC: void before any build.** The recipe refused every
+   `rustflags` entry in the user's cargo configuration. The only one in the
+   workstation's `config.toml` is `-C link-arg=-fuse-ld=mold` (with `linker = "clang"`), which chooses
+   a linker. Nothing was built, counted or timed, so the attempt was not used
+   (`receipts/bench-storage-org-i9/20261230T194058Z-f6efd23f7906`).
+2. **This commit.** Two changes to `bench/storage-org-i9.sh`, made with no data seen. They depart from
+   "the same recipe files" above. The candidate, commands, counts, gates and checker are as registered.
+   - **Builds.** The user's `rustflags` and linker are now overridden, so all six binaries use the
+     toolchain's own flags and `cc`, as in the off-i9 checks. The build and target settings
+     of every configuration file cargo would read are recorded, and any setting that is neither
+     overridden nor known not to reach a build still voids. Environment variables that could change a
+     build or genson's own run-time switches are cleared.
+   - **Callgrind rehearsal.** The registered Callgrind command runs once on each of the two binaries it
+     will count, before step A. A count of nothing is a void there, not a stop in step B.
+
+   The workstation's owner reports that the counters are now open, and i9 runs from 14:03 UTC recorded
+   `perf_event_paranoid` 0. The recipe checks it again.
