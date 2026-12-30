@@ -1,0 +1,15 @@
+# repo: lmmx/polars-genson
+# receipts: evidence
+#
+# This repository's queue on the shared i9 workstation. The runner is lmmx/mibz2's
+# (`just workstation-queue`, one machine lock, repositories take turns); it reads this file and
+# bench/await-submit.sh from master. The two lines above say where runs report: receipts and
+# bundles go to this repository's `evidence` branch. bench/{await-submit,submit,receipt,bundle}.sh
+# are byte-for-byte copies of mibz2's, so change them there.
+#
+# An entry runs once its ready/<recipe> tag names the exact commit to run (the Run signal
+# workflow sets it), once per commit. Add an entry only for a frozen, reviewed recipe; remove it
+# once its bundle has been read.
+#
+# recipe    branch    expect=<duration>    what it measures
+bench-storage-org-i9    claude/project-thread-g3wph5    expect=45m    registered physical qualification of Org 3 (feature storage-org, off by default) against the shipped pipeline; one attempt; research/storage_organisations/I9-RUN-REGISTRATION.md at the pin
