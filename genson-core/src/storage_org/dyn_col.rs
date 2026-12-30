@@ -21,7 +21,7 @@ use super::direct_pipe::{
     compile_from_dag, decode_chunk_direct, materialize_avro_value_for_fallback, push_offset_checked,
     push_str_builder, DirectNode, DirectRecord, FallbackDecoder, FastScanner, StreamBail,
 };
-use super::{run_direct_pipe, ColdPipeOutput, OrgStats};
+use super::{run_direct_pipe, run_direct_pipe_with_mode, ColdPipeOutput, OrgStats, GIANT_ROW_BYTES};
 use crate::dag::{kw, Dag, Id};
 use crate::genson_rs::get_builder;
 use crate::normalise::{MapEncoding, NormaliseConfig, PrunedValue};
@@ -2039,15 +2039,38 @@ pub(crate) fn run_dyn_col_one_pass(
         return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
     }
 
-    // Build flat zero-allocation `MapHintArena` from static `force_field_types` + tiny 8-row probe
-    // (only when corpus is large enough that probing 8 rows is < 1/3 of the corpus).
+    let first_non_empty_idx = rows
+        .iter()
+        .position(|r| r.is_some_and(|s| !s.trim().is_empty()));
+    let is_giant_row = first_non_empty_idx
+        .and_then(|idx| rows[idx])
+        .is_some_and(|s| s.len() >= GIANT_ROW_BYTES);
+    let has_forced_map_cfg = infer_cfg.force_field_types.values().any(|t| t == "map");
+
+    let ndjson = infer_cfg.delimiter == Some(b'\n');
+    let batch_rows = rows
+        .len()
+        .div_ceil(rayon::current_num_threads() * 4)
+        .max(1);
+
+    // Build flat zero-allocation `MapHintArena` from a tiny 8-row probe for normal-sized rows
+    // (or 1-row probe only when giant rows ALSO have `force_field_types = "map"`).
+    // For giant rows without forced maps, Candidate A2 skips the throwaway probe and instead
+    // runs a zero-waste Single-Row Pass-1 Scout on the first non-empty block!
     let mut arena = MapHintArena::empty();
-    if rows.len() >= 24 {
-        let mut probe: Vec<&str> = Vec::with_capacity(8);
+    let probe_cap = if !is_giant_row && rows.len() >= 24 {
+        8
+    } else if is_giant_row && has_forced_map_cfg && rows.len() >= 2 {
+        1
+    } else {
+        0
+    };
+    if probe_cap > 0 {
+        let mut probe: Vec<&str> = Vec::with_capacity(probe_cap);
         for s in rows.iter().flatten() {
             if !s.trim().is_empty() {
                 probe.push(s);
-                if probe.len() == 8 {
+                if probe.len() == probe_cap {
                     break;
                 }
             }
@@ -2058,8 +2081,8 @@ pub(crate) fn run_dyn_col_one_pass(
             if let Ok((mut pdag, proot, _)) = infer_to_rewritten_dag(&probe, &pcfg) {
                 if let Ok(pcomp) = compile_from_dag(&mut pdag, proot, &HashSet::new(), native_map) {
                     if !pcomp.direct_admitted {
-                        // First 8 rows already contain a multi-type union or exotic schema
-                        return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
+                        // First probe rows already contain a multi-type union or exotic schema
+                        return run_direct_pipe_with_mode(rows, infer_cfg, norm_cfg, prune, false);
                     }
                     arena = MapHintArena::from_direct_record(&pcomp.root, infer_cfg);
                 }
@@ -2067,110 +2090,142 @@ pub(crate) fn run_dyn_col_one_pass(
         }
     }
 
-    let ndjson = infer_cfg.delimiter == Some(b'\n');
-    let batch_rows = rows
-        .len()
-        .div_ceil(rayon::current_num_threads() * 4)
-        .max(1);
+    let ingest_block = |chunk: &[Option<&str>], arena_ref: &MapHintArena| -> BlockOutcome {
+        let mut root = DynNode::new_struct();
+        let mut scratch = IngestScratch::new();
+        let mut ok = true;
+
+        for opt_row in chunk {
+            let Some(raw) = opt_row else {
+                root.pad(root.len() + 1);
+                continue;
+            };
+            if raw.trim().is_empty() || (ndjson && raw.contains('\n')) {
+                ok = false;
+                break;
+            }
+            let mut sc = FastScanner::new(raw);
+            sc.ws();
+            let res = if let Some(ref field) = norm_cfg.wrap_root {
+                // Wrap row under single required field `field`
+                let DynNode::Struct {
+                    len,
+                    valid,
+                    field_names,
+                    children,
+                    child_hints,
+                    req_lo,
+                    obj_count,
+                    ..
+                } = &mut root
+                else {
+                    unreachable!()
+                };
+                let target_row = *len;
+                if field_names.is_empty() {
+                    let ch_hint = arena_ref.resolve_field(arena_ref.root, field.as_str());
+                    field_names.push(field.as_str().into());
+                    children.push(DynNode::new_null(target_row, false));
+                    child_hints.push(ch_hint);
+                    *req_lo = 1;
+                }
+                if children[0].len() != target_row {
+                    children[0].pad(target_row);
+                }
+                let ch_hint = child_hints[0];
+                let r = ingest_dyn_value(
+                    &mut sc,
+                    &mut children[0],
+                    arena_ref,
+                    ch_hint,
+                    infer_cfg,
+                    norm_cfg,
+                    0,
+                    &mut scratch,
+                    0,
+                    false,
+                )
+                .and_then(|_| sc.end());
+                if r.is_ok() {
+                    *obj_count += 1;
+                    valid.append_non_null();
+                    *len += 1;
+                }
+                r
+            } else if sc.peek() == Some(b'{') {
+                ingest_dyn_struct(
+                    &mut sc,
+                    &mut root,
+                    arena_ref,
+                    arena_ref.root,
+                    infer_cfg,
+                    norm_cfg,
+                    0,
+                    &mut scratch,
+                    0,
+                    false,
+                )
+                .and_then(|_| sc.end())
+            } else {
+                Err(StreamBail)
+            };
+            if res.is_err() {
+                ok = false;
+                break;
+            }
+        }
+
+        if ok {
+            let schema = root.extract_schema();
+            BlockOutcome::Fast { root, schema }
+        } else {
+            // Drop partial buffers immediately to keep peak live heap minimal!
+            drop(root);
+            BlockOutcome::Fallback
+        }
+    };
 
     // PASS 1: Single parallel pass simultaneously inferring block schema AND building Arrow buffers!
-    let mut outcomes: Vec<BlockOutcome> = rows
-        .par_chunks(batch_rows)
-        .map(|chunk| {
-            let mut root = DynNode::new_struct();
-            let mut scratch = IngestScratch::new();
-            let mut ok = true;
-
-            for opt_row in chunk {
-                let Some(raw) = opt_row else {
-                    root.pad(root.len() + 1);
-                    continue;
-                };
-                if raw.trim().is_empty() || (ndjson && raw.contains('\n')) {
-                    ok = false;
-                    break;
-                }
-                let mut sc = FastScanner::new(raw);
-                sc.ws();
-                let res = if let Some(ref field) = norm_cfg.wrap_root {
-                    // Wrap row under single required field `field`
-                    let DynNode::Struct {
-                        len,
-                        valid,
-                        field_names,
-                        children,
-                        child_hints,
-                        req_lo,
-                        obj_count,
-                        ..
-                    } = &mut root
-                    else {
-                        unreachable!()
-                    };
-                    let target_row = *len;
-                    if field_names.is_empty() {
-                        let ch_hint = arena.resolve_field(arena.root, field.as_str());
-                        field_names.push(field.as_str().into());
-                        children.push(DynNode::new_null(target_row, false));
-                        child_hints.push(ch_hint);
-                        *req_lo = 1;
-                    }
-                    if children[0].len() != target_row {
-                        children[0].pad(target_row);
-                    }
-                    let ch_hint = child_hints[0];
-                    let r = ingest_dyn_value(
-                        &mut sc,
-                        &mut children[0],
-                        &arena,
-                        ch_hint,
-                        infer_cfg,
-                        norm_cfg,
-                        0,
-                        &mut scratch,
-                        0,
-                        false,
-                    )
-                    .and_then(|_| sc.end());
-                    if r.is_ok() {
-                        *obj_count += 1;
-                        valid.append_non_null();
-                        *len += 1;
-                    }
-                    r
-                } else if sc.peek() == Some(b'{') {
-                    ingest_dyn_struct(
-                        &mut sc,
-                        &mut root,
-                        &arena,
-                        arena.root,
-                        infer_cfg,
-                        norm_cfg,
-                        0,
-                        &mut scratch,
-                        0,
-                        false,
-                    )
-                    .and_then(|_| sc.end())
-                } else {
-                    Err(StreamBail)
-                };
-                if res.is_err() {
-                    ok = false;
-                    break;
-                }
-            }
-
-            if ok {
-                let schema = root.extract_schema();
-                BlockOutcome::Fast { root, schema }
+    // For giant-row corpora without forced maps, scout the single block containing the first
+    // non-empty row on 1 thread first:
+    //  - If it bails (mixed union / scalar-promoted union), we drop immediately with zero 4T
+    //    concurrent giant-row heap spike and delegate straight to parallel `StreamPlan` fallback.
+    //  - If it succeeds (giant homogeneous records), we KEEP its built `DynNode` (zero wasted
+    //    probe work!) and run all remaining blocks in parallel.
+    let num_blocks = rows.len().div_ceil(batch_rows);
+    let mut outcomes: Vec<BlockOutcome> = if is_giant_row && !has_forced_map_cfg && num_blocks > 1 {
+        let scout_b = first_non_empty_idx.unwrap_or(0) / batch_rows;
+        let scout_start = scout_b * batch_rows;
+        let scout_end = (scout_start + batch_rows).min(rows.len());
+        let scout_out = ingest_block(&rows[scout_start..scout_end], &arena);
+        if matches!(scout_out, BlockOutcome::Fallback) {
+            return run_direct_pipe_with_mode(rows, infer_cfg, norm_cfg, prune, false);
+        }
+        let mut scout_slot = Some(scout_out);
+        let mut rest: Vec<BlockOutcome> = (0..num_blocks)
+            .into_par_iter()
+            .filter(|&b| b != scout_b)
+            .map(|b| {
+                let s = b * batch_rows;
+                let e = (s + batch_rows).min(rows.len());
+                ingest_block(&rows[s..e], &arena)
+            })
+            .collect();
+        let mut all = Vec::with_capacity(num_blocks);
+        let mut rest_iter = rest.drain(..);
+        for b in 0..num_blocks {
+            if b == scout_b {
+                all.push(scout_slot.take().unwrap());
             } else {
-                // Drop partial buffers immediately to keep peak live heap minimal!
-                drop(root);
-                BlockOutcome::Fallback
+                all.push(rest_iter.next().unwrap());
             }
-        })
-        .collect();
+        }
+        all
+    } else {
+        rows.par_chunks(batch_rows)
+            .map(|chunk| ingest_block(chunk, &arena))
+            .collect()
+    };
 
     let total_blocks = outcomes.len();
     let fast_blocks_pass1 = outcomes
@@ -2182,11 +2237,10 @@ pub(crate) fn run_dyn_col_one_pass(
     // delegate directly to `Org 1` (fast interned S1 + shared FallbackDecoder) with zero extra work!
     if fast_blocks_pass1 == 0 {
         drop(outcomes);
-        return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
+        return run_direct_pipe_with_mode(rows, infer_cfg, norm_cfg, prune, false);
     }
 
     // STAGE 2: Merge ONLY the B tiny per-block schemas in exact order 0..B-1!
-    let has_forced_map_cfg = infer_cfg.force_field_types.values().any(|t| t == "map");
     let all_fast = fast_blocks_pass1 == total_blocks;
     let merged_dag_pair: Option<(Dag, Id)> = if all_fast {
         let mut merged = DynSchema::Empty;

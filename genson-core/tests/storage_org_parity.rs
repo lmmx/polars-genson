@@ -951,3 +951,79 @@ fn audit_counterexamples_and_se9_parity() {
         assert_exact_parity("audit_R4_B1_asymmetric_2rows", &rd, &icfg, &ncfg, &empty_prune);
     }
 }
+
+#[test]
+fn phase2_target_a_giant_row_scout_parity() {
+    use std::fmt::Write as _;
+    let icfg = SchemaInferenceConfig {
+        schema_uri: None,
+        ..Default::default()
+    };
+    let ncfg = NormaliseConfig::default();
+    let empty_prune = HashSet::new();
+
+    // Build a > 32 KB homogeneous row and a > 32 KB scalar-promoted `{object, string}` row.
+    let mut homog_row = String::with_capacity(50_000);
+    homog_row.push_str(r#"{"id":1,"items":["#);
+    for i in 0..1200 {
+        if i > 0 {
+            homog_row.push(',');
+        }
+        let _ = write!(homog_row, r#"{{"k":{i},"s":"val_{i:04}","ok":true}}"#);
+    }
+    homog_row.push_str("]}");
+    assert!(homog_row.len() >= 32 * 1024);
+
+    let mut promoted_row = String::with_capacity(50_000);
+    promoted_row.push_str(r#"{"id":1,"items":["#);
+    for i in 0..1100 {
+        if i > 0 {
+            promoted_row.push(',');
+        }
+        if i == 800 {
+            promoted_row.push_str(r#"{"lbl":"plain_string"}"#);
+        } else {
+            let _ = write!(promoted_row, r#"{{"lbl":{{"en":"v{i:04}","fr":"f{i:04}"}}}}"#);
+        }
+    }
+    promoted_row.push_str("]}");
+    assert!(promoted_row.len() >= 32 * 1024);
+
+    // 1. Giant homogeneous with leading None rows (tests scout_b > 0 & Block-0 retention!)
+    let mut rows_homog: Vec<Option<&str>> = vec![None, None];
+    rows_homog.extend(std::iter::repeat_n(Some(homog_row.as_str()), 10));
+    let outs = assert_exact_parity(
+        "p2_target_a_giant_homog_leading_none",
+        &rows_homog,
+        &icfg,
+        &ncfg,
+        &empty_prune,
+    );
+    assert_eq!(
+        outs[4].stats.blocks_fallback, 0,
+        "Org 3 should retain scout block with zero fallbacks on giant homogeneous rows"
+    );
+
+    // 2. Giant scalar-promoted `{object, string}` with leading None rows (tests scout bail!)
+    let mut rows_prom: Vec<Option<&str>> = vec![None];
+    rows_prom.extend(std::iter::repeat_n(Some(promoted_row.as_str()), 8));
+    assert_exact_parity(
+        "p2_target_a_giant_promoted_union",
+        &rows_prom,
+        &icfg,
+        &ncfg,
+        &empty_prune,
+    );
+
+    // 3. Giant homogeneous row followed by a LATE mixed-union row (scout succeeds, sibling bails!)
+    let mut rows_late: Vec<Option<&str>> = vec![Some(homog_row.as_str()); 8];
+    rows_late.push(Some(promoted_row.as_str()));
+    assert_exact_parity(
+        "p2_target_a_giant_late_union",
+        &rows_late,
+        &icfg,
+        &ncfg,
+        &empty_prune,
+    );
+}
+

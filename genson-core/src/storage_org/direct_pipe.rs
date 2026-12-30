@@ -721,10 +721,17 @@ pub(crate) fn compile_from_dag(
         processed_count: 0,
     }
     .to_avro_schema("genson", Some(""), Some(""), false);
-    let mut out_schema = avro_schema.clone();
-    crate::normalise::prune_schema(&mut out_schema, prune);
-    let fields = avro_record_fields(&out_schema, native_map)?;
-    let avro_schema_json = serde_json::to_string(&out_schema).map_err(|e| e.to_string())?;
+    let (fields, avro_schema_json) = if prune.is_empty() {
+        let fields = avro_record_fields(&avro_schema, native_map)?;
+        let json = serde_json::to_string(&avro_schema).map_err(|e| e.to_string())?;
+        (fields, json)
+    } else {
+        let mut out_schema = avro_schema.clone();
+        crate::normalise::prune_schema(&mut out_schema, prune);
+        let fields = avro_record_fields(&out_schema, native_map)?;
+        let json = serde_json::to_string(&out_schema).map_err(|e| e.to_string())?;
+        (fields, json)
+    };
     Ok(CompiledDirect {
         avro_schema_json,
         fields,

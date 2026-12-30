@@ -177,6 +177,10 @@ fn run_baseline(
     })
 }
 
+/// Giant-row byte threshold above which single-row scouting avoids concurrent multi-thread
+/// giant-row bail spikes and wasted full-corpus decode attempts.
+pub(crate) const GIANT_ROW_BYTES: usize = 32 * 1024;
+
 /// Org 1 (`DirectPipeIR`): Stage 1 standard inference -> rewritten `Dag` -> zero-`Value`
 /// direct compilation (`compile_from_dag`) -> direct zero-tape streaming decode.
 pub(crate) fn run_direct_pipe(
@@ -184,6 +188,18 @@ pub(crate) fn run_direct_pipe(
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
     prune: &HashSet<String>,
+) -> Result<ColdPipeOutput, String> {
+    run_direct_pipe_with_mode(rows, infer_cfg, norm_cfg, prune, true)
+}
+
+/// Internal variant allowing callers (e.g. `Org 3` after a proven Pass-1 bail on row 0) to
+/// bypass `decode_chunk_direct` and go straight to parallel `FallbackDecoder` (`StreamPlan`).
+pub(crate) fn run_direct_pipe_with_mode(
+    rows: &[Option<&str>],
+    infer_cfg: &SchemaInferenceConfig,
+    norm_cfg: &NormaliseConfig,
+    prune: &HashSet<String>,
+    try_direct_decode: bool,
 ) -> Result<ColdPipeOutput, String> {
     let mut cfg = infer_cfg.clone();
     cfg.avro = true;
@@ -199,62 +215,136 @@ pub(crate) fn run_direct_pipe(
         .div_ceil(rayon::current_num_threads() * 4)
         .max(1);
 
+    let first_non_empty_len = rows
+        .iter()
+        .flatten()
+        .find(|s| !s.trim().is_empty())
+        .map_or(0, |s| s.len());
+
     // If directly admitted and no active pruning in schema, decode straight from `DirectRecord`!
-    if compiled.direct_admitted && !compiled.fields.is_empty() && !compiled.root.has_pruning {
-        let fast_res: Vec<(Option<StructArray>, usize)> = rows
-            .par_chunks(batch_rows)
-            .enumerate()
-            .map(|(b, chunk)| (decode_chunk_direct(&compiled.root, &compiled.fields, norm_cfg, chunk), b))
-            .collect();
+    if try_direct_decode
+        && compiled.direct_admitted
+        && !compiled.fields.is_empty()
+        && !compiled.root.has_pruning
+    {
+        // For giant rows, scout chunk 0 on 1 thread first so a schema-wide direct-decode
+        // bail (e.g. scalar-promoted `{object, string}` record) never burns N concurrent giant
+        // attempts or spikes 4T peak live heap.
+        let scout_first = first_non_empty_len >= GIANT_ROW_BYTES && rows.len() > batch_rows;
+        let fast_res_opt: Option<Vec<(Option<StructArray>, usize)>> = if scout_first {
+            let chunk0 = &rows[..batch_rows];
+            match decode_chunk_direct(&compiled.root, &compiled.fields, norm_cfg, chunk0) {
+                Some(arr0) => {
+                    let mut rest: Vec<(Option<StructArray>, usize)> = rows[batch_rows..]
+                        .par_chunks(batch_rows)
+                        .enumerate()
+                        .map(|(b, chunk)| {
+                            (
+                                decode_chunk_direct(&compiled.root, &compiled.fields, norm_cfg, chunk),
+                                b + 1,
+                            )
+                        })
+                        .collect();
+                    let mut all = Vec::with_capacity(rest.len() + 1);
+                    all.push((Some(arr0), 0));
+                    all.append(&mut rest);
+                    Some(all)
+                }
+                None => None,
+            }
+        } else {
+            Some(
+                rows.par_chunks(batch_rows)
+                    .enumerate()
+                    .map(|(b, chunk)| {
+                        (
+                            decode_chunk_direct(&compiled.root, &compiled.fields, norm_cfg, chunk),
+                            b,
+                        )
+                    })
+                    .collect(),
+            )
+        };
 
-        let need_fb = fast_res.iter().any(|(a, _)| a.is_none());
-        let fallback_avro_val = need_fb
-            .then(|| materialize_avro_value_for_fallback(Some((&mut dag, rewritten_root)), &compiled));
-        let fallback_plan = fallback_avro_val
-            .as_ref()
-            .map(|avro_val| NormalisePlan::new(avro_val, norm_cfg, prune));
-        let fb_decoder = fallback_plan
-            .as_ref()
-            .map(|plan| direct_pipe::FallbackDecoder::new(plan, &compiled.fields, true));
-        drop(dag);
+        if let Some(fast_res) = fast_res_opt {
+            let need_fb = fast_res.iter().any(|(a, _)| a.is_none());
+            if !need_fb {
+                drop(dag);
+                let fast_cnt = fast_res.len();
+                let batches: Vec<StructArray> = fast_res
+                    .into_iter()
+                    .map(|(arr_opt, _)| arr_opt.unwrap())
+                    .collect();
+                return Ok(ColdPipeOutput {
+                    avro_schema_json: compiled.avro_schema_json,
+                    fields: compiled.fields,
+                    batches,
+                    pruned: Vec::new(),
+                    stats: OrgStats {
+                        blocks_total: fast_cnt,
+                        blocks_fast: fast_cnt,
+                        blocks_fallback: 0,
+                        direct_schema_admitted: true,
+                        spec_aborted: false,
+                        lex_passes_est: 2.0,
+                    },
+                });
+            }
 
-        let mut batches = Vec::with_capacity(fast_res.len());
-        let mut pruned = Vec::new();
-        let mut fast_cnt = 0usize;
-        let mut fb_cnt = 0usize;
-        for (arr_opt, b_idx) in fast_res {
-            if let Some(arr) = arr_opt {
-                fast_cnt += 1;
-                batches.push(arr);
-            } else {
-                fb_cnt += 1;
-                let start = b_idx * batch_rows;
-                let end = (start + batch_rows).min(rows.len());
-                let (arr, pr) = fb_decoder
-                    .as_ref()
-                    .unwrap()
-                    .decode_chunk(&rows[start..end], start)?;
+            let fallback_avro_val =
+                materialize_avro_value_for_fallback(Some((&mut dag, rewritten_root)), &compiled);
+            let fallback_plan = NormalisePlan::new(&fallback_avro_val, norm_cfg, prune);
+            let fb_decoder = direct_pipe::FallbackDecoder::new(&fallback_plan, &compiled.fields, true);
+            drop(dag);
+
+            // Decode failed chunks in parallel across the Rayon pool (fixing the sequential
+            // 4T fallback defect).
+            let decoded: Result<Vec<(StructArray, Vec<PrunedValue>, bool)>, String> = fast_res
+                .into_par_iter()
+                .map(|(arr_opt, b_idx)| {
+                    if let Some(arr) = arr_opt {
+                        Ok((arr, Vec::new(), true))
+                    } else {
+                        let start = b_idx * batch_rows;
+                        let end = (start + batch_rows).min(rows.len());
+                        let (arr, pr) = fb_decoder.decode_chunk(&rows[start..end], start)?;
+                        Ok((arr, pr, false))
+                    }
+                })
+                .collect();
+
+            let mut batches = Vec::new();
+            let mut pruned = Vec::new();
+            let mut fast_cnt = 0usize;
+            let mut fb_cnt = 0usize;
+            for (arr, pr, was_fast) in decoded? {
+                if was_fast {
+                    fast_cnt += 1;
+                } else {
+                    fb_cnt += 1;
+                }
                 batches.push(arr);
                 pruned.extend(pr);
             }
+            return Ok(ColdPipeOutput {
+                avro_schema_json: compiled.avro_schema_json,
+                fields: compiled.fields,
+                batches,
+                pruned,
+                stats: OrgStats {
+                    blocks_total: fast_cnt + fb_cnt,
+                    blocks_fast: fast_cnt,
+                    blocks_fallback: fb_cnt,
+                    direct_schema_admitted: true,
+                    spec_aborted: false,
+                    lex_passes_est: 2.0,
+                },
+            });
         }
-        return Ok(ColdPipeOutput {
-            avro_schema_json: compiled.avro_schema_json,
-            fields: compiled.fields,
-            batches,
-            pruned,
-            stats: OrgStats {
-                blocks_total: fast_cnt + fb_cnt,
-                blocks_fast: fast_cnt,
-                blocks_fallback: fb_cnt,
-                direct_schema_admitted: true,
-                spec_aborted: false,
-                lex_passes_est: 2.0,
-            },
-        });
     }
 
-    // Exotic schema or active pruning: compile FallbackDecoder ONCE and decode batches in parallel
+    // Exotic schema, active pruning, or scouted direct-decode bail: compile FallbackDecoder
+    // ONCE and decode all batches in parallel.
     let avro_val = materialize_avro_value_for_fallback(Some((&mut dag, rewritten_root)), &compiled);
     drop(dag);
     let plan = NormalisePlan::new(&avro_val, norm_cfg, prune);
