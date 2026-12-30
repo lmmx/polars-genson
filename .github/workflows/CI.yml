@@ -13,7 +13,11 @@ on:
       - master
     tags:
       - "*"
+  # No wheels for a pull request that only touches the docs, such as a journal entry. Do not
+  # make a job here a required check: a run that is filtered out never reports
   pull_request:
+    paths-ignore:
+      - "docs/**"
   # Deploy Release starts a release's run on its py-* tag (a tag its token pushes starts
   # no workflow). Not workflow_run: crates.io's Trusted Publishing does not accept it
   workflow_dispatch:
