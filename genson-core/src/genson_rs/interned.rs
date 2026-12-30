@@ -498,40 +498,12 @@ pub(crate) fn row_text<'r>(
     } else {
         row
     };
-    // Text the lexer accepts is an object where it opens with a brace
-    let is_object = text.trim_start().starts_with('{');
-    match wrap_root {
-        None if !is_object => return Err(Unsupported),
-        // Without a delimiter the usual path splits the text where its braces close, a
-        // brace in the wrapping key counted too
-        Some(field) if !ndjson && field.contains(['{', '}']) => return Err(Unsupported),
-        _ => {}
-    }
-    if !ndjson && !read_whole(text, wrap_root.is_some()) {
+    // Without a wrapper the row must be an object. The lexer checks that
+    // the entire text is one value, including any quoted braces.
+    if wrap_root.is_none() && !text.trim_start().starts_with('{') {
         return Err(Unsupported);
     }
     Ok(Some(text))
-}
-
-/// Whether the usual path, without a delimiter, reads `text` (one object, inside the
-/// wrapping object's braces when `wrapped`) as one document. It splits the text after each
-/// `}` that brings its count of braces, those inside strings too, back to zero, and reads
-/// each piece apart: no `}` before the end may do so.
-fn read_whole(text: &str, wrapped: bool) -> bool {
-    let text = text.trim_end().as_bytes();
-    let mut depth = i32::from(wrapped);
-    for i in memchr::memchr2_iter(b'{', b'}', text) {
-        if text[i] == b'{' {
-            depth += 1;
-        } else {
-            depth -= 1;
-            // The wrapping object's own `}` comes after the text
-            if depth == 0 && (wrapped || i + 1 < text.len()) {
-                return false;
-            }
-        }
-    }
-    true
 }
 
 /// A number's state: an integer that fits an `i64` is one, any other number a float (an

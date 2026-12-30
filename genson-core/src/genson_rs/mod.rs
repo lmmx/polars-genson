@@ -123,20 +123,26 @@ fn build_multi_json_objects_schema(
         let object_iter = json_slice.par_split_mut(|byte| *byte == delimiter);
         add_schema_from_object_par_iter(object_iter, builder);
     } else {
-        let mut structure_count = 0;
-        let object_separator = move |byte: &u8| -> bool {
-            if *byte == b'{' {
-                structure_count += 1;
-            } else if *byte == b'}' {
-                structure_count -= 1;
+        // Only structural braces delimit objects. In a string, a backslash
+        // escapes the next byte, including another backslash.
+        let mut depth = 0;
+        let mut in_string = false;
+        let mut escaped = false;
+        let object_separator = |&byte: &u8| {
+            match byte {
+                _ if escaped => escaped = false,
+                b'\\' if in_string => escaped = true,
+                b'"' => in_string = !in_string,
+                b'{' if !in_string => depth += 1,
+                b'}' if !in_string => {
+                    depth -= 1;
+                    return depth == 0;
+                }
+                _ => {}
             }
-            structure_count == 0 && *byte == b'}'
+            false
         };
-        // an vector of pointers to each of the individual JSON object bytes in the data
-        let mut object_slices: Vec<&mut [u8]> = vec![];
-        json_slice
-            .split_inclusive_mut(object_separator)
-            .for_each(|slice| object_slices.push(slice));
+        let object_slices: Vec<_> = json_slice.split_inclusive_mut(object_separator).collect();
         let object_iter = object_slices.into_par_iter();
         add_schema_from_object_par_iter(object_iter, builder);
     }
@@ -147,17 +153,21 @@ fn add_schema_from_object_par_iter<'a>(
     builder: &mut SchemaBuilder,
 ) {
     let combined_builder = object_iter
+        // Reuse the decoder's scratch space within each chunk of objects.
         .fold(
-            || SchemaBuilder::new(None),
-            |mut chunk_builder, object| {
-                let trimmed_object = trim_to_object(object);
-                if trimmed_object.is_empty() {
-                    return chunk_builder;
+            || (SchemaBuilder::new(None), None, simd_json::Tape(Vec::new())),
+            |(mut chunk, mut buffers, mut tape), object| {
+                let object = trim_to_object(object);
+                if !object.is_empty() {
+                    let scratch =
+                        buffers.get_or_insert_with(|| simd_json::Buffers::new(object.len()));
+                    simd_json::fill_tape(object, scratch, &mut tape).unwrap();
+                    chunk.add_object(tape.as_value());
                 }
-                build_single_json_object_schema(&mut chunk_builder, trimmed_object);
-                chunk_builder
+                (chunk, buffers, tape)
             },
         )
+        .map(|(chunk, _, _)| chunk)
         .reduce_with(|mut builder1, builder2| {
             builder1.add_builder(builder2);
             builder1

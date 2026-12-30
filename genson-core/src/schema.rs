@@ -1,4 +1,6 @@
-use crate::genson_rs::{build_json_schema_into, get_builder, BuildConfig};
+use crate::genson_rs::{
+    build_json_schema_into, build_single_json_object_schema, get_builder, BuildConfig,
+};
 use crate::{debug, profile, profile_verbose};
 use rayon::prelude::*;
 use serde::de::Error as DeError;
@@ -245,17 +247,29 @@ fn wrap_documents(json_str: &str, field: &str, ndjson: bool) -> Vec<u8> {
     wrapped
 }
 
+/// Without a delimiter, validation has already established that an object is
+/// one document. Decode it whole, preserving the per-document builder and
+/// merge used by the splitter.
+fn build_validated(builder: &mut SchemaBuilder, bytes: &mut [u8], config: &SchemaInferenceConfig) {
+    if config.delimiter.is_none() && bytes.trim_ascii_start().starts_with(b"{") {
+        let mut document = get_builder(None);
+        build_single_json_object_schema(&mut document, bytes);
+        builder.absorb(document);
+    } else {
+        let build_config = BuildConfig {
+            delimiter: config.delimiter,
+            ignore_outer_array: config.ignore_outer_array,
+        };
+        build_json_schema_into(builder, bytes, &build_config);
+    }
+}
+
 /// Process all JSON strings sequentially and build schemas
 fn process_json_strings_sequential<S: AsRef<str>>(
     json_strings: &[S],
     config: &SchemaInferenceConfig,
     builder: &mut crate::genson_rs::SchemaBuilder,
 ) -> Result<usize, String> {
-    let build_config = BuildConfig {
-        delimiter: config.delimiter,
-        ignore_outer_array: config.ignore_outer_array,
-    };
-
     let mut processed_count = 0;
 
     // Process each JSON string
@@ -275,7 +289,7 @@ fn process_json_strings_sequential<S: AsRef<str>>(
 
         // Build schema incrementally - this is where panics happen
         let build_start = std::time::Instant::now();
-        build_json_schema_into(builder, &mut bytes, &build_config);
+        build_validated(builder, &mut bytes, config);
         let build_elapsed = build_start.elapsed();
         profile_verbose!(config, "  Schema building took: {:?}", build_elapsed);
 
@@ -443,13 +457,8 @@ fn process_json_strings_parallel<S: AsRef<str> + Sync>(
 
                     let mut chunk_builder = get_builder(config.schema_uri.as_deref());
                     let mut bytes = prepared.into_owned();
-                    let chunk_build_config = BuildConfig {
-                        delimiter: config.delimiter,
-                        ignore_outer_array: config.ignore_outer_array,
-                    };
-
                     let build_start = std::time::Instant::now();
-                    build_json_schema_into(&mut chunk_builder, &mut bytes, &chunk_build_config);
+                    build_validated(&mut chunk_builder, &mut bytes, config);
                     let build_elapsed = build_start.elapsed();
                     profile_verbose!(
                         config,
