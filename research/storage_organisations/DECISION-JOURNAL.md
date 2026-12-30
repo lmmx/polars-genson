@@ -84,4 +84,7 @@ No production merge or default change is requested or performed here. Before any
    - Full evaluation: [`PHASE2-EVALUATION.md`](PHASE2-EVALUATION.md)
    - Integration handoff: [`INTEGRATION-HANDOFF.md`](INTEGRATION-HANDOFF.md)
    - Physical qualification registration packet (registered, not dispatched): [`PHYSICAL-QUALIFICATION-REGISTRATION.md`](PHYSICAL-QUALIFICATION-REGISTRATION.md)
+6. **Pre-Dispatch Qualification Harness Repair & Off-i9 Smoke Verification (`CP10`):**
+   - Repaired `PHYSICAL-QUALIFICATION-REGISTRATION.md` CLI mismatches against `run_bench.py`, generalized `run_bench.py` to Williams-balanced `1T/2T/4T/8T` `verify`, `alloc`, `wall+VmHWM`, `1T` Callgrind (`--bench-cg`), and balanced hybrid-Intel-aware `perf stat -x ,` PMU sweeps across all 20 primary + 3 unfeatured workloads, and added fail-closed completeness/gate verifier [`check_phys_qual.py`](check_phys_qual.py).
+   - Verified end-to-end on the off-i9 KVM VM (`104/104` `26×4T` verify, `0` completeness errors, `0` deterministic failures, `19/19` fail-closed mutations rejected, hybrid Intel i9 PMU aggregation verified) and independently audited with zero changes to audited candidate `a0a1c39:genson-core`, `Cargo.lock`, frozen gates, or prior receipts. No physical dispatch or default change performed.
 
