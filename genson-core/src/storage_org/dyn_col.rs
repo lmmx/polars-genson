@@ -420,7 +420,8 @@ impl KeyTable {
                 self.buckets[slot] = (idx as u32) + 1;
             }
         } else if self.spans.len() > 8 {
-            self.rebuild_buckets(32);
+            let cap = (self.spans.len() * 2).next_power_of_two().max(32);
+            self.rebuild_buckets(cap);
         }
         Ok(idx)
     }
@@ -693,11 +694,16 @@ impl DynNode {
                 obj_count,
                 ..
             } => {
+                if *obj_count == 0 {
+                    return if *saw_null {
+                        DynSchema::NullOnly
+                    } else {
+                        DynSchema::Empty
+                    };
+                }
                 let mut fields = Vec::with_capacity(keys.len());
                 for (i, child) in children.iter().enumerate() {
-                    let req = if *obj_count == 0 {
-                        false
-                    } else if i < 64 {
+                    let req = if i < 64 {
                         (*req_lo & (1u64 << i)) != 0
                     } else {
                         (req_hi[(i - 64) / 64] & (1u64 << ((i - 64) % 64))) != 0
@@ -1123,8 +1129,9 @@ impl DynSchema {
 }
 
 /// Remove synthetic empty `"required": []` entries introduced solely to force `ObjectStrategy::merge_required`
-/// to intersect with the empty set during hybrid fast+fallback block merging, and re-collapse
-/// `{"anyOf": [{"type": "object"}, {"type": "null"}]}` back to `{"type": ["null", "object"]}`.
+/// to intersect with the empty set during hybrid fast+fallback block merging, and re-apply
+/// `SchemaNode::to_dag`'s 1-key `{"type": ...}` collapsing rule across all `anyOf` branches so
+/// stripped bare `{"type": "object"}` branches merge identically with `Org 0a`.
 fn strip_empty_required(dag: &mut Dag, id: Id) -> Id {
     if let Some(arr) = dag.as_array(id) {
         let items: Vec<Id> = arr.to_vec();
@@ -1146,20 +1153,57 @@ fn strip_empty_required(dag: &mut Dag, id: Id) -> Id {
         let nv = strip_empty_required(dag, v);
         new_entries.push((k, nv));
     }
-    // Check for `{"anyOf": [{"type": "object"}, {"type": "null"}]}` after stripping empty required
-    if new_entries.len() == 1 && new_entries[0].0 == kw::ANY_OF {
-        if let Some(&[a, b]) = dag.as_array(new_entries[0].1) {
-            let a_is_bare_obj = dag.as_object(a).is_some_and(|o| {
-                o.len() == 1 && dag.get(a, kw::TYPE).and_then(|t| dag.as_sym(t)) == Some(kw::OBJECT)
-            });
-            let b_is_bare_null = dag.as_object(b).is_some_and(|o| {
-                o.len() == 1 && dag.get(b, kw::TYPE).and_then(|t| dag.as_sym(t)) == Some(kw::NULL)
-            });
-            if a_is_bare_obj && b_is_bare_null {
-                let n = dag.string(kw::NULL);
-                let o = dag.string(kw::OBJECT);
-                let ty = dag.array(&[n, o]);
-                return dag.object(&[(kw::TYPE, ty)]);
+    // Re-collapse 1-key `{"type": ...}` branches inside `anyOf` (matching `SchemaNode::to_dag`
+    // in `genson_rs/node.rs:647-680`), unwrapping `anyOf` if only one branch remains.
+    if let Some(anyof_pos) = new_entries.iter().position(|(k, _)| *k == kw::ANY_OF) {
+        if let Some(branches_slice) = dag.as_array(new_entries[anyof_pos].1) {
+            let branches: Vec<Id> = branches_slice.to_vec();
+            let mut type_syms: Vec<crate::dag::Sym> = Vec::new();
+            let mut type_branch_count = 0usize;
+            let mut other_branches: Vec<Id> = Vec::with_capacity(branches.len());
+            for b in branches {
+                let mut extracted: Option<Vec<crate::dag::Sym>> = None;
+                if let Some(bo) = dag.as_object(b) {
+                    if bo.len() == 1 {
+                        if let Some(tv) = dag.get(b, kw::TYPE) {
+                            if let Some(sym) = dag.as_sym(tv) {
+                                extracted = Some(vec![sym]);
+                            } else if let Some(arr) = dag.as_array(tv) {
+                                let syms: Option<Vec<crate::dag::Sym>> =
+                                    arr.iter().map(|&x| dag.as_sym(x)).collect();
+                                if let Some(s) = syms {
+                                    if !s.is_empty() {
+                                        extracted = Some(s);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if let Some(syms) = extracted {
+                    type_branch_count += 1;
+                    type_syms.extend(syms);
+                } else {
+                    other_branches.push(b);
+                }
+            }
+            if type_branch_count >= 2 {
+                type_syms.sort_unstable_by(|&a, &b| dag.name(a).cmp(dag.name(b)));
+                type_syms.dedup();
+                let collapsed_type_id = if type_syms.len() == 1 {
+                    dag.string(type_syms[0])
+                } else {
+                    let ids: Vec<Id> = type_syms.into_iter().map(|s| dag.string(s)).collect();
+                    dag.array(&ids)
+                };
+                if other_branches.is_empty() {
+                    new_entries[anyof_pos] = (kw::TYPE, collapsed_type_id);
+                } else {
+                    let collapsed_branch = dag.object(&[(kw::TYPE, collapsed_type_id)]);
+                    other_branches.push(collapsed_branch);
+                    let new_anyof = dag.array(&other_branches);
+                    new_entries[anyof_pos] = (kw::ANY_OF, new_anyof);
+                }
             }
         }
     }
@@ -2217,14 +2261,14 @@ enum BlockOutcome {
     Fallback,
 }
 
-/// Fast O(schema_nodes) check whether a probed `DynNode` contains any non-root object
+/// Fast O(schema_nodes) check whether a probed `DynNode` contains any object
 /// meeting `map_threshold` (zero `extract_schema` / `Dag` / `SchemaBuilder` allocations when false).
 fn has_map_candidate_node(node: &DynNode, infer_cfg: &SchemaInferenceConfig, depth: usize) -> bool {
     match node {
         DynNode::List { items, .. } => has_map_candidate_node(items, infer_cfg, depth + 1),
         DynNode::Map { values, .. } => has_map_candidate_node(values, infer_cfg, depth + 1),
         DynNode::Struct { keys, children, .. } => {
-            if depth >= 1 && infer_cfg.map_threshold > 0 && keys.len() >= infer_cfg.map_threshold {
+            if (depth >= 1 || !infer_cfg.no_root_map) && keys.len() >= infer_cfg.map_threshold {
                 return true;
             }
             children
@@ -2298,7 +2342,7 @@ pub(crate) fn run_dyn_col_one_pass(
     let native_map = norm_cfg.map_encoding == MapEncoding::Mapping;
 
     // Eligibility guard for single-pass ingestion
-    let eligible = rows.iter().any(|r| r.is_some())
+    let eligible = rows.iter().any(|r| r.is_some_and(|s| !s.trim().is_empty()))
         && prune.is_empty()
         && infer_cfg.wrap_root == norm_cfg.wrap_root
         && !infer_cfg.debug
@@ -2646,13 +2690,17 @@ pub(crate) fn run_dyn_col_one_pass(
             }
             let mut builder = get_builder(infer_cfg.schema_uri.as_deref());
             let mut tmp_dag = Dag::new();
+            let mut added_any = false;
             for (b_idx, o) in outcomes.iter_mut().enumerate() {
                 match o {
                     BlockOutcome::Fast { root, schema } => {
                         let sc = schema.get_or_insert_with(|| root.extract_schema());
-                        if let Some(id) = sc.to_dag_for_merge(&mut tmp_dag) {
-                            let val = tmp_dag.to_value(id);
-                            builder.add_schema(val);
+                        if !matches!(sc, DynSchema::Empty) {
+                            if let Some(id) = sc.to_dag_for_merge(&mut tmp_dag) {
+                                let val = tmp_dag.to_value(id);
+                                builder.add_schema(val);
+                                added_any = true;
+                            }
                         }
                     }
                     BlockOutcome::Fallback => {
@@ -2667,11 +2715,16 @@ pub(crate) fn run_dyn_col_one_pass(
                         if !present.is_empty() {
                             let fb = infer_to_builder(&present, infer_cfg)?;
                             builder.add_builder(fb);
+                            added_any = true;
                         }
                     }
                 }
             }
             drop(tmp_dag);
+            if !added_any {
+                drop(outcomes);
+                return run_direct_pipe(rows, infer_cfg, norm_cfg, prune);
+            }
             let mut dag = Dag::new();
             let raw_root = builder.to_dag(&mut dag);
             #[cfg(feature = "dag-typed-ir")]

@@ -1,8 +1,10 @@
 //! Cross-stage storage organisations for Genson's end-to-end cold pipeline
 //! (schema inference + typed normalisation -> Arrow `StructArray` + Avro schema JSON).
 //!
-//! Strictly gated behind `--features storage-org` (`default = []`). Leaves all default
-//! runtime behavior, `record_avro.rs`, `interned.rs`, `dag.rs`, and `Cargo.lock` untouched.
+//! Strictly gated behind `--features storage-org` (leaving `default = ["dag-typed-ir"]`,
+//! `record_avro.rs`, `interned.rs`, `dag.rs`, and `Cargo.lock` untouched).
+//!
+//! Compares competing storage organisations against shipped `master@439ffb8` (`polars-genson 1.7.0+`).
 
 pub mod direct_pipe;
 pub mod dyn_col;
@@ -25,11 +27,9 @@ use std::collections::HashSet;
 /// Competing cross-stage storage organisations evaluated in this investigation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StorageOrg {
-    /// Org 0a: Shipped `master@ae35c7a` default (`RowStates -> SchemaBuilder -> Dag -> Value
-    /// -> Avro Value -> Clone -> NormalisePlan -> ArrowPlan(Tape)`).
+    /// Org 0a: Shipped `master@439ffb8` default (`dag-typed-ir` + `record-avro` + `ArrowPlan` Tape).
     BaselineTape,
-    /// Org 0b: Strongest shipped opt-in baseline (`master@ae35c7a` + `#335` `StreamPlan`,
-    /// plus `#337` `record-avro` when compiled with `--features record-avro`).
+    /// Org 0b: Shipped `master@439ffb8` opt-in `StreamPlan` (`dag-typed-ir` + `record-avro`).
     BaselineStream,
     /// Org 1: `DirectPipeIR` — zero-`Value` direct compilation from rewritten `Dag` to
     /// `(avro_schema_json, Arrow Fields, DirectRecord)` + direct zero-tape streaming decode.

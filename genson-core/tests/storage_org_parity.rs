@@ -1121,4 +1121,140 @@ fn phase2_target_b_wide_and_probe_parity() {
     }
 }
 
+#[test]
+fn phase2_audit_remediation_parity() {
+    let empty_prune = HashSet::new();
+    let ncfg = NormaliseConfig::default();
+
+    // Audit P2-B1: empty object + scalar + null across blocks (default wrap_scalars = true AND false)
+    for wrap_scalars in [true, false] {
+        let icfg = SchemaInferenceConfig {
+            schema_uri: None,
+            wrap_scalars,
+            ..Default::default()
+        };
+        let rows: Vec<Option<&str>> = vec![
+            Some(r#"{"x":{}}"#),
+            Some(r#"{"x":"hi"}"#),
+            Some(r#"{"x":null}"#),
+        ];
+        assert_exact_parity(
+            if wrap_scalars {
+                "audit_P2_B1_empty_obj_str_null_wrap_true"
+            } else {
+                "audit_P2_B1_empty_obj_str_null_wrap_false"
+            },
+            &rows,
+            &icfg,
+            &ncfg,
+            &empty_prune,
+        );
+
+        let rows2: Vec<Option<&str>> = vec![Some(r#"{"x":{}}"#), Some(r#"{"x":"hi"}"#)];
+        assert_exact_parity(
+            if wrap_scalars {
+                "audit_P2_B1_empty_obj_str_wrap_true"
+            } else {
+                "audit_P2_B1_empty_obj_str_wrap_false"
+            },
+            &rows2,
+            &icfg,
+            &ncfg,
+            &empty_prune,
+        );
+    }
+
+    // Audit P2-B2: all-None Fast block paired with scalar / blank / array / null Fallback block
+    // MUST never fabricate a phantom `{"type": "object"}`!
+    {
+        let icfg = SchemaInferenceConfig {
+            schema_uri: None,
+            ..Default::default()
+        };
+        for (label, val) in [
+            ("audit_P2_B2a_none_and_int", "42"),
+            ("audit_P2_B2b_none_and_string", "\"hello\""),
+            ("audit_P2_B2c_none_and_bool", "true"),
+        ] {
+            let mut rows: Vec<Option<&str>> = vec![None; 16];
+            rows.extend(std::iter::repeat_n(Some(val), 16));
+            let r0a = run_cold_pipe(&rows, &icfg, &ncfg, &empty_prune, StorageOrg::BaselineTape);
+            let r3 = run_cold_pipe(&rows, &icfg, &ncfg, &empty_prune, StorageOrg::DynColOnePass);
+            assert_eq!(
+                r0a.is_ok(),
+                r3.is_ok(),
+                "[{label}] Ok/Err parity mismatch: 0a={:?}, 3={:?}",
+                r0a.as_ref().err(),
+                r3.as_ref().err()
+            );
+            assert!(r0a.is_err(), "[{label}] expected Err for non-record root");
+        }
+
+        // With wrap_root = Some("w"), all non-object root values (incl. null) are valid records across all 6 orgs
+        let icfg_wrap = SchemaInferenceConfig {
+            schema_uri: None,
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        let ncfg_wrap = NormaliseConfig {
+            wrap_root: Some("w".into()),
+            ..Default::default()
+        };
+        for (label, val) in [
+            ("audit_P2_B2d_wrap_none_and_int", "42"),
+            ("audit_P2_B2e_wrap_none_and_string", "\"hello\""),
+            ("audit_P2_B2f_wrap_none_and_bool", "true"),
+            ("audit_P2_B2g_wrap_none_and_array", "[1, 2]"),
+            ("audit_P2_B2h_wrap_none_and_null", "null"),
+        ] {
+            let mut rows: Vec<Option<&str>> = vec![None; 16];
+            rows.extend(std::iter::repeat_n(Some(val), 16));
+            assert_exact_parity(label, &rows, &icfg_wrap, &ncfg_wrap, &empty_prune);
+        }
+
+        // All-None Fast block + blank-string Fallback block + object Fast block
+        let mut rows_mixed: Vec<Option<&str>> = vec![None; 16];
+        rows_mixed.extend(std::iter::repeat_n(Some(""), 8));
+        rows_mixed.extend(std::iter::repeat_n(Some(r#"{"x":1}"#), 8));
+        assert_exact_parity(
+            "audit_P2_B2i_none_blank_and_object",
+            &rows_mixed,
+            &icfg,
+            &ncfg,
+            &empty_prune,
+        );
+
+        // All-None Fast block followed by normal object Fast block (merges DynSchema::Empty cleanly)
+        let mut rows_obj: Vec<Option<&str>> = vec![None; 16];
+        rows_obj.extend(std::iter::repeat_n(Some(r#"{"x":1}"#), 16));
+        assert_exact_parity("audit_P2_B2j_none_and_object", &rows_obj, &icfg, &ncfg, &empty_prune);
+    }
+
+    // Audit P2-B3: map_threshold == 0 MUST trigger MapHintArena derivation so Org 3 streams
+    // dynamic-key maps in 1 pass with 0 fallbacks (never O(K*N) DynNode::Struct)!
+    {
+        let icfg = SchemaInferenceConfig {
+            schema_uri: None,
+            map_threshold: 0,
+            ..Default::default()
+        };
+        let owned: Vec<String> = (0..64)
+            .map(|i| format!(r#"{{"id":{i},"m":{{"k{i}":{}}}}}"#, i % 10))
+            .collect();
+        let refs: Vec<Option<&str>> = owned.iter().map(|s| Some(s.as_str())).collect();
+        let outs = assert_exact_parity(
+            "audit_P2_B3_map_threshold_zero",
+            &refs,
+            &icfg,
+            &ncfg,
+            &empty_prune,
+        );
+        assert_eq!(
+            outs[4].stats.blocks_fallback, 0,
+            "Org 3 MUST stream map_threshold=0 dynamic-key maps in 1 pass (0 fallbacks)"
+        );
+    }
+}
+
+
 
