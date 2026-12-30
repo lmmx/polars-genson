@@ -56,3 +56,32 @@ No production merge or default change is requested or performed here. Before any
    - Replacing per-block `Box<str>` + `FxHashMap` allocations in `DynNode::Struct` with a block-local string slab or seeding block `1..B-1` from the 8-row probe's `Arc<[Box<str>]>` key table will eliminate the `+58.6%..+141.0%` allocation count overhead on wide records and close the remaining `~5 pp` `Ir` gap to `Org 2` on `syn_wide_500` / `ho_wide_collision_400`.
 3. **Physical-host CFAR validation:**
    - Re-run registered physical-machine benchmarks (`CFAR v2.4` protocol) before any promotion beyond opt-in experimental status; this VM study explicitly makes no unregistered physical-run claims.
+
+---
+
+## 5. Phase 2 Production-Candidate Addendum (`CP5`–`CP9` on `master@439ffb8`)
+
+**Branch:** `research/storage-org-prod-candidate` (base `439ffb8dc39ecf7665226414f36f52ba47d9e323`, post-`polars-genson 1.7.0`, preserving `default = ["dag-typed-ir"]` and `record-avro`).
+**Immutable Phase 1 checkpoint:** `origin/research/storage-organisations@94569515974d6015e0b4637ea5009d27c784c2d6` (pushed and untouched).
+**Fresh disjoint gates:** [`PHASE2-FROZEN-GATES.json`](PHASE2-FROZEN-GATES.json) (SHA-256 `fb4223a36eb24d675717e98788d069f2da6f83e168297a0c3ef12d30af2ac9b4`, frozen at `6ea7efc` prior to running `p2_heldout`; original `FROZEN-GATES.json` untouched).
+
+### Architectural Decisions Recorded (`CP5`–`CP8b`)
+
+1. **Target A — Giant Mixed-Union Fallback (`CP6` `1dba369`):**
+   - **Rejected `A1`** (1-row `infer_to_rewritten_dag` + `decode_chunk_direct` probe): left `+7.1% Ir` on `real_x1818_l12_def` and regressed `syn_giant_homog_16` (`148.4 -> 181.7 M Ir`, `857 -> 8,728` allocs).
+   - **Accepted `A2`**: parallelized `.into_par_iter()` fallback decoding in `storage_org/mod.rs`, skipped `avro_schema.clone()` when `prune.is_empty()` in `direct_pipe.rs`, and added a zero-waste single-row Pass-1 giant scout (`scout_b`) with Block-0 retention and `try_direct_decode = false` delegation on bail. Closed `real_x1818_l12_def` from `+19.5% Ir` / `+140% 4T wall` / `1.44× 4T heap` to **`-1.7% Ir` / `-6.9% 4T wall` / `0.98× 4T heap` vs `Org 0a`**, while holding `syn_giant_homog_16` at **`-48.0% Ir` vs `0b` (`-58.6%` vs `0a`)**.
+2. **Target B — Wide-Schema Allocation Overhead (`CP7` `7745e76`):**
+   - **Rejected `B2`** (`KeyTable` + move merge while keeping the 8-row `infer_to_rewritten_dag` probe): still `25,217` 1T allocs (`1.04×` `0b`) because the throwaway probe burned `~12,000` allocs and `11.4 M Ir`.
+   - **Accepted `B3`**: contiguous `KeyTable` slab with raw byte-slice equality and flat open-addressed hash table, move-only `DynSchema::merge_from` with in-order fast path, DAG-direct `MapHintArena::from_dag`, zero-throwaway `DynNode` prefix probe with `rayon::join` Block-0 continuation, flat `DirectRecord.slots: Vec<u32>`, zero-clone Stage 3/4, and `chunk_len`-bounded Arrow builder capacities. Cut `syn_wide_500` from `36,717` (`1.51×`) to **`11,293` (`0.47×` `0b`)** `1T` allocs, `4T` peak live heap from `46.82 MB` to **`5.05 MB (0.11×)`**, `4T VmHWM` by **`-62.4%`**, and `1T Ir` to **`-46.0%` vs `0b` (`-54.1%` vs `0a`)**.
+3. **Fresh Disjoint Held-Out Evaluation (`p2_heldout`, 8 unseen workloads):**
+   - All 7 fast-path `p2_ho_*` workloads passed `G_P2_3` and `G_P2_4` cleanly (`-54.7%..-63.9%` `1T Ir` vs `0a`, `-45.1%..-54.4%` vs `0b`, `0.01×–0.48×` `1T` allocs, `0.14×–1.02×` `4T` live heap, `-18.2%..-67.6%` `4T VmHWM`, indicative VM wall `-42.6%..-55.1%` `1T` / `-39.6%..-60.8%` `4T` vs `0b`).
+   - `p2_ho_giant_mixed_union_16` hit `+0.0% Ir` vs `0a`, `-28.4% 4T` wall vs `0a`, `1.00×` `0a` `VmHWM` (`60.2` vs `60.1 MB`), and `1.00×` `0b` `4T` live heap (`18.57 MB`, both via `StreamPlan`), with the `1.36×` vs `0a` (`13.63 MB` via `ArrowPlan` Tape) `StreamPlan`-vs-Tape heap tradeoff disclosed transparently in [`PHASE2-EVALUATION.md`](PHASE2-EVALUATION.md).
+4. **Phase 2 Independent Read-Only Audit (`CP8` `7d562f9` + `CP8b` `a0a1c39`):**
+   - Round 1 caught `P2-B1` (`strip_empty_required` generalized `anyOf` collapsing), `P2-B2` (`DynNode::extract_schema` `obj_count == 0` -> `Empty`/`NullOnly` + hybrid merge guard), and `P2-B3` (`has_map_candidate_node` for `map_threshold == 0` / `no_root_map == false`).
+   - Round 2 caught `P2-R2-B1` (`type_branch_count >= 1` so a single stripped `{"type":"object"}` branch moves to the end of `anyOf` matching `SchemaNode::to_dag`).
+   - Round 3 on **`a0a1c39`** returned **`PASS` (`0` blocking findings)**, with `26/26 × 6 orgs` at `1T` and `4T` verified exact, `7/7` parity suites + `124/124` unit tests + clippy `-D warnings` passing across all CI feature matrices.
+5. **Handoff & Registration (`CP9`):**
+   - Full evaluation: [`PHASE2-EVALUATION.md`](PHASE2-EVALUATION.md)
+   - Integration handoff: [`INTEGRATION-HANDOFF.md`](INTEGRATION-HANDOFF.md)
+   - Physical qualification registration packet (registered, not dispatched): [`PHYSICAL-QUALIFICATION-REGISTRATION.md`](PHYSICAL-QUALIFICATION-REGISTRATION.md)
+
