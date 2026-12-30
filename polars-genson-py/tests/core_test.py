@@ -47,6 +47,24 @@ def test_basic_schema_inference():
     assert props["age"]["type"] == "integer"
 
 
+def test_closing_brace_in_json_string():
+    """A literal closing brace belongs to the string in either input mode."""
+    for n in (1, 12):
+        df = pl.DataFrame({"row": ['{"t":"}"}'] * n})
+        schema = df.genson.infer_json_schema("row")
+        assert schema["properties"] == {"t": {"type": "string"}}
+        assert schema == df.genson.infer_json_schema("row", ndjson=True)
+
+
+def test_quoted_brace_does_not_hide_extra_documents():
+    """Only NDJSON accepts two newline-separated objects in one row."""
+    df = pl.DataFrame({"row": ['{"t":"}"}\n{"next":1}']})
+    with raises(pl.exceptions.ComputeError, match="Invalid JSON input at index 1"):
+        df.genson.infer_json_schema("row")
+    schema = df.genson.infer_json_schema("row", ndjson=True)
+    assert set(schema["properties"]) == {"t", "next"}
+
+
 def test_empty_column():
     """Test handling of empty JSON column."""
     df = pl.DataFrame({"json_data": []})

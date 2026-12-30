@@ -123,20 +123,26 @@ fn build_multi_json_objects_schema(
         let object_iter = json_slice.par_split_mut(|byte| *byte == delimiter);
         add_schema_from_object_par_iter(object_iter, builder);
     } else {
-        let mut structure_count = 0;
-        let object_separator = move |byte: &u8| -> bool {
-            if *byte == b'{' {
-                structure_count += 1;
-            } else if *byte == b'}' {
-                structure_count -= 1;
+        // Only structural braces delimit objects. In a string, a backslash
+        // escapes the next byte, including another backslash.
+        let mut depth = 0;
+        let mut in_string = false;
+        let mut escaped = false;
+        let object_separator = |&byte: &u8| {
+            match byte {
+                _ if escaped => escaped = false,
+                b'\\' if in_string => escaped = true,
+                b'"' => in_string = !in_string,
+                b'{' if !in_string => depth += 1,
+                b'}' if !in_string => {
+                    depth -= 1;
+                    return depth == 0;
+                }
+                _ => {}
             }
-            structure_count == 0 && *byte == b'}'
+            false
         };
-        // an vector of pointers to each of the individual JSON object bytes in the data
-        let mut object_slices: Vec<&mut [u8]> = vec![];
-        json_slice
-            .split_inclusive_mut(object_separator)
-            .for_each(|slice| object_slices.push(slice));
+        let object_slices: Vec<_> = json_slice.split_inclusive_mut(object_separator).collect();
         let object_iter = object_slices.into_par_iter();
         add_schema_from_object_par_iter(object_iter, builder);
     }

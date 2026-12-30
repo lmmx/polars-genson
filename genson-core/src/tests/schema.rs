@@ -307,6 +307,56 @@ fn test_complex_nested_schema() {
 }
 
 #[test]
+fn quoted_braces_preserve_object_boundaries() {
+    let rows = [
+        r#"{"t":"}"}"#,
+        r#"{"t":"{","after":1}"#,
+        r#"{"key}":[{"nested":"}}{"}]}"#,
+        r#"{"quote":"\"}"}"#,
+        r#"{"slashes":"\\\"}"}"#,
+        r#"{"t":"ends with \\"}"#,
+        r#"{"last":true}"#,
+    ];
+    // Newlines delimit whole objects independently of the brace splitter.
+    let build = |input: String, delimiter| {
+        let mut builder = get_builder(None);
+        let config = BuildConfig {
+            delimiter,
+            ignore_outer_array: true,
+        };
+        build_json_schema_into(&mut builder, &mut input.into_bytes(), &config);
+        builder.to_schema()
+    };
+    let expected = build(rows.join("\n"), Some(b'\n'));
+    assert_eq!(expected["properties"]["last"]["type"], "boolean");
+    // The low-level builder accepts both arrays and concatenated objects.
+    for input in [format!("[{}]", rows.join(",\n")), rows.concat()] {
+        assert_eq!(build(input, None).to_string(), expected.to_string());
+    }
+}
+
+#[test]
+fn quoted_braces_stay_on_the_interned_path() {
+    let rows = [r#"{"t":"}","n":[{"u":"{"}]}"#; PARALLEL_THRESHOLD];
+    for wrap_root in [None, Some("root}".to_string())] {
+        let mut config = SchemaInferenceConfig {
+            wrap_root,
+            ..Default::default()
+        };
+        let mut interned = get_builder(config.schema_uri.as_deref());
+        let count = process_json_strings_interned(&rows, &config, &mut interned).unwrap();
+        config.delimiter = Some(b'\n');
+        let mut reference = get_builder(config.schema_uri.as_deref());
+        let expected = process_json_strings_parallel(&rows, &config, &mut reference).unwrap();
+        assert_eq!(count, expected);
+        assert_eq!(
+            interned.to_schema().to_string(),
+            reference.to_schema().to_string()
+        );
+    }
+}
+
+#[test]
 fn test_ndjson_parsing() {
     // Two valid JSON objects separated by newlines (NDJSON format)
     let ndjson_input = r#"
@@ -1405,15 +1455,13 @@ fn test_interned_rows_match_the_builders() {
     for case in 0..1200 {
         let mut rows: Vec<String> = Vec::new();
         let hostile = rng.below(8) == 0;
-        // In a third of the sets braces in strings; in a third of those, braces that close
-        // the row early (which the usual path then fails to read)
+        // In a third of the sets put braces in strings, sometimes an unmatched close.
         let braced = (case / 2) % 3 == 0;
         let closing = rng.below(3) == 0;
         for _ in 0..10 + rng.below(30) {
             let mut row = String::new();
             // Mostly objects (rows without `wrap_root` must be), a few blank rows; in some
-            // cases a row of any kind, or a brace in a string (which moves the split of a
-            // row without a delimiter)
+            // cases a row of any kind, or a brace in a string.
             match (hostile, rng.below(25)) {
                 (_, 0) => row.push(' '),
                 (true, 1) => random_document(&mut rng, 3, &mut row),
@@ -1438,8 +1486,6 @@ fn test_interned_rows_match_the_builders() {
                 (true, 1) => row = format!("{{\"n\":-9223372036854775809,{}", &row[1..]),
                 _ => {}
             }
-            // In some cases braces in strings: a row without a delimiter is split where the
-            // braces it holds close, those in strings counted too
             if braced {
                 let pieces: Vec<&str> = row.split("\"s\"").collect();
                 let mut braced_row = pieces[0].to_string();
