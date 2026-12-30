@@ -4,7 +4,9 @@
 //! second time.
 use crate::expressions::GensonKwargs;
 use arrow::array::{Array, StructArray};
+use arrow::datatypes::Fields;
 use genson_core::normalise::{NormaliseConfig, NormalisePlan};
+use genson_core::one_pass::infer_and_decode;
 use genson_core::parquet::{avro_record_fields, values_to_struct_array};
 use polars::prelude::*;
 use pyo3::prelude::*;
@@ -42,12 +44,29 @@ pub fn normalise_json_typed(
         genson_core::normalise::MapEncoding::Entries => return Ok(None),
     };
 
+    let cfg = NormaliseConfig {
+        empty_as_null: kwargs.empty_as_null,
+        coerce_string: kwargs.coerce_string,
+        map_encoding: kwargs.map_encoding,
+        wrap_root: kwargs.wrap_root.clone(),
+    };
+    // Inferred and decoded in one read of the rows where that gives the same result. A
+    // blank row is left out of inference below, which reading once would not do
+    let blank = |s: &str| s.trim().is_empty();
+    if kwargs.avro_schema.is_none() && !stream_decode() && !rows.iter().flatten().any(|s| blank(s))
+    {
+        if let Some(once) = infer_and_decode(&rows, &kwargs.normalisation_config(), &cfg) {
+            let typed = struct_series(series.name().clone(), &once.batches, &once.fields)?;
+            return Ok(Some((typed, once.avro_schema_json)));
+        }
+    }
+
     // Inferred as `normalise_json` infers it
     let json_strings: Vec<&str> = rows
         .iter()
         .flatten()
         .copied()
-        .filter(|s| !s.trim().is_empty())
+        .filter(|s| !blank(s))
         .collect();
     // (or given as avro_schema)
     let Ok(schema) = kwargs.normalisation_schema(&json_strings) else {
@@ -61,12 +80,6 @@ pub fn normalise_json_typed(
         return Ok(None);
     };
 
-    let cfg = NormaliseConfig {
-        empty_as_null: kwargs.empty_as_null,
-        coerce_string: kwargs.coerce_string,
-        map_encoding: kwargs.map_encoding,
-        wrap_root: kwargs.wrap_root.clone(),
-    };
     let plan = NormalisePlan::new(&schema, &cfg, &HashSet::new());
     let arrow_plan = plan.to_typed(&fields, false, stream_decode());
     // As `normalise_from_parquet`'s typed output: batches straight from the rows' text
@@ -98,6 +111,12 @@ pub fn normalise_json_typed(
     let Ok(arrays) = arrays else {
         return Ok(None);
     };
+    let typed = struct_series(series.name().clone(), &arrays, &fields)?;
+    Ok(Some((typed, schema.to_string())))
+}
+
+/// Batches of decoded rows as one struct Series.
+fn struct_series(name: PlSmallStr, arrays: &[StructArray], fields: &Fields) -> PyResult<PySeries> {
     let parts: Vec<&dyn Array> = arrays.iter().map(|a| a as &dyn Array).collect();
     let array = if parts.is_empty() {
         StructArray::new_null(fields.clone(), 0)
@@ -109,11 +128,7 @@ pub fn normalise_json_typed(
             .expect("struct arrays concatenate to a struct array")
             .clone()
     };
-    let typed = to_series(
-        series.name().clone(),
-        fields_null_where_row_is(array)?.into_data(),
-    )?;
-    Ok(Some((PySeries(typed), schema.to_string())))
+    to_series(name, fields_null_where_row_is(array)?.into_data()).map(PySeries)
 }
 
 /// A null row (a missing or unparseable input) as a struct whose fields are all null, which
@@ -137,7 +152,7 @@ fn fields_null_where_row_is(array: StructArray) -> PyResult<StructArray> {
             Ok(arrow::array::make_array(data))
         })
         .collect::<PyResult<Vec<_>>>()?;
-    let fields: arrow::datatypes::Fields = fields
+    let fields: Fields = fields
         .iter()
         .map(|f| f.as_ref().clone().with_nullable(true))
         .collect();

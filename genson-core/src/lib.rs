@@ -13,6 +13,8 @@ pub mod extract;
 pub mod genson_rs;
 #[cfg(feature = "avro")]
 pub mod normalise;
+#[cfg(all(feature = "avro", feature = "parquet"))]
+pub mod one_pass;
 #[cfg(feature = "parquet")]
 pub mod parquet;
 #[doc(hidden)]

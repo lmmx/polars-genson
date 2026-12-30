@@ -38,16 +38,19 @@ schema = df.genson.infer_polars_schema("json", max_builders=1000)
 `normalise_json`, `infer_from_parquet` and `normalise_from_parquet`. Smaller values lower
 peak memory at some cost in speed.
 
-## Decode rows in one pass: `GENSON_STREAM_DECODE=1`
+## Decode without a token list: `GENSON_STREAM_DECODE=1`
 
-Typed output (`typed=True`, or `normalise_json(decode=True)`) reads each row into a list of
-tokens and then builds the columns from it. With the environment variable
-`GENSON_STREAM_DECODE=1` it builds them as it reads the row's text. The output, the pruned
+Typed output (`typed=True`, or `normalise_json(decode=True)`) infers the schema and builds the
+columns in one read of the rows. With some options (`prune`, `coerce_strings`,
+`force_scalar_promotion`, `max_builders`, `debug`) it reads them a second time to build the
+columns, each row into a list of tokens first, as it does the one read that `avro_schema` needs. This setting is for those: with the
+environment variable `GENSON_STREAM_DECODE=1` the second read builds the columns as it reads the
+row's text. Set without them, it brings the second read back, which is slower. The output, the pruned
 values and the errors are the same, and the decoding step takes less CPU time (about 40%
 less on Wikidata's claims; less is saved on short flat maps, and none of the other steps
 change).
 
-Some rows can't be decoded in one pass: those with a pruned value, a repeated key, a value
+Some rows can't be decoded that way: those with a pruned value, a repeated key, a value
 of another type than its column, or invalid JSON. Each is started again the usual way, and
 where they are common most rows go straight to it. `profile=True` prints how many bytes
 were decoded each way. It is off by default.

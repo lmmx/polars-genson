@@ -57,6 +57,8 @@ jobs:
       # A debug build runs a quarter of the random cases
       - name: Compare the DAG and in-place routes with the values on every random case
         run: cargo test --locked --release -p genson-core --lib $FLAGS --features genson-core/parquet -- on_dag in_place
+      - name: Compare rows read once with inference and normalisation in turn
+        run: cargo test --locked --release -p genson-core --test one_pass_parity $FLAGS --features genson-core/avro,genson-core/parquet
       - name: Test the CLI as it ships
         if: matrix.name == 'as shipped'
         run: cargo test --locked -p genson-cli
