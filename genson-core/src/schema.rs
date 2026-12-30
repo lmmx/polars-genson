@@ -1045,6 +1045,104 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
     }
 }
 
+#[cfg(feature = "storage-org")]
+pub(crate) fn rewrite_dag_root(
+    dag: crate::dag::Dag,
+    root: crate::dag::Id,
+    config: &SchemaInferenceConfig,
+) -> (crate::dag::Dag, crate::dag::Id) {
+    let forced_maps = config.force_field_types.values().any(|t| t == "map");
+    let mut on = OnDag::new(dag, config);
+    let schema = crate::phase::rewrite(|| {
+        let schema = if forced_maps {
+            on.preprocess_force_field_types(root)
+        } else {
+            root
+        };
+        on.rewrite_objects(schema, None, true)
+    });
+    (on.dag, schema)
+}
+
+#[cfg(feature = "storage-org")]
+pub(crate) fn infer_to_rewritten_dag<S: AsRef<str> + Sync>(
+    json_strings: &[S],
+    config: &SchemaInferenceConfig,
+) -> Result<(crate::dag::Dag, crate::dag::Id, usize), String> {
+    if json_strings.is_empty() {
+        return Err("No JSON strings provided".to_string());
+    }
+    let result = panic::catch_unwind(AssertUnwindSafe(
+        || -> Result<(crate::dag::Dag, crate::dag::Id, usize), String> {
+            let mut builder = get_builder(config.schema_uri.as_deref());
+            let processed_count = if reads_in_parallel(json_strings.len()) {
+                match process_json_strings_interned(json_strings, config, &mut builder) {
+                    Some(processed_count) => processed_count,
+                    None => crate::phase::rows(|| {
+                        process_json_strings_parallel(json_strings, config, &mut builder)
+                    })?,
+                }
+            } else {
+                crate::phase::rows(|| {
+                    process_json_strings_sequential(json_strings, config, &mut builder)
+                })?
+            };
+
+            let mut on = OnDag::new(crate::dag::Dag::new(), config);
+            let schema = crate::phase::write_schema(|| builder.to_dag(&mut on.dag));
+            rayon::spawn(move || drop(builder));
+            let forced_maps = config.force_field_types.values().any(|t| t == "map");
+            let schema = crate::phase::rewrite(|| {
+                let schema = if forced_maps {
+                    on.preprocess_force_field_types(schema)
+                } else {
+                    schema
+                };
+                on.rewrite_objects(schema, None, true)
+            });
+            Ok((on.dag, schema, processed_count))
+        },
+    ));
+
+    match result {
+        Ok(Ok(out)) => Ok(out),
+        Ok(Err(e)) => Err(e),
+        Err(_panic) => Err("JSON schema inference failed due to invalid JSON input".to_string()),
+    }
+}
+
+#[cfg(feature = "storage-org")]
+pub(crate) fn infer_to_builder<S: AsRef<str> + Sync>(
+    json_strings: &[S],
+    config: &SchemaInferenceConfig,
+) -> Result<crate::genson_rs::SchemaBuilder, String> {
+    if json_strings.is_empty() {
+        return Ok(get_builder(config.schema_uri.as_deref()));
+    }
+    let result = panic::catch_unwind(AssertUnwindSafe(
+        || -> Result<crate::genson_rs::SchemaBuilder, String> {
+            let mut builder = get_builder(config.schema_uri.as_deref());
+            if reads_in_parallel(json_strings.len()) {
+                if process_json_strings_interned(json_strings, config, &mut builder).is_none() {
+                    crate::phase::rows(|| {
+                        process_json_strings_parallel(json_strings, config, &mut builder)
+                    })?;
+                }
+            } else {
+                crate::phase::rows(|| {
+                    process_json_strings_sequential(json_strings, config, &mut builder)
+                })?;
+            }
+            Ok(builder)
+        },
+    ));
+    match result {
+        Ok(Ok(b)) => Ok(b),
+        Ok(Err(e)) => Err(e),
+        Err(_panic) => Err("JSON schema inference failed due to invalid JSON input".to_string()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     include!("tests/schema.rs");

@@ -51,6 +51,8 @@ stages! {
 
 #[cfg(feature = "alloc-stats")]
 pub use stats::{take_stats, Counting, StageAllocs};
+#[cfg(all(feature = "storage-org", feature = "alloc-stats"))]
+pub use stats::measure_window_alloc;
 
 #[cfg(feature = "alloc-stats")]
 mod stats {
@@ -62,6 +64,8 @@ mod stats {
     static BYTES: AtomicU64 = AtomicU64::new(0);
     static LIVE: AtomicU64 = AtomicU64::new(0);
     static PEAK: AtomicU64 = AtomicU64::new(0);
+    #[cfg(feature = "storage-org")]
+    static WINDOW_PEAK: AtomicU64 = AtomicU64::new(0);
     static STAGES: Mutex<Vec<StageAllocs>> = Mutex::new(Vec::new());
 
     /// The allocations a stage made, the bytes they asked for, and the most bytes live
@@ -77,6 +81,19 @@ mod stats {
     /// The stages recorded since the last call, in the order they ran.
     pub fn take_stats() -> Vec<StageAllocs> {
         std::mem::take(&mut *STAGES.lock().unwrap())
+    }
+
+    #[cfg(feature = "storage-org")]
+    pub fn measure_window_alloc<R>(f: impl FnOnce() -> R) -> (R, u64, u64, u64) {
+        let live0 = LIVE.load(Relaxed);
+        WINDOW_PEAK.store(live0, Relaxed);
+        let a0 = ALLOCS.load(Relaxed);
+        let b0 = BYTES.load(Relaxed);
+        let out = f();
+        let allocs = ALLOCS.load(Relaxed) - a0;
+        let bytes = BYTES.load(Relaxed) - b0;
+        let peak_delta = WINDOW_PEAK.load(Relaxed).saturating_sub(live0);
+        (out, allocs, bytes, peak_delta)
     }
 
     pub(super) fn enter() -> (u64, u64) {
@@ -98,6 +115,8 @@ mod stats {
         BYTES.fetch_add(size as u64, Relaxed);
         let live = LIVE.fetch_add(size as u64, Relaxed) + size as u64;
         PEAK.fetch_max(live, Relaxed);
+        #[cfg(feature = "storage-org")]
+        WINDOW_PEAK.fetch_max(live, Relaxed);
     }
 
     /// mimalloc, counting.

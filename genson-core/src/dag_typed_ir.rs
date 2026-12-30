@@ -2092,7 +2092,7 @@ impl Dag {
 
     /// Recursively materialize only the surviving `RecordTerm`s reachable from `root`
     /// into generic arena `OBJECT`s so untouched `record_avro::compile(&dag, root)` can read them.
-    #[cfg(feature = "record-avro")]
+    #[cfg(any(feature = "record-avro", feature = "storage-org"))]
     pub(crate) fn materialize_tree_for_avro(&mut self, root: Id) -> Id {
         if self.recs.is_empty() {
             return root;
@@ -2101,7 +2101,7 @@ impl Dag {
         self.materialize_tree_rec(root, &mut memo)
     }
 
-    #[cfg(feature = "record-avro")]
+    #[cfg(any(feature = "record-avro", feature = "storage-org"))]
     fn materialize_tree_rec(&mut self, id: Id, memo: &mut FxHashMap<Id, Id>) -> Id {
         if let Some(&known) = memo.get(&id) {
             return known;
