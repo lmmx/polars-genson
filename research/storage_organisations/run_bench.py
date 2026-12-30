@@ -183,20 +183,14 @@ def run_callgrind(
                     f"CALLGRIND HASH MISMATCH {wl} {org}: {row['hash']} != {ref_hash}"
                 )
             results[wl]["orgs"][org] = row
-        ir0a = results[wl]["orgs"]["org0a"]["ir"]
-        ir0b = results[wl]["orgs"]["org0b"]["ir"]
-        ir1 = results[wl]["orgs"]["org1"]["ir"]
-        ir2 = results[wl]["orgs"]["org2"]["ir"]
-        ir3 = results[wl]["orgs"]["org3"]["ir"]
-        ir4 = results[wl]["orgs"]["org4"]["ir"]
-        print(
-            f"[cg 1T] {wl:<28} Ir(M): "
-            f"0a={ir0a/1e6:>7.1f}  0b={ir0b/1e6:>7.1f}  "
-            f"1={ir1/1e6:>7.1f}  2={ir2/1e6:>7.1f}  "
-            f"3={ir3/1e6:>7.1f} ({(ir3/ir0a - 1)*100:>+5.1f}% vs 0a, {(ir3/ir0b - 1)*100:>+5.1f}% vs 0b)  "
-            f"4={ir4/1e6:>7.1f}",
-            flush=True,
-        )
+        parts = [f"{o.replace('org','')}={results[wl]['orgs'][o]['ir']/1e6:>7.1f}" for o in orgs]
+        suffix = ""
+        if "org3" in results[wl]["orgs"] and "org0a" in results[wl]["orgs"] and "org0b" in results[wl]["orgs"]:
+            ir0a = results[wl]["orgs"]["org0a"]["ir"]
+            ir0b = results[wl]["orgs"]["org0b"]["ir"]
+            ir3 = results[wl]["orgs"]["org3"]["ir"]
+            suffix = f" ({(ir3/ir0a - 1)*100:>+5.1f}% vs 0a, {(ir3/ir0b - 1)*100:>+5.1f}% vs 0b)"
+        print(f"[cg 1T] {wl:<28} Ir(M): " + "  ".join(parts) + suffix, flush=True)
     return results
 
 
@@ -273,19 +267,14 @@ def run_wall(
                     "peak_rss_kb_max": max(rss_kb[org]),
                 }
             results[tkey][wl] = wl_entry
-            m0a = wl_entry["orgs"]["org0a"]["median_ms"]
-            m0b = wl_entry["orgs"]["org0b"]["median_ms"]
-            m1 = wl_entry["orgs"]["org1"]["median_ms"]
-            m2 = wl_entry["orgs"]["org2"]["median_ms"]
-            m3 = wl_entry["orgs"]["org3"]["median_ms"]
-            m4 = wl_entry["orgs"]["org4"]["median_ms"]
-            print(
-                f"[wall T={threads}] {wl:<28} ms: "
-                f"0a={m0a:>6.2f}  0b={m0b:>6.2f}  1={m1:>6.2f}  2={m2:>6.2f}  "
-                f"3={m3:>6.2f} ({(m3/m0a - 1)*100:>+5.1f}% vs 0a, {(m3/m0b - 1)*100:>+5.1f}% vs 0b)  "
-                f"4={m4:>6.2f}",
-                flush=True,
-            )
+            m0a = wl_entry["orgs"].get("org0a", {}).get("median_ms")
+            m0b = wl_entry["orgs"].get("org0b", {}).get("median_ms")
+            m3 = wl_entry["orgs"].get("org3", {}).get("median_ms")
+            parts = [f"{o.replace('org','')}={wl_entry['orgs'][o]['median_ms']:>6.2f}" for o in orgs]
+            suffix = ""
+            if m3 is not None and m0a is not None and m0b is not None:
+                suffix = f" ({(m3/m0a - 1)*100:>+5.1f}% vs 0a, {(m3/m0b - 1)*100:>+5.1f}% vs 0b)"
+            print(f"[wall T={threads}] {wl:<28} ms: " + "  ".join(parts) + suffix, flush=True)
     return results
 
 
@@ -294,6 +283,8 @@ def main() -> int:
     ap.add_argument("--bench-rel", required=True, type=Path)
     ap.add_argument("--bench-alloc", required=True, type=Path)
     ap.add_argument("--splits", default="train,adverse")
+    ap.add_argument("--workloads", default="", help="Optional comma-separated explicit workload names")
+    ap.add_argument("--orgs", default=",".join(ORGS), help="Comma-separated orgs to measure")
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--cg-dir", required=True, type=Path)
     ap.add_argument("--outer-iters", type=int, default=3)
@@ -303,25 +294,35 @@ def main() -> int:
     ap.add_argument("--skip-verify", action="store_true")
     args = ap.parse_args()
 
+    orgs = [o.strip() for o in args.orgs.split(",") if o.strip()]
     splits = {s.strip() for s in args.splits.split(",") if s.strip()}
-    workloads = list_workloads(args.bench_rel, splits)
-    print(f"Selected {len(workloads)} workloads from splits={sorted(splits)}:", flush=True)
+    if args.workloads.strip():
+        wanted = {w.strip() for w in args.workloads.split(",") if w.strip()}
+        all_wl = list_workloads(args.bench_rel, {"train", "heldout", "p2_heldout", "adverse"})
+        workloads = [(w, s) for w, s in all_wl if w in wanted]
+    else:
+        workloads = list_workloads(args.bench_rel, splits)
+    print(f"Selected {len(workloads)} workloads (orgs={orgs}):", flush=True)
     for wl, sp in workloads:
         print(f"  - {wl} ({sp})", flush=True)
 
     gates_path = Path("research/storage_organisations/FROZEN-GATES.json")
     gates_sha = hashlib.sha256(gates_path.read_bytes()).hexdigest() if gates_path.exists() else None
+    p2_gates_path = Path("research/storage_organisations/PHASE2-FROZEN-GATES.json")
+    p2_gates_sha = (
+        hashlib.sha256(p2_gates_path.read_bytes()).hexdigest() if p2_gates_path.exists() else None
+    )
     git_rev = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
 
     if not args.skip_verify:
         run_verify(args.bench_rel, workloads)
 
-    alloc_res = run_alloc(args.bench_alloc, workloads, ORGS)
-    wall_res = run_wall(args.bench_rel, workloads, ORGS, args.outer_iters, args.inner_rounds)
+    alloc_res = run_alloc(args.bench_alloc, workloads, orgs)
+    wall_res = run_wall(args.bench_rel, workloads, orgs, args.outer_iters, args.inner_rounds)
     cg_res = (
         {}
         if args.skip_callgrind
-        else run_callgrind(args.bench_rel, workloads, ORGS, args.cg_dir, reuse_cg=args.reuse_cg)
+        else run_callgrind(args.bench_rel, workloads, orgs, args.cg_dir, reuse_cg=args.reuse_cg)
     )
 
     payload = {
@@ -329,10 +330,11 @@ def main() -> int:
             "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "git_head": git_rev,
             "frozen_gates_sha256": gates_sha,
+            "phase2_frozen_gates_sha256": p2_gates_sha,
             "platform": platform.platform(),
             "cpu_count": os.cpu_count(),
             "splits": sorted(splits),
-            "orgs": ORGS,
+            "orgs": orgs,
             "outer_iters": args.outer_iters,
             "inner_rounds": args.inner_rounds,
         },

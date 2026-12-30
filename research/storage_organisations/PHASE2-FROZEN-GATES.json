@@ -1,0 +1,69 @@
+{
+  "schema_version": 2,
+  "phase": "phase2_prod_candidate",
+  "status": "FROZEN_BEFORE_P2_HELDOUT_RUN",
+  "base_commit": "439ffb8",
+  "phase1_checkpoint_commit": "9456951",
+  "original_frozen_gates_sha256": "ee5ea08249c487fd54df96fa2b6146e1242faf9e49fc20c28183ebc8f35d9136",
+  "baseline_comparator": {
+    "description": "Current shipped master after polars-genson 1.7.0 (default dag-typed-ir + record-avro)",
+    "features": ["storage-org", "record-avro"],
+    "org0a": "Shipped master default (dag-typed-ir + record-avro + ArrowPlan Tape)",
+    "org0b": "Shipped master opt-in StreamPlan (dag-typed-ir + record-avro + StreamPlan)"
+  },
+  "disjoint_p2_heldout_workloads": [
+    "p2_ho_flat_events_60k",
+    "p2_ho_nested_opt_15k",
+    "p2_ho_wide_650_stable",
+    "p2_ho_wide_550_late_drift",
+    "p2_ho_forced_map_3field_12k",
+    "p2_ho_unforced_map_native_15k",
+    "p2_ho_giant_mixed_union_16",
+    "p2_ho_combo_drift_25k"
+  ],
+  "train_controls_added": [
+    "syn_giant_homog_16"
+  ],
+  "gates": {
+    "G_P2_1_exact_parity": {
+      "requirement": "Zero mismatches on Avro schema JSON, Arrow Fields, Arrow ArrayData, and PrunedValue across all splits (train, adverse, heldout, p2_heldout) at 1T and 4T, plus all storage_org_parity tests (SE-1..SE-9, 28 Round 1-4 audit counterexamples, 1200+ fuzz seeds) under default (dag-typed-ir), record-avro, and --no-default-features."
+    },
+    "G_P2_2_target_a_giant_fallback": {
+      "workloads": ["real_x1818_l12_def", "p2_ho_giant_mixed_union_16"],
+      "max_1t_ir_overhead_vs_org0a_pct": 2.0,
+      "max_4t_wall_overhead_vs_org0a_pct": 10.0,
+      "max_4t_peak_live_heap_ratio_vs_org0a": 1.05,
+      "homog_control_workload": "syn_giant_homog_16",
+      "homog_control_min_1t_ir_saving_vs_org0b_pct": 25.0
+    },
+    "G_P2_3_target_b_wide_alloc": {
+      "workloads": ["syn_wide_500", "p2_ho_wide_650_stable", "p2_ho_wide_550_late_drift"],
+      "stable_wide_max_1t_alloc_ratio_vs_org0b": 0.80,
+      "late_drift_wide_max_1t_alloc_ratio_vs_org0b": 1.00,
+      "min_1t_ir_saving_vs_org0b_pct": 25.0
+    },
+    "G_P2_4_p2_heldout_fast_path_wins": {
+      "workloads": [
+        "p2_ho_flat_events_60k",
+        "p2_ho_nested_opt_15k",
+        "p2_ho_wide_650_stable",
+        "p2_ho_wide_550_late_drift",
+        "p2_ho_forced_map_3field_12k",
+        "p2_ho_unforced_map_native_15k",
+        "p2_ho_combo_drift_25k"
+      ],
+      "min_1t_ir_saving_vs_org0b_pct": 20.0,
+      "min_1t_ir_saving_vs_org0a_pct": 30.0,
+      "max_peak_live_heap_ratio_vs_org0b": 1.15
+    },
+    "G_P2_5_process_and_audit": {
+      "independent_readonly_audit_blocking_findings": 0,
+      "cargo_lock_untouched": true,
+      "default_features_unchanged": true,
+      "zero_unsafe_in_storage_org": true,
+      "original_frozen_gates_untouched": true,
+      "no_default_promotion_without_physical_qualification": true,
+      "no_unregistered_hardware_dispatch": true
+    }
+  }
+}

@@ -42,13 +42,23 @@ const WORKLOAD_NAMES: &[(&str, &str)] = &[
     ("syn_nested_records_10k", "train"),
     ("syn_wide_500", "train"),
     ("syn_optional_drift_20k", "train"),
-    // Held-out (strictly unseen during Iteration 1 design!)
+    ("syn_giant_homog_16", "train"),
+    // Phase 1 Held-out (already opened in Phase 1; kept intact for historical reference)
     ("ho_flat_typed_80k", "heldout"),
     ("ho_late_field_last_30k", "heldout"),
     ("ho_late_int_to_float_30k", "heldout"),
     ("ho_forced_map_nested_10k", "heldout"),
     ("ho_wide_collision_400", "heldout"),
     ("ho_cross_block_order_20k", "heldout"),
+    // Phase 2 Held-out (strictly disjoint fresh panel; frozen BEFORE Target A/B changes!)
+    ("p2_ho_flat_events_60k", "p2_heldout"),
+    ("p2_ho_nested_opt_15k", "p2_heldout"),
+    ("p2_ho_wide_650_stable", "p2_heldout"),
+    ("p2_ho_wide_550_late_drift", "p2_heldout"),
+    ("p2_ho_forced_map_3field_12k", "p2_heldout"),
+    ("p2_ho_unforced_map_native_15k", "p2_heldout"),
+    ("p2_ho_giant_mixed_union_16", "p2_heldout"),
+    ("p2_ho_combo_drift_25k", "p2_heldout"),
     // Adverse / fallback stress
     ("adv_struct_to_map_late_5k", "adverse"),
     ("adv_dup_keys_10k", "adverse"),
@@ -501,6 +511,355 @@ fn load_workload(name: &str) -> Result<Workload, String> {
             rows.push(Some(r#"{"id":9999,"x":"oops_string","s":"ok"}"#.to_string()));
             Ok(Workload {
                 name: "adv_union_late_10k",
+                split,
+                rows,
+                infer_cfg: base_icfg,
+                norm_cfg: base_ncfg,
+                prune: HashSet::new(),
+            })
+        }
+        "syn_giant_homog_16" => {
+            // Train control for Target A: 16 giant (~400 KB each, ~6.4 MB total) homogeneous
+            // nested-record rows with NO mixed union. Ensures Target A does not throw away
+            // Org 3's 1-pass advantage on small-row-count giant homogeneous corpora.
+            let mut rng = Rng(0x2026_0001);
+            let mut rows = Vec::with_capacity(16);
+            for i in 0..16u64 {
+                let mut s = String::with_capacity(420_000);
+                let _ = write!(s, r#"{{"doc_id":"DOC-{i:04}","rev":{},"records":["#, 100 + i);
+                for j in 0..2_500u64 {
+                    if j > 0 {
+                        s.push(',');
+                    }
+                    let _ = write!(
+                        s,
+                        r#"{{"seq":{j},"code":"C{:04}","val":{}.25,"ok":{},"meta":{{"src":"s{}","rank":{}}}}}"#,
+                        rng.below(9999),
+                        rng.below(10_000),
+                        if (i + j) % 2 == 0 { "true" } else { "false" },
+                        rng.below(32),
+                        rng.below(1000)
+                    );
+                }
+                s.push_str(r#"],"summary":{"count":2500,"status":"active"}}"#);
+                rows.push(Some(s));
+            }
+            Ok(Workload {
+                name: "syn_giant_homog_16",
+                split,
+                rows,
+                infer_cfg: base_icfg,
+                norm_cfg: base_ncfg,
+                prune: HashSet::new(),
+            })
+        }
+        "p2_ho_flat_events_60k" => {
+            let mut rng = Rng(0x2026_0101);
+            let mut rows = Vec::with_capacity(60_000);
+            for i in 0..60_000u64 {
+                let tag = if i % 11 == 0 {
+                    format!(r#""ev\"{}""#, rng.below(500))
+                } else {
+                    format!(r#""ev_{}""#, rng.below(500))
+                };
+                let note = if i % 7 == 0 {
+                    "null".to_string()
+                } else {
+                    format!(r#""n{}""#, rng.below(200))
+                };
+                rows.push(Some(format!(
+                    r#"{{"seq":{i},"ts":{},"kind":{tag},"lat":{}.125,"active":{},"note":{note},"bucket":{}}}"#,
+                    1_700_000_000 + i * 3,
+                    rng.below(900),
+                    if rng.below(2) == 0 { "true" } else { "false" },
+                    rng.below(64)
+                )));
+            }
+            Ok(Workload {
+                name: "p2_ho_flat_events_60k",
+                split,
+                rows,
+                infer_cfg: base_icfg,
+                norm_cfg: base_ncfg,
+                prune: HashSet::new(),
+            })
+        }
+        "p2_ho_nested_opt_15k" => {
+            let mut rng = Rng(0x2026_0202);
+            let mut rows = Vec::with_capacity(15_000);
+            for i in 0..15_000u64 {
+                let mut s = String::with_capacity(256);
+                let _ = write!(
+                    s,
+                    r#"{{"id":"N{i}","env":{{"region":"r{}","host":{{"name":"h{}","port":{}}}}},"#,
+                    i % 8,
+                    rng.below(500),
+                    8000 + (i % 100)
+                );
+                if i % 9 == 0 {
+                    s.push_str(r#""ctx":null,"#);
+                } else {
+                    let _ = write!(
+                        s,
+                        r#""ctx":{{"trace":"t{}","depth":{}}},"#,
+                        rng.below(10_000),
+                        rng.below(6)
+                    );
+                }
+                s.push_str(r#""spans":["#);
+                let n = 1 + (i % 4);
+                for k in 0..n {
+                    if k > 0 {
+                        s.push(',');
+                    }
+                    let _ = write!(
+                        s,
+                        r#"{{"op":"op{}","dur_ms":{}.5}}"#,
+                        rng.below(40),
+                        rng.below(500)
+                    );
+                }
+                s.push_str("]}");
+                rows.push(Some(s));
+            }
+            Ok(Workload {
+                name: "p2_ho_nested_opt_15k",
+                split,
+                rows,
+                infer_cfg: base_icfg,
+                norm_cfg: base_ncfg,
+                prune: HashSet::new(),
+            })
+        }
+        "p2_ho_wide_650_stable" => {
+            let mut rows = Vec::with_capacity(1_200);
+            for i in 0..1_200u64 {
+                let mut s = String::with_capacity(12_000);
+                s.push('{');
+                for f in 0..325u64 {
+                    if f > 0 {
+                        s.push(',');
+                    }
+                    let _ = write!(
+                        s,
+                        "\"col-{f}\":{},\"col_{f}\":\"s{}\"",
+                        (i + f) % 10_000,
+                        (i * 3 + f) % 200
+                    );
+                }
+                s.push('}');
+                rows.push(Some(s));
+            }
+            let mut icfg = base_icfg;
+            icfg.map_threshold = 2000;
+            Ok(Workload {
+                name: "p2_ho_wide_650_stable",
+                split,
+                rows,
+                infer_cfg: icfg,
+                norm_cfg: base_ncfg,
+                prune: HashSet::new(),
+            })
+        }
+        "p2_ho_wide_550_late_drift" => {
+            let mut rows = Vec::with_capacity(1_200);
+            for i in 0..1_200u64 {
+                let mut s = String::with_capacity(10_000);
+                s.push('{');
+                for f in 0..500u64 {
+                    if f > 0 {
+                        s.push(',');
+                    }
+                    if f % 3 == 0 {
+                        let _ = write!(s, "\"b{f}\":\"v{}\"", (i + f) % 500);
+                    } else if f % 3 == 1 {
+                        let _ = write!(s, "\"b{f}\":{}", i + f);
+                    } else {
+                        let _ = write!(s, "\"b{f}\":{}.5", (i + f) % 100);
+                    }
+                }
+                if i >= 900 {
+                    for d in 0..50u64 {
+                        let _ = write!(s, ",\"drift_{d}\":{}", (i + d) % 1000);
+                    }
+                }
+                s.push('}');
+                rows.push(Some(s));
+            }
+            let mut icfg = base_icfg;
+            icfg.map_threshold = 2000;
+            Ok(Workload {
+                name: "p2_ho_wide_550_late_drift",
+                split,
+                rows,
+                infer_cfg: icfg,
+                norm_cfg: base_ncfg,
+                prune: HashSet::new(),
+            })
+        }
+        "p2_ho_forced_map_3field_12k" => {
+            let mut rng = Rng(0x2026_0505);
+            let mut rows = Vec::with_capacity(12_000);
+            for i in 0..12_000u64 {
+                let mut s = format!(r#"{{"svc":"S{}","metrics":{{"#, i % 64);
+                let n = 2 + rng.below(5);
+                for k in 0..n {
+                    if k > 0 {
+                        s.push(',');
+                    }
+                    let _ = write!(
+                        s,
+                        r#""m{}":{{"val":{}.5,"count":{},"ok":{}}}"#,
+                        (i + k * 13) % 60,
+                        rng.below(1000),
+                        rng.below(50),
+                        if (i + k) % 2 == 0 { "true" } else { "false" }
+                    );
+                }
+                s.push_str("}}");
+                rows.push(Some(s));
+            }
+            let mut icfg = base_icfg;
+            icfg.force_field_types
+                .insert("metrics".into(), "map".into());
+            Ok(Workload {
+                name: "p2_ho_forced_map_3field_12k",
+                split,
+                rows,
+                infer_cfg: icfg,
+                norm_cfg: base_ncfg,
+                prune: HashSet::new(),
+            })
+        }
+        "p2_ho_unforced_map_native_15k" => {
+            let mut rng = Rng(0x2026_0606);
+            let mut rows = Vec::with_capacity(15_000);
+            for i in 0..15_000u64 {
+                let mut s = format!(r#"{{"item":"I{i}","scores":{{"#);
+                let n = 3 + rng.below(5);
+                for k in 0..n {
+                    if k > 0 {
+                        s.push(',');
+                    }
+                    let _ = write!(
+                        s,
+                        r#""k{}":{}"#,
+                        (i * 3 + k * 11) % 90,
+                        rng.below(5000)
+                    );
+                }
+                s.push_str("}}");
+                rows.push(Some(s));
+            }
+            let mut icfg = base_icfg;
+            icfg.map_threshold = 20;
+            let ncfg = NormaliseConfig {
+                map_encoding: MapEncoding::Mapping,
+                ..base_ncfg
+            };
+            Ok(Workload {
+                name: "p2_ho_unforced_map_native_15k",
+                split,
+                rows,
+                infer_cfg: icfg,
+                norm_cfg: ncfg,
+                prune: HashSet::new(),
+            })
+        }
+        "p2_ho_giant_mixed_union_16" => {
+            // Fresh disjoint giant mixed-union fallback workload (~500 KB/row, 16 rows, ~8 MB).
+            let mut rng = Rng(0x2026_0707);
+            let mut rows = Vec::with_capacity(16);
+            for i in 0..16u64 {
+                let mut s = String::with_capacity(520_000);
+                let _ = write!(s, r#"{{"bundle":"B{i:03}","items":["#);
+                for j in 0..2_600u64 {
+                    if j > 0 {
+                        s.push(',');
+                    }
+                    // Mixed-type union on `payload` (int / string / array / nested object)
+                    match (i + j) % 4 {
+                        0 => {
+                            let _ = write!(
+                                s,
+                                r#"{{"k":{j},"tag":"t{}","payload":{},"nested":{{"a":{},"b":"x{}"}}}}"#,
+                                rng.below(100),
+                                rng.below(100_000),
+                                rng.below(50),
+                                rng.below(50)
+                            );
+                        }
+                        1 => {
+                            let _ = write!(
+                                s,
+                                r#"{{"k":{j},"tag":"t{}","payload":"str_{}","nested":{{"a":{},"b":"x{}"}}}}"#,
+                                rng.below(100),
+                                rng.below(100_000),
+                                rng.below(50),
+                                rng.below(50)
+                            );
+                        }
+                        2 => {
+                            let _ = write!(
+                                s,
+                                r#"{{"k":{j},"tag":"t{}","payload":[{},{},{}],"nested":{{"a":{},"b":"x{}"}}}}"#,
+                                rng.below(100),
+                                rng.below(10),
+                                rng.below(10),
+                                rng.below(10),
+                                rng.below(50),
+                                rng.below(50)
+                            );
+                        }
+                        _ => {
+                            let _ = write!(
+                                s,
+                                r#"{{"k":{j},"tag":"t{}","payload":{{"inner":"v{}","flag":true}},"nested":{{"a":{},"b":"x{}"}}}}"#,
+                                rng.below(100),
+                                rng.below(1000),
+                                rng.below(50),
+                                rng.below(50)
+                            );
+                        }
+                    }
+                }
+                s.push_str(r#"],"ver":2}"#);
+                rows.push(Some(s));
+            }
+            Ok(Workload {
+                name: "p2_ho_giant_mixed_union_16",
+                split,
+                rows,
+                infer_cfg: base_icfg,
+                norm_cfg: base_ncfg,
+                prune: HashSet::new(),
+            })
+        }
+        "p2_ho_combo_drift_25k" => {
+            // Combines SE-6 (late Int64->Float64 with 2^53+1), SE-3 (late Null->Record),
+            // and SE-8 (cross-block key order permutation + late brand-new field).
+            let mut rows = Vec::with_capacity(25_000);
+            for i in 0..12_500u64 {
+                rows.push(Some(format!(
+                    r#"{{"id":{i},"big":{},"opt_rec":null,"lbl":"a{}"}}"#,
+                    (1i64 << 53) + 1 + (i % 100) as i64,
+                    i % 64
+                )));
+            }
+            for i in 12_500..24_999u64 {
+                rows.push(Some(format!(
+                    r#"{{"lbl":"b{}","opt_rec":{{"x":{},"y":"z"}},"big":{},"id":{i}}}"#,
+                    i % 64,
+                    i % 1000,
+                    (1i64 << 53) + 1 + (i % 100) as i64
+                )));
+            }
+            rows.push(Some(
+                r#"{"lbl":"end","opt_rec":{"x":99,"y":"last"},"big":123.75,"id":24999,"late_flag":true}"#
+                    .to_string(),
+            ));
+            Ok(Workload {
+                name: "p2_ho_combo_drift_25k",
                 split,
                 rows,
                 infer_cfg: base_icfg,
