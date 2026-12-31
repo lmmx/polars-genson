@@ -12,4 +12,4 @@
 # once its bundle has been read.
 #
 # recipe    branch    expect=<duration>    what it measures
-bench-storage-org-i9    claude/project-thread-g3wph5    expect=45m    registered physical qualification of Org 3 (feature storage-org, off by default) against the shipped pipeline; one attempt; research/storage_organisations/I9-RUN-REGISTRATION.md at the pin
+bench-maps-i9    claude/project-thread-g3wph5    expect=90m    maps read in place by default against the published 1.7.1, through the Python package; one attempt; bench/maps-i9/REGISTRATION.md at the pin
