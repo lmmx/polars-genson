@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-maps-i9/20261231T184501Z-49321896bd32",
+ "bundle": "maps-i9/20261231T184505Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "f41d77dd1a563cc32785c9ce0f8bbf5a73c6ca2d",
+ "head": "",
+ "outcome": "PASS_WITH_REVIEW",
+ "repo": "lmmx/polars-genson",
+ "run": "maps-i9/20261231T184505Z",
+ "schema": 1,
+ "sha256": "dd987c616322de380a2161e232be37e94b7eb922b08b351a279a36a41d85a2fc",
+ "size": 700973
+}
