@@ -12,3 +12,4 @@
 # once its bundle has been read.
 #
 # recipe    branch    expect=<duration>    what it measures
+bench-maps-i9    claude/project-thread-g3wph5    expect=90m    maps read in place by default against the published 1.7.1, through the Python package; one attempt; bench/maps-i9/REGISTRATION.md at the pin

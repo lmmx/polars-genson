@@ -1,0 +1,7 @@
+0919347d38cafff001791f99d2bc3b364b74a391 genson-core
+37c61eddd49b56b8d60c5b2fd0baaed923d700ba genson-cli
+9e91cdd5a276f4779f8c62f40c2908a2a1f12256 polars-genson-py
+1d5c4cc5e51fcee8ff02058e4dfc1c6c3ceadbc4 polars-jsonschema-bridge
+52e4681d91f3223fb3fc57769e92aa50af48112d vendor
+b25bd85df4653e0d2fabc15d6c9da51976792072 Cargo.toml
+a5181f931d36c263f553bcedceecb2eaead2773e Cargo.lock
