@@ -254,9 +254,72 @@ fn test_required() {
     assert_same(&late, &ndjson());
 }
 
-/// Every row brings keys of its own, each a record: left to the usual paths once the tree is
-/// mostly copies of one wide record, whatever its values, however large the rows, and whatever
-/// they hold beside it. Small records, and few keys, are read in place.
+/// Random maps from ids, whose values are of a few shapes, of ever new ones, or both: keys that
+/// never come back, that come back a few times, that change shape when they do, late or in
+/// another block.
+#[test]
+fn test_maps_from_ids_match_shipped() {
+    let mut rng = Rng(0x2545_f491_4f6c_dd1d);
+    let n = if cfg!(debug_assertions) { 150 } else { 1500 };
+    let mut compared = 0;
+    for case in 0..n {
+        let mut shapes = Vec::new();
+        for _ in 0..1 + rng.below(5) {
+            let mut shape = String::new();
+            value(&mut rng, 1 + case % 4, &mut shape);
+            shapes.push(shape);
+        }
+        // Of the values, one in `odd` is of a shape of its own
+        let odd = [2, 20, 400][rng.below(3) as usize];
+        let ids = [5, 60, 1000, 1 << 40][rng.below(4) as usize];
+        let width = 1 + rng.below(12);
+        let late = rng.chance(2);
+        let len = 10 + rng.below(if case % 10 == 0 { 1500 } else { 150 });
+        let rows: Vec<String> = (0..len)
+            .map(|i| {
+                let mut row = "{\"m\":{".to_string();
+                for j in 0..rng.below(width + 1) {
+                    row.push_str(if j > 0 { "," } else { "" });
+                    row.push_str(&format!("\"Q{}\":", rng.below(ids)));
+                    if rng.chance(odd) && (!late || i + 5 > len) {
+                        value(&mut rng, 1 + case % 4, &mut row);
+                    } else {
+                        row.push_str(&shapes[rng.below(shapes.len() as u64) as usize]);
+                    }
+                }
+                row.push_str("}}");
+                row
+            })
+            .collect();
+        let config = random_config(&mut rng);
+        let (in_place, shipped) = both(&rows, &config, [1, 2, 4][rng.below(3) as usize]);
+        if let Some(in_place) = in_place {
+            compared += 1;
+            assert_eq!(Ok(in_place), shipped, "case {case}: {config:?}\n{:#?}", &rows[..10]);
+        }
+    }
+    assert!(compared > n / 3, "{compared} of {n} compared");
+}
+
+/// Values whose shapes are nearly all their own stop being read as shapes to share, and what
+/// was shared until then is still read right when its keys come back.
+#[test]
+fn test_shapes_that_are_not_shared() {
+    let own = |i: usize| {
+        let bits = (0..12).filter(|b| i >> b & 1 == 1);
+        let fields: Vec<String> = bits.map(|b| format!(r#""f{b}":[{{"x":{b}}}]"#)).collect();
+        format!("{{{}}}", fields.join(","))
+    };
+    let mut rows = repeated(&[r#"{"m":{"q":{"l":[{"y":{}},{"y":[1]}]},"r":{"z":{"w":1}}}}"#], 3);
+    rows.extend((0..4000).map(|i| format!(r#"{{"m":{{"d{i}":{}}}}}"#, own(i))));
+    rows.push(r#"{"m":{"q":{"l":[{"y":{"a":1}}]},"r":{"z":{"w":"s","v":null}}}}"#.to_string());
+    for unify_maps in [true, false] {
+        assert_same(&rows, &SchemaInferenceConfig { unify_maps, ..ndjson() });
+    }
+}
+
+/// Every row brings keys of its own, each a record: read in place, however wide the records,
+/// large the rows and whatever they hold beside them, on few threads and on many.
 #[test]
 fn test_map_churn() {
     // `keys` keys in all, `ids` of them a row, each a record of `fields` of `value`
@@ -287,11 +350,10 @@ fn test_map_churn() {
             maps(1000, own, 12, 20, "[1,2,3,4,5,6,7,8,9]", ""),
             maps(12, own, 1000, 20, "[1]", ""),
         ] {
-            assert_eq!(infer_in_place(&rows, &config), None, "{:.80}", rows[0]);
+            assert_same(&rows, &config);
         }
-        // Blocks each too small to be looked at, whose merged tree is not
-        let small = maps(160, own, 12, 20, "1", "");
-        assert_eq!(both(&small, &config, 16).0, None);
+        let (in_place, shipped) = both(&maps(160, own, 12, 20, "1", ""), &config, 16);
+        assert_eq!(in_place.map(Ok), Some(shipped));
         assert_same(&maps(15, own, 12, 20, "1", ""), &config);
         assert_same(&maps(2000, own, 12, 3, "1", &shared), &config);
         assert_same(&maps(1000, 100, 12, 20, "1", ""), &config);

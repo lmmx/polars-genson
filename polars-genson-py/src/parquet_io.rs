@@ -1,5 +1,4 @@
 use crate::arrow_stream::{batches_of, ArrowStream};
-use crate::typed::stream_decode;
 use arrow::datatypes::DataType;
 use genson_core::conform::{conform, data_type_from_spec, incompatibilities, SchemaCheck};
 use genson_core::extract::{extract_invariants_rows, Extracted, Scan};
@@ -11,6 +10,7 @@ use genson_core::parquet::{
     values_to_struct_array, write_arrow_batches, write_string_column_with, write_struct_columns,
     StructLayout,
 };
+use genson_core::routes;
 use genson_core::{
     infer_json_schema_from_strings, infer_json_schema_only, DebugVerbosity, SchemaInferenceConfig,
 };
@@ -374,7 +374,7 @@ pub fn normalise_from_parquet(
         wrap_root: wrap_root.clone(),
     };
 
-    let streamed = stream_decode();
+    let streamed = routes::stream_decode();
     let stream_stats = |plan: &TypedPlan<'_>| {
         // (nothing where the rows were decoded against `avro_schema` already)
         let Some(s) = plan.stream_stats().filter(|s| *s != StreamStats::default()) else {
@@ -569,6 +569,7 @@ pub fn normalise_from_parquet(
                     if let Some((array, pruned)) = decoded {
                         return Ok((array, vec![pruned]));
                     }
+                    routes::count(routes::Route::ByValue);
                     let (rows, pruned): (Vec<_>, Vec<_>) = chunk
                         .iter()
                         .enumerate()

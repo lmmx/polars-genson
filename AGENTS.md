@@ -18,3 +18,9 @@
   that follow the same rule, and the expected head (`sha`). GitHub otherwise composes the message
   from the commits, and nothing checks a message typed at the merge until it is on master.
 - The release bot, Dependabot, pre-commit.ci and GitHub's merge committer keep their own identities.
+
+## Performance
+
+- Judge a performance change by "Performance acceptance" in `DEVELOPMENT.md`: a limit exceeded calls
+  for a recorded review of the trade-off, and is not by itself a veto. Correctness and the evidence
+  are never traded, and a frozen verdict is never rewritten.
