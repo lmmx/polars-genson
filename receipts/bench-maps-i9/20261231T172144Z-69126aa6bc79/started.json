@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-maps-i9/20261231T172144Z-69126aa6bc79",
+ "branch": "claude/project-thread-g3wph5",
+ "eta": "2026-12-31T18:51:44Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 5400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/polars-genson/workstation/logs/await-submit-bench-maps-i9-20261231T172129Z.log",
+ "overdue_at": "2026-12-31T20:21:44Z",
+ "overrun_factor": 2,
+ "pin": "69126aa6bc794a82b71828b67d747584b53e8a23",
+ "recipe": "bench-maps-i9",
+ "repo": "lmmx/polars-genson",
+ "schema": 1,
+ "started_at": "2026-12-31T17:21:44Z"
+}
