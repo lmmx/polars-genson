@@ -159,7 +159,8 @@ since removed. So one pass now reads only rows of records:
   the code of 1.7.1. One pass had its own decoder for such rows, and read some batches again: both are gone, with
   2,300 of its 4,800 lines.
 - **What that gives up:** five measured workloads with maps were 12 to 60% faster to Parquet on 4
-  threads, real Wikidata labels among them (39%). They now take the time they took in 1.7.1.
+  threads, real Wikidata labels among them (39%). They now take
+  the time they took in 1.7.1, unless the first map shows late (below).
 
 ## As integrated
 
@@ -175,17 +176,25 @@ since removed. So one pass now reads only rows of records:
   8,000 random cases of options and rows, and 4,500 more from the reviewer's generator, some 400 of
   those read once. The exception is five cases with several bad rows, where the error text varies from
   run to run in 1.7.1 as well.
+- **A fifth review** compared this version with 1.7.1 on some 520,000 random datasets in Rust, 218,000 of them
+  read once, and 13,300 through Python. No output, metadata or error differed, beyond which bad row is
+  named. It found that the Python tests would still pass if Parquet output were never read once. They
+  now record the route of the typed output each test asks for, and that fault fails 11 of them.
 - Before maps were left out, some 200,000 random cases in Rust had found only the faults above.
 
 End to end through Python ([all timings](2026-12-30-one-pass-default/python-end-to-end.tsv), a
 4-core virtual machine, so indicative), rows of records written to Parquet took 18 to 44% less time on
-4 threads. Peak memory ([31 workloads](2026-12-30-one-pass-default/python-peak-memory.tsv)) was from
+4 threads (12 to 13% for 10 and 100 rows). Peak memory ([31 workloads](2026-12-30-one-pass-default/python-peak-memory.tsv)) was from
 0.75 to 1.08 times 1.7.1's. Of 234 timings, 36 were more than 5% slower:
 
 - **Rows given up late**, because a key repeats or a field has two types. 50,000 rows with one odd
   value near the end took up to 57% longer on 1 thread (32 to 51 ms) and 22% on 4 (10 to 12 ms). 10,000
   rows took up to 31% longer (4.2 to 5.5 ms). This is the cost of the wasted read. It was up to 16%
-  while one pass had a faster decoder of its own to fall back on.
+  while one pass had a faster decoder of its own to fall back on. The fifth review measured more on
+  other rows: on 4 threads 34 to 37% (500,000 short rows, 5,000 rows of 20 KB strings), and 64% on 1
+  thread in Rust alone, for 50 KB strings. It found no growth with the number of rows.
+- **Maps that show late.** An object that has `map_threshold` keys only near the end, or only over all
+  the rows, wastes a read too: 22 to 35% longer on 1 thread and 25% on 4, for 50,000 and 500,000 rows.
 - **Wide records with two fields whose Avro names clash** (`a-`, `a_`): 13 to 39% longer.
 - Some workloads with maps were up to 11% slower and others up to 11% faster, on the same code but for
   the first map met.
@@ -197,7 +206,7 @@ End to end through Python ([all timings](2026-12-30-one-pass-default/python-end-
 **Adopted as the default**, by the project's owner on 30 December 2026, on the i9 results. The faults
 and costs above were found after that. The version here is narrower than the one approved: it leaves
 maps to inference. Its drawback is the wasted read where rows are given up late. It falls on data whose
-types change partway or whose keys repeat, and is bounded by about one read of the rows.
+types change partway, whose keys repeat or whose maps show late, and is bounded by about one read of the rows.
 
 It would be reopened by any output that differs from the two-read route, by a common workload more
 than a few percent slower, or by memory that grows faster than the rows where the old route's does not.

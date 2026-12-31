@@ -10,7 +10,8 @@ it tested. Here:
   repeated until there are enough for reading once to look for maps in them, and the exact
   Avro schema and the values compared;
 - the route the repeated rows took is recorded, and a test whose rows were not all read once
-  fails unless ``both_routes.FALLBACKS`` names it with the routes it takes.
+  fails unless ``both_routes.FALLBACKS`` names it with the routes it takes;
+- so is the route of the typed output a test itself asks for, to a column or to Parquet.
 """
 
 import both_routes

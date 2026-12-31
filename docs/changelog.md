@@ -10,9 +10,9 @@ Release notes for earlier versions are on
   decode them. Where no object could be a map (none has `map_threshold` keys, 20 by default)
   and no type is forced, they now do both in one read, with the same output and errors.
   Those measured took 18 to 44% less time to write as Parquet on 4 threads, and wide
-  rows up to 25% less memory. Data with maps is read as before. Rows with a repeated key or a
-  field of two types are read again the old way, which takes longer the later the first one
-  is: at worst 57% on 1 thread and 22% on 4 for 50,000 rows with one near the end. The
+  rows up to 25% less memory. Data with maps is read as before. Rows with a repeated key, a
+  field of two types or a map that shows only late are read again the old way, which takes
+  longer the later that is: up to 57% on 1 thread and 37% on 4 among those measured. The
   research version, measured before release on an i9, took about 6% longer (2 ms) on 4 and 8
   threads with rows over 32 KB that mix objects with other values in one field.
   `profile=True` times the two steps as one. In Rust,

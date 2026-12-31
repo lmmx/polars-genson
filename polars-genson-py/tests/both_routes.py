@@ -15,7 +15,8 @@ ENOUGH_ROWS = 96
 
 # The tests with rows that are not read once, and what they take: "usual" where the rows are
 # inferred and then decoded (an object that may be a map, a union, a repeated key, an option
-# not covered), "no_output" where that fails too.
+# not covered), "no_output" where that fails too. "call_usual" is for typed output that the
+# test itself asked for, from its rows as they are, and that was not read once.
 FALLBACKS: dict[str, set[str]] = {
     "array_handling_test.py::test_empty_arrays": {"usual"},
     "array_handling_test.py::test_ignore_outer_array_false": {"usual"},
@@ -23,42 +24,76 @@ FALLBACKS: dict[str, set[str]] = {
     "array_handling_test.py::test_mixed_json_formats": {"usual"},
     "array_handling_test.py::test_ndjson_format": {"usual"},
     "arrow_output_test.py::test_refused": {"one_read", "usual"},
-    "arrow_output_test.py::test_requested_schema_not_a_schema": {"one_read", "usual"},
-    "arrow_output_test.py::test_requested_schema_of_other_data": {"one_read", "usual"},
+    "arrow_output_test.py::test_requested_schema_not_a_schema": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
+    "arrow_output_test.py::test_requested_schema_of_other_data": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
     "arrow_output_test.py::test_requested_schema_of_the_same_data": {
         "one_read",
         "usual",
+        "call_usual",
     },
-    "arrow_output_test.py::test_stream_holds_the_parquet_output": {"one_read", "usual"},
-    "arrow_output_test.py::test_stream_is_read_once": {"one_read", "usual"},
+    "arrow_output_test.py::test_stream_holds_the_parquet_output": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
+    "arrow_output_test.py::test_stream_is_read_once": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
     "avro_schema_parquet_test.py::test_a_schema_not_fitting_the_target_is_not_used": {
         "one_read",
         "usual",
+        "call_usual",
     },
     "avro_schema_parquet_test.py::test_a_wider_schema_decodes_the_same_rows": {
         "one_read",
         "usual",
+        "call_usual",
     },
-    "avro_schema_parquet_test.py::test_extracted_rows_decode_as_inferred": {"usual"},
+    "avro_schema_parquet_test.py::test_extracted_rows_decode_as_inferred": {
+        "usual",
+        "call_usual",
+    },
     "avro_schema_parquet_test.py::test_invalid_schema_raises": {"one_read", "usual"},
     "avro_schema_parquet_test.py::test_rows_that_do_not_fit_are_inferred": {
         "one_read",
         "usual",
+        "call_usual",
     },
     "avro_schema_parquet_test.py::test_the_inferred_schema_decodes_without_inference": {
         "one_read",
         "usual",
+        "call_usual",
     },
     "avro_schema_test.py::test_a_wider_schema_gives_the_same_rows": {
         "one_read",
         "usual",
+        "call_usual",
     },
-    "avro_schema_test.py::test_fields_the_rows_lack_are_null": {"one_read", "usual"},
+    "avro_schema_test.py::test_fields_the_rows_lack_are_null": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
     "avro_schema_test.py::test_given_the_inferred_schema_the_same": {
         "one_read",
         "usual",
+        "call_usual",
     },
-    "avro_schema_test.py::test_inference_options_do_not_apply": {"one_read", "usual"},
+    "avro_schema_test.py::test_inference_options_do_not_apply": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
     "avro_schema_test.py::test_inferred_schema_is_the_one_given": {"one_read", "usual"},
     "avro_schema_test.py::test_invalid_schema_raises": {"one_read", "usual"},
     "avro_test.py::test_map_field_to_avro": {"usual"},
@@ -68,31 +103,51 @@ FALLBACKS: dict[str, set[str]] = {
         "usual",
         "no_output",
     },
-    "decode_dtype_test.py::test_cases_inferred_dtype": {"one_read", "usual"},
-    "decode_dtype_test.py::test_cases_leaf_changed": {"one_read", "usual"},
-    "decode_dtype_test.py::test_cases_reshaped_dtype": {"one_read", "usual"},
-    "decode_dtype_test.py::test_claims_fixture": {"usual"},
-    "decode_dtype_test.py::test_random_rows": {"one_read", "usual"},
-    "decode_dtype_test.py::test_sitelinks": {"one_read", "usual"},
-    "decode_dtype_test.py::test_sitelinks_leaf_changed": {"one_read", "usual"},
-    "decode_test.py::test_decode_map_to_kv_struct": {"usual"},
-    "decode_test.py::test_decode_map_to_map": {"usual"},
-    "decode_typed_test.py::test_cases": {"one_read", "usual"},
-    "decode_typed_test.py::test_claims_fixture": {"usual"},
-    "decode_typed_test.py::test_random_rows": {"one_read", "usual"},
+    "decode_dtype_test.py::test_cases_inferred_dtype": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
+    "decode_dtype_test.py::test_cases_leaf_changed": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
+    "decode_dtype_test.py::test_cases_reshaped_dtype": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
+    "decode_dtype_test.py::test_claims_fixture": {"usual", "call_usual"},
+    "decode_dtype_test.py::test_random_rows": {"one_read", "usual", "call_usual"},
+    "decode_dtype_test.py::test_sitelinks": {"one_read", "usual", "call_usual"},
+    "decode_dtype_test.py::test_sitelinks_leaf_changed": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
+    "decode_test.py::test_decode_map_to_kv_struct": {"usual", "call_usual"},
+    "decode_test.py::test_decode_map_to_map": {"usual", "call_usual"},
+    "decode_typed_test.py::test_cases": {"one_read", "usual", "call_usual"},
+    "decode_typed_test.py::test_claims_fixture": {"usual", "call_usual"},
+    "decode_typed_test.py::test_random_rows": {"one_read", "usual", "call_usual"},
     "field_order_test.py::test_field_order_with_arrays": {"usual"},
     "forced_map_soundness_test.py::test_forced_maps_keep_every_value": {
         "one_read",
         "usual",
+        "call_usual",
     },
-    "forced_map_soundness_test.py::test_known_gaps_keep_every_value": {"usual"},
+    "forced_map_soundness_test.py::test_known_gaps_keep_every_value": {
+        "usual",
+        "call_usual",
+    },
     "in_place_test.py::test_debug_still_counts_distinct_schemas": {"one_read", "usual"},
     "in_place_test.py::test_only_the_switch_reads_in_place": {"usual"},
-    "in_place_test.py::test_same_results_in_place": {"usual"},
-    "map_dtype_test.py::test_decode_schema_sets_map_encoding": {"usual"},
+    "in_place_test.py::test_same_results_in_place": {"usual", "call_usual"},
+    "map_dtype_test.py::test_decode_schema_sets_map_encoding": {"usual", "call_usual"},
     "map_dtype_test.py::test_json_output_is_mapping": {"usual"},
-    "map_dtype_test.py::test_nested_maps": {"usual"},
-    "map_dtype_test.py::test_typed_parquet_maps": {"usual"},
+    "map_dtype_test.py::test_nested_maps": {"usual", "call_usual"},
+    "map_dtype_test.py::test_typed_parquet_maps": {"usual", "call_usual"},
     "map_max_required_keys_test.py::test_avro_format_consistency": {"usual"},
     "map_max_required_keys_test.py::test_boundary_condition_exactly_at_limit": {
         "usual"
@@ -104,7 +159,8 @@ FALLBACKS: dict[str, set[str]] = {
     },
     "map_max_required_keys_test.py::test_nested_map_record_discrimination": {"usual"},
     "map_max_required_keys_test.py::test_normalisation_preserves_nested_structure": {
-        "usual"
+        "usual",
+        "call_usual",
     },
     "map_max_required_keys_test.py::test_one_required_key_allowed": {"usual"},
     "map_max_required_keys_test.py::test_only_zero_required_keys_become_maps": {
@@ -115,7 +171,8 @@ FALLBACKS: dict[str, set[str]] = {
     "map_max_required_keys_test.py::test_progression_max_rk_1_record": {"usual"},
     "map_max_required_keys_test.py::test_progression_max_rk_2_map": {"usual"},
     "map_max_required_keys_test.py::test_progression_normalization_differences": {
-        "usual"
+        "usual",
+        "call_usual",
     },
     "map_max_required_keys_test.py::test_two_required_keys_allowed": {"usual"},
     "map_max_required_keys_test.py::test_very_high_max_required_keys": {"usual"},
@@ -124,12 +181,19 @@ FALLBACKS: dict[str, set[str]] = {
     "no_unify_test.py::test_infer_json_schema_method_matches_the_expression": {"usual"},
     "no_unify_test.py::test_infer_polars_schema_honours_no_unify": {"usual"},
     "no_unify_test.py::test_no_unify_keeps_the_record": {"usual"},
-    "no_unify_test.py::test_normalise_json_honours_no_unify": {"usual"},
+    "no_unify_test.py::test_normalise_json_honours_no_unify": {"usual", "call_usual"},
     "normalise_test.py::test_force_scalar_promotion": {"one_read", "usual"},
-    "normalise_test.py::test_forced_map_keeps_value_type": {"one_read", "usual"},
+    "normalise_test.py::test_forced_map_keeps_value_type": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
     "normalise_test.py::test_normalise_empty_map_default_null": {"usual"},
-    "normalise_test.py::test_normalise_map_currently_expands_to_struct": {"usual"},
-    "normalise_test.py::test_normalise_map_readme_demo": {"usual"},
+    "normalise_test.py::test_normalise_map_currently_expands_to_struct": {
+        "usual",
+        "call_usual",
+    },
+    "normalise_test.py::test_normalise_map_readme_demo": {"usual", "call_usual"},
     "normalise_test.py::test_normalise_map_threshold_forces_map_kv": {"usual"},
     "normalise_test.py::test_normalise_map_threshold_forces_map_mapping": {"usual"},
     "normalise_test.py::test_normalise_ndjson_like": {"usual"},
@@ -143,12 +207,22 @@ FALLBACKS: dict[str, set[str]] = {
     "normalise_test.py::test_scalar_object_union_keeps_scalar_by_default": {"usual"},
     "normalise_test.py::test_string_coercion_disabled_by_default": {"usual"},
     "normalise_test.py::test_string_coercion_enabled": {"usual"},
-    "one_read_faults_test.py::test_a_forced_field_named_as_a_schema_keyword": {"usual"},
-    "one_read_faults_test.py::test_a_record_of_maps_is_not_a_map_of_maps": {"usual"},
-    "one_read_faults_test.py::test_like_fields_first_seen_late_keep_their_values": {
-        "usual"
+    "one_read_faults_test.py::test_a_forced_field_named_as_a_schema_keyword": {
+        "usual",
+        "call_usual",
     },
-    "one_read_faults_test.py::test_metadata_of_a_unified_map_is_as_before": {"usual"},
+    "one_read_faults_test.py::test_a_record_of_maps_is_not_a_map_of_maps": {
+        "usual",
+        "call_usual",
+    },
+    "one_read_faults_test.py::test_like_fields_first_seen_late_keep_their_values": {
+        "usual",
+        "call_usual",
+    },
+    "one_read_faults_test.py::test_metadata_of_a_unified_map_is_as_before": {
+        "usual",
+        "call_usual",
+    },
     "parquet_round_trip_test.py::test_normalize_writes_metadata": {"usual"},
     "parquet_round_trip_test.py::test_roundtrip_normalize_and_decode": {"usual"},
     "parquet_test.py::test_infer_from_parquet": {"usual"},
@@ -159,22 +233,37 @@ FALLBACKS: dict[str, set[str]] = {
     "parquet_test.py::test_normalise_from_parquet_different_encodings": {"usual"},
     "parquet_test.py::test_normalise_from_parquet_empty_as_null": {"usual"},
     "parquet_test.py::test_normalise_from_parquet_keeps_null_rows_and_columns": {
-        "usual"
+        "usual",
+        "call_usual",
     },
-    "parquet_test.py::test_normalise_from_parquet_typed_matches_json_decode": {"usual"},
+    "parquet_test.py::test_normalise_from_parquet_typed_matches_json_decode": {
+        "usual",
+        "call_usual",
+    },
     "parquet_test.py::test_normalise_parquet_custom_output_column": {"usual"},
     "parquet_test.py::test_normalise_parquet_in_place": {"usual"},
-    "parquet_test.py::test_typed_dtype_from_metadata": {"usual"},
+    "parquet_test.py::test_typed_dtype_from_metadata": {"usual", "call_usual"},
     "polars_schema_test.py::test_map_encoding": {"usual"},
-    "polars_schema_test.py::test_map_matches_normalised_dtype": {"usual"},
-    "prune_test.py::test_prune_claims_bad_snaks": {"usual"},
-    "prune_test.py::test_prune_output": {"usual"},
+    "polars_schema_test.py::test_map_matches_normalised_dtype": {"usual", "call_usual"},
+    "prune_test.py::test_prune_claims_bad_snaks": {"usual", "call_usual"},
+    "prune_test.py::test_prune_output": {"usual", "call_usual"},
     "prune_test.py::test_prune_requires_output_path": {"usual"},
-    "prune_test.py::test_prune_schema": {"usual"},
+    "prune_test.py::test_prune_schema": {"usual", "call_usual"},
     "prune_test.py::test_without_prune_bad_snaks_kept": {"usual"},
-    "stream_decode_test.py::test_normalise_json_decoded": {"usual", "no_output"},
-    "stream_decode_test.py::test_pruned_values_keep_their_rows": {"usual"},
-    "stream_decode_test.py::test_streamed_rows_are_the_tape_s": {"usual", "no_output"},
+    "stream_decode_test.py::test_normalise_json_decoded": {
+        "usual",
+        "no_output",
+        "call_usual",
+    },
+    "stream_decode_test.py::test_pruned_values_keep_their_rows": {
+        "usual",
+        "call_usual",
+    },
+    "stream_decode_test.py::test_streamed_rows_are_the_tape_s": {
+        "usual",
+        "no_output",
+        "call_usual",
+    },
     "target_schema_test.py::test_a_field_the_target_lacks_is_rejected_and_nothing_written": {
         "one_read",
         "usual",
@@ -182,14 +271,17 @@ FALLBACKS: dict[str, set[str]] = {
     "target_schema_test.py::test_map_targets_are_laid_out_as_polars_writes_them": {
         "one_read",
         "usual",
+        "call_usual",
     },
     "target_schema_test.py::test_metadata_keeps_the_inferred_schema": {
         "one_read",
         "usual",
+        "call_usual",
     },
     "target_schema_test.py::test_schema_check_none_drops_fields_the_target_lacks": {
         "one_read",
         "usual",
+        "call_usual",
     },
     "target_schema_test.py::test_schema_check_strict_rejects_missing_fields": {
         "one_read",
@@ -199,22 +291,30 @@ FALLBACKS: dict[str, set[str]] = {
     "target_schema_test.py::test_target_schema_file_is_laid_out_as_polars_writes_it": {
         "one_read",
         "usual",
+        "call_usual",
     },
-    "target_schema_test.py::test_target_schema_struct_column": {"one_read", "usual"},
+    "target_schema_test.py::test_target_schema_struct_column": {
+        "one_read",
+        "usual",
+        "call_usual",
+    },
     "target_schema_test.py::test_target_schema_unnested_equals_polars_conformance": {
         "one_read",
         "usual",
+        "call_usual",
     },
     "unify_maps_test.py::test_unify_maps_creates_unified_map": {"usual"},
-    "unify_maps_test.py::test_unify_maps_normalisation": {"usual"},
+    "unify_maps_test.py::test_unify_maps_normalisation": {"usual", "call_usual"},
     "unify_maps_test.py::test_unify_maps_with_scalar_promotion": {"usual"},
     "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_map": {"usual"},
     "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_map_normalisation": {
-        "usual"
+        "usual",
+        "call_usual",
     },
     "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_record": {"usual"},
     "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_record_normalisation": {
-        "usual"
+        "usual",
+        "call_usual",
     },
     "union_reorder_test.py::test_union_reordering_gives_stable_schema": {"usual"},
 }
@@ -242,6 +342,15 @@ def usually(call):
         return outcome(call)
     finally:
         rust._typed_usual_route_only(False)
+
+
+def called_once(call):
+    """The outcome of typed output a test asked for, and its route if it was not read once."""
+    rust._typed_routes_taken()
+    result, error = outcome(call)
+    taken = {route for route, _ in rust._typed_routes_taken()}
+    fell_back = error is None and taken != {"one_read"}
+    return result, error, {"call_usual"} if fell_back else set()
 
 
 def same_typed(once, usual):
@@ -315,7 +424,8 @@ def install(monkeypatch) -> set[str]:
 
     def typed(series, kwargs_json):
         usual, usual_error = usually(lambda: TYPED(series, kwargs_json))
-        once, error = outcome(lambda: TYPED(series, kwargs_json))
+        once, error, route = called_once(lambda: TYPED(series, kwargs_json))
+        routes.update(route)
         assert error == usual_error
         same_typed(once, usual)
         return TYPED(series, kwargs_json)
@@ -346,7 +456,13 @@ def install(monkeypatch) -> set[str]:
                 return result, error, files
 
             usual, usual_error, usual_files = run(usually, "usual")
-            once, error, files = run(outcome, "once")
+
+            def by_default(call):
+                result, error, route = called_once(call)
+                routes.update(route)
+                return result, error
+
+            once, error, files = run(by_default, "once")
         assert error == usual_error
         assert files.keys() == usual_files.keys()
         frames = [(once, usual)] if once is not None else []
