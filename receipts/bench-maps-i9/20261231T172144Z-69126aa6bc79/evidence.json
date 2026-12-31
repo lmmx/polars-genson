@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-maps-i9/20261231T172144Z-69126aa6bc79",
+ "bundle": "maps-i9/20261231T172149Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "55a4415bba804741ca1069cbc3684ac636a9d8cf",
+ "head": "",
+ "outcome": "VOID: the generated inputs differ from the registered ones",
+ "repo": "lmmx/polars-genson",
+ "run": "maps-i9/20261231T172149Z",
+ "schema": 1,
+ "sha256": "57a0936f05092b8c9226394ef79273110f77c87dbef2329d919f4930ca6e311b",
+ "size": 11228
+}
