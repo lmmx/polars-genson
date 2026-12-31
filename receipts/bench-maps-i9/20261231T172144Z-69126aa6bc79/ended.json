@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-maps-i9/20261231T172144Z-69126aa6bc79",
+ "ended_at": "2026-12-31T17:27:10Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/polars-genson/workstation/logs/await-submit-bench-maps-i9-20261231T172129Z.log",
+ "outcome": "failed",
+ "pin": "69126aa6bc794a82b71828b67d747584b53e8a23",
+ "recipe": "bench-maps-i9",
+ "schema": 1,
+ "started_at": "2026-12-31T17:21:44Z"
+}
