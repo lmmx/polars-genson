@@ -943,7 +943,6 @@ pub fn infer_json_schema_only<S: AsRef<str> + Sync>(
             return Ok(schema);
         }
     }
-    routes::count(routes::Route::ByRow);
     infer_json_schema_from_strings(json_strings, config).map(|result| result.schema)
 }
 
@@ -1011,6 +1010,7 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
     config: SchemaInferenceConfig,
     way: Rewrite,
 ) -> Result<SchemaInferenceResult, String> {
+    routes::count(routes::Route::ByRow);
     profile!(
         config,
         "Processing {} strings ({})",

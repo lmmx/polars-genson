@@ -6,6 +6,7 @@ import json
 import polars as pl
 import polars_genson
 import pytest
+from polars_genson import _polars_genson
 
 ROWS = [
     json.dumps(
@@ -81,3 +82,48 @@ def test_only_the_switch_infers_one_by_one(
     polars_genson.infer_from_parquet(path, column="row", ndjson=True, profile=True)
     captured = capfd.readouterr()
     assert ("Reading rows in place" in captured.out + captured.err) == in_place
+
+
+CALLS = {
+    "infer_json_schema": lambda df, _: df.genson.infer_json_schema("row", ndjson=True),
+    "infer_polars_schema": lambda df, _: df.genson.infer_polars_schema(
+        "row", ndjson=True
+    ),
+    "normalise_json": lambda df, _: df.genson.normalise_json("row", ndjson=True),
+    "normalise_json as text": lambda df, _: df.genson.normalise_json(
+        "row", ndjson=True, decode=False
+    ),
+    "infer_from_parquet": lambda _, path: polars_genson.infer_from_parquet(
+        path, column="row", ndjson=True
+    ),
+    "normalise_from_parquet": lambda _, path: polars_genson.normalise_from_parquet(
+        path, column="row", output_path=path.with_name("o.parquet"), ndjson=True
+    ),
+    "normalise_from_parquet typed": lambda _, path: (
+        polars_genson.normalise_from_parquet(
+            path,
+            column="row",
+            output_path=path.with_name("o.parquet"),
+            ndjson=True,
+            typed=True,
+        )
+    ),
+}
+
+
+@pytest.mark.parametrize("name", CALLS)
+def test_every_call_infers_in_place(tmp_path, monkeypatch, name):
+    """No call infers these rows one by one, which would give the same and take longer."""
+    monkeypatch.undo()  # (without the rows read the other way as well)
+    monkeypatch.delenv("GENSON_IN_PLACE", raising=False)
+    monkeypatch.delenv("GENSON_STREAM_DECODE", raising=False)
+    path = tmp_path / "rows.parquet"
+    df = pl.DataFrame({"row": ROWS})
+    df.write_parquet(path)
+    _polars_genson._routes_taken()
+    CALLS[name](df, path)
+    taken = {route for route, _ in _polars_genson._routes_taken()}
+    assert "in_place" in taken
+    assert "by_row" not in taken
+    if name in ("normalise_json", "normalise_from_parquet typed"):
+        assert "streamed" in taken

@@ -1,5 +1,10 @@
 # Reading rows once by default
 
+> **Not adopted.** On 31 December 2026 the project's owner decided against a default that leaves
+> maps out, maps being the main use. Nothing here was released. The code is kept at `f9ccbda`, and
+> [Maps read in place](2026-12-31-maps-in-place.md) has what replaced it. This entry is as it was
+> written, but for one count corrected.
+
 Typed output (`normalise_from_parquet(typed=True)`, `normalise_json(decode=True)`) read each row
 twice: to infer the schema, then to decode the row against it. It now reads each row once
 (`genson_core::one_pass`), which the research called Org 3 or `DynColOnePass`. There is no feature
@@ -179,7 +184,8 @@ since removed. So one pass now reads only rows of records:
 - **A fifth review** compared this version with 1.7.1 on some 520,000 random datasets in Rust, 218,000 of them
   read once, and 13,300 through Python. No output, metadata or error differed, beyond which bad row is
   named. It found that the Python tests would still pass if Parquet output were never read once. They
-  now record the route of the typed output each test asks for, and that fault fails 11 of them.
+  now record the route of the typed output each test asks for, and that fault fails 4 of them (first
+  written here as 11).
 - Before maps were left out, some 200,000 random cases in Rust had found only the faults above.
 
 End to end through Python ([all timings](2026-12-30-one-pass-default/python-end-to-end.tsv), a
