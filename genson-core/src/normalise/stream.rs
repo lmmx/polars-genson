@@ -104,10 +104,10 @@ impl StreamStats {
     /// Whether to stream the next row. A byte streamed saves a little under half of what the
     /// tape costs, and a byte streamed in vain costs a little over half, so streaming pays
     /// while the bytes wasted are fewer than those streamed. It goes on while they are at
-    /// most half; past that, for one byte in 16 of those the tape decodes, to find whether
+    /// most half; past that, for one byte in 64 of those the tape decodes, to find whether
     /// the rows have changed.
     fn pays(&self) -> bool {
-        self.aborts < Self::FREE_ABORTS || self.wasted <= self.streamed / 2 + self.taped / 16
+        self.aborts < Self::FREE_ABORTS || self.wasted <= self.streamed / 2 + self.taped / 64
     }
 
     fn add(&mut self, other: StreamStats) {
@@ -1814,7 +1814,7 @@ impl StreamPlan<'_> {
         let mut tape = Decoder::new(&self.tape);
         // The plan's counts, with this batch's
         let mut seen = self.tally.load();
-        let mut streamed = false;
+        let (mut streamed, mut taped) = (false, false);
         for (i, row) in rows.iter().enumerate() {
             let Some(row) = row else {
                 col.append_null();
@@ -1844,11 +1844,15 @@ impl StreamPlan<'_> {
             } else {
                 seen.add(counts);
             }
-            routes::count(Route::Taped);
+            taped = true;
             tape.decode_row(&self.tape, &mut col, row, first_row + i)?;
         }
-        if streamed {
-            routes::count(Route::Streamed);
+        // (once a batch: a count for each row is contended)
+        for (_, route) in [(streamed, Route::Streamed), (taped, Route::Taped)]
+            .into_iter()
+            .filter(|(taken, _)| *taken)
+        {
+            routes::count(route);
         }
         let array = finish_rows(col, stream.strings + tape.strings)?;
         Some((array, tape.into_pruned()))
@@ -2329,7 +2333,7 @@ mod tests {
         assert_same_buffers(&streamed.to_data(), &taped.to_data());
         let stats = stream.stats();
         assert!(stats.aborts < 10_000, "{stats:?}");
-        assert!(stats.wasted <= stats.streamed / 2 + stats.taped / 16 + 10_000);
+        assert!(stats.wasted <= stats.streamed / 2 + stats.taped / 64 + 10_000);
     }
 
     #[test]
@@ -2359,7 +2363,7 @@ mod tests {
         assert_eq!((stats.streamed, stats.taped), (0, bytes as u64));
         // (undoing a row of these columns costs under 1,000)
         let row = longest + 1000;
-        assert!(stats.wasted <= (StreamStats::FREE_ABORTS + 1) * row + stats.taped / 16);
+        assert!(stats.wasted <= (StreamStats::FREE_ABORTS + 1) * row + stats.taped / 64);
         // Rows that stream again are found, and most of them streamed
         for _ in 0..200 {
             let rows: Vec<Option<&str>> = clean.iter().map(|r| Some(r.as_str())).collect();

@@ -15,7 +15,7 @@ pub enum Route {
     ByRow,
     /// A batch with rows decoded as their text is read
     Streamed,
-    /// A row decoded by way of its tokens
+    /// A batch with rows decoded by way of their tokens
     Taped,
     /// A batch decoded by way of `Value`s
     ByValue,
