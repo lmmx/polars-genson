@@ -53,19 +53,23 @@ reading all of their data into one tree.
   maps in each string's tree before the merge, so that their values are merged across
   strings as map values rather than as fields.
 
-**Reading in place.** Calls that need the schema alone (all of the Python package's, and
-`infer_json_schema_only` in Rust) read 10 or more strings into one tree per block of rows,
-each value added where it belongs as it is read, with no tree for each string; the blocks'
-trees are then merged in order. The schema is the same, key order included: which objects are
-maps is decided from the finished tree, by the same rules, and never while reading. A key's
-value shares one stored shape with all the values like it until the key has come back a few
-times, so a map from ids, whose keys are ever new, does not fill the tree with copies.
+**Reading in place (opt-in).** With `GENSON_IN_PLACE=1` in the environment, 10 or more
+strings are read into one tree per block of rows, each value added where it belongs as it
+is read, with no tree for each string; the blocks' trees are then merged in order. The
+schema is the same, key order included. Most of the inputs measured took 0.2 to 0.8 of the
+time. Some rows it gives up on part-way, and reads again the usual way: rows with a list of
+10 or more items that puts both an object and a list at one place, and rows with many keys
+that each hold the same wide record (a map from ids, say).
 
-The strings are read the way described above instead where a field is forced to be a map, with
-`debug`, or where a list of 10 or more items puts both an object and a list at one place.
-`genson-cli` and `infer_json_schema_from_strings` in Rust always do so, as their
-`processed_count` needs a tree for each string. So does everything with `GENSON_IN_PLACE=0`
-in the environment, which is there for comparing the two.
+It is slower for maps whose keys no other row has. Given up on early, they mostly took up to
+1.2 times as long. Where that comes late or never they took more: up to about 2 times for small
+records (up to 7 fields) or few rows for each thread, 3 times for one row of tens of megabytes,
+and 4.6 times for small records nested several deep. The memory inference adds was then 2 to 6
+times as much. Leave it off for such data.
+
+It is not used with a field forced to be a map, with `debug`, or through `genson-cli` and
+`infer_json_schema_from_strings` in Rust, whose `processed_count` needs a tree for each
+string: `infer_json_schema_only` returns the schema without that count.
 
 With fewer than 10 strings, each string is read into the same tree in turn. Within one
 string, the documents of NDJSON (and arrays of 10 or more items anywhere) are read on

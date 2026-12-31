@@ -30,34 +30,6 @@ Requirements:
 
 To install precommit hooks run `just install-hooks` and to run them use `just run-pc`
 
-## Performance acceptance
-
-Adopted 30 December 2026. It applies to decisions made from then on, not to verdicts already given.
-
-A change is judged on correctness first, then on its evidence, then on its costs against its gains.
-
-- **Correctness is not traded.** Output that differs from what it should be, a crash or unsafe code
-  rejects a change however fast it is.
-- **Nor is the evidence.** The workloads, sample counts, limits and checker are fixed before the run,
-  and its receipt is checked by a second replay. A run that did not measure what it registered is
-  void, not a pass.
-- **A limit that is exceeded starts a review; it does not end one.** The review records, for each
-  miss:
-    - the absolute cost, in milliseconds or megabytes, beside the percentage;
-    - how large that is against the gains elsewhere;
-    - how common the affected workload is;
-    - where the change would apply: an option few turn on, or the default for everyone;
-    - how certain the measurement is, and whether the miss is of speed or only of spread.
-- **The change is adopted if its drawbacks are proportionate to its gains.** A cost that is large,
-  common or not understood is a reason to stop. So is a narrow gain paid for by most users.
-- **A frozen verdict stays as it fell.** A review is recorded beside a failed verdict, and never
-  rewrites it, its limits or its receipt. Limits are not loosened to fit a result.
-- **Variance is looked into, with a stated question,** while useful work goes ahead. It holds a
-  change back only where it could hide a cost that matters.
-
-Each decision goes in the journal (`docs/journal/`): the verdict, the review of each miss, what was
-decided and what would reopen it.
-
 ## Release
 
 ### Python

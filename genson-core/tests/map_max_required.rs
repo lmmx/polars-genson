@@ -1,17 +1,7 @@
 // genson-core/tests/map_max_required_keys.rs
 
-mod common;
-
-use common::infer_json_schema_from_strings;
-use genson_core::SchemaInferenceConfig;
+use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
 use serde_json::json;
-
-/// The tests with rows not inferred in place or not all streamed, and what those take.
-#[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
-    use common::both_routes::Taken::*;
-    &[("test_map_max_required_keys_with_force_override", &[ByRow])]
-};
 
 #[test]
 fn test_map_max_required_keys_none_preserves_existing_behavior() {

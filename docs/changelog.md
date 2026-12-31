@@ -5,18 +5,6 @@ Release notes for earlier versions are on
 
 ## Unreleased
 
-- **Reading JSON is faster by default, maps most of all.** The two ways of reading rows that
-  1.7.1 had behind `GENSON_IN_PLACE=1` and `GENSON_STREAM_DECODE=1` are now the default: rows are
-  inferred into one tree rather than one each, and decoded straight from their text. The output is
-  the same, metadata and key order included. Against 1.7.1 on 4 threads,
-  calls with Wikidata's labels, descriptions, aliases, sitelinks and claims took 17% less time (the
-  median; up to 38%), and so did 49 other inputs (up to 71%). The largest cost was
-  7%, on rows over 32 KB that mix objects with other values in one field. Peak memory was
-  within 11%.
-  Maps from ids, which reading in place took up to 4.6 times as long over, are now faster than
-  before too. A field forced to be a map is inferred as before. Each variable set to `0` brings
-  back the old way.
-
 - **Schema inference is faster, most of all on nested claims.** Except with
   `debug=True`, the Python package and the CLI now merge record schemas in a form made for
   records, and write simple Avro schemas without converting a JSON Schema first. The
@@ -27,8 +15,11 @@ Release notes for earlier versions are on
   these are `genson-core`'s `dag-typed-ir` feature, now on by default, and
   `record-avro`.
 
-- **`infer_json_schema_only` in Rust** returns the schema alone, without the count of
-  distinct schemas that needs a tree for each string.
+- **Opt-in: rows can be read into one tree in place.** With `GENSON_IN_PLACE=1` in the
+  environment, the Python functions infer from 10 or more strings without a tree for each.
+  The schema is the same, and most inputs measured were faster, but maps whose keys no
+  other row has can be up to 4.6 times slower and take more memory. It is off by default.
+  In Rust, `infer_json_schema_only` returns the schema alone.
 
 - **`write_parquet` writes Arrow data with genson's Parquet writer.** Any object with
   `__arrow_c_stream__` (a pyarrow table or record batch reader, a Polars frame, genson's

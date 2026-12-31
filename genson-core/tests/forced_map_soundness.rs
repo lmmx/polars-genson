@@ -5,40 +5,9 @@
 //! `Value`s (when debugging) rather than as a DAG. polars-genson-py's
 //! forced_map_soundness_test.py checks the same shapes through both decodes.
 
-mod common;
-
-use common::infer_json_schema_from_strings;
 use genson_core::normalise::{normalise_values, NormaliseConfig};
-use genson_core::SchemaInferenceConfig;
+use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
 use serde_json::Value;
-
-/// The tests with rows not inferred in place or not all streamed, and what those take.
-#[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
-    use common::both_routes::Taken::*;
-    &[
-        (
-            "test_fields_forced_within_values_keep_every_value",
-            &[ByRow, Taped],
-        ),
-        (
-            "test_forced_map_over_a_list_keeps_every_value",
-            &[ByRow, Taped],
-        ),
-        (
-            "test_forced_map_values_of_clashing_lists_keep_every_value",
-            &[ByRow, Taped],
-        ),
-        (
-            "test_forced_maps_in_a_record_and_a_list_keep_every_value",
-            &[ByRow, Taped],
-        ),
-        (
-            "test_many_forced_maps_in_one_field_keep_every_value",
-            &[ByRow],
-        ),
-    ]
-};
 
 /// The scalars in `value`, numbers compared as numbers.
 fn leaves(value: &Value, out: &mut Vec<String>) {

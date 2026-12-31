@@ -1,7 +1,7 @@
-"""Rows are streamed into Arrow, in place of the token tape that GENSON_STREAM_DECODE=0 uses.
+"""GENSON_STREAM_DECODE=1 streams rows into Arrow in place of the token tape.
 
 It changes how fast, not what: the output, the pruned table, the lookup and the errors are
-those of the tape, whichever rows are left to it.
+those of the default, whichever rows are left to the tape.
 """
 
 import json
@@ -75,10 +75,7 @@ KW = dict(
 
 def outcome(tmp_path, capfd, monkeypatch, rows, streamed, **kw):
     """Everything a call gives: its table, the files beside it, or its error."""
-    if streamed:
-        monkeypatch.delenv("GENSON_STREAM_DECODE", raising=False)
-    else:
-        monkeypatch.setenv("GENSON_STREAM_DECODE", "0")
+    monkeypatch.setenv("GENSON_STREAM_DECODE", "1" if streamed else "0")
     source = tmp_path / "in.parquet"
     ids = [f"Q{i}" for i in range(len(rows))]
     pl.DataFrame(

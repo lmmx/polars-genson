@@ -38,17 +38,19 @@ schema = df.genson.infer_polars_schema("json", max_builders=1000)
 `normalise_json`, `infer_from_parquet` and `normalise_from_parquet`. Smaller values lower
 peak memory at some cost in speed.
 
-## How typed output reads rows
+## Decode rows in one pass: `GENSON_STREAM_DECODE=1`
 
-Typed output (`typed=True`, or `normalise_json(decode=True)`) reads the rows to infer their
-schema, and once more to build the columns, straight from each row's text. Nothing needs
-setting for either.
+Typed output (`typed=True`, or `normalise_json(decode=True)`) reads each row into a list of
+tokens and then builds the columns from it. With the environment variable
+`GENSON_STREAM_DECODE=1` it builds them as it reads the row's text. The output, the pruned
+values and the errors are the same, and the decoding step takes less CPU time (about 40%
+less on Wikidata's claims; less is saved on short flat maps, and none of the other steps
+change).
 
-Some rows can't be decoded straight from their text: those with a pruned value, a repeated key,
-a value of another type than its column, or invalid JSON. Each is started again by way of a list
-of its tokens, and where they are common most rows go straight to that. `profile=True` prints how
-many bytes were decoded each way. `GENSON_STREAM_DECODE=0` in the environment has every row
-decoded by way of its tokens. The output is the same, and slower.
+Some rows can't be decoded in one pass: those with a pruned value, a repeated key, a value
+of another type than its column, or invalid JSON. Each is started again the usual way, and
+where they are common most rows go straight to it. `profile=True` prints how many bytes
+were decoded each way. It is off by default.
 
 ## See where the time goes: `profile=True`
 

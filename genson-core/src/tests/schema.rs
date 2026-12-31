@@ -1,6 +1,5 @@
 // genson-core/src/tests/schema.rs
 use super::*;
-use crate::read_both_ways::infer_json_schema_from_strings;
 use predicates::prelude::*;
 use serde_json::json;
 

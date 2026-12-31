@@ -57,7 +57,7 @@ pub(crate) struct Obj {
 pub(crate) struct Unsupported;
 
 /// The empty state: a node no value was added to (the items of an empty list).
-pub(crate) const EMPTY: StateId = 0;
+const EMPTY: StateId = 0;
 const NULL: StateId = 1;
 const BOOLEAN: StateId = 2;
 pub(crate) const INTEGER: StateId = 3;
@@ -165,18 +165,16 @@ impl RowStates {
         id
     }
 
-    fn obj_id(&mut self, obj: Obj) -> u32 {
-        if let Some(&id) = self.obj_ids.get(&obj) {
-            return id;
-        }
-        let id = self.objs.len() as u32;
-        self.objs.push(obj.clone());
-        self.obj_ids.insert(obj, id);
-        id
-    }
-
     fn object(&mut self, obj: Obj) -> StateId {
-        let id = self.obj_id(obj);
+        let id = match self.obj_ids.get(&obj) {
+            Some(&id) => id,
+            None => {
+                let id = self.objs.len() as u32;
+                self.objs.push(obj.clone());
+                self.obj_ids.insert(obj, id);
+                id
+            }
+        };
         self.state(&[Strat::Object(id)])
     }
 
@@ -317,7 +315,16 @@ impl RowStates {
                     props: props.into(),
                     required,
                 };
-                Strat::Object(self.obj_id(obj))
+                let id = match self.obj_ids.get(&obj) {
+                    Some(&id) => id,
+                    None => {
+                        let id = self.objs.len() as u32;
+                        self.objs.push(obj.clone());
+                        self.obj_ids.insert(obj, id);
+                        id
+                    }
+                };
+                Strat::Object(id)
             }
             (Strat::List(a), Strat::List(b)) => Strat::List(self.join(a, b)),
             (Strat::Number(a), Strat::Number(b)) => Strat::Number(a || b),
@@ -351,50 +358,8 @@ impl RowStates {
         Ok(Some((state, self.hash(state))))
     }
 
-    /// Read the next value as one of its own (the positions of the last value's keys and
-    /// objects are where this one's are looked for first).
-    pub(crate) fn begin(&mut self) {
-        (self.key_at, self.object_at) = (0, 0);
-    }
-
-    /// The number of distinct states.
-    pub(crate) fn len(&self) -> usize {
-        self.states.len()
-    }
-
-    /// The state here of `other`'s `state`, `known` holding those found before.
-    pub(crate) fn adopt(
-        &mut self,
-        other: &RowStates,
-        state: StateId,
-        known: &mut FxHashMap<StateId, StateId>,
-    ) -> StateId {
-        if let Some(&own) = known.get(&state) {
-            return own;
-        }
-        let strats: Vec<Strat> = (other.strats(state).iter())
-            .map(|&strat| match strat {
-                Strat::Object(o) => {
-                    let obj = other.obj(o);
-                    let props = (obj.props.iter())
-                        .map(|&(key, child)| {
-                            (self.key_id(other.key(key)), self.adopt(other, child, known))
-                        })
-                        .collect();
-                    let required = obj.required.clone();
-                    Strat::Object(self.obj_id(Obj { props, required }))
-                }
-                Strat::List(items) => Strat::List(self.adopt(other, items, known)),
-                scalar => scalar,
-            })
-            .collect();
-        let own = self.state(&strats);
-        known.insert(state, own);
-        own
-    }
-
     /// Whether a node of the state's tree holds both an object and a list.
-    pub(crate) fn mixed(&mut self, state: StateId) -> bool {
+    fn mixed(&mut self, state: StateId) -> bool {
         if let Some(mixed) = self.mixed[state as usize] {
             return mixed;
         }
@@ -568,15 +533,15 @@ pub(crate) fn number_kind(text: &str) -> Result<StateId, Unsupported> {
 /// Interning as the lexer reads a row (`tape::read`): each value's state, found as
 /// `RowStates::row` once found it from the row's tape. A refusal (`Invalid`) is a row these
 /// states do not reproduce: a number simd-json rejects, a long list of mixed items.
-pub(crate) struct States<'r, 't> {
-    pub(crate) states: &'r mut RowStates,
-    pub(crate) text: &'t str,
+struct States<'r, 't> {
+    states: &'r mut RowStates,
+    text: &'t str,
 }
 
 /// An object while its members are read: where its members start among the scratch ones,
 /// the positions of its keys once it has many (a wide object's keys are found again by
 /// hash, a narrow one's in turn), and the key of the member being read.
-pub(crate) struct OpenObject {
+struct OpenObject {
     first: usize,
     positions: Option<FxHashMap<KeyId, usize>>,
     key: KeyId,

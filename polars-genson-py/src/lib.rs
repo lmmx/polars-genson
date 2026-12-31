@@ -27,14 +27,6 @@ fn avro_to_polars_fields(schema_json: String, debug: bool) -> PyResult<Vec<(Stri
     Ok(fields)
 }
 
-/// How rows were read since the last call, with how many times each way was taken (see
-/// `genson_core::routes`). For the package's tests: not part of its interface.
-#[pyfunction]
-fn _routes_taken() -> Vec<(&'static str, usize)> {
-    let taken = genson_core::routes::take();
-    taken.into_iter().map(|(r, n)| (r.name(), n)).collect()
-}
-
 #[pymodule]
 fn _polars_genson(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
@@ -48,7 +40,6 @@ fn _polars_genson(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(schema_incompatibilities, m)?)?;
     m.add_function(wrap_pyfunction!(avro_to_polars_fields, m)?)?;
     m.add_function(wrap_pyfunction!(normalise_json_typed, m)?)?;
-    m.add_function(wrap_pyfunction!(_routes_taken, m)?)?;
     Ok(())
 }
 

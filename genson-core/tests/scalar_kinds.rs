@@ -4,39 +4,9 @@
 //! beside a record does (`a__integer`, `a__string`): no value is dropped and none changes
 //! its type. Integers and numbers alone still widen to a number.
 
-mod common;
-
-use common::infer_json_schema_from_strings;
 use genson_core::normalise::{normalise_values, NormaliseConfig};
-use genson_core::SchemaInferenceConfig;
+use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
 use serde_json::{json, Value};
-
-/// The tests with rows not inferred in place or not all streamed, and what those take.
-#[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
-    use common::both_routes::Taken::*;
-    &[
-        ("test_a_list_of_integers_beside_a_number_widens", &[Taped]),
-        ("test_array_items_holding_lists_beside_scalars", &[Taped]),
-        (
-            "test_record_beside_a_list_of_nulls_joins_the_list",
-            &[Taped],
-        ),
-        (
-            "test_record_fields_holding_a_list_beside_other_types",
-            &[Taped],
-        ),
-        (
-            "test_record_fields_holding_a_list_beside_other_types_in_many_rows",
-            &[Taped],
-        ),
-        ("test_scalar_beside_a_list_of_empty_records", &[Taped]),
-        (
-            "test_scalar_beside_a_list_of_nulls_joins_the_list",
-            &[Taped],
-        ),
-    ]
-};
 
 fn config() -> SchemaInferenceConfig {
     SchemaInferenceConfig {

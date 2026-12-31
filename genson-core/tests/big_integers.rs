@@ -1,18 +1,8 @@
 //! An integer beyond the 64-bit range is a number, as serde_json (which validates and
 //! normalises the input) reads it, rather than a parse error that panicked in the build.
 
-mod common;
-
-use common::infer_json_schema_from_strings;
-use genson_core::SchemaInferenceConfig;
+use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
 use serde_json::json;
-
-/// The tests with rows not inferred in place or not all streamed, and what those take.
-#[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
-    use common::both_routes::Taken::*;
-    &[("test_integer_beyond_64_bits_is_a_number", &[ByRow])]
-};
 
 fn type_of_a(document: &str) -> serde_json::Value {
     let result =

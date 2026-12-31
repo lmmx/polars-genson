@@ -17,11 +17,6 @@ pub mod normalise;
 pub mod parquet;
 #[doc(hidden)]
 pub mod phase;
-#[cfg(test)]
-#[path = "tests/read_both_ways.rs"]
-mod read_both_ways;
-#[doc(hidden)]
-pub mod routes;
 pub mod schema;
 mod tape;
 mod value;

@@ -1,7 +1,7 @@
 use crate::genson_rs::{
     build_json_schema_into, build_single_json_object_schema, get_builder, BuildConfig,
 };
-use crate::{debug, profile, profile_verbose, routes};
+use crate::{debug, profile, profile_verbose};
 use rayon::prelude::*;
 use serde::de::Error as DeError;
 use serde::Deserialize;
@@ -926,20 +926,18 @@ fn is_on(value: &str) -> bool {
 
 /// The schema alone of `infer_json_schema_from_strings`: the same schema, or the same error.
 ///
-/// Rows are read into one tree in place where that gives the same schema (`Summary`), rather
-/// than each into its own and those merged. That is faster and allocates less, but does not
-/// count the rows' distinct schemas, which `SchemaInferenceResult::processed_count` gives:
-/// hence a function that returns no count. Rows and options it does not cover (a field forced
-/// to be a map, `debug`, too few strings to read on several threads) are inferred as
-/// `infer_json_schema_from_strings` infers them, and so are all with `GENSON_IN_PLACE=0` in
-/// the environment.
+/// With `GENSON_IN_PLACE=1` in the environment (off by default), rows are read into one
+/// tree in place where that gives the same schema (`Summary`), rather than each into its
+/// own and those merged. That is faster and allocates less on most data, but does not count
+/// the rows' distinct schemas, which `SchemaInferenceResult::processed_count` gives: hence
+/// a function that returns no count. Rows and options it does not cover (a field forced to
+/// be a map, `debug`, too few strings to read on several threads) are inferred as without it.
 pub fn infer_json_schema_only<S: AsRef<str> + Sync>(
     json_strings: &[S],
     config: SchemaInferenceConfig,
 ) -> Result<Value, String> {
-    if routes::in_place() {
+    if std::env::var("GENSON_IN_PLACE").is_ok_and(|v| is_on(&v)) {
         if let Some(schema) = infer_in_place(json_strings, &config) {
-            routes::count(routes::Route::InPlace);
             return Ok(schema);
         }
     }
@@ -947,9 +945,8 @@ pub fn infer_json_schema_only<S: AsRef<str> + Sync>(
 }
 
 /// The rows' schema, read into one tree in place. `None` where the usual paths are to infer
-/// it, or to raise its error. (Public for the tests that compare the two.)
-#[doc(hidden)]
-pub fn infer_in_place<S: AsRef<str> + Sync>(
+/// it, or to raise its error.
+fn infer_in_place<S: AsRef<str> + Sync>(
     json_strings: &[S],
     config: &SchemaInferenceConfig,
 ) -> Option<Value> {
@@ -1010,7 +1007,6 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
     config: SchemaInferenceConfig,
     way: Rewrite,
 ) -> Result<SchemaInferenceResult, String> {
-    routes::count(routes::Route::ByRow);
     profile!(
         config,
         "Processing {} strings ({})",

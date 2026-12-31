@@ -54,15 +54,9 @@ jobs:
         run: cargo test --locked -p genson-core $FLAGS
       - name: Test genson-core with parquet, for the decoded Arrow values
         run: cargo test --locked -p genson-core --lib $FLAGS --features genson-core/parquet
-      # Without both features, the tests infer each row on its own only. The random and memory
-      # tests skipped here are run in release below
-      - name: Run every test's rows through each way of reading them
-        run: cargo test --locked -p genson-core $FLAGS --features genson-core/avro,genson-core/parquet -- --skip random_rows_agree --skip drifting_rows_agree --skip _of_many_rows --skip very_many_keys --skip over_many_objects --skip never_come_back
       # A debug build runs a quarter of the random cases
       - name: Compare the DAG and in-place routes with the values on every random case
         run: cargo test --locked --release -p genson-core --lib $FLAGS --features genson-core/parquet -- on_dag in_place
-      - name: Compare the ways of reading rows, and their memory, on random and adverse rows
-        run: cargo test --locked --release -p genson-core --test both_ways_parity --test peak_memory $FLAGS --features genson-core/avro,genson-core/parquet
       - name: Test the CLI as it ships
         if: matrix.name == 'as shipped'
         run: cargo test --locked -p genson-cli
