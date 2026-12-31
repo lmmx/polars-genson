@@ -1,8 +1,35 @@
 #![cfg(feature = "avro")]
 
+mod common;
+
+use common::infer_json_schema_from_strings;
 use genson_core::normalise::{normalise_values, NormaliseConfig};
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
+use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
+
+/// The tests whose rows are not read once, and how they are read instead.
+#[cfg(all(feature = "avro", feature = "parquet"))]
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
+    use common::both_routes::Taken::*;
+    &[
+        (
+            "test_scalar_item_among_record_items_promoted",
+            &[InferredFirst],
+        ),
+        (
+            "test_scalar_item_among_record_items_untouched_without_wrap_scalars",
+            &[InferredFirst],
+        ),
+        (
+            "test_scalar_object_union_promoted_without_unify_maps",
+            &[InferredFirst],
+        ),
+        (
+            "test_scalar_object_union_untouched_without_wrap_scalars",
+            &[InferredFirst],
+        ),
+    ]
+};
 
 fn infer_and_normalise(rows: &[&str], config: SchemaInferenceConfig) -> Vec<Value> {
     let config = SchemaInferenceConfig {

@@ -4,9 +4,22 @@
 //! any properties, a map of its generic union; genson gives such objects `"properties":
 //! {}` first.
 
+mod common;
+
+use common::infer_json_schema_from_strings;
 use genson_core::normalise::{normalise_values, NormaliseConfig};
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
+use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
+
+/// The tests whose rows are not read once, and how they are read instead.
+#[cfg(all(feature = "avro", feature = "parquet"))]
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
+    use common::both_routes::Taken::*;
+    &[(
+        "test_objects_with_keys_and_maps_are_unchanged",
+        &[Once, InferredFirst],
+    )]
+};
 
 fn avro(rows: &[&str]) -> Value {
     let config = SchemaInferenceConfig {

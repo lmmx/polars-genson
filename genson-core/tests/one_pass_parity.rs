@@ -1537,106 +1537,126 @@ fn rows_of(n: usize, row: impl Fn(usize) -> String) -> Vec<String> {
     (0..n).map(row).collect()
 }
 
-/// Rows that change after the first batches have been read: what each batch saw alone is not
-/// what the rows as a whole say.
+/// `assert_exact_parity` on 1, 4 and 8 threads: the batches, and so what each holds, differ.
+fn assert_parity_on_threads(label: &str, rows: &[String], icfg: &SchemaInferenceConfig) {
+    let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+    for threads in [1, 4, 8] {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .unwrap();
+        let label = format!("{label}, {threads} threads");
+        pool.install(|| assert_exact_parity(&label, &refs, icfg, &Default::default()));
+    }
+}
+
+/// Two fields alike that first appear in batches read apart from the rest, for a union, a
+/// list both null and empty, or a repeated key there. Their values were lost: the columns of
+/// the second were taken for the first's, which held none.
 #[test]
-fn late_changes_agree() {
+fn like_fields_first_seen_beside_a_batch_given_up_keep_their_values() {
     let user = r#"{"id":1,"first":"a","last":"b"}"#;
-    let late = |n: usize, from: usize, i: usize, before: &str, after: &str| {
-        assert!(from < n);
-        if i < from { before } else { after }.to_string()
-    };
-    let cases: Vec<(&str, Vec<String>)> = vec![
-        // Like fields that first appear in a batch where another field has two types
-        (
-            "siblings beside a union",
-            rows_of(1000, |i| {
-                let user = late(1000, 900, i, r#"{"id":1}"#, user);
-                let q = if i >= 900 && i % 2 == 1 { "\"x\"" } else { "1" };
-                format!(r#"{{"id":{i},"user":{user},"q":{q}}}"#)
-            }),
-        ),
-        // The same, beside a list both null and empty
-        (
-            "siblings beside a null and an empty list",
-            rows_of(10_000, |i| {
-                let user = late(10_000, 5000, i, r#"{"id":1}"#, user);
-                let q = match (i < 5000, i % 2) {
-                    (true, _) => "[1]",
-                    (_, 0) => "[]",
-                    _ => "null",
-                };
-                format!(r#"{{"id":{i},"user":{user},"q":{q}}}"#)
-            }),
-        ),
-        // The same, beside a repeated key
-        (
-            "siblings beside a repeated key",
-            rows_of(1000, |i| {
-                let user = late(1000, 900, i, r#"{"id":1}"#, user);
-                let again = if i == 950 { r#","id":2"# } else { "" };
-                format!(r#"{{"id":{i},"user":{user}{again}}}"#)
-            }),
-        ),
-        // An object empty where the union is, so that its field is not always there
-        (
-            "an empty object beside a union",
-            [
-                r#"{"q":1}"#,
-                r#"{"q":"x"}"#,
-                r#"{"p":{},"q":1}"#,
-                r#"{"q":"x"}"#,
-                r#"{"p":{"m":1},"q":1}"#,
-            ]
-            .map(String::from)
-            .to_vec(),
-        ),
-        // Maps within an object of as many keys: a record of maps, not a map of maps
-        (
-            "maps within a wide object",
-            rows_of(40, |i| {
-                let inner = |a: usize| {
-                    let pairs: Vec<String> =
-                        (0..22).map(|b| format!(r#""w{a}_{b}":{b}"#)).collect();
-                    format!(r#""k{a}":{{{}}}"#, pairs.join(","))
-                };
-                let outer: Vec<String> = (0..22).map(inner).collect();
-                format!(r#"{{"id":{i},"x":{{{}}}}}"#, outer.join(","))
-            }),
-        ),
-        // The same, where the object is wide enough only over all the rows
-        (
-            "maps within an object that widens",
-            rows_of(400, |i| {
-                let pairs: Vec<String> = (0..25)
-                    .map(|b| format!(r#""w{}_{b}":{b}"#, i / 16))
-                    .collect();
-                format!(
-                    r#"{{"id":{i},"x":{{"k{}":{{{}}}}}}}"#,
-                    i / 16,
-                    pairs.join(",")
-                )
-            }),
-        ),
-        // Keys never seen twice, past the limit on padding
-        (
-            "ever new keys",
-            rows_of(6000, |i| {
-                format!(r#"{{"id":{i},"items":{{"a{i}":[{i}],"b{i}":[1,2]}}}}"#)
-            }),
-        ),
-    ];
-    let (icfg, ncfg) = Default::default();
-    for (label, rows) in &cases {
-        let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
-        for threads in [1, 4, 8] {
-            let pool = rayon::ThreadPoolBuilder::new()
-                .num_threads(threads)
-                .build()
-                .unwrap();
-            let label = format!("{label}, {threads} threads");
-            pool.install(|| assert_exact_parity(&label, &refs, &icfg, &ncfg));
-        }
+    let late = |from: usize, i: usize| if i < from { r#"{"id":1}"# } else { user };
+    let rows = rows_of(1000, |i| {
+        let q = if i >= 900 && i % 2 == 1 { "\"x\"" } else { "1" };
+        format!(r#"{{"id":{i},"user":{},"q":{q}}}"#, late(900, i))
+    });
+    assert_parity_on_threads("beside a union", &rows, &Default::default());
+    let rows = rows_of(10_000, |i| {
+        let q = match (i < 5000, i % 2) {
+            (true, _) => "[1]",
+            (_, 0) => "[]",
+            _ => "null",
+        };
+        format!(r#"{{"id":{i},"user":{},"q":{q}}}"#, late(5000, i))
+    });
+    assert_parity_on_threads(
+        "beside a null and an empty list",
+        &rows,
+        &Default::default(),
+    );
+    let rows = rows_of(1000, |i| {
+        let again = if i == 950 { r#","id":2"# } else { "" };
+        format!(r#"{{"id":{i},"user":{}{again}}}"#, late(900, i))
+    });
+    assert_parity_on_threads("beside a repeated key", &rows, &Default::default());
+}
+
+/// A field missing from an object that is empty in a batch given up was written as always
+/// there.
+#[test]
+fn a_field_missing_from_an_empty_object_beside_a_union_is_optional() {
+    let rows = [
+        r#"{"q":1}"#,
+        r#"{"q":"x"}"#,
+        r#"{"p":{},"q":1}"#,
+        r#"{"q":"x"}"#,
+        r#"{"p":{"m":1},"q":1}"#,
+    ]
+    .map(String::from);
+    assert_parity_on_threads("an empty object", &rows, &Default::default());
+}
+
+/// Maps within an object of as many keys are a record of maps. They were read as a map of
+/// maps, each inner map being known for one before the outer object was judged.
+#[test]
+fn maps_within_an_object_of_as_many_keys_stay_a_record_of_maps() {
+    let rows = rows_of(40, |i| {
+        let inner = |a: usize| {
+            let pairs: Vec<String> = (0..22).map(|b| format!(r#""w{a}_{b}":{b}"#)).collect();
+            format!(r#""k{a}":{{{}}}"#, pairs.join(","))
+        };
+        let outer: Vec<String> = (0..22).map(inner).collect();
+        format!(r#"{{"id":{i},"x":{{{}}}}}"#, outer.join(","))
+    });
+    assert_parity_on_threads("in every row", &rows, &Default::default());
+    // Where the object is wide enough only over all the rows
+    let rows = rows_of(400, |i| {
+        let k = i / 16;
+        let pairs: Vec<String> = (0..25).map(|b| format!(r#""w{k}_{b}":{b}"#)).collect();
+        format!(r#"{{"id":{i},"x":{{"k{k}":{{{}}}}}}}"#, pairs.join(","))
+    });
+    assert_parity_on_threads("over all the rows", &rows, &Default::default());
+}
+
+/// Keys never seen twice, past the limit on padding (`one_pass_memory.rs` has the memory).
+#[test]
+fn ever_new_keys_agree() {
+    let rows = rows_of(6000, |i| {
+        format!(r#"{{"id":{i},"items":{{"a{i}":[{i}],"b{i}":[1,2]}}}}"#)
+    });
+    assert_parity_on_threads("ever new keys", &rows, &Default::default());
+}
+
+/// Values of a map unified from records whose fields are null in some rows, for each type a
+/// field may have: how inference writes a nullable type decides what unifies.
+#[test]
+fn nullable_fields_of_unified_maps_agree() {
+    for (one, other) in [
+        ("7", "8"),
+        ("true", "false"),
+        ("1.5", "2.5"),
+        (r#""x""#, r#""y""#),
+    ] {
+        let rows = rows_of(200, |i| {
+            let entries: Vec<String> = (0..25)
+                .map(|j| {
+                    let value = match (i, j) {
+                        (150, 0) => r#"{"c":null}"#.to_string(),
+                        (160, 1) => format!(r#"{{"c":[null],"b":{other}}}"#),
+                        (5, 3) => r#"{"c":[]}"#.to_string(),
+                        _ => format!(r#"{{"c":[{one},null]}}"#),
+                    };
+                    format!(r#""m{j}":{value}"#)
+                })
+                .collect();
+            format!(r#"{{"id":{i},"a":{{{}}}}}"#, entries.join(","))
+        });
+        let icfg = SchemaInferenceConfig {
+            unify_maps: true,
+            ..Default::default()
+        };
+        assert_parity_on_threads(&format!("nullable {one}"), &rows, &icfg);
     }
 }
 

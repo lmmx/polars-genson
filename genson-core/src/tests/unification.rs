@@ -1,6 +1,6 @@
 use super::*;
 use serde_json::json;
-use crate::{infer_json_schema_from_strings, schema::rewrite_objects};
+use crate::{routes::infer_json_schema_from_strings, schema::rewrite_objects};
 
 #[test]
 fn test_scalar_unification_ndjson_mixed_nullable_formats() {

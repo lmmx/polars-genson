@@ -19,6 +19,9 @@ pub mod one_pass;
 pub mod parquet;
 #[doc(hidden)]
 pub mod phase;
+#[cfg(test)]
+#[path = "tests/routes.rs"]
+mod routes;
 pub mod schema;
 mod tape;
 mod value;

@@ -3,6 +3,7 @@ use pyo3::prelude::*;
 mod arrow_stream;
 mod expressions;
 mod parquet_io;
+mod routes;
 mod schema;
 mod typed;
 
@@ -40,6 +41,8 @@ fn _polars_genson(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(schema_incompatibilities, m)?)?;
     m.add_function(wrap_pyfunction!(avro_to_polars_fields, m)?)?;
     m.add_function(wrap_pyfunction!(normalise_json_typed, m)?)?;
+    m.add_function(wrap_pyfunction!(routes::_typed_routes_taken, m)?)?;
+    m.add_function(wrap_pyfunction!(routes::_typed_usual_route_only, m)?)?;
     Ok(())
 }
 

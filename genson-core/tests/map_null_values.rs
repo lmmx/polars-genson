@@ -2,8 +2,36 @@
 //! one whose values have a type: `null ⊔ T` is nullable `T`, and `null ⊔ null` is null.
 #![cfg(feature = "avro")]
 
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
+mod common;
+
+use common::infer_json_schema_from_strings;
+use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
+
+/// The tests whose rows are not read once, and how they are read instead.
+#[cfg(all(feature = "avro", feature = "parquet"))]
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
+    use common::both_routes::Taken::*;
+    &[
+        (
+            "test_a_nullable_map_with_null_values_stays_nullable",
+            &[InferredFirst],
+        ),
+        (
+            "test_null_values_beside_null_values_stay_null",
+            &[InferredFirst],
+        ),
+        (
+            "test_null_values_beside_typed_values_are_nullable",
+            &[InferredFirst],
+        ),
+        (
+            "test_null_values_beside_typed_values_normalise_and_decode",
+            &[InferredFirst],
+        ),
+        ("test_null_values_in_a_nested_record", &[InferredFirst]),
+    ]
+};
 
 /// `c` (three keys) is a map candidate and its records (two keys) are not; `m` is forced to
 /// be a map. Returns the schema of `m` in `c`'s values.

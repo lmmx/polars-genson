@@ -1,7 +1,14 @@
 // genson-core/tests/comprehensive_example.rs
 
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
+mod common;
+
+use common::infer_json_schema_from_strings;
+use genson_core::SchemaInferenceConfig;
 use serde_json::json;
+
+/// The tests whose rows are not read once, and how they are read instead.
+#[cfg(all(feature = "avro", feature = "parquet"))]
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 /// This test demonstrates the motivating example from the GitHub issue:
 /// distinguishing between user records and dynamic attribute maps.

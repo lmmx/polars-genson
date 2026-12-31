@@ -104,6 +104,9 @@ fn is_fixed_flat_scalar_record_dag(dag: &Dag, id: Id, infer_cfg: &SchemaInferenc
 struct MapHintArena {
     nodes: Vec<MapHintNode>,
     root: u32,
+    /// Whether some map cannot be read as one. Its keys would each take a column, only for
+    /// the rows to be read again once the map is found.
+    unreadable: bool,
 }
 
 impl MapHintArena {
@@ -111,6 +114,7 @@ impl MapHintArena {
         Self {
             nodes: Vec::new(),
             root: NO_HINT,
+            unreadable: false,
         }
     }
 
@@ -120,6 +124,14 @@ impl MapHintArena {
         let mut arena = Self::empty();
         arena.root = arena.insert_record_dag(dag, root, true, infer_cfg);
         arena
+    }
+
+    fn has_map(&self) -> bool {
+        self.unreadable
+            || self
+                .nodes
+                .iter()
+                .any(|n| matches!(n, MapHintNode::Map { .. }))
     }
 
     fn insert_record_dag(
@@ -134,9 +146,9 @@ impl MapHintArena {
         };
         // An object that may itself become a map is judged on its values as records: were
         // they read as maps, values with different keys would look alike
-        if props.len() >= infer_cfg.map_threshold && !(is_root && infer_cfg.no_root_map) {
-            return NO_HINT;
-        }
+        let candidate =
+            props.len() >= infer_cfg.map_threshold && !(is_root && infer_cfg.no_root_map);
+        let start = self.nodes.len();
         let mut map: FxHashMap<Box<str>, u32> = FxHashMap::default();
         for (key, child) in props.iter() {
             let name = dag.name(key);
@@ -146,7 +158,11 @@ impl MapHintArena {
                 map.insert(name.into(), cid);
             }
         }
-        if map.is_empty() {
+        if candidate {
+            let maps = |n: &MapHintNode| matches!(n, MapHintNode::Map { .. });
+            self.unreadable |= self.nodes.drain(start..).any(|n| maps(&n));
+            NO_HINT
+        } else if map.is_empty() {
             NO_HINT
         } else {
             let nid = self.nodes.len() as u32;
@@ -178,6 +194,7 @@ impl MapHintArena {
                     let fixed_rec = !infer_cfg.unify_maps
                         && is_fixed_flat_scalar_record_dag(dag, values, infer_cfg);
                     if !plain_scalar && !fixed_rec {
+                        self.unreadable = true;
                         NO_HINT
                     } else {
                         let val_id = self.insert_node_dag(dag, values, false, infer_cfg);
@@ -266,14 +283,16 @@ struct IngestScratch<'r> {
     padded: usize,
     /// Bytes of the rows read so far
     bytes: usize,
+    /// Fields added so far, over all objects
+    fields: usize,
 }
 
 /// Nulls a batch may be padded with, beyond one for each byte of its rows. An object whose
 /// keys are ever new (a map read as a record) would otherwise take the square of its rows.
 const PADDING_ALLOWANCE: usize = 1 << 18;
 
-/// Fields an object may have. One with more is rather a map, whose keys cost far less as a
-/// schema than as a column each.
+/// Fields a batch may have, over all its objects. More are rather the keys of maps, which cost
+/// far less as a schema than as a column each.
 const MAX_FIELDS: usize = 1 << 13;
 
 /// Slots a batch's builders are given room for before each starts small.
@@ -290,6 +309,7 @@ impl<'r> IngestScratch<'r> {
             reserved: 0,
             padded: 0,
             bytes: 0,
+            fields: 0,
         }
     }
 
@@ -1103,9 +1123,11 @@ impl DynSchema {
     fn to_dag(&self, dag: &mut Dag) -> Option<Id> {
         let make_type = |dag: &mut Dag, sym: crate::dag::Sym, saw_null: bool| -> Id {
             if saw_null && sym != kw::NULL {
+                // By name, as inference sorts them: what unifies depends on it
+                let null_first = !matches!(sym, kw::BOOLEAN | kw::INTEGER);
                 let n = dag.string(kw::NULL);
                 let t = dag.string(sym);
-                dag.array(&[n, t])
+                dag.array(&if null_first { [n, t] } else { [t, n] })
             } else {
                 dag.string(sym)
             }
@@ -1593,9 +1615,10 @@ fn ingest_dyn_struct<'r>(
                 if key.starts_with("#/") {
                     return Err(StreamBail); // avrotize $defs pointer edge case
                 }
-                if keys.len() == MAX_FIELDS {
+                if scratch.fields == MAX_FIELDS {
                     return Err(StreamBail);
                 }
+                scratch.fields += 1;
                 // Monotonic field addition!
                 let i = keys.insert(key)?;
                 let ch_hint = arena.resolve_field(hint, key);
@@ -2508,6 +2531,9 @@ pub(crate) fn read_once(
                         return infer_then_decode_with(rows, infer_cfg, norm_cfg, false);
                     }
                     arena = MapHintArena::from_dag(&pdag, mat_proot, infer_cfg);
+                    if arena.unreadable {
+                        return infer_then_decode(rows, infer_cfg, norm_cfg);
+                    }
                 }
             } else if probe_end <= batch_rows {
                 // Block 0 resumes directly at `rows[probe_end..batch_rows]`.
@@ -2567,8 +2593,22 @@ pub(crate) fn read_once(
         let scout_start = scout_b * batch_rows;
         let scout_end = (scout_start + batch_rows).min(rows.len());
         let scout_out = ingest_block(&rows[scout_start..scout_end], &arena);
-        if matches!(scout_out, BlockOutcome::Fallback) {
+        let BlockOutcome::Fast { root, .. } = &scout_out else {
             return infer_then_decode_with(rows, infer_cfg, norm_cfg, false);
+        };
+        if has_map_candidate_node(root, infer_cfg, 0) {
+            let mut dag = Dag::new();
+            if let Some(raw_root) = root.extract_schema().to_dag(&mut dag) {
+                #[cfg_attr(not(feature = "dag-typed-ir"), allow(unused_mut))]
+                let (mut dag, root) = rewrite_dag_root(dag, raw_root, infer_cfg);
+                #[cfg(feature = "dag-typed-ir")]
+                let root = dag.materialize_tree_for_avro(root);
+                if MapHintArena::from_dag(&dag, root, infer_cfg).has_map() {
+                    // Read without hints, so any map at all was read as an object
+                    drop(scout_out);
+                    return infer_then_decode(rows, infer_cfg, norm_cfg);
+                }
+            }
         }
         let mut scout_slot = Some(scout_out);
         let mut rest: Vec<BlockOutcome> = (0..num_blocks)
@@ -2682,5 +2722,6 @@ pub(crate) fn read_once(
         fields: compiled.fields,
         batches,
         reread: reread.into_inner(),
+        inferred_first: false,
     })
 }

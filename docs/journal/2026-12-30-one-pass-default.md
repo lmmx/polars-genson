@@ -86,15 +86,61 @@ before it, had covered. Each was reproduced against the published 1.7.1, then fi
   longer read early within an object that could itself become a map.
 - **Memory in the square of the rows.** Where each row brought new keys whose values were not plain,
   every key was padded with nulls for every row before it: 60,000 rows (5 MB) took 3.3 GB, against
-  0.26 GB in 1.7.1. A batch now gives up once its padding outgrows its rows, and takes 0.26 GB. It
-  gives up at 8,192 fields in one object too, since one row of 800,000 keys took 922 MB against 402.
+  0.26 GB in 1.7.1. A batch now gives up once its padding outgrows its rows, and takes 0.26 GB.
+- **Memory of very many keys.** One row of 800,000 keys took 911 MB, against 415 on the old route.
+  Then, with a limit on each object's fields, new keys spread over many objects of a row still took up
+  to 16 times the old route's memory (2.4 GB against 0.15). A batch now gives up at 8,192 fields.
+- **Metadata of unified maps.** With `unify_maps`, a list that is never missing could be written as
+  nullable in `genson_avro_schema`. The columns' types and values were right. One pass wrote a nullable
+  type null first, where inference sorts the names, and unification reads that order.
 
-**The qualified candidate has all three faults.** Run on the same shapes, `a0a1c39` lost the values
+**The qualified candidate has the first three.** Run on the same shapes, `a0a1c39` lost the values
 and the optional field on 1 thread, made the map of maps, and took 1.8 GB for 40,000 rows where the
-shipped route took 0.13. The qualification's output checks passed because no workload had these shapes.
+shipped route took 0.13. It was not run on the last two. The qualification's output checks passed
+because no workload had these shapes. The run was not repeated on the fixed code.
 
-The suites missed these because their rows did not change late, across batches. The run was
-not repeated on the fixed code.
+### Why the test suites passed
+
+**Most of the suites never ran it.** At `a0a1c39` one test file called one pass
+(`storage_org_parity.rs`). At this change's first heads it was `one_pass_parity.rs`,
+`one_pass_memory.rs` and the typed-output tests in Python. The other suites tested only the old route.
+Calling it was not enough either: maps are looked for first only in 24 rows or more, and most tests
+have fewer than ten, so they fell back.
+
+**No existing test had rows that show the faults.** With the faulty code under the suites as they are
+now, run by both routes, 23 or 24 existing tests failed for the route they took, and none for its
+output. What each fault needed:
+
+| Fault | Seen at | What was missing | Regression test |
+|---|---|---|---|
+| Values lost | `a0a1c39` | The random rows add one late field, on the last row. It takes two alike, in a batch that falls back | `like_fields_first_seen_beside_a_batch_given_up_keep_their_values`, and in Python |
+| Optional field written as required | `a0a1c39` | No object was empty only in such a batch | `a_field_missing_from_an_empty_object_beside_a_union_is_optional` |
+| Record of maps read as a map | `a0a1c39` | The random objects have two keys, too few for a map | `maps_within_an_object_of_as_many_keys_stay_a_record_of_maps`, and in Python |
+| Memory in the square of the rows | `a0a1c39` | No test measured memory | `a_few_new_keys_in_each_of_many_rows` |
+| Memory of one very wide row | `ab7c1a3` or before | The memory test had one shape | `one_row_of_very_many_keys` |
+| Memory of keys over many objects | `52ee866` or before | The same | `new_keys_spread_over_many_objects` |
+| Metadata of unified maps | `52ee866` or before | The Rust suite compares exact metadata, but its random rows show this about once in 86,000 cases. The Python suite did not compare metadata | `nullable_fields_of_unified_maps_agree`, and in Python |
+
+Each regression test fails on the code before its fix and passes on this one.
+
+### The suites now run on both routes
+
+- **Every test's rows are read both ways.** The Rust suites' `infer_json_schema_from_strings` and the
+  Python package's functions are wrapped, in tests only, to read the rows by one pass and by the old
+  route, as given and repeated to 96 rows, and to compare the exact schema, fields and values. Each typed
+  call in Python is also made by both, and its files, metadata and errors compared.
+- **A fallback has to be named.** One pass reports its route: read once, reread, inferred first or not
+  covered. A test whose rows were not all read once fails unless `FALLBACKS` names it with its route.
+  Where an option is not covered, the rows are read again without it. The record is private to the
+  tests: there is no setting.
+- **How many are read once:** 55 of 144 Rust tests, and 115 of 201 in Python. Most of the others hold a
+  union or maps of differing values, which one pass leaves to inference.
+- **The check itself was checked:** a wrong type put into one pass's schema failed 57 tests.
+- **Not run by both routes, since they do not call one pass:** the CLI's tests, `normalise.rs`,
+  `map_encoding.rs`, `union_ordering.rs` and `extract_roundtrip.rs` (given a schema or values, not
+  rows), the unit tests of the DAG, the in-place reader, the Parquet writer, `conform` and extraction,
+  and the Python tests of dtype conversion.
+- A test that names both "read once" and a fallback could lose the first without failing.
 
 ## As integrated
 
@@ -107,28 +153,32 @@ not repeated on the fixed code.
   schema has no Arrow type.
 - `genson-core/tests/one_pass_parity.rs` compares the two routes on the shapes above, 3,000 random
   datasets whose shape drifts, the research's counterexamples, 60 edge tokens in six row shapes, and
-  60,000 random nested datasets. `one_pass_memory.rs` bounds the memory of ever new keys. The tests
-  for the faults fail on the code before the fixes.
+  60,000 random nested datasets. `one_pass_memory.rs` bounds the memory of three shapes of new keys.
 - A separate fuzzer, not kept, found no mismatch in 44,600 cases over three seeds and both DAGs. Some
   40 of them were cut short by a 7 GB limit on memory. The one looked into needed 13 GB on the old
   route as well. A second review's own generator found none in 67,000 more.
-- Through Python, 722 cases gave the same tables, metadata and error messages as 1.7.1.
+- Through Python, 722 cases gave the same tables, metadata and error messages as 1.7.1. So did 25,800
+  random cases of options and rows (which of several bad rows an error names varies from run to run in
+  1.7.1 as well).
+- Over 232 shapes of rows, keys, objects and nesting, peak memory was 0.98 times 1.7.1's at the median
+  and 1.19 at most, and time 0.81 times at the median. Another 794 of the grid's shapes were not run.
 
 End to end through Python ([all timings](2026-12-30-one-pass-default/python-end-to-end.tsv), a
 4-core virtual machine, so indicative): most measurements took 20 to 65% less time. Peak memory
-([31 workloads](2026-12-30-one-pass-default/python-peak-memory.tsv)) was from 0.71 to 1.04 times
-1.7.1's. Of 234 timings, 26 were more than 5% slower:
+([31 workloads](2026-12-30-one-pass-default/python-peak-memory.tsv)) was from 0.74 to 1.07 times
+1.7.1's. Of 234 timings, 25 were more than 5% slower:
 
 - **Rows that cannot be read once**, because a key repeats or a field has two types: the read is given
-  up and the rows read the old way. 10,000 rows took up to 1.0 ms longer (at worst 2.09 to 3.00 ms,
-  44%). 50,000 rows with one odd value near the end took up to 4.5 ms longer (15%) on 1 thread, and
-  1.4 ms on 4.
-- **20 rows of Wikidata labels:** up to 0.5 ms longer (25%). Under 24 rows, maps are not looked for
-  first, so rows read as records are read again.
-- `prune_sensors` without its prune: up to 0.2 ms longer (15%) on 4 threads.
-- `x1818` was from 11% faster to 7% slower. That fits the i9's slowdown within this machine's noise:
-  Wikidata claims, which take the old route in both, were from 2% faster to 10% slower.
-- One row read as JSON on 4 threads: 0.39 to 0.44 ms.
+  up and the rows read the old way. 10,000 rows took up to 0.5 ms longer (at worst 1.79 to 2.13 ms,
+  19%). 50,000 rows with one odd value near the end took up to 5.0 ms longer (16%) on 1 thread, and
+  1.3 ms (15%) on 4.
+- **20 rows of Wikidata labels:** up to 0.34 ms longer (22% at worst). Under 24 rows, maps are not looked
+  for first, so rows read as records are read again.
+- **12 rows of `x1818`** on 4 threads: 5 to 8%, up to 8.9 ms. On its full rows it was from 4% faster to 3%
+  slower.
+
+An earlier run of the same build steps, before the last fixes, had 44% at worst for 10,000 rows, so
+figures this small vary by machine and moment.
 
 `profile=True` no longer splits inference into its steps where the rows are read once.
 
@@ -136,8 +186,8 @@ End to end through Python ([all timings](2026-12-30-one-pass-default/python-end-
 
 **Adopted as the default**, by the project's owner on 30 December 2026, on the i9 results. The later
 findings were then fixed, and their cost weighed under the same policy: rows that cannot be read once
-take up to 15% longer at 50,000 rows and 44% at 10,000, and some very small inputs under a
-millisecond. The cost grows with the rows, and is bounded by one wasted read. The gains are about half
+take up to 16% longer at 50,000 rows and 19% (44% in an earlier run) at 10,000, and some very small inputs under a
+millisecond. These are measurements on the inputs tried, not bounds. The gains are about half
 the time on ordinary records. The drawbacks are proportionate.
 
 It would be reopened by any output that differs from the two-read route, by a common workload more

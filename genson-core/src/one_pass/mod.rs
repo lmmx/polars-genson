@@ -38,6 +38,49 @@ pub struct Decoded {
     pub batches: Vec<StructArray>,
     /// How many of the batches were read a second time to decode them
     pub reread: usize,
+    /// Whether the schema came from the usual inference, not from the columns
+    pub inferred_first: bool,
+}
+
+/// How rows were read. The result is the same by each, so tests that mean to cover reading
+/// once check the route as well.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Route {
+    /// Inferred and decoded in one read of every row
+    OneRead,
+    /// Inferred from the columns, with some or all batches then decoded from their text
+    Reread,
+    /// The columns given up: inferred the usual way, then decoded
+    InferredFirst,
+}
+
+impl Decoded {
+    /// How the rows were read
+    pub fn route(&self) -> Route {
+        match (self.inferred_first, self.reread) {
+            (true, _) => Route::InferredFirst,
+            (false, 0) => Route::OneRead,
+            _ => Route::Reread,
+        }
+    }
+}
+
+/// Whether `infer_and_decode` takes on these rows and options.
+pub fn covers(
+    rows: &[Option<&str>],
+    infer_cfg: &SchemaInferenceConfig,
+    norm_cfg: &NormaliseConfig,
+) -> bool {
+    infer_cfg.avro
+        && !in_place_chosen()
+        && !infer_cfg.debug
+        && infer_cfg.max_builders.is_none()
+        && infer_cfg.force_scalar_promotion.is_empty()
+        && infer_cfg.wrap_root == norm_cfg.wrap_root
+        && matches!(infer_cfg.delimiter, None | Some(b'\n'))
+        && !norm_cfg.coerce_string
+        && norm_cfg.map_encoding != MapEncoding::Entries
+        && rows.iter().flatten().any(|s| !s.trim().is_empty())
 }
 
 /// Infer the rows' Avro schema and normalise them against it, reading each row once where
@@ -51,17 +94,7 @@ pub fn infer_and_decode(
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
 ) -> Option<Decoded> {
-    let covered = infer_cfg.avro
-        && !in_place_chosen()
-        && !infer_cfg.debug
-        && infer_cfg.max_builders.is_none()
-        && infer_cfg.force_scalar_promotion.is_empty()
-        && infer_cfg.wrap_root == norm_cfg.wrap_root
-        && matches!(infer_cfg.delimiter, None | Some(b'\n'))
-        && !norm_cfg.coerce_string
-        && norm_cfg.map_encoding != MapEncoding::Entries
-        && rows.iter().flatten().any(|s| !s.trim().is_empty());
-    if !covered {
+    if !covers(rows, infer_cfg, norm_cfg) {
         return None;
     }
     catch_unwind(AssertUnwindSafe(|| {
@@ -162,6 +195,7 @@ fn infer_then_decode_with(
                     avro_schema_json: compiled.avro_schema_json,
                     fields: compiled.fields,
                     reread: batches.len(),
+                    inferred_first: true,
                     batches,
                 });
             }
@@ -187,6 +221,7 @@ fn infer_then_decode_with(
                 avro_schema_json: compiled.avro_schema_json,
                 fields: compiled.fields,
                 reread: batches.len(),
+                inferred_first: true,
                 batches,
             });
         }
@@ -205,6 +240,7 @@ fn infer_then_decode_with(
         avro_schema_json: compiled.avro_schema_json,
         fields: compiled.fields,
         reread: batches.len(),
+        inferred_first: true,
         batches,
     })
 }

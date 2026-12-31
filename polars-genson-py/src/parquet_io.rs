@@ -1,4 +1,5 @@
 use crate::arrow_stream::{batches_of, ArrowStream};
+use crate::routes::read_once;
 use crate::typed::stream_decode;
 use arrow::array::StructArray;
 use arrow::datatypes::{DataType, Fields};
@@ -7,7 +8,6 @@ use genson_core::extract::{extract_invariants_rows, Extracted, Scan};
 use genson_core::normalise::{
     prune_schema, MapEncoding, NormaliseConfig, NormalisePlan, PrunedValue, StreamStats, TypedPlan,
 };
-use genson_core::one_pass::infer_and_decode;
 use genson_core::parquet::{
     avro_record_fields, read_columns, read_string_column_arrays, struct_batches,
     values_to_struct_array, write_string_column_with, write_struct_columns, StructLayout,
@@ -574,8 +574,11 @@ pub fn normalise_from_parquet(
 
     // Inferred and decoded in one read of the rows where that gives the same result, else
     // (`None`) one after the other, below
-    let once = (typed && prune.is_empty() && strict_decoded.is_none() && !streamed)
-        .then(|| infer_and_decode(&json_strings, &config, &norm_config))
+    let once = typed
+        .then(|| {
+            let covered = prune.is_empty() && strict_decoded.is_none() && !streamed;
+            read_once(covered, &json_strings, &config, &norm_config)
+        })
         .flatten();
     if let Some(once) = once {
         drop(json_strings);

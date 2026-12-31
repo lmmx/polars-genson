@@ -249,7 +249,7 @@ fn at<'a>(value: &'a Value, path: &[PathSegment]) -> Option<&'a Value> {
 #[cfg(feature = "avro")]
 #[test]
 fn test_pruned_values_are_the_input_at_their_paths() {
-    use crate::{infer_json_schema_from_strings, SchemaInferenceConfig};
+    use crate::{routes::infer_json_schema_from_strings, SchemaInferenceConfig};
     let mut rng = Rng(0x2545_f491_4f6c_dd1d);
     let cfg = NormaliseConfig::default();
     let mut pruned_seen = 0;
@@ -344,7 +344,7 @@ fn normalise_configs() -> Vec<NormaliseConfig> {
 #[cfg(feature = "avro")]
 #[test]
 fn test_plan_matches_the_schema_reading_path() {
-    use crate::{infer_json_schema_from_strings, SchemaInferenceConfig};
+    use crate::{routes::infer_json_schema_from_strings, SchemaInferenceConfig};
     let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
     let configs = normalise_configs();
     let keys = random_document_keys();
@@ -642,7 +642,7 @@ fn typed_by_value(
 #[cfg(feature = "parquet")]
 #[test]
 fn test_typed_decode_matches_the_value_path() {
-    use crate::{infer_json_schema_from_strings, SchemaInferenceConfig};
+    use crate::{routes::infer_json_schema_from_strings, SchemaInferenceConfig};
     let mut rng = Rng(0xd1b5_4a32_d192_ed03);
     let configs: Vec<NormaliseConfig> = normalise_configs()
         .into_iter()
@@ -905,7 +905,7 @@ fn test_rows_with_one_record_name_for_two_shapes_normalise() {
         avro: true,
         ..Default::default()
     };
-    let schema = crate::infer_json_schema_from_strings(&rows, config)
+    let schema = crate::routes::infer_json_schema_from_strings(&rows, config)
         .unwrap()
         .schema;
     let values: Vec<Value> = rows.iter().map(|r| serde_json::from_str(r).unwrap()).collect();
@@ -970,7 +970,7 @@ fn test_empty_list_beside_scalars_decodes_their_values() {
                 wrap_scalars,
                 ..Default::default()
             };
-            let schema = crate::infer_json_schema_from_strings(&rows, config).unwrap().schema;
+            let schema = crate::routes::infer_json_schema_from_strings(&rows, config).unwrap().schema;
             // A union of the list and the scalar, or (with `wrap_scalars`) the list alone
             let s = &schema["fields"][0]["type"];
             let branches = s.as_array().map_or(vec![s], |b| b.iter().collect());
@@ -1005,7 +1005,7 @@ fn test_empty_list_beside_a_record() {
             wrap_scalars,
             ..Default::default()
         };
-        let schema = crate::infer_json_schema_from_strings(&rows, config).unwrap().schema;
+        let schema = crate::routes::infer_json_schema_from_strings(&rows, config).unwrap().schema;
         let s = &schema["fields"][0]["type"];
         if wrap_scalars {
             assert_eq!(s["items"]["type"], "record", "{s}");
@@ -1040,7 +1040,7 @@ fn normalised_against_inferred(rows: &[&str], wrap_scalars: bool) -> (Value, Vec
         wrap_scalars,
         ..Default::default()
     };
-    let schema = crate::infer_json_schema_from_strings(rows, config).unwrap().schema;
+    let schema = crate::routes::infer_json_schema_from_strings(rows, config).unwrap().schema;
     let cfg = NormaliseConfig::default();
     let plan = NormalisePlan::new(&schema, &cfg, &HashSet::new());
     let fields = crate::parquet::avro_record_fields(&schema, false).unwrap();
@@ -1130,7 +1130,7 @@ fn test_union_of_an_array_and_other_kinds_holds_every_value() {
         ..Default::default()
     };
     let rows = [r#"{"r":[[{"d":null}],{"d":9}]}"#];
-    let schema = crate::infer_json_schema_from_strings(&rows, config).unwrap().schema;
+    let schema = crate::routes::infer_json_schema_from_strings(&rows, config).unwrap().schema;
     assert!(schema.to_string().contains("anyOf"), "{rows:?}: {schema}");
 }
 
@@ -1141,7 +1141,7 @@ fn test_union_of_an_array_and_other_kinds_holds_every_value() {
 #[cfg(feature = "parquet")]
 #[test]
 fn test_normalise_to_json_matches_the_value_path() {
-    use crate::{infer_json_schema_from_strings, SchemaInferenceConfig};
+    use crate::{routes::infer_json_schema_from_strings, SchemaInferenceConfig};
     use std::panic::{catch_unwind, AssertUnwindSafe};
     let mut rng = Rng(0x94d0_49bb_1331_11eb);
     let configs = normalise_configs();
@@ -1248,7 +1248,7 @@ fn inferred(rows: &[&str]) -> Value {
         avro: true,
         ..Default::default()
     };
-    crate::infer_json_schema_from_strings(rows, config).unwrap().schema
+    crate::routes::infer_json_schema_from_strings(rows, config).unwrap().schema
 }
 
 /// Rows whose own inferred schema the schema holds decode strictly, as they do when not
