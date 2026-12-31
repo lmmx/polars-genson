@@ -1330,18 +1330,17 @@
 <a href="https://github.com/lmmx/polars-genson/releases">GitHub Releases</a>.</p>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Typed output reads rows of plain records once.</strong> <code>normalise_from_parquet(typed=True)</code> and
-  <code>normalise_json(decode=True)</code> inferred the schema from the rows and then read them again to
-  decode them. Where no object could be a map (none has <code>map_threshold</code> keys, 20 by default)
-  and no type is forced, they now do both in one read, with the same output and errors.
-  Those measured took 18 to 44% less time to write as Parquet on 4 threads, and wide
-  rows up to 25% less memory. Data with maps is read as before. Rows with a repeated key, a
-  field of two types or a map that shows only late are read again the old way, which takes
-  longer the later that is: up to 57% on 1 thread and 37% on 4 among those measured. The
-  research version, measured before release on an i9, took about 6% longer (2 ms) on 4 and 8
-  threads with rows over 32 KB that mix objects with other values in one field.
-  <code>profile=True</code> times the two steps as one. In Rust,
-  <code>genson_core::one_pass::infer_and_decode</code>.</li>
+<li><strong>Reading JSON is faster by default, maps most of all.</strong> The two ways of reading rows that
+  1.7.1 had behind <code>GENSON_IN_PLACE=1</code> and <code>GENSON_STREAM_DECODE=1</code> are now the default: rows are
+  inferred into one tree rather than one each, and decoded straight from their text. The output is
+  the same, metadata and key order included. Against 1.7.1 on 4 threads,
+  calls with Wikidata's labels, descriptions, aliases, sitelinks and claims took 17% less time (the
+  median; up to 38%), and so did 49 other inputs (up to 71%). The largest cost was
+  7%, on rows over 32 KB that mix objects with other values in one field. Peak memory was
+  within 11%.
+  Maps from ids, which reading in place took up to 4.6 times as long over, are now faster than
+  before too. A field forced to be a map is inferred as before. Each variable set to <code>0</code> brings
+  back the old way.</li>
 </ul>
 <ul>
 <li><strong>Schema inference is faster, most of all on nested claims.</strong> Except with
@@ -1355,11 +1354,8 @@
   <code>record-avro</code>.</li>
 </ul>
 <ul>
-<li><strong>Opt-in: rows can be read into one tree in place.</strong> With <code>GENSON_IN_PLACE=1</code> in the
-  environment, the Python functions infer from 10 or more strings without a tree for each.
-  The schema is the same, and most inputs measured were faster, but maps whose keys no
-  other row has can be up to 4.6 times slower and take more memory. It is off by default.
-  In Rust, <code>infer_json_schema_only</code> returns the schema alone.</li>
+<li><strong><code>infer_json_schema_only</code> in Rust</strong> returns the schema alone, without the count of
+  distinct schemas that needs a tree for each string.</li>
 </ul>
 <ul>
 <li><strong><code>write_parquet</code> writes Arrow data with genson's Parquet writer.</strong> Any object with
