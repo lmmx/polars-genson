@@ -1,10 +1,10 @@
-# tests/one_read_faults_test.py
-"""Faults that reading rows once had before it was released, each with what the rows hold.
+# tests/earlier_faults_test.py
+"""Faults that other ways of reading rows once had before release, each with rows that show it.
 
-The expected values are written out here, not taken from the other route. Every test's rows
-are also compared between the routes, exact Avro schema included (see ``conftest.py``).
+The expected values are written out here, not taken from another way of reading. Every test's
+rows are also compared between the ways, exact Avro schema included (see ``conftest.py``).
 Those of the faults not seen from Python, or of memory, are in genson-core's tests
-(``one_pass_parity.rs``, ``one_pass_memory.rs``).
+(``both_ways_parity.rs``, ``peak_memory.rs``).
 """
 
 import json

@@ -1,5 +1,5 @@
-"""Rows read in place (`GENSON_IN_PLACE=1`) give the same results through each call that
-infers a schema."""
+"""Rows inferred in place, as they are by default, give the same results through each call
+that infers a schema as rows inferred one by one (`GENSON_IN_PLACE=0`)."""
 
 import json
 
@@ -49,30 +49,30 @@ def results(path, out, options):
 def test_same_results_in_place(tmp_path, monkeypatch, options):
     path = tmp_path / "in.parquet"
     pl.DataFrame({"row": ROWS}).write_parquet(path)
-    monkeypatch.delenv("GENSON_IN_PLACE", raising=False)
-    shipped = results(path, tmp_path, options)
-    monkeypatch.setenv("GENSON_IN_PLACE", "1")
+    monkeypatch.setenv("GENSON_IN_PLACE", "0")
+    one_by_one = results(path, tmp_path, options)
+    monkeypatch.delenv("GENSON_IN_PLACE")
     assert [json.dumps(r, default=str) for r in results(path, tmp_path, options)] == [
-        json.dumps(r, default=str) for r in shipped
+        json.dumps(r, default=str) for r in one_by_one
     ]
 
 
 def test_debug_still_counts_distinct_schemas(tmp_path, monkeypatch, capfd):
     path = tmp_path / "in.parquet"
     pl.DataFrame({"row": ['{"a": 1}', '{"b": 1}'] * 10}).write_parquet(path)
-    monkeypatch.setenv("GENSON_IN_PLACE", "1")
+    monkeypatch.delenv("GENSON_IN_PLACE", raising=False)
     polars_genson.infer_from_parquet(path, column="row", ndjson=True, debug=True)
     assert "Processed 2 JSON object(s)" in capfd.readouterr().err
 
 
 @pytest.mark.parametrize(
     ("setting", "in_place"),
-    [(None, False), ("0", False), ("", False), ("1", True), ("true", True)],
+    [(None, True), ("0", False), ("false", False), ("", True), ("1", True)],
 )
-def test_only_the_switch_reads_in_place(
+def test_only_the_switch_infers_one_by_one(
     tmp_path, monkeypatch, capfd, setting, in_place
 ):
-    """Rows are read in place if the switch is on, and not by default."""
+    """Rows are inferred in place unless that is switched off."""
     path = tmp_path / "rows.parquet"
     pl.DataFrame({"row": ROWS}).write_parquet(path)
     monkeypatch.delenv("GENSON_IN_PLACE", raising=False)

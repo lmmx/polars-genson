@@ -9,30 +9,9 @@ use common::infer_json_schema_from_strings;
 use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
-    use common::both_routes::Taken::*;
-    &[
-        (
-            "test_field_missing_from_a_map_value_is_not_required",
-            &[Usual],
-        ),
-        (
-            "test_field_missing_from_a_map_value_is_nullable_in_avro",
-            &[Usual],
-        ),
-        (
-            "test_field_required_by_every_value_stays_required",
-            &[Usual],
-        ),
-        ("test_missing_record_field_normalises_to_null", &[Usual]),
-        (
-            "test_required_does_not_depend_on_the_order_of_the_values",
-            &[Usual],
-        ),
-    ]
-};
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 /// Three values of the map `m`; the nested record `v` of the second has no `b`, so the
 /// first two unify to a record whose `b` is optional before the third is unified with it.

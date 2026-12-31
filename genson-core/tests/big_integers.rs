@@ -7,11 +7,11 @@ use common::infer_json_schema_from_strings;
 use genson_core::SchemaInferenceConfig;
 use serde_json::json;
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
-    &[("test_integer_beyond_64_bits_is_a_number", &[Once, Usual])]
+    &[("test_integer_beyond_64_bits_is_a_number", &[ByRow])]
 };
 
 fn type_of_a(document: &str) -> serde_json::Value {

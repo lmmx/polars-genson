@@ -3,15 +3,15 @@ mod common;
 use common::infer_json_schema_from_strings;
 use genson_core::SchemaInferenceConfig;
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[
-        ("test_invalid_json_integration", &[NoOutput]),
-        ("test_mixed_valid_and_invalid_json", &[NoOutput]),
-        ("test_only_invalid_json", &[NoOutput]),
-        ("test_wrap_root_with_ndjson", &[Usual]),
+        ("test_invalid_json_integration", &[Rejected, NotTyped]),
+        ("test_mixed_valid_and_invalid_json", &[Rejected, NotTyped]),
+        ("test_only_invalid_json", &[Rejected, NotTyped]),
+        ("test_wrap_root_with_ndjson", &[ByRow, Taped]),
     ]
 };
 

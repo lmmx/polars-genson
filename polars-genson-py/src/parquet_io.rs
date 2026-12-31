@@ -1,8 +1,5 @@
 use crate::arrow_stream::{batches_of, ArrowStream};
-use crate::routes::read_once;
-use crate::typed::stream_decode;
-use arrow::array::StructArray;
-use arrow::datatypes::{DataType, Fields};
+use arrow::datatypes::DataType;
 use genson_core::conform::{conform, data_type_from_spec, incompatibilities, SchemaCheck};
 use genson_core::extract::{extract_invariants_rows, Extracted, Scan};
 use genson_core::normalise::{
@@ -10,8 +7,10 @@ use genson_core::normalise::{
 };
 use genson_core::parquet::{
     avro_record_fields, read_columns, read_string_column_arrays, struct_batches,
-    values_to_struct_array, write_string_column_with, write_struct_columns, StructLayout,
+    values_to_struct_array, write_arrow_batches, write_string_column_with, write_struct_columns,
+    StructLayout,
 };
+use genson_core::routes;
 use genson_core::{
     infer_json_schema_from_strings, infer_json_schema_only, DebugVerbosity, SchemaInferenceConfig,
 };
@@ -375,7 +374,7 @@ pub fn normalise_from_parquet(
         wrap_root: wrap_root.clone(),
     };
 
-    let streamed = stream_decode();
+    let streamed = routes::stream_decode();
     let stream_stats = |plan: &TypedPlan<'_>| {
         // (nothing where the rows were decoded against `avro_schema` already)
         let Some(s) = plan.stream_stats().filter(|s| *s != StreamStats::default()) else {
@@ -403,7 +402,7 @@ pub fn normalise_from_parquet(
     // that does not fit, or a schema not compiled strictly) they are normalised as they
     // are without it, against the schema inferred from them: `avro_schema` changes how
     // fast, not what
-    let mut strict_decoded: Option<Vec<(StructArray, Vec<PrunedValue>)>> = None;
+    let mut strict_decoded: Option<Vec<(arrow::array::StructArray, Vec<PrunedValue>)>> = None;
     if let Some(known) = &known {
         let mut pruned_schema = known.clone();
         prune_schema(&mut pruned_schema, &prune);
@@ -472,128 +471,6 @@ pub fn normalise_from_parquet(
         verbosity: DebugVerbosity::Normal,
     };
 
-    let write_pruned = |pruned: Vec<PrunedValue>| -> PyResult<()> {
-        let Some(path) = &prune_output_path else {
-            return Ok(());
-        };
-        let rows: Vec<usize> = pruned.iter().map(|p| p.row).collect();
-        let (paths, values) = pruned
-            .iter()
-            .map(|p| {
-                (
-                    Some(serde_json::to_string(&p.path).unwrap()),
-                    Some(p.value.to_string()),
-                )
-            })
-            .unzip();
-        genson_core::parquet::write_pruned_table(path, &rows, paths, values, &keep).map_err(|e| {
-            pyo3::exceptions::PyIOError::new_err(format!("Failed to write pruned table: {}", e))
-        })
-    };
-
-    let col_name = output_column.unwrap_or_else(|| column.clone());
-    // What the output says of itself: the schema its rows were normalised against, pruned
-    let metadata = |avro_schema_json: String| -> PyResult<HashMap<String, String>> {
-        let config = serde_json::to_string(&norm_config)
-            .map_err(|e| value_err(format!("Failed to serialize config: {e}")))?;
-        Ok(HashMap::from([
-            ("genson_avro_schema".to_string(), avro_schema_json),
-            ("genson_normalise_config".to_string(), config),
-        ]))
-    };
-    let check_target = |fields: &Fields| -> PyResult<()> {
-        if let Some(target) = &target {
-            let problems = incompatibilities(&DataType::Struct(fields.clone()), target, check);
-            if !problems.is_empty() {
-                return Err(value_err(format!(
-                    "The inferred schema of '{}' does not fit the target schema (schema_check=\"{}\"):\n  {}",
-                    column,
-                    schema_check,
-                    problems.join("\n  ")
-                )));
-            }
-        }
-        Ok(())
-    };
-    // The typed rows, in the target's shape, written or handed over
-    let write_typed = |arrays: Vec<StructArray>,
-                       fields: Fields,
-                       metadata: HashMap<String, String>,
-                       mut t0: std::time::Instant|
-     -> PyResult<Option<ArrowStream>> {
-        // In the target's shape: its fields in its order, those the rows lacked as nulls
-        let (arrays, fields) = match &target {
-            Some(target) => {
-                let arrays = arrays
-                    .into_par_iter()
-                    .map(|a| {
-                        let a: arrow::array::ArrayRef = std::sync::Arc::new(a);
-                        conform(&a, target).map(|c| {
-                            c.as_any()
-                                .downcast_ref::<StructArray>()
-                                .expect("a struct conforms to a struct")
-                                .clone()
-                        })
-                    })
-                    .collect::<Result<Vec<_>, String>>()
-                    .map_err(value_err)?;
-                let DataType::Struct(fields) = target else {
-                    unreachable!("checked above")
-                };
-                tick("conform", &mut t0);
-                (arrays, fields.clone())
-            }
-            None => (arrays, fields),
-        };
-        if arrow_out {
-            let (schema, batches) =
-                struct_batches(&col_name, arrays, &fields, &keep, Some(metadata), unnest)
-                    .map_err(value_err)?;
-            tick("arrow_batches", &mut t0);
-            return Ok(Some(ArrowStream::new(schema, batches)));
-        }
-        write_struct_columns(
-            &output_path,
-            &col_name,
-            arrays,
-            &fields,
-            &keep,
-            Some(metadata),
-            // Laid out as Polars writes the target schema (see `data_type_from_spec`)
-            StructLayout {
-                unnest,
-                spec_names: target.is_some(),
-            },
-        )
-        .map_err(|e| {
-            pyo3::exceptions::PyIOError::new_err(format!("Failed to write Parquet: {}", e))
-        })?;
-        tick("write_parquet", &mut t0);
-        Ok(None)
-    };
-
-    // Inferred and decoded in one read of the rows where that gives the same result, else
-    // (`None`) one after the other, below
-    let once = typed
-        .then(|| {
-            let covered = prune.is_empty() && strict_decoded.is_none() && !streamed;
-            read_once(covered, &json_strings, &config, &norm_config)
-        })
-        .flatten();
-    if let Some(once) = once {
-        drop(json_strings);
-        tick("infer+decode", &mut t0);
-        check_target(&once.fields)?;
-        write_lookup(lookup)?;
-        write_pruned(Vec::new())?;
-        return write_typed(
-            once.batches,
-            once.fields,
-            metadata(once.avro_schema_json)?,
-            t0,
-        );
-    }
-
     // The schema the rows are normalised against: `avro_schema` where they were decoded
     // against it, else inferred from them
     let schema = match (&known, &strict_decoded) {
@@ -625,15 +502,54 @@ pub fn normalise_from_parquet(
         pruned.iter_mut().for_each(|p| p.row = row);
         (normalised, pruned)
     };
-    let metadata = metadata(
-        serde_json::to_string(&out_schema)
-            .map_err(|e| value_err(format!("Failed to serialize schema: {e}")))?,
-    )?;
+    let write_pruned = |pruned: Vec<PrunedValue>| -> PyResult<()> {
+        let Some(path) = &prune_output_path else {
+            return Ok(());
+        };
+        let rows: Vec<usize> = pruned.iter().map(|p| p.row).collect();
+        let (paths, values) = pruned
+            .iter()
+            .map(|p| {
+                (
+                    Some(serde_json::to_string(&p.path).unwrap()),
+                    Some(p.value.to_string()),
+                )
+            })
+            .unzip();
+        genson_core::parquet::write_pruned_table(path, &rows, paths, values, &keep).map_err(|e| {
+            pyo3::exceptions::PyIOError::new_err(format!("Failed to write pruned table: {}", e))
+        })
+    };
+
+    let col_name = output_column.unwrap_or_else(|| column.clone());
+    let mut metadata = HashMap::new();
+    metadata.insert(
+        "genson_avro_schema".to_string(),
+        serde_json::to_string(&out_schema).map_err(|e| {
+            pyo3::exceptions::PyValueError::new_err(format!("Failed to serialize schema: {}", e))
+        })?,
+    );
+    metadata.insert(
+        "genson_normalise_config".to_string(),
+        serde_json::to_string(&norm_config).map_err(|e| {
+            pyo3::exceptions::PyValueError::new_err(format!("Failed to serialize config: {}", e))
+        })?,
+    );
 
     if typed {
         let fields = avro_record_fields(&out_schema, map_encoding == "mapping")
             .map_err(pyo3::exceptions::PyValueError::new_err)?;
-        check_target(&fields)?;
+        if let Some(target) = &target {
+            let problems = incompatibilities(&DataType::Struct(fields.clone()), target, check);
+            if !problems.is_empty() {
+                return Err(value_err(format!(
+                    "The inferred schema of '{}' does not fit the target schema (schema_check=\"{}\"):\n  {}",
+                    column,
+                    schema_check,
+                    problems.join("\n  ")
+                )));
+            }
+        }
         write_lookup(lookup)?;
         // Rows go straight from their text into Arrow where the plan can do that exactly,
         // else (a batch at a time) by way of `Value`s
@@ -653,6 +569,7 @@ pub fn normalise_from_parquet(
                     if let Some((array, pruned)) = decoded {
                         return Ok((array, vec![pruned]));
                     }
+                    routes::count(routes::Route::ByValue);
                     let (rows, pruned): (Vec<_>, Vec<_>) = chunk
                         .iter()
                         .enumerate()
@@ -669,8 +586,56 @@ pub fn normalise_from_parquet(
         let (arrays, pruned): (Vec<_>, Vec<_>) = batches.into_iter().unzip();
         drop(json_strings);
         tick("parse+normalise+decode", &mut t0);
+        // In the target's shape: its fields in its order, those the rows lacked as nulls
+        let (arrays, fields) = match &target {
+            Some(target) => {
+                let arrays = arrays
+                    .into_par_iter()
+                    .map(|a| {
+                        let a: arrow::array::ArrayRef = std::sync::Arc::new(a);
+                        conform(&a, target).map(|c| {
+                            c.as_any()
+                                .downcast_ref::<arrow::array::StructArray>()
+                                .expect("a struct conforms to a struct")
+                                .clone()
+                        })
+                    })
+                    .collect::<Result<Vec<_>, String>>()
+                    .map_err(value_err)?;
+                let DataType::Struct(fields) = target else {
+                    unreachable!("checked above")
+                };
+                tick("conform", &mut t0);
+                (arrays, fields.clone())
+            }
+            None => (arrays, fields),
+        };
         write_pruned(pruned.into_iter().flatten().flatten().collect())?;
-        return write_typed(arrays, fields, metadata, t0);
+        if arrow_out {
+            let (schema, batches) =
+                struct_batches(&col_name, arrays, &fields, &keep, Some(metadata), unnest)
+                    .map_err(value_err)?;
+            tick("arrow_batches", &mut t0);
+            return Ok(Some(ArrowStream::new(schema, batches)));
+        }
+        write_struct_columns(
+            &output_path,
+            &col_name,
+            arrays,
+            &fields,
+            &keep,
+            Some(metadata),
+            // Laid out as Polars writes the target schema (see `data_type_from_spec`)
+            StructLayout {
+                unnest,
+                spec_names: target.is_some(),
+            },
+        )
+        .map_err(|e| {
+            pyo3::exceptions::PyIOError::new_err(format!("Failed to write Parquet: {}", e))
+        })?;
+        tick("write_parquet", &mut t0);
+        return Ok(None);
     }
 
     // Parse, normalise and re-serialise each row in parallel (order-preserving)

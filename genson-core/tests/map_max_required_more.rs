@@ -6,22 +6,9 @@ use common::infer_json_schema_from_strings;
 use genson_core::SchemaInferenceConfig;
 use serde_json::json;
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
-    use common::both_routes::Taken::*;
-    &[
-        ("test_avro_output_with_map_max_required_keys", &[Usual]),
-        ("test_before_and_after_comparison", &[Usual]),
-        ("test_boundary_conditions", &[Usual]),
-        ("test_github_issue_example", &[Usual]),
-        (
-            "test_motivating_example_user_records_vs_attribute_maps",
-            &[Usual],
-        ),
-        ("test_performance_with_larger_dataset", &[Usual]),
-    ]
-};
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 /// This test demonstrates the motivating example from the GitHub issue:
 /// distinguishing between user records and dynamic attribute maps.

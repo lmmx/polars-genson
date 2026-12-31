@@ -116,13 +116,7 @@ impl GensonKwargs {
         if let Some(schema) = &self.avro_schema {
             return serde_json::from_str(schema).map_err(|e| format!("Invalid avro_schema: {e}"));
         }
-        infer_json_schema_only(json_strings, self.normalisation_config())
-            .map_err(|e| format!("Schema inference failed: {e}"))
-    }
-
-    /// How `normalisation_schema` infers.
-    pub fn normalisation_config(&self) -> SchemaInferenceConfig {
-        SchemaInferenceConfig {
+        let config = SchemaInferenceConfig {
             ignore_outer_array: self.ignore_outer_array,
             delimiter: if self.ndjson { Some(b'\n') } else { None },
             schema_uri: self.schema_uri.clone(),
@@ -142,7 +136,9 @@ impl GensonKwargs {
             debug: self.debug,
             profile: self.profile,
             verbosity: self.verbosity,
-        }
+        };
+        infer_json_schema_only(json_strings, config)
+            .map_err(|e| format!("Schema inference failed: {e}"))
     }
 }
 

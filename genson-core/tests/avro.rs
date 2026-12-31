@@ -5,12 +5,9 @@ mod common;
 use common::infer_json_schema_from_strings;
 use genson_core::SchemaInferenceConfig;
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
-    use common::both_routes::Taken::*;
-    &[("test_map_field_to_avro", &[Usual])]
-};
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 #[test]
 fn test_simple_object_to_avro() {

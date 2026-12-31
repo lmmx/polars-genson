@@ -4,69 +4,66 @@ use common::infer_json_schema_from_strings;
 use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[
-        ("test_a_forced_maps_keys_are_not_forced", &[Usual]),
+        ("test_a_forced_maps_keys_are_not_forced", &[ByRow, Taped]),
         (
             "test_fields_forced_within_a_forced_maps_values_first",
-            &[Once, Usual],
+            &[ByRow, Taped],
         ),
-        (
-            "test_forced_map_all_empty_is_null_in_parallel",
-            &[Once, Usual],
-        ),
+        ("test_forced_map_all_empty_is_null_in_parallel", &[ByRow]),
         (
             "test_forced_map_beside_a_scalar_takes_the_scalar_with_its_values",
-            &[Once, Usual],
+            &[ByRow, Taped],
         ),
-        ("test_forced_map_integer_values_in_parallel", &[Once, Usual]),
-        ("test_forced_map_keeps_integer_values", &[Once, Usual]),
-        ("test_forced_map_keeps_string_values", &[Once, Usual]),
-        (
-            "test_forced_map_of_records_keeps_the_record",
-            &[Once, Usual],
-        ),
+        ("test_forced_map_integer_values_in_parallel", &[ByRow]),
+        ("test_forced_map_keeps_integer_values", &[ByRow]),
+        ("test_forced_map_keeps_string_values", &[ByRow]),
+        ("test_forced_map_of_records_keeps_the_record", &[ByRow]),
         (
             "test_forced_map_of_records_keeps_the_record_in_parallel",
-            &[Once, Usual],
+            &[ByRow],
         ),
         (
             "test_forced_map_over_a_list_keeps_its_items",
-            &[Once, Usual],
+            &[ByRow, Taped],
         ),
-        ("test_forced_map_unifies_differing_records", &[Once, Usual]),
+        ("test_forced_map_unifies_differing_records", &[ByRow]),
         (
             "test_forced_map_unifies_empty_and_non_empty_arrays",
-            &[Once, Usual],
+            &[ByRow],
         ),
         (
             "test_forced_map_unifies_records_with_only_empty_arrays",
-            &[Once, Usual],
+            &[ByRow],
         ),
         (
             "test_forced_map_values_lists_of_clashing_kinds_unify",
-            &[Usual],
+            &[ByRow, Taped],
         ),
         (
             "test_forced_map_values_nullable_beside_two_kinds_infer",
-            &[Usual],
+            &[ByRow],
         ),
         (
             "test_forced_map_with_empty_rows_keeps_the_record_in_parallel",
-            &[Once, Usual],
+            &[ByRow],
         ),
         (
             "test_forced_map_with_mixed_scalar_values_keeps_each_kind",
-            &[Once, Usual],
+            &[ByRow],
         ),
         (
             "test_forced_map_with_null_values_keeps_their_type",
-            &[Once, Usual],
+            &[ByRow],
         ),
-        ("test_forced_maps_in_a_record_and_a_list_unify", &[Usual]),
+        (
+            "test_forced_maps_in_a_record_and_a_list_unify",
+            &[ByRow, Taped],
+        ),
     ]
 };
 

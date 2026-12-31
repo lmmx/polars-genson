@@ -1,10 +1,12 @@
-//! Inference as the suites call it, checked on the way against reading the rows once.
+//! Inference as the suites call it, checked on the way against the other ways of reading rows.
 //!
 //! A suite that takes `infer_json_schema_from_strings` from here has each of its inputs read
-//! by both implementations: its own assertions hold for the usual one, and the rows read once
-//! must give the same Avro schema text, Arrow fields and values. How they were read is checked
-//! too. Rows are to be read once, except by the tests a suite names in its `FALLBACKS` with
-//! the route each takes, so a test cannot pass by falling back unnoticed.
+//! both ways: its own assertions hold for each row inferred on its own and the results merged,
+//! and the rows inferred in place (as `infer_json_schema_only` does it) must give the same
+//! schema text, plain and Avro. The rows are then decoded against it by way of tokens and
+//! streamed, which must give the same values. Which way the rows went is checked too: they are
+//! to be inferred in place, and all streamed, except by the tests a suite names in its
+//! `FALLBACKS` with what else they take, so a test cannot pass by falling back unnoticed.
 //!
 //! The including module brings the crate in as `lib` (this file is compiled both within it
 //! and by its integration tests), and `FALLBACKS`.
@@ -14,60 +16,32 @@ use super::{lib, FALLBACKS};
 use arrow::array::{Array, StructArray};
 use arrow::datatypes::Fields;
 use lib::normalise::{MapEncoding, NormaliseConfig, NormalisePlan};
-use lib::one_pass::infer_and_decode;
-use lib::parquet::{avro_record_fields, values_to_struct_array};
+use lib::parquet::avro_record_fields;
+use lib::schema::infer_in_place;
 use lib::{SchemaInferenceConfig, SchemaInferenceResult};
-use serde_json::Value;
 use std::collections::HashSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-/// What became of rows handed to both implementations.
+/// What became of rows read both ways.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Taken {
-    /// Every row read once
-    Once,
-    /// Left to the usual implementation: an option not covered, an object that may be a map, a
-    /// union, a repeated key
-    Usual,
-    /// Neither has typed output for the rows (they fail to be read, or the root is no record)
-    NoOutput,
+    /// Inferred in place
+    InPlace,
+    /// Left to be inferred row by row: a field forced to be a map, too few rows, a long list
+    /// that puts both an object and a list at one place
+    ByRow,
+    /// Rejected both ways
+    Rejected,
+    /// Every row's text streamed into columns
+    Streamed,
+    /// Some of them decoded by way of tokens: a repeated key, a value of another type
+    Taped,
+    /// Decoded neither way (the root is no record, or the types have no typed decoder)
+    NotTyped,
 }
 
-/// The rows inferred and then decoded, as typed output does it without reading once.
-pub fn infer_then_normalise(
-    rows: &[Option<&str>],
-    infer_cfg: &SchemaInferenceConfig,
-    norm_cfg: &NormaliseConfig,
-) -> Result<(String, Fields, StructArray), String> {
-    let present: Vec<&str> = rows.iter().flatten().copied().collect();
-    let schema = lib::infer_json_schema_from_strings(&present, infer_cfg.clone())?.schema;
-    let fields = avro_record_fields(&schema, norm_cfg.map_encoding == MapEncoding::Mapping)?;
-    let none = HashSet::new();
-    let plan = NormalisePlan::new(&schema, norm_cfg, &none);
-    let typed = plan.to_typed(&fields, false, false);
-    let batch_rows = rows.len().div_ceil(rayon::current_num_threads() * 4).max(1);
-    let batches = rows
-        .chunks(batch_rows)
-        .map(|chunk| {
-            if let Some((array, _)) = typed.as_ref().and_then(|t| t.normalise(chunk, 0)) {
-                return Ok(array);
-            }
-            let values: Vec<Value> = chunk
-                .iter()
-                .map(|s| match s {
-                    Some(s) => {
-                        plan.normalise(serde_json::from_str(s).unwrap_or(Value::Null))
-                            .0
-                    }
-                    None => Value::Null,
-                })
-                .collect();
-            values_to_struct_array(&values, &fields)
-        })
-        .collect::<Result<Vec<_>, String>>()?;
-    let array = concat_struct(&batches, &fields);
-    Ok((schema.to_string(), fields, array))
-}
+/// What a test's rows take unless it is named in `FALLBACKS`.
+const USUAL: &[Taken] = &[Taken::InPlace, Taken::Streamed];
 
 pub fn concat_struct(batches: &[StructArray], fields: &Fields) -> StructArray {
     if batches.is_empty() {
@@ -82,53 +56,101 @@ pub fn concat_struct(batches: &[StructArray], fields: &Fields) -> StructArray {
         .clone()
 }
 
-/// Read the rows by both implementations and assert that they agree: on the schema's text,
-/// the fields and the values, or on there being no output.
+/// Read the rows both ways and assert that they agree: on the schema's text and the values,
+/// or on there being none. Gives how they were inferred, and how decoded.
 pub fn assert_both_agree(
     label: &str,
     rows: &[Option<&str>],
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
-) -> Taken {
-    let infer_cfg = SchemaInferenceConfig {
+) -> [Taken; 2] {
+    let present: Vec<&str> = rows.iter().flatten().copied().collect();
+    let infer = |cfg: &SchemaInferenceConfig| {
+        let in_place = infer_in_place(&present, cfg);
+        // (some roots that are not records are a panic when written as Avro)
+        let by_row = catch_unwind(AssertUnwindSafe(|| {
+            lib::infer_json_schema_from_strings(&present, cfg.clone())
+        }))
+        .unwrap_or_else(|_| Err("panicked".into()))
+        .map(|result| result.schema);
+        match (in_place, by_row) {
+            (Some(a), Ok(b)) => {
+                assert_eq!(a.to_string(), b.to_string(), "[{label}] schema");
+                (Taken::InPlace, Some(b))
+            }
+            (Some(_), Err(e)) => panic!("[{label}] inferred in place where rows fail: {e}"),
+            (None, Ok(b)) => (Taken::ByRow, Some(b)),
+            (None, Err(_)) => (Taken::Rejected, None),
+        }
+    };
+    if !infer_cfg.avro {
+        infer(infer_cfg);
+    }
+    let (inferred, schema) = infer(&SchemaInferenceConfig {
         avro: true,
         ..infer_cfg.clone()
+    });
+    let decoded = schema.map_or(Taken::NotTyped, |schema| {
+        decode_both(label, rows, &schema, norm_cfg)
+    });
+    [inferred, decoded]
+}
+
+/// Decode rows by way of tokens and streamed, and assert that they agree.
+fn decode_both(
+    label: &str,
+    rows: &[Option<&str>],
+    schema: &serde_json::Value,
+    norm_cfg: &NormaliseConfig,
+) -> Taken {
+    let native_map = norm_cfg.map_encoding == MapEncoding::Mapping;
+    let Ok(fields) = avro_record_fields(schema, native_map) else {
+        return Taken::NotTyped;
     };
-    let once = infer_and_decode(rows, &infer_cfg, norm_cfg);
-    // Some roots that are not records are a panic on the usual route
-    let usual = catch_unwind(AssertUnwindSafe(|| {
-        infer_then_normalise(rows, &infer_cfg, norm_cfg)
-    }))
-    .unwrap_or_else(|_| Err("panicked".into()));
-    match (once, usual) {
-        (Some(once), Ok((schema, fields, array))) => {
-            assert_eq!(once.avro_schema_json, schema, "[{label}] schema");
-            assert_eq!(once.fields, fields, "[{label}] fields");
-            let once_array = concat_struct(&once.batches, &once.fields);
-            assert_eq!(once_array.to_data(), array.to_data(), "[{label}] values");
-            Taken::Once
-        }
-        (Some(_), Err(e)) => panic!("[{label}] read once where the usual route fails: {e}"),
-        (None, Ok(_)) => Taken::Usual,
-        (None, Err(_)) => Taken::NoOutput,
+    let none = HashSet::new();
+    let plan = NormalisePlan::new(schema, norm_cfg, &none);
+    let (tape, stream) = (
+        plan.to_typed(&fields, false, false),
+        plan.to_typed(&fields, false, true),
+    );
+    let (tape, stream) = match (tape, stream) {
+        (Some(tape), Some(stream)) => (tape, stream),
+        (None, None) => return Taken::NotTyped,
+        (tape, _) => panic!("[{label}] only one decoder, tape: {}", tape.is_some()),
+    };
+    let batch_rows = rows.len().div_ceil(rayon::current_num_threads() * 4).max(1);
+    let mut all = true;
+    for (b, chunk) in rows.chunks(batch_rows).enumerate() {
+        let (taped, streamed) = (tape.normalise(chunk, b), stream.normalise(chunk, b));
+        all &= taped.is_some();
+        assert_eq!(
+            streamed.map(|(array, _)| array.to_data()),
+            taped.map(|(array, _)| array.to_data()),
+            "[{label}] values"
+        );
+    }
+    let stats = stream.stream_stats().expect("it streams");
+    match (all, stats.taped) {
+        (false, _) => Taken::NotTyped,
+        (true, 0) => Taken::Streamed,
+        _ => Taken::Taped,
     }
 }
 
-/// The few rows most tests have would be read in batches of one. They are repeated to this many.
+/// The few rows most tests have would be read in batches of one, and inferred row by row. They
+/// are repeated to this many.
 const ENOUGH_ROWS: usize = 96;
 
-/// `infer_json_schema_from_strings`, with the rows read once as well (see the module docs):
-/// as given, and repeated, each against what the usual route makes of the same rows. The
-/// route is checked on the repeated rows.
+/// `infer_json_schema_from_strings`, with the rows read the other ways as well (see the module
+/// docs): as given, and repeated. The ways taken are checked on the repeated rows.
 pub fn infer_json_schema_from_strings<S: AsRef<str> + Sync>(
     rows: &[S],
     config: SchemaInferenceConfig,
 ) -> Result<SchemaInferenceResult, String> {
     let given: Vec<Option<&str>> = rows.iter().map(|r| Some(r.as_ref())).collect();
-    // Printing apart, `debug` changes nothing, and reading once leaves it to the usual route
+    // Printing apart, `debug` changes nothing, and has rows inferred one by one
     let quiet = SchemaInferenceConfig {
         debug: false,
-        avro: true,
         ..config.clone()
     };
     let norm_cfg = NormaliseConfig {
@@ -140,34 +162,26 @@ pub fn infer_json_schema_from_strings<S: AsRef<str> + Sync>(
     let thread = std::thread::current();
     let name = thread.name().unwrap_or("main");
     let taken = check_repeated(name, &given, &quiet, &norm_cfg);
-    expect_route(name, taken);
-    if taken == Taken::Usual {
-        // The same rows without what is not covered, so that they are read once all the same
-        let covered = SchemaInferenceConfig {
+    expect_routes(name, taken);
+    if quiet.force_field_types.values().any(|t| t == "map") {
+        // The same rows with no map forced, so that they are inferred in place all the same
+        let unforced = SchemaInferenceConfig {
             force_field_types: Default::default(),
-            force_parent_field_types: Default::default(),
-            force_scalar_promotion: Default::default(),
-            coerce_strings: false,
-            max_builders: None,
             ..quiet
         };
-        let norm_cfg = NormaliseConfig {
-            coerce_string: false,
-            ..norm_cfg
-        };
-        expect_route(name, check_repeated(name, &given, &covered, &norm_cfg));
+        expect_routes(name, check_repeated(name, &given, &unforced, &norm_cfg));
     }
     lib::infer_json_schema_from_strings(rows, config)
 }
 
-/// Read rows by both implementations as they are and, where they are few, repeated. Gives
-/// how the more were read.
+/// Read rows both ways as they are and, where they are few, repeated. Gives how the more were
+/// read.
 fn check_repeated(
     name: &str,
     given: &[Option<&str>],
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
-) -> Taken {
+) -> [Taken; 2] {
     let taken = assert_both_agree(name, given, infer_cfg, norm_cfg);
     if given.is_empty() || given.len() >= ENOUGH_ROWS {
         return taken;
@@ -176,20 +190,19 @@ fn check_repeated(
     assert_both_agree(&format!("{name}, repeated"), &repeated, infer_cfg, norm_cfg)
 }
 
-/// Fail a test whose rows took a route it is not named for in `FALLBACKS`.
-fn expect_route(name: &str, taken: Taken) {
+/// Fail a test whose rows went a way it is not named for in `FALLBACKS`.
+fn expect_routes(name: &str, taken: [Taken; 2]) {
     let short = name.rsplit("::").next().unwrap_or(name);
-    let expected = FALLBACKS
-        .iter()
-        .find(|(test, _)| *test == short)
-        .map_or(&[Taken::Once][..], |(_, routes)| routes);
+    let named = FALLBACKS.iter().find(|(test, _)| *test == short);
+    let named = named.map_or(&[][..], |(_, routes)| routes);
     if std::env::var_os("GENSON_SHOW_ROUTES").is_some() {
         eprintln!("\nROUTE {name} {taken:?}.");
         return;
     }
-    assert!(
-        expected.contains(&taken),
-        "[{name}] rows were {taken:?}, not {expected:?}: if that is meant, name the test in \
-         FALLBACKS"
-    );
+    for route in taken {
+        assert!(
+            USUAL.contains(&route) || named.contains(&route),
+            "[{name}] rows were {route:?}: if that is meant, name the test in FALLBACKS"
+        );
+    }
 }

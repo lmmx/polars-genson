@@ -11,45 +11,30 @@ use genson_core::normalise::{normalise_values, NormaliseConfig};
 use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[
-        ("test_a_list_of_integers_beside_a_number_widens", &[Usual]),
-        ("test_array_items_holding_lists_beside_scalars", &[Usual]),
-        ("test_boolean_and_integer_kept", &[Usual]),
-        (
-            "test_integer_and_string_each_kept_in_its_own_field",
-            &[Usual],
-        ),
-        ("test_integer_number_and_string_each_kind_kept", &[Usual]),
-        (
-            "test_mixed_scalars_beside_records_in_nested_lists",
-            &[Usual],
-        ),
-        ("test_mixed_scalars_in_a_list", &[Usual]),
-        ("test_mixed_scalars_under_map_options", &[Usual]),
+        ("test_a_list_of_integers_beside_a_number_widens", &[Taped]),
+        ("test_array_items_holding_lists_beside_scalars", &[Taped]),
         (
             "test_record_beside_a_list_of_nulls_joins_the_list",
-            &[Usual],
+            &[Taped],
         ),
         (
             "test_record_fields_holding_a_list_beside_other_types",
-            &[Usual],
+            &[Taped],
         ),
         (
             "test_record_fields_holding_a_list_beside_other_types_in_many_rows",
-            &[Usual],
+            &[Taped],
         ),
-        ("test_scalar_beside_a_list_of_empty_records", &[Usual]),
+        ("test_scalar_beside_a_list_of_empty_records", &[Taped]),
         (
             "test_scalar_beside_a_list_of_nulls_joins_the_list",
-            &[Usual],
+            &[Taped],
         ),
-        ("test_scalar_beside_an_empty_record", &[Usual]),
-        ("test_three_kinds_with_null_and_missing_rows", &[Usual]),
-        ("test_union_untouched_without_wrap_scalars", &[Usual]),
     ]
 };
 

@@ -6,17 +6,13 @@ use common::infer_json_schema_from_strings;
 use genson_core::SchemaInferenceConfig;
 use serde_json::json;
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[
-        ("test_combination_with_existing_features", &[Usual]),
-        ("test_empty_objects_handled_correctly", &[Usual]),
-        ("test_mixed_schemas_with_varying_required_counts", &[Usual]),
-        ("test_ndjson_with_map_max_required_keys", &[Usual]),
-        ("test_single_key_objects", &[Usual]),
-        ("test_very_high_max_required_keys", &[Usual]),
+        ("test_combination_with_existing_features", &[ByRow]),
+        ("test_ndjson_with_map_max_required_keys", &[ByRow, Taped]),
     ]
 };
 

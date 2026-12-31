@@ -1,88 +1,41 @@
-//! The rows read once (`one_pass::infer_and_decode`) against inference and normalisation one
-//! after the other: the same schema, fields, values and nulls, on cases that tell the two
-//! apart where reading once goes wrong, and on random rows.
+//! Rows inferred in place against each inferred on its own and the results merged, and rows
+//! streamed into columns against those decoded by way of tokens: the same schema, values and
+//! nulls, on cases that have told ways of reading rows apart, and on random rows.
 #![cfg(all(feature = "avro", feature = "parquet"))]
 
-use arrow::array::{Array, StructArray};
-use arrow::datatypes::Fields;
-use genson_core::normalise::{MapEncoding, NormaliseConfig, NormalisePlan};
-use genson_core::one_pass::infer_and_decode;
-use genson_core::parquet::{avro_record_fields, read_string_column_arrays, values_to_struct_array};
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
-use serde_json::Value;
-use std::collections::HashSet;
+mod common;
+
+use common::both_routes::{assert_both_agree, Taken};
+use genson_core::normalise::{MapEncoding, NormaliseConfig};
+use genson_core::parquet::read_string_column_arrays;
+use genson_core::SchemaInferenceConfig;
 use std::fmt::Write as _;
 
-/// The usual route, as `normalise_from_parquet` takes it: infer, then decode.
-fn infer_then_normalise(
-    rows: &[Option<&str>],
-    infer_cfg: &SchemaInferenceConfig,
-    norm_cfg: &NormaliseConfig,
-) -> Result<(String, Fields, StructArray), String> {
-    let present: Vec<&str> = rows.iter().flatten().copied().collect();
-    let schema = infer_json_schema_from_strings(&present, infer_cfg.clone())?.schema;
-    let fields = avro_record_fields(&schema, norm_cfg.map_encoding == MapEncoding::Mapping)?;
-    let none = HashSet::new();
-    let plan = NormalisePlan::new(&schema, norm_cfg, &none);
-    let typed = plan.to_typed(&fields, false, false);
-    let batch_rows = rows.len().div_ceil(rayon::current_num_threads() * 4).max(1);
-    let batches = rows
-        .chunks(batch_rows)
-        .map(|chunk| {
-            if let Some((array, _)) = typed.as_ref().and_then(|t| t.normalise(chunk, 0)) {
-                return Ok(array);
-            }
-            let values: Vec<Value> = chunk
-                .iter()
-                .map(|s| match s {
-                    Some(s) => {
-                        plan.normalise(serde_json::from_str(s).unwrap_or(Value::Null))
-                            .0
-                    }
-                    None => Value::Null,
-                })
-                .collect();
-            values_to_struct_array(&values, &fields)
-        })
-        .collect::<Result<Vec<_>, String>>()?;
-    let array = concat_struct(&batches, &fields);
-    Ok((schema.to_string(), fields, array))
-}
+/// (No test here calls the shared `infer_json_schema_from_strings`, which reads this.)
+const FALLBACKS: &[(&str, &[Taken])] = &[];
 
-fn concat_struct(batches: &[StructArray], fields: &Fields) -> StructArray {
-    if batches.is_empty() {
-        return StructArray::new_null(fields.clone(), 0);
-    }
-    let refs: Vec<&dyn Array> = batches.iter().map(|b| b as &dyn Array).collect();
-    let array = arrow::compute::concat(&refs).expect("concat struct batches");
-    array
-        .as_any()
-        .downcast_ref::<StructArray>()
-        .expect("a struct array")
-        .clone()
-}
-
-/// Whether the rows were read once, having checked that they then give the usual result.
+/// Whether the rows were inferred in place, having checked that every way of reading them
+/// gives the same, and that it is not an error.
 fn assert_exact_parity(
     label: &str,
     rows: &[Option<&str>],
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
 ) -> bool {
-    let infer_cfg = SchemaInferenceConfig {
-        avro: true,
-        ..infer_cfg.clone()
-    };
-    let (schema, fields, array) = infer_then_normalise(rows, &infer_cfg, norm_cfg)
-        .unwrap_or_else(|e| panic!("[{label}] the usual route failed: {e}"));
-    let Some(once) = infer_and_decode(rows, &infer_cfg, norm_cfg) else {
-        return false;
-    };
-    assert_eq!(once.avro_schema_json, schema, "[{label}] schema");
-    assert_eq!(once.fields, fields, "[{label}] fields");
-    let once_array = concat_struct(&once.batches, &once.fields);
-    assert_eq!(once_array.to_data(), array.to_data(), "[{label}] values");
-    true
+    let [inferred, _] = assert_both_agree(label, rows, infer_cfg, norm_cfg);
+    assert_ne!(inferred, Taken::Rejected, "[{label}] rejected");
+    inferred == Taken::InPlace
+}
+
+/// That every way of reading the rows gives the same, or the same want of a result. Whether
+/// they were inferred in place.
+fn assert_agrees(
+    label: &str,
+    rows: &[Option<&str>],
+    infer_cfg: &SchemaInferenceConfig,
+    norm_cfg: &NormaliseConfig,
+) -> bool {
+    assert_both_agree(label, rows, infer_cfg, norm_cfg)[0] == Taken::InPlace
 }
 
 #[test]
@@ -280,42 +233,13 @@ fn real_fixtures_parity() {
         ..Default::default()
     };
     let once = assert_exact_parity("real_labels_200", slice, &lcfg, &lncfg);
-    assert!(!once, "labels are maps, which are left to inference");
+    assert!(once);
 
     // 4. bench/data/claims.parquet (real Wikidata claims slice)
     let ccol = read_string_column_arrays("../bench/data/claims.parquet", "claims").unwrap();
     let crows = ccol.rows();
     let cslice = &crows[..crows.len().min(25)];
     assert_exact_parity("real_claims_25", cslice, &icfg2, &ncfg);
-}
-
-/// That reading once gives the usual result or `None`, and `None` where the usual route
-/// fails. Whether it gave a result.
-fn assert_agrees(
-    label: &str,
-    rows: &[Option<&str>],
-    infer_cfg: &SchemaInferenceConfig,
-    norm_cfg: &NormaliseConfig,
-) -> bool {
-    let infer_cfg = SchemaInferenceConfig {
-        avro: true,
-        ..infer_cfg.clone()
-    };
-    let once = infer_and_decode(rows, &infer_cfg, norm_cfg);
-    // (it panics on some rows whose root is not a record)
-    let usual = std::panic::catch_unwind(|| infer_then_normalise(rows, &infer_cfg, norm_cfg))
-        .unwrap_or_else(|_| Err("panicked".to_string()));
-    match usual {
-        Ok(_) if once.is_some() => {
-            assert_exact_parity(label, rows, &infer_cfg, norm_cfg);
-        }
-        Ok(_) => {}
-        Err(e) => assert!(
-            once.is_none(),
-            "[{label}] read once, but usually fails: {e}"
-        ),
-    }
-    once.is_some()
 }
 
 struct Rng(u64);
@@ -660,7 +584,7 @@ fn counterexamples_parity() {
         assert_agrees("all_none", &all_none, &icfg, &NormaliseConfig::default());
     }
 
-    // options that disagree about the wrapper are left to the usual route
+    // options that disagree about the wrapper
     {
         let rows: Vec<Option<&str>> = vec![Some(r#"{"a":1}"#); 24];
         let icfg = SchemaInferenceConfig {
@@ -668,7 +592,7 @@ fn counterexamples_parity() {
             wrap_root: Some("w".into()),
             ..Default::default()
         };
-        assert!(infer_and_decode(&rows, &icfg, &NormaliseConfig::default()).is_none());
+        assert_agrees("wrappers", &rows, &icfg, &NormaliseConfig::default());
     }
 
     // unify_maps = true with N = 60 (> 50 threshold) heterogeneous record map values
@@ -1241,11 +1165,12 @@ fn merges_and_thresholds_parity() {
         ] {
             let mut rows: Vec<Option<&str>> = vec![None; 16];
             rows.extend(std::iter::repeat_n(Some(val), 16));
-            assert!(
-                infer_then_normalise(&rows, &icfg, &ncfg).is_err(),
+            let [_, decoded] = assert_both_agree(label, &rows, &icfg, &ncfg);
+            assert_eq!(
+                decoded,
+                Taken::NotTyped,
                 "[{label}] the root is not a record"
             );
-            assert_agrees(label, &rows, &icfg, &ncfg);
         }
 
         // With wrap_root = Some("w"), all non-object root values (incl. null) are valid records
@@ -1282,7 +1207,7 @@ fn merges_and_thresholds_parity() {
         assert_exact_parity("P2_B2j_none_and_object", &rows_obj, &icfg, &ncfg);
     }
 
-    // With map_threshold == 0 every object may be a map, so none is read once
+    // With map_threshold == 0 every object may be a map
     {
         let icfg = SchemaInferenceConfig {
             schema_uri: None,
@@ -1293,7 +1218,7 @@ fn merges_and_thresholds_parity() {
             .map(|i| format!(r#"{{"id":{i},"m":{{"k{i}":{}}}}}"#, i % 10))
             .collect();
         let refs: Vec<Option<&str>> = owned.iter().map(|s| Some(s.as_str())).collect();
-        assert!(!assert_exact_parity(
+        assert!(assert_exact_parity(
             "P2_B3_map_threshold_zero",
             &refs,
             &icfg,
@@ -1384,7 +1309,7 @@ fn edge_tokens_agree() {
         (None, Some("w".to_string())),
         (Some(b'\n'), Some("w".to_string())),
     ];
-    let mut read_once = 0;
+    let mut in_place = 0;
     for (delimiter, wrap_root) in configs {
         let icfg = SchemaInferenceConfig {
             delimiter,
@@ -1412,12 +1337,12 @@ fn edge_tokens_agree() {
                     rows.push(Some(row.as_str()));
                     rows.extend(vec![Some(same); after]);
                     let label = format!("{row:?} after {before} before {after} {delimiter:?}");
-                    read_once += usize::from(assert_agrees(&label, &rows, &icfg, &ncfg));
+                    in_place += usize::from(assert_agrees(&label, &rows, &icfg, &ncfg));
                 }
             }
         }
     }
-    assert!(read_once > 800, "{read_once}");
+    assert!(in_place > 800, "{in_place}");
 }
 
 fn gen_json(rng: &mut Rng, depth: u8, out: &mut String) {
@@ -1474,7 +1399,7 @@ fn random_rows_agree() {
                 .unwrap()
         })
         .collect();
-    let mut read_once = 0;
+    let mut in_place = 0;
     for case in 0..cases {
         // A few distinct rows, repeated, so that most columns settle on a schema
         let distinct: Vec<String> = (0..1 + rng.below(5))
@@ -1526,14 +1451,14 @@ fn random_rows_agree() {
         };
         let label = format!("case {case}: {rows:?} {icfg:?} {ncfg:?}");
         let pool = &pools[rng.below(3) as usize];
-        read_once += usize::from(pool.install(|| assert_agrees(&label, &rows, &icfg, &ncfg)));
+        in_place += usize::from(pool.install(|| assert_agrees(&label, &rows, &icfg, &ncfg)));
     }
-    assert!(read_once > cases / 10, "{read_once} of {cases}");
+    assert!(in_place > cases / 10, "{in_place} of {cases}");
 }
 
 /// Most rows that are not JSON are left out, or few cases would get past them.
 fn rng_keep(row: &str) -> bool {
-    serde_json::from_str::<Value>(row).is_ok() || row.len().is_multiple_of(16)
+    serde_json::from_str::<serde_json::Value>(row).is_ok() || row.len().is_multiple_of(16)
 }
 
 /// `n` rows, the i-th from `row(i)`.
@@ -1623,7 +1548,7 @@ fn maps_within_an_object_of_as_many_keys_stay_a_record_of_maps() {
     assert_parity_on_threads("over all the rows", &rows, &Default::default());
 }
 
-/// Keys never seen twice, past the limit on padding (`one_pass_memory.rs` has the memory).
+/// Keys never seen twice, past the limit on padding (`peak_memory.rs` has the memory).
 #[test]
 fn ever_new_keys_agree() {
     let rows = rows_of(6000, |i| {
@@ -1877,7 +1802,7 @@ fn drifting_rows_agree() {
                 .unwrap()
         })
         .collect();
-    let mut read_once = 0;
+    let mut in_place = 0;
     for case in 0..cases {
         let n = [20, 60, 200, 600][rng.below(4) as usize] + rng.below(20);
         let nulls = [0, 0, 8, 100][rng.below(4) as usize];
@@ -1909,7 +1834,7 @@ fn drifting_rows_agree() {
         };
         let label = format!("drift case {case}, {n} rows, {icfg:?}, {shape:?}");
         let pool = &pools[rng.below(3) as usize];
-        read_once += usize::from(pool.install(|| assert_agrees(&label, &refs, &icfg, &ncfg)));
+        in_place += usize::from(pool.install(|| assert_agrees(&label, &refs, &icfg, &ncfg)));
     }
-    assert!(read_once > cases / 5, "{read_once} of {cases}");
+    assert!(in_place > cases / 5, "{in_place} of {cases}");
 }

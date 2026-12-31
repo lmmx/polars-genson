@@ -6,12 +6,9 @@ use common::infer_json_schema_from_strings;
 use genson_core::SchemaInferenceConfig;
 use serde_json::json;
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
-    use common::both_routes::Taken::*;
-    &[("test_nullable_always_empty_array_items_are_null", &[Usual])]
-};
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 fn avro_fields(rows: &[&str]) -> serde_json::Value {
     let config = SchemaInferenceConfig {

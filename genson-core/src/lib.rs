@@ -13,15 +13,15 @@ pub mod extract;
 pub mod genson_rs;
 #[cfg(feature = "avro")]
 pub mod normalise;
-#[cfg(all(feature = "avro", feature = "parquet"))]
-pub mod one_pass;
 #[cfg(feature = "parquet")]
 pub mod parquet;
 #[doc(hidden)]
 pub mod phase;
 #[cfg(test)]
-#[path = "tests/routes.rs"]
-mod routes;
+#[path = "tests/read_both_ways.rs"]
+mod read_both_ways;
+#[doc(hidden)]
+pub mod routes;
 pub mod schema;
 mod tape;
 mod value;

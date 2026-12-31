@@ -8,22 +8,11 @@ use genson_core::parquet::{avro_record_fields, values_to_struct_array, write_str
 use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
-    &[
-        (
-            "test_always_empty_forced_map_has_null_values",
-            &[Once, Usual],
-        ),
-        ("test_always_empty_map_writes_to_parquet", &[Usual]),
-        ("test_always_empty_native_map_writes_to_parquet", &[Usual]),
-        (
-            "test_always_empty_object_is_null_map_at_threshold_zero",
-            &[Usual],
-        ),
-    ]
+    &[("test_always_empty_forced_map_has_null_values", &[ByRow])]
 };
 
 /// Rows whose `aliases` is `{}` in every row (Wikidata items without aliases).

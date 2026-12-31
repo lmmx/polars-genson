@@ -7,26 +7,9 @@ use genson_core::normalise::{normalise_values, NormaliseConfig};
 use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
 
-/// The tests whose rows are not read once, and how they are read instead.
+/// The tests with rows not inferred in place or not all streamed, and what those take.
 #[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
-    use common::both_routes::Taken::*;
-    &[
-        ("test_scalar_item_among_record_items_promoted", &[Usual]),
-        (
-            "test_scalar_item_among_record_items_untouched_without_wrap_scalars",
-            &[Usual],
-        ),
-        (
-            "test_scalar_object_union_promoted_without_unify_maps",
-            &[Usual],
-        ),
-        (
-            "test_scalar_object_union_untouched_without_wrap_scalars",
-            &[Usual],
-        ),
-    ]
-};
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 fn infer_and_normalise(rows: &[&str], config: SchemaInferenceConfig) -> Vec<Value> {
     let config = SchemaInferenceConfig {

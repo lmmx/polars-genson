@@ -17,6 +17,7 @@ use super::plan::{Plan, Record};
 use super::typed::{append_str, finish_rows, push_offset, ArrowPlan, Column, Decoder, Promoted};
 use super::{MapEncoding, NormaliseConfig, NormalisePlan, PrunedValue};
 use crate::extract::scan::{plain_prefix, HEX};
+use crate::routes::{self, Route};
 use crate::tape::{unescape, unescape_into, MAX_DEPTH};
 use arrow::array::StructArray;
 use arrow::datatypes::{DataType, Fields};
@@ -51,7 +52,10 @@ impl TypedPlan<'_> {
         first_row: usize,
     ) -> Option<(StructArray, Vec<PrunedValue>)> {
         match self {
-            TypedPlan::Tape(plan) => plan.normalise(rows, first_row),
+            TypedPlan::Tape(plan) => {
+                routes::count(Route::Taped);
+                plan.normalise(rows, first_row)
+            }
             TypedPlan::Streamed(plan) => plan.normalise(rows, first_row),
         }
     }
@@ -1733,7 +1737,13 @@ impl<'a, 'r> StreamDecoder<'a, 'r> {
                             .resize_with(map_depth + 1, FxHashSet::default);
                     }
                     let set = &mut self.map_seen_sets[map_depth];
-                    set.clear();
+                    // Clearing takes time by capacity, so one huge map's is not kept for
+                    // the small ones after it
+                    if set.capacity() > 64 * set.len().max(16) {
+                        *set = FxHashSet::default();
+                    } else {
+                        set.clear();
+                    }
                     for k in self.map_keys.drain(first..) {
                         set.insert(k);
                     }
@@ -1804,6 +1814,7 @@ impl StreamPlan<'_> {
         let mut tape = Decoder::new(&self.tape);
         // The plan's counts, with this batch's
         let mut seen = self.tally.load();
+        let mut streamed = false;
         for (i, row) in rows.iter().enumerate() {
             let Some(row) = row else {
                 col.append_null();
@@ -1815,6 +1826,7 @@ impl StreamPlan<'_> {
                 let (at, strings) = (col.len(), stream.strings);
                 if stream.row(self, row, &mut col).is_ok() {
                     counts.streamed = bytes;
+                    streamed = true;
                     batch.add(counts);
                     seen.add(counts);
                     continue;
@@ -1832,7 +1844,11 @@ impl StreamPlan<'_> {
             } else {
                 seen.add(counts);
             }
+            routes::count(Route::Taped);
             tape.decode_row(&self.tape, &mut col, row, first_row + i)?;
+        }
+        if streamed {
+            routes::count(Route::Streamed);
         }
         let array = finish_rows(col, stream.strings + tape.strings)?;
         Some((array, tape.into_pruned()))
