@@ -11,8 +11,12 @@ use serde_json::json;
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[
-        ("test_empty_objects_handled_correctly", &[InferredFirst]),
-        ("test_ndjson_with_map_max_required_keys", &[InferredFirst]),
+        ("test_combination_with_existing_features", &[Usual]),
+        ("test_empty_objects_handled_correctly", &[Usual]),
+        ("test_mixed_schemas_with_varying_required_counts", &[Usual]),
+        ("test_ndjson_with_map_max_required_keys", &[Usual]),
+        ("test_single_key_objects", &[Usual]),
+        ("test_very_high_max_required_keys", &[Usual]),
     ]
 };
 

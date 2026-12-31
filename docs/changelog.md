@@ -5,16 +5,17 @@ Release notes for earlier versions are on
 
 ## Unreleased
 
-- **Typed output reads each row once.** `normalise_from_parquet(typed=True)` and
+- **Typed output reads rows of plain records once.** `normalise_from_parquet(typed=True)` and
   `normalise_json(decode=True)` inferred the schema from the rows and then read them again to
-  decode them. They now do both in one read, with the same output and errors. Most inputs
-  measured took 20 to 65% less time, and wide rows up to 26% less memory. Some inputs take
-  longer. Rows with a repeated key, or a field of two types, are read again the old way: in the
-  inputs measured, up to 16% longer for 50,000 rows, and up to 44% (1 ms) for 10,000. Some
-  inputs of a few rows took up to half a millisecond longer. An object of over 8,192 fields
-  is read the old way too. The research version, measured before release on an i9, took
-  about 6% longer (2 ms) on 4 and 8 threads with rows over 32 KB that mix objects with other
-  values in one field. `profile=True` times the two steps as one. In Rust,
+  decode them. Where no object could be a map (none has `map_threshold` keys, 20 by default)
+  and no type is forced, they now do both in one read, with the same output and errors.
+  Those measured took 18 to 44% less time to write as Parquet on 4 threads, and wide
+  rows up to 25% less memory. Data with maps is read as before. Rows with a repeated key or a
+  field of two types are read again the old way, which takes longer the later the first one
+  is: at worst 57% on 1 thread and 22% on 4 for 50,000 rows with one near the end. The
+  research version, measured before release on an i9, took about 6% longer (2 ms) on 4 and 8
+  threads with rows over 32 KB that mix objects with other values in one field.
+  `profile=True` times the two steps as one. In Rust,
   `genson_core::one_pass::infer_and_decode`.
 
 - **Schema inference is faster, most of all on nested claims.** Except with

@@ -57,7 +57,7 @@ jobs:
       # Without both features, the tests check only the usual route. The random and memory
       # tests skipped here are run in release below
       - name: Run every test's rows through inference and through reading once
-        run: cargo test --locked -p genson-core $FLAGS --features genson-core/avro,genson-core/parquet -- --skip random_rows_agree --skip drifting_rows_agree --skip new_keys --skip very_many_keys
+        run: cargo test --locked -p genson-core $FLAGS --features genson-core/avro,genson-core/parquet -- --skip random_rows_agree --skip drifting_rows_agree --skip _of_many_rows --skip very_many_keys --skip over_many_objects
       # A debug build runs a quarter of the random cases
       - name: Compare the DAG and in-place routes with the values on every random case
         run: cargo test --locked --release -p genson-core --lib $FLAGS --features genson-core/parquet -- on_dag in_place

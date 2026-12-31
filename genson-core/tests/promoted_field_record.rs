@@ -9,14 +9,8 @@ use serde_json::{json, Value};
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[
-        (
-            "test_object_with_promoted_field_mixed_rows",
-            &[InferredFirst, NotCovered],
-        ),
-        (
-            "test_object_with_promoted_field_stays_record",
-            &[InferredFirst, NotCovered],
-        ),
+        ("test_object_with_promoted_field_mixed_rows", &[Usual]),
+        ("test_object_with_promoted_field_stays_record", &[Usual]),
     ]
 };
 

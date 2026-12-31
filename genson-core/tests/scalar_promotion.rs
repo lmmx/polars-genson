@@ -12,21 +12,18 @@ use serde_json::{json, Value};
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[
-        (
-            "test_scalar_item_among_record_items_promoted",
-            &[InferredFirst],
-        ),
+        ("test_scalar_item_among_record_items_promoted", &[Usual]),
         (
             "test_scalar_item_among_record_items_untouched_without_wrap_scalars",
-            &[InferredFirst],
+            &[Usual],
         ),
         (
             "test_scalar_object_union_promoted_without_unify_maps",
-            &[InferredFirst],
+            &[Usual],
         ),
         (
             "test_scalar_object_union_untouched_without_wrap_scalars",
-            &[InferredFirst],
+            &[Usual],
         ),
     ]
 };

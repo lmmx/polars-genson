@@ -8,10 +8,7 @@ use serde_json::json;
 #[cfg(all(feature = "avro", feature = "parquet"))]
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
-    &[(
-        "test_union_reordering_gives_stable_schema",
-        &[InferredFirst],
-    )]
+    &[("test_union_reordering_gives_stable_schema", &[Usual])]
 };
 
 #[test]

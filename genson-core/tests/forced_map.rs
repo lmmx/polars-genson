@@ -9,63 +9,64 @@ use serde_json::{json, Value};
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[
-        ("test_a_forced_maps_keys_are_not_forced", &[InferredFirst]),
+        ("test_a_forced_maps_keys_are_not_forced", &[Usual]),
         (
             "test_fields_forced_within_a_forced_maps_values_first",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
         (
             "test_forced_map_all_empty_is_null_in_parallel",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
         (
             "test_forced_map_beside_a_scalar_takes_the_scalar_with_its_values",
-            &[InferredFirst],
+            &[Once, Usual],
+        ),
+        ("test_forced_map_integer_values_in_parallel", &[Once, Usual]),
+        ("test_forced_map_keeps_integer_values", &[Once, Usual]),
+        ("test_forced_map_keeps_string_values", &[Once, Usual]),
+        (
+            "test_forced_map_of_records_keeps_the_record",
+            &[Once, Usual],
         ),
         (
             "test_forced_map_of_records_keeps_the_record_in_parallel",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
         (
             "test_forced_map_over_a_list_keeps_its_items",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
-        (
-            "test_forced_map_unifies_differing_records",
-            &[InferredFirst],
-        ),
+        ("test_forced_map_unifies_differing_records", &[Once, Usual]),
         (
             "test_forced_map_unifies_empty_and_non_empty_arrays",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
         (
             "test_forced_map_unifies_records_with_only_empty_arrays",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
         (
             "test_forced_map_values_lists_of_clashing_kinds_unify",
-            &[InferredFirst],
+            &[Usual],
         ),
         (
             "test_forced_map_values_nullable_beside_two_kinds_infer",
-            &[InferredFirst],
+            &[Usual],
         ),
         (
             "test_forced_map_with_empty_rows_keeps_the_record_in_parallel",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
         (
             "test_forced_map_with_mixed_scalar_values_keeps_each_kind",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
         (
             "test_forced_map_with_null_values_keeps_their_type",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
-        (
-            "test_forced_maps_in_a_record_and_a_list_unify",
-            &[InferredFirst],
-        ),
+        ("test_forced_maps_in_a_record_and_a_list_unify", &[Usual]),
     ]
 };
 

@@ -62,26 +62,27 @@ fn concat_struct(batches: &[StructArray], fields: &Fields) -> StructArray {
         .clone()
 }
 
-/// The batches read a second time, having checked that reading once gives the usual result.
+/// Whether the rows were read once, having checked that they then give the usual result.
 fn assert_exact_parity(
     label: &str,
     rows: &[Option<&str>],
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
-) -> usize {
+) -> bool {
     let infer_cfg = SchemaInferenceConfig {
         avro: true,
         ..infer_cfg.clone()
     };
     let (schema, fields, array) = infer_then_normalise(rows, &infer_cfg, norm_cfg)
         .unwrap_or_else(|e| panic!("[{label}] the usual route failed: {e}"));
-    let once = infer_and_decode(rows, &infer_cfg, norm_cfg)
-        .unwrap_or_else(|| panic!("[{label}] not read once"));
+    let Some(once) = infer_and_decode(rows, &infer_cfg, norm_cfg) else {
+        return false;
+    };
     assert_eq!(once.avro_schema_json, schema, "[{label}] schema");
     assert_eq!(once.fields, fields, "[{label}] fields");
     let once_array = concat_struct(&once.batches, &once.fields);
     assert_eq!(once_array.to_data(), array.to_data(), "[{label}] values");
-    once.reread
+    true
 }
 
 #[test]
@@ -129,8 +130,8 @@ fn separating_examples() {
             .collect();
         rows.push(r#"{"a":63}"#.to_string());
         let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
-        let reread = assert_exact_parity("avro_required_last_row", &refs, &icfg, &ncfg);
-        assert_eq!(reread, 0);
+        let once = assert_exact_parity("avro_required_last_row", &refs, &icfg, &ncfg);
+        assert!(once);
     }
 
     // Non-nullable Record -> Nullable Record on last row (`r: null`)
@@ -145,8 +146,8 @@ fn separating_examples() {
             .collect();
         rows.push(r#"{"id":63,"r":null}"#.to_string());
         let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
-        let reread = assert_exact_parity("record_becomes_nullable", &refs, &icfg, &ncfg);
-        assert_eq!(reread, 0);
+        let once = assert_exact_parity("record_becomes_nullable", &refs, &icfg, &ncfg);
+        assert!(once);
     }
 
     // map_max_required_keys threshold flip on last row!
@@ -195,8 +196,8 @@ fn separating_examples() {
         rows.push(r#"{"v":1.5}"#.to_string());
         rows.push(r#"{"v":9223372036854775808}"#.to_string());
         let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
-        let reread = assert_exact_parity("late_int_to_float", &refs, &icfg, &ncfg);
-        assert_eq!(reread, 0);
+        let once = assert_exact_parity("late_int_to_float", &refs, &icfg, &ncfg);
+        assert!(once);
     }
 
     // Avro record name collision (`a-` vs `a_`)
@@ -229,8 +230,8 @@ fn separating_examples() {
         }
         rows.push(r#"{"b":"z","a":63,"late_extra":true}"#.to_string());
         let refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
-        let reread = assert_exact_parity("cross_block_order_and_late_field", &refs, &icfg, &ncfg);
-        assert_eq!(reread, 0);
+        let once = assert_exact_parity("cross_block_order_and_late_field", &refs, &icfg, &ncfg);
+        assert!(once);
     }
 }
 
@@ -278,8 +279,8 @@ fn real_fixtures_parity() {
         map_encoding: MapEncoding::KeyValueEntries,
         ..Default::default()
     };
-    let reread = assert_exact_parity("real_labels_200", slice, &lcfg, &lncfg);
-    assert_eq!(reread, 0);
+    let once = assert_exact_parity("real_labels_200", slice, &lcfg, &lncfg);
+    assert!(!once, "labels are maps, which are left to inference");
 
     // 4. bench/data/claims.parquet (real Wikidata claims slice)
     let ccol = read_string_column_arrays("../bench/data/claims.parquet", "claims").unwrap();
@@ -1047,13 +1048,13 @@ fn giant_row_scout_parity() {
     // 1. Giant homogeneous with leading None rows (tests scout_b > 0 & Block-0 retention!)
     let mut rows_homog: Vec<Option<&str>> = vec![None, None];
     rows_homog.extend(std::iter::repeat_n(Some(homog_row.as_str()), 10));
-    let reread = assert_exact_parity(
+    let once = assert_exact_parity(
         "p2_target_a_giant_homog_leading_none",
         &rows_homog,
         &icfg,
         &ncfg,
     );
-    assert_eq!(reread, 0);
+    assert!(once);
 
     // 2. Giant scalar-promoted `{object, string}` with leading None rows (tests scout bail!)
     let mut rows_prom: Vec<Option<&str>> = vec![None];
@@ -1107,13 +1108,13 @@ fn wide_and_probe_parity() {
             owned.push(s);
         }
         let refs: Vec<Option<&str>> = owned.iter().map(|s| Some(s.as_str())).collect();
-        let reread = assert_exact_parity(
+        let once = assert_exact_parity(
             "p2_target_b_wide_150_perm_and_late_drift",
             &refs,
             &icfg_wide,
             &ncfg,
         );
-        assert_eq!(reread, 0);
+        assert!(once);
     }
 
     // 2. Block-0 prefix kept (`probe_end <= batch_rows`), then Block-0 tail hits dup key
@@ -1144,8 +1145,8 @@ fn wide_and_probe_parity() {
             schema_uri: None,
             ..Default::default()
         };
-        let reread = assert_exact_parity("p2_target_b_utf8_and_empty_keys", &refs, &icfg, &ncfg);
-        assert_eq!(reread, 0);
+        let once = assert_exact_parity("p2_target_b_utf8_and_empty_keys", &refs, &icfg, &ncfg);
+        assert!(once);
     }
 
     // 4. Forced map with heterogeneous values inside first 8 probe rows (DynNode probe -> !admitted)
@@ -1281,8 +1282,7 @@ fn merges_and_thresholds_parity() {
         assert_exact_parity("P2_B2j_none_and_object", &rows_obj, &icfg, &ncfg);
     }
 
-    // map_threshold == 0 must trigger MapHintArena derivation so that maps stream
-    // dynamic-key maps in 1 pass with 0 fallbacks (never O(K*N) DynNode::Struct)!
+    // With map_threshold == 0 every object may be a map, so none is read once
     {
         let icfg = SchemaInferenceConfig {
             schema_uri: None,
@@ -1293,8 +1293,12 @@ fn merges_and_thresholds_parity() {
             .map(|i| format!(r#"{{"id":{i},"m":{{"k{i}":{}}}}}"#, i % 10))
             .collect();
         let refs: Vec<Option<&str>> = owned.iter().map(|s| Some(s.as_str())).collect();
-        let reread = assert_exact_parity("P2_B3_map_threshold_zero", &refs, &icfg, &ncfg);
-        assert_eq!(reread, 0);
+        assert!(!assert_exact_parity(
+            "P2_B3_map_threshold_zero",
+            &refs,
+            &icfg,
+            &ncfg
+        ));
     }
 }
 
@@ -1413,7 +1417,7 @@ fn edge_tokens_agree() {
             }
         }
     }
-    assert!(read_once > 1000, "{read_once}");
+    assert!(read_once > 800, "{read_once}");
 }
 
 fn gen_json(rng: &mut Rng, depth: u8, out: &mut String) {
@@ -1628,6 +1632,33 @@ fn ever_new_keys_agree() {
     assert_parity_on_threads("ever new keys", &rows, &Default::default());
 }
 
+/// A field forced to be a map by the name of a schema keyword is not that keyword: every other
+/// map became a map of maps, its values each in a record of one field.
+#[test]
+fn a_forced_field_named_as_a_schema_keyword_leaves_other_maps_alone() {
+    let rows = rows_of(40, |i| {
+        let pairs: Vec<String> = (0..3)
+            .map(|j| format!(r#""k{}":{j}"#, (i * 7 + j) % 60))
+            .collect();
+        format!(r#"{{"id":{i},"m":{{{}}}}}"#, pairs.join(","))
+    });
+    for name in [
+        "additionalProperties",
+        "properties",
+        "items",
+        "type",
+        "anyOf",
+    ] {
+        for forced in ["map", "record"] {
+            let icfg = SchemaInferenceConfig {
+                force_field_types: [(name.to_string(), forced.to_string())].into(),
+                ..Default::default()
+            };
+            assert_parity_on_threads(&format!("{name} forced to {forced}"), &rows, &icfg);
+        }
+    }
+}
+
 /// Values of a map unified from records whose fields are null in some rows, for each type a
 /// field may have: how inference writes a nullable type decides what unifies.
 #[test]
@@ -1657,6 +1688,12 @@ fn nullable_fields_of_unified_maps_agree() {
             ..Default::default()
         };
         assert_parity_on_threads(&format!("nullable {one}"), &rows, &icfg);
+        // The map first seen after some rows without it
+        let late: Vec<String> = (0..8)
+            .map(|i| format!(r#"{{"id":{i}}}"#))
+            .chain(rows)
+            .collect();
+        assert_parity_on_threads(&format!("late, nullable {one}"), &late, &icfg);
     }
 }
 
@@ -1874,5 +1911,5 @@ fn drifting_rows_agree() {
         let pool = &pools[rng.below(3) as usize];
         read_once += usize::from(pool.install(|| assert_agrees(&label, &refs, &icfg, &ncfg)));
     }
-    assert!(read_once > cases / 2, "{read_once} of {cases}");
+    assert!(read_once > cases / 5, "{read_once} of {cases}");
 }

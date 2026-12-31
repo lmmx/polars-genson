@@ -19,23 +19,23 @@ const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     &[
         (
             "test_fields_forced_within_values_keep_every_value",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
         (
             "test_forced_map_over_a_list_keeps_every_value",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
         (
             "test_forced_map_values_of_clashing_lists_keep_every_value",
-            &[InferredFirst],
+            &[Usual],
         ),
         (
             "test_forced_maps_in_a_record_and_a_list_keep_every_value",
-            &[InferredFirst],
+            &[Usual],
         ),
         (
             "test_many_forced_maps_in_one_field_keep_every_value",
-            &[InferredFirst],
+            &[Usual],
         ),
     ]
 };

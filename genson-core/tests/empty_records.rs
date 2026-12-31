@@ -17,7 +17,7 @@ const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[(
         "test_objects_with_keys_and_maps_are_unchanged",
-        &[Once, InferredFirst],
+        &[Once, Usual],
     )]
 };
 

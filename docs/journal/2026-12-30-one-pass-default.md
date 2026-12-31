@@ -94,9 +94,12 @@ before it, had covered. Each was reproduced against the published 1.7.1, then fi
   nullable in `genson_avro_schema`. The columns' types and values were right. One pass wrote a nullable
   type null first, where inference sorts the names, and unification reads that order.
 
+- **A forced field named as a schema keyword.** With `force_field_types={"additionalProperties":
+  "map"}`, every other map became a map of maps, its values each in a record of one field.
+
 **The qualified candidate has the first three.** Run on the same shapes, `a0a1c39` lost the values
 and the optional field on 1 thread, made the map of maps, and took 1.8 GB for 40,000 rows where the
-shipped route took 0.13. It was not run on the last two. The qualification's output checks passed
+shipped route took 0.13. It was not run on the last three. The qualification's output checks passed
 because no workload had these shapes. The run was not repeated on the fixed code.
 
 ### Why the test suites passed
@@ -120,8 +123,11 @@ output. What each fault needed:
 | Memory of one very wide row | `ab7c1a3` or before | The memory test had one shape | `one_row_of_very_many_keys` |
 | Memory of keys over many objects | `52ee866` or before | The same | `new_keys_spread_over_many_objects` |
 | Metadata of unified maps | `52ee866` or before | The Rust suite compares exact metadata, but its random rows show this about once in 86,000 cases. The Python suite did not compare metadata | `nullable_fields_of_unified_maps_agree`, and in Python |
+| Forced field named as a keyword | `721c360` or before | No test or generator forced a field of such a name | `a_forced_field_named_as_a_schema_keyword_leaves_other_maps_alone`, and in Python |
 
-Each regression test fails on the code before its fix and passes on this one.
+Each regression test fails on the code before its fix and passes on this one. A fourth review found that
+two of them had stopped guarding their own fix, once later fixes caught their rows first. The memory
+tests now each fail when their own limit is removed.
 
 ### The suites now run on both routes
 
@@ -129,66 +135,69 @@ Each regression test fails on the code before its fix and passes on this one.
   Python package's functions are wrapped, in tests only, to read the rows by one pass and by the old
   route, as given and repeated to 96 rows, and to compare the exact schema, fields and values. Each typed
   call in Python is also made by both, and its files, metadata and errors compared.
-- **A fallback has to be named.** One pass reports its route: read once, reread, inferred first or not
-  covered. A test whose rows were not all read once fails unless `FALLBACKS` names it with its route.
-  Where an option is not covered, the rows are read again without it. The record is private to the
-  tests: there is no setting.
-- **How many are read once:** 55 of 144 Rust tests, and 115 of 201 in Python. Most of the others hold a
-  union or maps of differing values, which one pass leaves to inference.
-- **The check itself was checked:** a wrong type put into one pass's schema failed 57 tests.
+- **A fallback has to be named.** A test whose rows were not all read once fails unless `FALLBACKS`
+  names it. Where an option is not covered, or a type is forced, the rows are read again without it. The
+  record of routes is private to the tests: no documented setting changes it.
+- **How many reach one pass:** 50 of 144 Rust tests, and 110 of 205 in Python. Most of the others hold a
+  map or a union, which are left to inference.
+- **The check itself was checked:** a wrong type put into one pass's schema failed 57 tests (before maps were left out).
 - **Not run by both routes, since they do not call one pass:** the CLI's tests, `normalise.rs`,
   `map_encoding.rs`, `union_ordering.rs` and `extract_roundtrip.rs` (given a schema or values, not
   rows), the unit tests of the DAG, the in-place reader, the Parquet writer, `conform` and extraction,
   and the Python tests of dtype conversion.
 - A test that names both "read once" and a fallback could lose the first without failing.
 
+## Maps are left to inference
+
+Four rounds of review each found a fault the one before had missed. Of the five that changed the
+output, three came from one pass working out for itself which objects are maps, and two from a merge
+since removed. So one pass now reads only rows of records:
+
+- **An object that could be a map stops it:** one of `map_threshold` keys or more, in a batch or over
+  all the rows. So does any forced type.
+- **There is one fallback.** `infer_and_decode` gives `None`, and the caller infers and decodes with
+  the code of 1.7.1. One pass had its own decoder for such rows, and read some batches again: both are gone, with
+  2,300 of its 4,800 lines.
+- **What that gives up:** five measured workloads with maps were 12 to 60% faster to Parquet on 4
+  threads, real Wikidata labels among them (39%). They now take the time they took in 1.7.1.
+
 ## As integrated
 
-- `genson-core/src/one_pass/` holds the measured reader without the research's other variants. The
-  Python package calls it for typed output. The old route takes over where options are not covered
-  (`prune`, `coerce_strings`, `force_scalar_promotion`, `max_builders`, `debug`, map entries,
-  `GENSON_IN_PLACE`, `GENSON_STREAM_DECODE`) or the rows fail to be read, so errors are raised as before.
-- Two mismatches on odd input were fixed as well: integers below `i64::MIN` were read as floats where
-  inference rejects them, and two alike records whose names clash (`a-`, `a_`) were accepted where the
-  schema has no Arrow type.
+- `genson-core/src/one_pass/` holds the reader. The Python package calls it for typed output. The old
+  route takes over where options are not covered (`prune`, `coerce_strings`, forced types,
+  `force_scalar_promotion`, `max_builders`, `debug`, map entries, `GENSON_IN_PLACE`,
+  `GENSON_STREAM_DECODE`), an object may be a map, or rows cannot be read into columns.
 - `genson-core/tests/one_pass_parity.rs` compares the two routes on the shapes above, 3,000 random
-  datasets whose shape drifts, the research's counterexamples, 60 edge tokens in six row shapes, and
-  60,000 random nested datasets. `one_pass_memory.rs` bounds the memory of three shapes of new keys.
-- A separate fuzzer, not kept, found no mismatch in 44,600 cases over three seeds and both DAGs. Some
-  40 of them were cut short by a 7 GB limit on memory. The one looked into needed 13 GB on the old
-  route as well. A second review's own generator found none in 67,000 more.
-- Through Python, 722 cases gave the same tables, metadata and error messages as 1.7.1. So did 25,800
-  random cases of options and rows (which of several bad rows an error names varies from run to run in
-  1.7.1 as well).
-- Over 232 shapes of rows, keys, objects and nesting, peak memory was 0.98 times 1.7.1's at the median
-  and 1.19 at most, and time 0.81 times at the median. Another 794 of the grid's shapes were not run.
+  datasets whose shape drifts (720 of them read once), the research's counterexamples, 60 edge tokens in
+  six row shapes, and 60,000 random nested datasets. `one_pass_memory.rs` bounds the memory of four
+  shapes of new keys.
+- **Against 1.7.1 through Python**, this version gave the same tables, metadata and errors in 722 cases,
+  8,000 random cases of options and rows, and 4,500 more from the reviewer's generator, some 400 of
+  those read once. The exception is five cases with several bad rows, where the error text varies from
+  run to run in 1.7.1 as well.
+- Before maps were left out, some 200,000 random cases in Rust had found only the faults above.
 
 End to end through Python ([all timings](2026-12-30-one-pass-default/python-end-to-end.tsv), a
-4-core virtual machine, so indicative): most measurements took 20 to 65% less time. Peak memory
-([31 workloads](2026-12-30-one-pass-default/python-peak-memory.tsv)) was from 0.74 to 1.07 times
-1.7.1's. Of 234 timings, 25 were more than 5% slower:
+4-core virtual machine, so indicative), rows of records written to Parquet took 18 to 44% less time on
+4 threads. Peak memory ([31 workloads](2026-12-30-one-pass-default/python-peak-memory.tsv)) was from
+0.75 to 1.08 times 1.7.1's. Of 234 timings, 36 were more than 5% slower:
 
-- **Rows that cannot be read once**, because a key repeats or a field has two types: the read is given
-  up and the rows read the old way. 10,000 rows took up to 0.5 ms longer (at worst 1.79 to 2.13 ms,
-  19%). 50,000 rows with one odd value near the end took up to 5.0 ms longer (16%) on 1 thread, and
-  1.3 ms (15%) on 4.
-- **20 rows of Wikidata labels:** up to 0.34 ms longer (22% at worst). Under 24 rows, maps are not looked
-  for first, so rows read as records are read again.
-- **12 rows of `x1818`** on 4 threads: 5 to 8%, up to 8.9 ms. On its full rows it was from 4% faster to 3%
-  slower.
-
-An earlier run of the same build steps, before the last fixes, had 44% at worst for 10,000 rows, so
-figures this small vary by machine and moment.
+- **Rows given up late**, because a key repeats or a field has two types. 50,000 rows with one odd
+  value near the end took up to 57% longer on 1 thread (32 to 51 ms) and 22% on 4 (10 to 12 ms). 10,000
+  rows took up to 31% longer (4.2 to 5.5 ms). This is the cost of the wasted read. It was up to 16%
+  while one pass had a faster decoder of its own to fall back on.
+- **Wide records with two fields whose Avro names clash** (`a-`, `a_`): 13 to 39% longer.
+- Some workloads with maps were up to 11% slower and others up to 11% faster, on the same code but for
+  the first map met.
 
 `profile=True` no longer splits inference into its steps where the rows are read once.
 
 ## Decision
 
-**Adopted as the default**, by the project's owner on 30 December 2026, on the i9 results. The later
-findings were then fixed, and their cost weighed under the same policy: rows that cannot be read once
-take up to 16% longer at 50,000 rows and 19% (44% in an earlier run) at 10,000, and some very small inputs under a
-millisecond. These are measurements on the inputs tried, not bounds. The gains are about half
-the time on ordinary records. The drawbacks are proportionate.
+**Adopted as the default**, by the project's owner on 30 December 2026, on the i9 results. The faults
+and costs above were found after that. The version here is narrower than the one approved: it leaves
+maps to inference. Its drawback is the wasted read where rows are given up late. It falls on data whose
+types change partway or whose keys repeat, and is bounded by about one read of the rows.
 
 It would be reopened by any output that differs from the two-read route, by a common workload more
 than a few percent slower, or by memory that grows faster than the rows where the old route's does not.

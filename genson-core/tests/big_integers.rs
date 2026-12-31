@@ -11,10 +11,7 @@ use serde_json::json;
 #[cfg(all(feature = "avro", feature = "parquet"))]
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
-    &[(
-        "test_integer_beyond_64_bits_is_a_number",
-        &[Once, InferredFirst],
-    )]
+    &[("test_integer_beyond_64_bits_is_a_number", &[Once, Usual])]
 };
 
 fn type_of_a(document: &str) -> serde_json::Value {

@@ -7,7 +7,10 @@ use genson_core::SchemaInferenceConfig;
 
 /// The tests whose rows are not read once, and how they are read instead.
 #[cfg(all(feature = "avro", feature = "parquet"))]
-const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
+    use common::both_routes::Taken::*;
+    &[("test_map_field_to_avro", &[Usual])]
+};
 
 #[test]
 fn test_simple_object_to_avro() {

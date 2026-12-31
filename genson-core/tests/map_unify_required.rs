@@ -16,23 +16,20 @@ const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     &[
         (
             "test_field_missing_from_a_map_value_is_not_required",
-            &[InferredFirst],
+            &[Usual],
         ),
         (
             "test_field_missing_from_a_map_value_is_nullable_in_avro",
-            &[InferredFirst],
+            &[Usual],
         ),
         (
             "test_field_required_by_every_value_stays_required",
-            &[InferredFirst],
+            &[Usual],
         ),
-        (
-            "test_missing_record_field_normalises_to_null",
-            &[InferredFirst],
-        ),
+        ("test_missing_record_field_normalises_to_null", &[Usual]),
         (
             "test_required_does_not_depend_on_the_order_of_the_values",
-            &[InferredFirst],
+            &[Usual],
         ),
     ]
 };

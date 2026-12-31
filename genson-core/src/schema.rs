@@ -1059,24 +1059,7 @@ pub(crate) fn infer_json_schema_from_strings_by<S: AsRef<str> + Sync>(
     }
 }
 
-/// The rows read into a schema builder, as `infer_json_schema_from_strings` reads them.
-#[cfg(all(feature = "avro", feature = "parquet"))]
-pub(crate) fn infer_to_builder(
-    json_strings: &[&str],
-    config: &SchemaInferenceConfig,
-) -> Result<SchemaBuilder, String> {
-    let mut builder = get_builder(config.schema_uri.as_deref());
-    if reads_in_parallel(json_strings.len()) {
-        if process_json_strings_interned(json_strings, config, &mut builder).is_none() {
-            process_json_strings_parallel(json_strings, config, &mut builder)?;
-        }
-    } else {
-        process_json_strings_sequential(json_strings, config, &mut builder)?;
-    }
-    Ok(builder)
-}
-
-/// A merged schema on a DAG, rewritten as inference rewrites it.
+/// A merged schema on a DAG, rewritten as inference rewrites it where no type is forced.
 #[cfg(all(feature = "avro", feature = "parquet"))]
 pub(crate) fn rewrite_dag_root(
     dag: crate::dag::Dag,
@@ -1084,27 +1067,8 @@ pub(crate) fn rewrite_dag_root(
     config: &SchemaInferenceConfig,
 ) -> (crate::dag::Dag, crate::dag::Id) {
     let mut on = OnDag::new(dag, config);
-    let forced_maps = config.force_field_types.values().any(|t| t == "map");
-    let root = if forced_maps {
-        on.preprocess_force_field_types(root)
-    } else {
-        root
-    };
     let root = on.rewrite_objects(root, None, true);
     (on.dag, root)
-}
-
-/// The rows' schema as inference leaves it, still on the DAG.
-#[cfg(all(feature = "avro", feature = "parquet"))]
-pub(crate) fn infer_to_rewritten_dag(
-    json_strings: &[&str],
-    config: &SchemaInferenceConfig,
-) -> Result<(crate::dag::Dag, crate::dag::Id), String> {
-    let builder = infer_to_builder(json_strings, config)?;
-    let mut dag = crate::dag::Dag::new();
-    let root = builder.to_dag(&mut dag);
-    rayon::spawn(move || drop(builder));
-    Ok(rewrite_dag_root(dag, root, config))
 }
 
 #[cfg(test)]

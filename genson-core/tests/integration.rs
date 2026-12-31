@@ -11,7 +11,7 @@ const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
         ("test_invalid_json_integration", &[NoOutput]),
         ("test_mixed_valid_and_invalid_json", &[NoOutput]),
         ("test_only_invalid_json", &[NoOutput]),
-        ("test_wrap_root_with_ndjson", &[InferredFirst]),
+        ("test_wrap_root_with_ndjson", &[Usual]),
     ]
 };
 

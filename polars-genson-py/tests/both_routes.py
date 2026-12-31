@@ -13,211 +13,210 @@ from polars_genson import _polars_genson as rust
 
 ENOUGH_ROWS = 96
 
-# The tests with rows that are not read once, and the routes that they take: "inferred_first"
-# where the columns are given up (a union, a repeated key, a map of differing values),
-# "not_covered" where an option is not, and "no_output" where neither route has any.
+# The tests with rows that are not read once, and what they take: "usual" where the rows are
+# inferred and then decoded (an object that may be a map, a union, a repeated key, an option
+# not covered), "no_output" where that fails too.
 FALLBACKS: dict[str, set[str]] = {
-    "array_handling_test.py::test_empty_arrays": {"inferred_first"},
-    "array_handling_test.py::test_ignore_outer_array_false": {"inferred_first"},
-    "array_handling_test.py::test_ignore_outer_array_true": {"inferred_first"},
-    "array_handling_test.py::test_mixed_json_formats": {"inferred_first"},
-    "array_handling_test.py::test_ndjson_format": {"inferred_first"},
-    "arrow_output_test.py::test_refused": {"inferred_first"},
-    "arrow_output_test.py::test_requested_schema_not_a_schema": {"inferred_first"},
-    "arrow_output_test.py::test_requested_schema_of_other_data": {"inferred_first"},
-    "arrow_output_test.py::test_requested_schema_of_the_same_data": {"inferred_first"},
-    "arrow_output_test.py::test_stream_holds_the_parquet_output": {"inferred_first"},
-    "arrow_output_test.py::test_stream_is_read_once": {"inferred_first"},
+    "array_handling_test.py::test_empty_arrays": {"usual"},
+    "array_handling_test.py::test_ignore_outer_array_false": {"usual"},
+    "array_handling_test.py::test_ignore_outer_array_true": {"usual"},
+    "array_handling_test.py::test_mixed_json_formats": {"usual"},
+    "array_handling_test.py::test_ndjson_format": {"usual"},
+    "arrow_output_test.py::test_refused": {"one_read", "usual"},
+    "arrow_output_test.py::test_requested_schema_not_a_schema": {"one_read", "usual"},
+    "arrow_output_test.py::test_requested_schema_of_other_data": {"one_read", "usual"},
+    "arrow_output_test.py::test_requested_schema_of_the_same_data": {
+        "one_read",
+        "usual",
+    },
+    "arrow_output_test.py::test_stream_holds_the_parquet_output": {"one_read", "usual"},
+    "arrow_output_test.py::test_stream_is_read_once": {"one_read", "usual"},
     "avro_schema_parquet_test.py::test_a_schema_not_fitting_the_target_is_not_used": {
-        "inferred_first"
+        "one_read",
+        "usual",
     },
     "avro_schema_parquet_test.py::test_a_wider_schema_decodes_the_same_rows": {
-        "inferred_first"
+        "one_read",
+        "usual",
     },
-    "avro_schema_parquet_test.py::test_extracted_rows_decode_as_inferred": {
-        "inferred_first"
-    },
-    "avro_schema_parquet_test.py::test_invalid_schema_raises": {"inferred_first"},
+    "avro_schema_parquet_test.py::test_extracted_rows_decode_as_inferred": {"usual"},
+    "avro_schema_parquet_test.py::test_invalid_schema_raises": {"one_read", "usual"},
     "avro_schema_parquet_test.py::test_rows_that_do_not_fit_are_inferred": {
-        "inferred_first"
+        "one_read",
+        "usual",
     },
     "avro_schema_parquet_test.py::test_the_inferred_schema_decodes_without_inference": {
-        "inferred_first"
-    },
-    "avro_schema_test.py::test_a_wider_schema_gives_the_same_rows": {"inferred_first"},
-    "avro_schema_test.py::test_fields_the_rows_lack_are_null": {"inferred_first"},
-    "avro_schema_test.py::test_given_the_inferred_schema_the_same": {"inferred_first"},
-    "avro_schema_test.py::test_inference_options_do_not_apply": {
         "one_read",
-        "inferred_first",
+        "usual",
     },
-    "avro_schema_test.py::test_inferred_schema_is_the_one_given": {"inferred_first"},
-    "avro_schema_test.py::test_invalid_schema_raises": {"inferred_first"},
+    "avro_schema_test.py::test_a_wider_schema_gives_the_same_rows": {
+        "one_read",
+        "usual",
+    },
+    "avro_schema_test.py::test_fields_the_rows_lack_are_null": {"one_read", "usual"},
+    "avro_schema_test.py::test_given_the_inferred_schema_the_same": {
+        "one_read",
+        "usual",
+    },
+    "avro_schema_test.py::test_inference_options_do_not_apply": {"one_read", "usual"},
+    "avro_schema_test.py::test_inferred_schema_is_the_one_given": {"one_read", "usual"},
+    "avro_schema_test.py::test_invalid_schema_raises": {"one_read", "usual"},
+    "avro_test.py::test_map_field_to_avro": {"usual"},
     "core_test.py::test_invalid_json": {"no_output"},
     "core_test.py::test_invalid_ndjson_format": {"no_output"},
     "core_test.py::test_quoted_brace_does_not_hide_extra_documents": {
-        "inferred_first",
+        "usual",
         "no_output",
     },
-    "decode_dtype_test.py::test_cases_inferred_dtype": {
-        "one_read",
-        "inferred_first",
-        "not_covered",
-    },
-    "decode_dtype_test.py::test_cases_leaf_changed": {
-        "one_read",
-        "inferred_first",
-        "not_covered",
-    },
-    "decode_dtype_test.py::test_cases_reshaped_dtype": {
-        "one_read",
-        "inferred_first",
-        "not_covered",
-    },
-    "decode_dtype_test.py::test_claims_fixture": {"inferred_first", "not_covered"},
-    "decode_dtype_test.py::test_random_rows": {"one_read", "inferred_first"},
-    "decode_dtype_test.py::test_sitelinks": {"inferred_first", "not_covered"},
-    "decode_dtype_test.py::test_sitelinks_leaf_changed": {
-        "inferred_first",
-        "not_covered",
-    },
-    "decode_typed_test.py::test_cases": {"one_read", "inferred_first", "not_covered"},
-    "decode_typed_test.py::test_claims_fixture": {"inferred_first", "not_covered"},
-    "decode_typed_test.py::test_random_rows": {"one_read", "inferred_first"},
-    "field_order_test.py::test_field_order_with_arrays": {"inferred_first"},
+    "decode_dtype_test.py::test_cases_inferred_dtype": {"one_read", "usual"},
+    "decode_dtype_test.py::test_cases_leaf_changed": {"one_read", "usual"},
+    "decode_dtype_test.py::test_cases_reshaped_dtype": {"one_read", "usual"},
+    "decode_dtype_test.py::test_claims_fixture": {"usual"},
+    "decode_dtype_test.py::test_random_rows": {"one_read", "usual"},
+    "decode_dtype_test.py::test_sitelinks": {"one_read", "usual"},
+    "decode_dtype_test.py::test_sitelinks_leaf_changed": {"one_read", "usual"},
+    "decode_test.py::test_decode_map_to_kv_struct": {"usual"},
+    "decode_test.py::test_decode_map_to_map": {"usual"},
+    "decode_typed_test.py::test_cases": {"one_read", "usual"},
+    "decode_typed_test.py::test_claims_fixture": {"usual"},
+    "decode_typed_test.py::test_random_rows": {"one_read", "usual"},
+    "field_order_test.py::test_field_order_with_arrays": {"usual"},
     "forced_map_soundness_test.py::test_forced_maps_keep_every_value": {
-        "inferred_first"
-    },
-    "forced_map_soundness_test.py::test_known_gaps_keep_every_value": {
-        "inferred_first"
-    },
-    "in_place_test.py::test_debug_still_counts_distinct_schemas": {
         "one_read",
-        "not_covered",
+        "usual",
     },
-    "in_place_test.py::test_only_the_switch_reads_in_place": {
-        "inferred_first",
-        "not_covered",
+    "forced_map_soundness_test.py::test_known_gaps_keep_every_value": {"usual"},
+    "in_place_test.py::test_debug_still_counts_distinct_schemas": {"one_read", "usual"},
+    "in_place_test.py::test_only_the_switch_reads_in_place": {"usual"},
+    "in_place_test.py::test_same_results_in_place": {"usual"},
+    "map_dtype_test.py::test_decode_schema_sets_map_encoding": {"usual"},
+    "map_dtype_test.py::test_json_output_is_mapping": {"usual"},
+    "map_dtype_test.py::test_nested_maps": {"usual"},
+    "map_dtype_test.py::test_typed_parquet_maps": {"usual"},
+    "map_max_required_keys_test.py::test_avro_format_consistency": {"usual"},
+    "map_max_required_keys_test.py::test_boundary_condition_exactly_at_limit": {
+        "usual"
     },
-    "in_place_test.py::test_same_results_in_place": {"inferred_first", "not_covered"},
-    "map_dtype_test.py::test_nested_maps": {"inferred_first"},
-    "no_unify_test.py::test_infer_json_schema_method_matches_the_expression": {
-        "inferred_first"
+    "map_max_required_keys_test.py::test_existing_behavior_preserved": {"usual"},
+    "map_max_required_keys_test.py::test_force_override_takes_precedence": {"usual"},
+    "map_max_required_keys_test.py::test_homogeneity_requirement_still_applies": {
+        "usual"
     },
-    "no_unify_test.py::test_infer_polars_schema_honours_no_unify": {"inferred_first"},
-    "no_unify_test.py::test_no_unify_keeps_the_record": {"inferred_first"},
-    "no_unify_test.py::test_normalise_json_honours_no_unify": {"inferred_first"},
-    "normalise_test.py::test_force_scalar_promotion": {"one_read", "not_covered"},
-    "normalise_test.py::test_normalise_map_currently_expands_to_struct": {
-        "inferred_first"
+    "map_max_required_keys_test.py::test_nested_map_record_discrimination": {"usual"},
+    "map_max_required_keys_test.py::test_normalisation_preserves_nested_structure": {
+        "usual"
     },
-    "normalise_test.py::test_normalise_object_or_array": {"inferred_first"},
-    "normalise_test.py::test_normalise_record_expands_to_struct": {"inferred_first"},
-    "normalise_test.py::test_normalise_scalar_to_map_kv": {"inferred_first"},
-    "normalise_test.py::test_normalise_scalar_to_map_mapping": {"inferred_first"},
-    "normalise_test.py::test_normalise_string_or_array": {"inferred_first"},
-    "normalise_test.py::test_normalise_string_or_array_rev": {"inferred_first"},
-    "normalise_test.py::test_normalise_union_coercion": {
-        "inferred_first",
-        "not_covered",
+    "map_max_required_keys_test.py::test_one_required_key_allowed": {"usual"},
+    "map_max_required_keys_test.py::test_only_zero_required_keys_become_maps": {
+        "usual"
     },
-    "normalise_test.py::test_scalar_object_union_keeps_scalar_by_default": {
-        "inferred_first"
+    "map_max_required_keys_test.py::test_progression_avro_consistency": {"usual"},
+    "map_max_required_keys_test.py::test_progression_max_rk_0_record": {"usual"},
+    "map_max_required_keys_test.py::test_progression_max_rk_1_record": {"usual"},
+    "map_max_required_keys_test.py::test_progression_max_rk_2_map": {"usual"},
+    "map_max_required_keys_test.py::test_progression_normalization_differences": {
+        "usual"
     },
-    "normalise_test.py::test_string_coercion_disabled_by_default": {"inferred_first"},
-    "normalise_test.py::test_string_coercion_enabled": {
-        "inferred_first",
-        "not_covered",
-    },
-    "one_read_faults_test.py::test_a_record_of_maps_is_not_a_map_of_maps": {
-        "inferred_first"
-    },
+    "map_max_required_keys_test.py::test_two_required_keys_allowed": {"usual"},
+    "map_max_required_keys_test.py::test_very_high_max_required_keys": {"usual"},
+    "map_record_test.py::test_force_field_types_override": {"one_read", "usual"},
+    "map_record_test.py::test_map_threshold_triggers_map": {"usual"},
+    "no_unify_test.py::test_infer_json_schema_method_matches_the_expression": {"usual"},
+    "no_unify_test.py::test_infer_polars_schema_honours_no_unify": {"usual"},
+    "no_unify_test.py::test_no_unify_keeps_the_record": {"usual"},
+    "no_unify_test.py::test_normalise_json_honours_no_unify": {"usual"},
+    "normalise_test.py::test_force_scalar_promotion": {"one_read", "usual"},
+    "normalise_test.py::test_forced_map_keeps_value_type": {"one_read", "usual"},
+    "normalise_test.py::test_normalise_empty_map_default_null": {"usual"},
+    "normalise_test.py::test_normalise_map_currently_expands_to_struct": {"usual"},
+    "normalise_test.py::test_normalise_map_readme_demo": {"usual"},
+    "normalise_test.py::test_normalise_map_threshold_forces_map_kv": {"usual"},
+    "normalise_test.py::test_normalise_map_threshold_forces_map_mapping": {"usual"},
+    "normalise_test.py::test_normalise_ndjson_like": {"usual"},
+    "normalise_test.py::test_normalise_object_or_array": {"usual"},
+    "normalise_test.py::test_normalise_record_expands_to_struct": {"usual"},
+    "normalise_test.py::test_normalise_scalar_to_map_kv": {"usual"},
+    "normalise_test.py::test_normalise_scalar_to_map_mapping": {"usual"},
+    "normalise_test.py::test_normalise_string_or_array": {"usual"},
+    "normalise_test.py::test_normalise_string_or_array_rev": {"usual"},
+    "normalise_test.py::test_normalise_union_coercion": {"usual"},
+    "normalise_test.py::test_scalar_object_union_keeps_scalar_by_default": {"usual"},
+    "normalise_test.py::test_string_coercion_disabled_by_default": {"usual"},
+    "normalise_test.py::test_string_coercion_enabled": {"usual"},
+    "one_read_faults_test.py::test_a_forced_field_named_as_a_schema_keyword": {"usual"},
+    "one_read_faults_test.py::test_a_record_of_maps_is_not_a_map_of_maps": {"usual"},
     "one_read_faults_test.py::test_like_fields_first_seen_late_keep_their_values": {
-        "inferred_first"
+        "usual"
     },
-    "one_read_faults_test.py::test_metadata_of_a_unified_map_is_as_before": {
-        "inferred_first"
-    },
-    "parquet_round_trip_test.py::test_normalize_writes_metadata": {"inferred_first"},
-    "parquet_round_trip_test.py::test_roundtrip_normalize_and_decode": {
-        "inferred_first"
-    },
-    "parquet_test.py::test_infer_from_parquet": {"inferred_first"},
-    "parquet_test.py::test_infer_from_parquet_avro_mode": {"inferred_first"},
-    "parquet_test.py::test_infer_from_parquet_to_file": {"inferred_first"},
-    "parquet_test.py::test_infer_from_parquet_with_debug": {"inferred_first"},
-    "parquet_test.py::test_normalise_from_parquet": {"inferred_first"},
-    "parquet_test.py::test_normalise_from_parquet_different_encodings": {
-        "inferred_first"
-    },
-    "parquet_test.py::test_normalise_from_parquet_empty_as_null": {"inferred_first"},
+    "one_read_faults_test.py::test_metadata_of_a_unified_map_is_as_before": {"usual"},
+    "parquet_round_trip_test.py::test_normalize_writes_metadata": {"usual"},
+    "parquet_round_trip_test.py::test_roundtrip_normalize_and_decode": {"usual"},
+    "parquet_test.py::test_infer_from_parquet": {"usual"},
+    "parquet_test.py::test_infer_from_parquet_avro_mode": {"usual"},
+    "parquet_test.py::test_infer_from_parquet_to_file": {"usual"},
+    "parquet_test.py::test_infer_from_parquet_with_debug": {"usual"},
+    "parquet_test.py::test_normalise_from_parquet": {"usual"},
+    "parquet_test.py::test_normalise_from_parquet_different_encodings": {"usual"},
+    "parquet_test.py::test_normalise_from_parquet_empty_as_null": {"usual"},
     "parquet_test.py::test_normalise_from_parquet_keeps_null_rows_and_columns": {
-        "inferred_first"
+        "usual"
     },
-    "parquet_test.py::test_normalise_from_parquet_typed_matches_json_decode": {
-        "inferred_first"
-    },
-    "parquet_test.py::test_normalise_parquet_custom_output_column": {"inferred_first"},
-    "parquet_test.py::test_normalise_parquet_in_place": {"inferred_first"},
-    "prune_test.py::test_prune_claims_bad_snaks": {"inferred_first", "not_covered"},
-    "prune_test.py::test_prune_output": {"inferred_first", "not_covered"},
-    "prune_test.py::test_prune_requires_output_path": {"inferred_first", "not_covered"},
-    "prune_test.py::test_prune_schema": {"inferred_first", "not_covered"},
-    "prune_test.py::test_without_prune_bad_snaks_kept": {
-        "inferred_first",
-        "not_covered",
-    },
-    "stream_decode_test.py::test_normalise_json_decoded": {
-        "one_read",
-        "inferred_first",
-        "not_covered",
-        "no_output",
-    },
-    "stream_decode_test.py::test_pruned_values_keep_their_rows": {
-        "inferred_first",
-        "not_covered",
-    },
-    "stream_decode_test.py::test_streamed_rows_are_the_tape_s": {
-        "inferred_first",
-        "not_covered",
-        "no_output",
-    },
+    "parquet_test.py::test_normalise_from_parquet_typed_matches_json_decode": {"usual"},
+    "parquet_test.py::test_normalise_parquet_custom_output_column": {"usual"},
+    "parquet_test.py::test_normalise_parquet_in_place": {"usual"},
+    "parquet_test.py::test_typed_dtype_from_metadata": {"usual"},
+    "polars_schema_test.py::test_map_encoding": {"usual"},
+    "polars_schema_test.py::test_map_matches_normalised_dtype": {"usual"},
+    "prune_test.py::test_prune_claims_bad_snaks": {"usual"},
+    "prune_test.py::test_prune_output": {"usual"},
+    "prune_test.py::test_prune_requires_output_path": {"usual"},
+    "prune_test.py::test_prune_schema": {"usual"},
+    "prune_test.py::test_without_prune_bad_snaks_kept": {"usual"},
+    "stream_decode_test.py::test_normalise_json_decoded": {"usual", "no_output"},
+    "stream_decode_test.py::test_pruned_values_keep_their_rows": {"usual"},
+    "stream_decode_test.py::test_streamed_rows_are_the_tape_s": {"usual", "no_output"},
     "target_schema_test.py::test_a_field_the_target_lacks_is_rejected_and_nothing_written": {
-        "inferred_first"
+        "one_read",
+        "usual",
+    },
+    "target_schema_test.py::test_map_targets_are_laid_out_as_polars_writes_them": {
+        "one_read",
+        "usual",
     },
     "target_schema_test.py::test_metadata_keeps_the_inferred_schema": {
-        "inferred_first"
+        "one_read",
+        "usual",
     },
     "target_schema_test.py::test_schema_check_none_drops_fields_the_target_lacks": {
-        "inferred_first"
+        "one_read",
+        "usual",
     },
     "target_schema_test.py::test_schema_check_strict_rejects_missing_fields": {
-        "inferred_first"
+        "one_read",
+        "usual",
     },
-    "target_schema_test.py::test_schema_needs_typed_output": {"inferred_first"},
+    "target_schema_test.py::test_schema_needs_typed_output": {"one_read", "usual"},
     "target_schema_test.py::test_target_schema_file_is_laid_out_as_polars_writes_it": {
-        "inferred_first"
+        "one_read",
+        "usual",
     },
-    "target_schema_test.py::test_target_schema_struct_column": {"inferred_first"},
+    "target_schema_test.py::test_target_schema_struct_column": {"one_read", "usual"},
     "target_schema_test.py::test_target_schema_unnested_equals_polars_conformance": {
-        "inferred_first"
+        "one_read",
+        "usual",
     },
-    "unify_maps_test.py::test_unify_maps_creates_unified_map": {"inferred_first"},
-    "unify_maps_test.py::test_unify_maps_normalisation": {"inferred_first"},
-    "unify_maps_test.py::test_unify_maps_with_scalar_promotion": {"inferred_first"},
-    "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_map": {"inferred_first"},
+    "unify_maps_test.py::test_unify_maps_creates_unified_map": {"usual"},
+    "unify_maps_test.py::test_unify_maps_normalisation": {"usual"},
+    "unify_maps_test.py::test_unify_maps_with_scalar_promotion": {"usual"},
+    "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_map": {"usual"},
     "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_map_normalisation": {
-        "inferred_first"
+        "usual"
     },
-    "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_record": {
-        "inferred_first"
-    },
+    "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_record": {"usual"},
     "unify_maps_test.py::test_wrap_scalars_promotes_scalar_to_record_normalisation": {
-        "inferred_first"
+        "usual"
     },
-    "union_reorder_test.py::test_union_reordering_gives_stable_schema": {
-        "inferred_first"
-    },
+    "union_reorder_test.py::test_union_reordering_gives_stable_schema": {"usual"},
 }
 
 TYPED = rust.normalise_json_typed
@@ -269,11 +268,15 @@ def shadow(series: pl.Series, options: dict, routes: set[str]):
         options["map_encoding"] = "mapping"
     taken = decode_both(rows, options)
     routes |= taken
-    if taken == {"not_covered"}:
+    if taken == {"usual"}:
         # The same rows without what is not covered, so that they are read once all the same
         rows = rows.filter(rows.str.strip_chars() != "")
         covered = options | dict(
-            force_scalar_promotion=None, coerce_strings=False, max_builders=None
+            force_field_types=None,
+            force_parent_field_types=None,
+            force_scalar_promotion=None,
+            coerce_strings=False,
+            max_builders=None,
         )
         switches = ("GENSON_STREAM_DECODE", "GENSON_IN_PLACE")
         set_by_test = {k: os.environ.pop(k) for k in switches if k in os.environ}

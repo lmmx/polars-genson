@@ -14,7 +14,7 @@ use super::{lib, FALLBACKS};
 use arrow::array::{Array, StructArray};
 use arrow::datatypes::Fields;
 use lib::normalise::{MapEncoding, NormaliseConfig, NormalisePlan};
-use lib::one_pass::{covers, infer_and_decode, Route};
+use lib::one_pass::infer_and_decode;
 use lib::parquet::{avro_record_fields, values_to_struct_array};
 use lib::{SchemaInferenceConfig, SchemaInferenceResult};
 use serde_json::Value;
@@ -26,13 +26,10 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 pub enum Taken {
     /// Every row read once
     Once,
-    /// Read once for the schema, and again (some or all batches) for the values
-    Reread,
-    /// The columns given up, for inference and then decoding
-    InferredFirst,
-    /// Left to the usual implementation: an option that reading once does not cover
-    NotCovered,
-    /// Both fail, or the usual one has no typed output for the rows (a root that is no record)
+    /// Left to the usual implementation: an option not covered, an object that may be a map, a
+    /// union, a repeated key
+    Usual,
+    /// Neither has typed output for the rows (they fail to be read, or the root is no record)
     NoOutput,
 }
 
@@ -109,23 +106,15 @@ pub fn assert_both_agree(
             assert_eq!(once.fields, fields, "[{label}] fields");
             let once_array = concat_struct(&once.batches, &once.fields);
             assert_eq!(once_array.to_data(), array.to_data(), "[{label}] values");
-            match once.route() {
-                Route::OneRead => Taken::Once,
-                Route::Reread => Taken::Reread,
-                Route::InferredFirst => Taken::InferredFirst,
-            }
+            Taken::Once
         }
         (Some(_), Err(e)) => panic!("[{label}] read once where the usual route fails: {e}"),
-        (None, Ok(_)) if covers(rows, &infer_cfg, norm_cfg) => {
-            panic!("[{label}] covered, but not read where the usual route gives output")
-        }
-        (None, Ok(_)) => Taken::NotCovered,
+        (None, Ok(_)) => Taken::Usual,
         (None, Err(_)) => Taken::NoOutput,
     }
 }
 
-/// Reading once looks for maps in the first rows only where there are enough rows (24), so
-/// the few rows most tests have would show little of it. They are repeated to this many.
+/// The few rows most tests have would be read in batches of one. They are repeated to this many.
 const ENOUGH_ROWS: usize = 96;
 
 /// `infer_json_schema_from_strings`, with the rows read once as well (see the module docs):
@@ -152,9 +141,11 @@ pub fn infer_json_schema_from_strings<S: AsRef<str> + Sync>(
     let name = thread.name().unwrap_or("main");
     let taken = check_repeated(name, &given, &quiet, &norm_cfg);
     expect_route(name, taken);
-    if taken == Taken::NotCovered {
+    if taken == Taken::Usual {
         // The same rows without what is not covered, so that they are read once all the same
         let covered = SchemaInferenceConfig {
+            force_field_types: Default::default(),
+            force_parent_field_types: Default::default(),
             force_scalar_promotion: Default::default(),
             coerce_strings: false,
             max_builders: None,

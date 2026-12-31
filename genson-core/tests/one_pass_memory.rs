@@ -1,5 +1,5 @@
-//! Rows read once (`one_pass::infer_and_decode`) take memory in proportion to the rows,
-//! wherever new keys come from. Each case is read in a process of its own, for its peak.
+//! Rows with ever new keys are given up by reading once (`one_pass::infer_and_decode`) before
+//! their columns outgrow them. Each case is read in a process of its own, for its peak.
 #![cfg(all(feature = "avro", feature = "parquet", target_os = "linux"))]
 
 use genson_core::normalise::NormaliseConfig;
@@ -37,8 +37,10 @@ fn assert_peak_below(test: &str, limit: usize, rows: impl Fn() -> Vec<String>) {
     }
     let rows = rows();
     let rows: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+    // No object is taken for a map, which alone would stop most of these early
     let infer_cfg = SchemaInferenceConfig {
         avro: true,
+        map_threshold: usize::MAX,
         ..Default::default()
     };
     let pool = rayon::ThreadPoolBuilder::new()
@@ -46,7 +48,7 @@ fn assert_peak_below(test: &str, limit: usize, rows: impl Fn() -> Vec<String>) {
         .build()
         .unwrap();
     let once = pool.install(|| infer_and_decode(&rows, &infer_cfg, &NormaliseConfig::default()));
-    assert!(once.is_some());
+    assert!(once.is_none(), "{test} is to be given up");
     let peak = peak_mb();
     println!("\nPEAK {test} {peak} MB");
     assert!(peak < limit, "{test}: {peak} MB, not below {limit}");
@@ -63,6 +65,23 @@ fn a_few_new_keys_in_each_of_many_rows() {
                     .map(|j| format!(r#""{i:08x}{j}":[{j},{i}]"#))
                     .collect();
                 format!(r#"{{"id":{i},"items":{{{}}}}}"#, items.join(","))
+            })
+            .collect()
+    });
+}
+
+/// The same with fewer keys than a batch may have, each in many rows: only the limit on
+/// padding stops these. 10 GB for 200,000 rows without it, where the usual route takes 0.1.
+#[test]
+fn keys_that_recur_in_few_of_many_rows() {
+    assert_peak_below("keys_that_recur_in_few_of_many_rows", 400, || {
+        (0..50_000)
+            .map(|i| match i {
+                0..8 => format!(r#"{{"id":{i},"name":"n{i}"}}"#),
+                _ => format!(
+                    r#"{{"id":{i},"name":"n{i}","labels":{{"l{}":[1]}}}}"#,
+                    (i * 7) % 6000
+                ),
             })
             .collect()
     });

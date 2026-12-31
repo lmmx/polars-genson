@@ -15,21 +15,18 @@ const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     &[
         (
             "test_a_nullable_map_with_null_values_stays_nullable",
-            &[InferredFirst],
+            &[Usual],
         ),
-        (
-            "test_null_values_beside_null_values_stay_null",
-            &[InferredFirst],
-        ),
+        ("test_null_values_beside_null_values_stay_null", &[Usual]),
         (
             "test_null_values_beside_typed_values_are_nullable",
-            &[InferredFirst],
+            &[Usual],
         ),
         (
             "test_null_values_beside_typed_values_normalise_and_decode",
-            &[InferredFirst],
+            &[Usual],
         ),
-        ("test_null_values_in_a_nested_record", &[InferredFirst]),
+        ("test_null_values_in_a_nested_record", &[Usual]),
     ]
 };
 

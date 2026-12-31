@@ -5,14 +5,14 @@
 //! the package's tests read the counts kept here, and have each input read both ways. Neither
 //! is part of the package's interface.
 use genson_core::normalise::NormaliseConfig;
-use genson_core::one_pass::{infer_and_decode, Decoded, Route};
+use genson_core::one_pass::{infer_and_decode, Decoded};
 use genson_core::SchemaInferenceConfig;
 use pyo3::prelude::*;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 
 /// Calls by route, in the order of `NAMES`.
-static TAKEN: [AtomicUsize; 4] = [const { AtomicUsize::new(0) }; 4];
-const NAMES: [&str; 4] = ["one_read", "reread", "inferred_first", "not_covered"];
+static TAKEN: [AtomicUsize; 2] = [const { AtomicUsize::new(0) }; 2];
+const NAMES: [&str; 2] = ["one_read", "usual"];
 static USUAL_ONLY: AtomicBool = AtomicBool::new(false);
 
 /// `infer_and_decode` where the caller's options allow it (`covered`), counting the route.
@@ -25,13 +25,7 @@ pub(crate) fn read_once(
     let once = (covered && !USUAL_ONLY.load(Relaxed))
         .then(|| infer_and_decode(rows, infer_cfg, norm_cfg))
         .flatten();
-    let route = match once.as_ref().map(Decoded::route) {
-        Some(Route::OneRead) => 0,
-        Some(Route::Reread) => 1,
-        Some(Route::InferredFirst) => 2,
-        None => 3,
-    };
-    TAKEN[route].fetch_add(1, Relaxed);
+    TAKEN[usize::from(once.is_none())].fetch_add(1, Relaxed);
     once
 }
 

@@ -68,6 +68,18 @@ def test_a_record_of_maps_is_not_a_map_of_maps(tmp_path):
     assert avro_type(schema, "x")["type"] == "record"
 
 
+def test_a_forced_field_named_as_a_schema_keyword(tmp_path):
+    """Every other map became a map of maps, its values each in a record of one field."""
+    rows = [
+        json.dumps({"id": i, "m": {f"k{(i * 7 + j) % 60}": j for j in range(3)}})
+        for i in range(40)
+    ]
+    _, schema = decoded(
+        tmp_path, rows, force_field_types={"additionalProperties": "map"}
+    )
+    assert avro_type(schema, "m", "*") == "int"
+
+
 def test_metadata_of_a_unified_map_is_as_before(tmp_path):
     """Only the metadata was wrong: a list that is never missing was written as nullable."""
     rows = []

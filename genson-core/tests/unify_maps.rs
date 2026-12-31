@@ -8,8 +8,9 @@ use genson_core::SchemaInferenceConfig;
 const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     use common::both_routes::Taken::*;
     &[
-        ("test_unify_maps_compatible_records", &[InferredFirst]),
-        ("test_unify_maps_incompatible_field_types", &[InferredFirst]),
+        ("test_unify_maps_compatible_records", &[Usual]),
+        ("test_unify_maps_disabled_by_default", &[Usual]),
+        ("test_unify_maps_incompatible_field_types", &[Usual]),
     ]
 };
 

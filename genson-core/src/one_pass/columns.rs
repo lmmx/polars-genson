@@ -8,273 +8,39 @@
 //!    inference's own rules.
 //! 2. Each batch's columns are fitted to the result: fields put in its order and missing
 //!    ones filled with nulls, neither copying a value, and integer columns cast to float.
-//! 3. A batch the rewrite changed in another way (a record that became a map) is decoded
-//!    from its text against the schema. Inference is not repeated.
 //!
-//! Where any batch cannot be read so (a union, a repeated key, an object with ever new keys),
-//! the batches are dropped, and the rows inferred and then decoded.
+//! Where any batch cannot be read so (a union, a repeated key), or an object has as many keys
+//! as a map may, the batches are dropped, for the rows to be inferred and then decoded.
 
 use super::direct::{
-    admitted, compile_from_dag, decode_chunk_direct, kind, materialize_avro_value_for_fallback,
-    push_offset_checked, push_str_builder, unwrap_anyof_null, DirectNode, DirectRecord,
-    FallbackDecoder, FastScanner, StreamBail,
+    compile_from_dag, push_offset_checked, push_str_builder, DirectNode, DirectRecord, FastScanner,
+    StreamBail,
 };
-use super::{infer_then_decode, infer_then_decode_with, Decoded, GIANT_ROW_BYTES};
+use super::{Decoded, GIANT_ROW_BYTES};
 use crate::dag::{kw, Dag, Id};
 use crate::normalise::{MapEncoding, NormaliseConfig};
 use crate::schema::core::SchemaInferenceConfig;
-use crate::schema::{infer_to_rewritten_dag, rewrite_dag_root};
+use crate::schema::rewrite_dag_root;
 use crate::tape::{unescape_into, MAX_DEPTH};
 use arrow::array::builder::{
     ArrayBuilder, BooleanBuilder, Float64Builder, Int64Builder, NullBufferBuilder, StringBuilder,
 };
-use arrow::array::{new_null_array, Array, ArrayRef, ListArray, MapArray, StructArray};
+use arrow::array::{new_null_array, Array, ArrayRef, ListArray, StructArray};
 use arrow::buffer::{NullBuffer, OffsetBuffer};
 use arrow::datatypes::{DataType, Fields};
 use rayon::prelude::*;
-use rustc_hash::{FxHashMap, FxHashSet, FxHasher};
-use std::borrow::Cow;
-use std::collections::HashSet;
+use rustc_hash::FxHasher;
 use std::hash::Hasher;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::Arc;
 
-// ---------------------------------------------------------------------------
-// 1. Which paths hold maps (advisory only: the rewrite and the fitting decide)
-// ---------------------------------------------------------------------------
-
-const NO_HINT: u32 = u32::MAX;
-
-#[derive(Debug)]
-enum MapHintNode {
-    Map {
-        forced: bool,
-        allow_fixed_record: bool,
-        values: u32,
-    },
-    List(u32),
-    Record(FxHashMap<Box<str>, u32>),
-}
-
-#[inline]
-fn is_plain_non_null_scalar_dag(dag: &Dag, id: Id) -> bool {
-    if unwrap_anyof_null(dag, id).is_some() {
-        return false;
-    }
-    matches!(
-        kind(dag, id),
-        Some((kw::STRING | kw::INTEGER | kw::NUMBER | kw::BOOLEAN, false))
-    )
-}
-
-#[inline]
-fn is_fixed_flat_scalar_record_dag(dag: &Dag, id: Id, infer_cfg: &SchemaInferenceConfig) -> bool {
-    if unwrap_anyof_null(dag, id).is_some() {
-        return false;
-    }
-    if !matches!(kind(dag, id), Some((kw::OBJECT, false))) {
-        return false;
-    }
-    if dag.get(id, kw::ADDITIONAL_PROPERTIES).is_some() {
-        return false;
-    }
-    let Some(props) = dag.get(id, kw::PROPERTIES).and_then(|p| dag.as_object(p)) else {
-        return false;
-    };
-    if props.is_empty() || props.len() > 64 {
-        return false;
-    }
-    let Some(req) = dag.get(id, kw::REQUIRED).and_then(|r| dag.as_array(r)) else {
-        return false;
-    };
-    if req.len() < props.len() {
-        return false;
-    }
-    props.iter().all(|(key, child)| {
-        let name = dag.name(key);
-        req.iter().any(|&s| dag.is_sym(s, key))
-            && is_plain_non_null_scalar_dag(dag, child)
-            && !infer_cfg.force_field_types.contains_key(name)
-            && !infer_cfg.force_parent_field_types.contains_key(name)
-            && !infer_cfg.no_unify.contains(name)
-    })
-}
-
-#[derive(Debug)]
-struct MapHintArena {
-    nodes: Vec<MapHintNode>,
-    root: u32,
-    /// Whether some map cannot be read as one. Its keys would each take a column, only for
-    /// the rows to be read again once the map is found.
-    unreadable: bool,
-}
-
-impl MapHintArena {
-    fn empty() -> Self {
-        Self {
-            nodes: Vec::new(),
-            root: NO_HINT,
-            unreadable: false,
-        }
-    }
-
-    /// Build `MapHintArena` directly from an admitted rewritten `Dag` without compiling
-    /// throwaway `DirectRecord`s, Arrow `Fields`, or Avro JSON strings.
-    fn from_dag(dag: &Dag, root: Id, infer_cfg: &SchemaInferenceConfig) -> Self {
-        let mut arena = Self::empty();
-        arena.root = arena.insert_record_dag(dag, root, true, infer_cfg);
-        arena
-    }
-
-    fn has_map(&self) -> bool {
-        self.unreadable
-            || self
-                .nodes
-                .iter()
-                .any(|n| matches!(n, MapHintNode::Map { .. }))
-    }
-
-    fn insert_record_dag(
-        &mut self,
-        dag: &Dag,
-        id: Id,
-        is_root: bool,
-        infer_cfg: &SchemaInferenceConfig,
-    ) -> u32 {
-        let Some(props) = dag.get(id, kw::PROPERTIES).and_then(|p| dag.as_object(p)) else {
-            return NO_HINT;
-        };
-        // An object that may itself become a map is judged on its values as records: were
-        // they read as maps, values with different keys would look alike
-        let candidate =
-            props.len() >= infer_cfg.map_threshold && !(is_root && infer_cfg.no_root_map);
-        let start = self.nodes.len();
-        let mut map: FxHashMap<Box<str>, u32> = FxHashMap::default();
-        for (key, child) in props.iter() {
-            let name = dag.name(key);
-            let forced = infer_cfg.force_field_types.get(name).map(String::as_str) == Some("map");
-            let cid = self.insert_node_dag(dag, child, forced, infer_cfg);
-            if cid != NO_HINT {
-                map.insert(name.into(), cid);
-            }
-        }
-        if candidate {
-            let maps = |n: &MapHintNode| matches!(n, MapHintNode::Map { .. });
-            self.unreadable |= self.nodes.drain(start..).any(|n| maps(&n));
-            NO_HINT
-        } else if map.is_empty() {
-            NO_HINT
-        } else {
-            let nid = self.nodes.len() as u32;
-            self.nodes.push(MapHintNode::Record(map));
-            nid
-        }
-    }
-
-    fn insert_node_dag(
-        &mut self,
-        dag: &Dag,
-        id: Id,
-        forced: bool,
-        infer_cfg: &SchemaInferenceConfig,
-    ) -> u32 {
-        let target = unwrap_anyof_null(dag, id).unwrap_or(id);
-        let Some((ty, _)) = kind(dag, target) else {
-            return NO_HINT;
-        };
-        match ty {
-            kw::OBJECT => {
-                if let Some(values) = dag.get(target, kw::ADDITIONAL_PROPERTIES) {
-                    // When a map may be streamed:
-                    // Both forced and unforced maps stream as `DynNode::Map` only when probe values
-                    // are strictly homogeneous non-null scalars OR fixed flat non-null scalar Records,
-                    // enforced per entry (with `strict_numeric = true`, zero `null`/`{}`, exact field
-                    // & required-mask invariance) and across blocks (`exact_unforced_map_val_eq`).
-                    let plain_scalar = is_plain_non_null_scalar_dag(dag, values);
-                    let fixed_rec = !infer_cfg.unify_maps
-                        && is_fixed_flat_scalar_record_dag(dag, values, infer_cfg);
-                    if !plain_scalar && !fixed_rec {
-                        self.unreadable = true;
-                        NO_HINT
-                    } else {
-                        let val_id = self.insert_node_dag(dag, values, false, infer_cfg);
-                        let nid = self.nodes.len() as u32;
-                        self.nodes.push(MapHintNode::Map {
-                            forced,
-                            allow_fixed_record: fixed_rec,
-                            values: val_id,
-                        });
-                        nid
-                    }
-                } else {
-                    self.insert_record_dag(dag, target, false, infer_cfg)
-                }
-            }
-            kw::ARRAY => {
-                let Some(items) = dag.get(target, kw::ITEMS) else {
-                    return NO_HINT;
-                };
-                if dag.as_object(items).is_some_and(|o| o.is_empty()) {
-                    return NO_HINT;
-                }
-                let inner = self.insert_node_dag(dag, items, false, infer_cfg);
-                if inner == NO_HINT {
-                    NO_HINT
-                } else {
-                    let nid = self.nodes.len() as u32;
-                    self.nodes.push(MapHintNode::List(inner));
-                    nid
-                }
-            }
-            _ => NO_HINT,
-        }
-    }
-
-    /// Resolve child hint ID once when a field is first discovered (zero per-row work).
-    #[inline]
-    fn resolve_field(&self, parent_hint: u32, name: &str) -> u32 {
-        if parent_hint != NO_HINT {
-            if let MapHintNode::Record(ref m) = self.nodes[parent_hint as usize] {
-                if let Some(&cid) = m.get(name) {
-                    return cid;
-                }
-            }
-        }
-        NO_HINT
-    }
-
-    #[inline(always)]
-    fn list_item(&self, hint: u32) -> u32 {
-        if hint == NO_HINT {
-            return NO_HINT;
-        }
-        match self.nodes[hint as usize] {
-            MapHintNode::List(inner) => inner,
-            _ => NO_HINT,
-        }
-    }
-
-    #[inline(always)]
-    fn map_info(&self, hint: u32) -> Option<(bool, bool, u32)> {
-        if hint == NO_HINT {
-            return None;
-        }
-        match self.nodes[hint as usize] {
-            MapHintNode::Map {
-                forced,
-                allow_fixed_record,
-                values,
-            } => Some((forced, allow_fixed_record, values)),
-            _ => None,
-        }
-    }
-}
-
 /// Per-block reusable scratch buffers (zero per-row heap allocations even on wide objects).
-struct IngestScratch<'r> {
+struct IngestScratch {
+    /// Keys an object may be a map from (`map_threshold`)
+    map_threshold: usize,
+    /// Whether the root object may be one
+    root_may_be_map: bool,
     key_buf: String,
-    map_keys: Vec<Cow<'r, str>>,
-    map_seen: Vec<FxHashSet<Cow<'r, str>>>,
     seen_hi_stack: Vec<Vec<u64>>,
     cap_hint: usize,
     /// Slots the builders were made with room for
@@ -298,12 +64,12 @@ const MAX_FIELDS: usize = 1 << 13;
 /// Slots a batch's builders are given room for before each starts small.
 const RESERVE_LIMIT: usize = 1 << 20;
 
-impl<'r> IngestScratch<'r> {
-    fn with_capacity_hint(cap_hint: usize) -> Self {
+impl IngestScratch {
+    fn new(cap_hint: usize, map_threshold: usize, root_may_be_map: bool) -> Self {
         Self {
+            map_threshold,
+            root_may_be_map,
             key_buf: String::new(),
-            map_keys: Vec::new(),
-            map_seen: Vec::new(),
             seen_hi_stack: Vec::new(),
             cap_hint: cap_hint.clamp(16, 1024),
             reserved: 0,
@@ -389,14 +155,6 @@ impl KeyTable {
         let (s, l) = self.spans[idx];
         let s = s as usize;
         &self.slab.as_bytes()[s..s + l as usize]
-    }
-
-    #[inline]
-    fn iter(&self) -> impl Iterator<Item = &str> + '_ {
-        self.spans.iter().map(|&(s, l)| {
-            let s = s as usize;
-            &self.slab[s..s + l as usize]
-        })
     }
 
     /// Clone only the contiguous `slab` + `spans` (2 allocations total, no hash table).
@@ -523,17 +281,6 @@ enum DynNode {
         items: Box<DynNode>,
         saw_null: bool,
         saw_non_empty: bool,
-        item_hint: u32,
-    },
-    Map {
-        offsets: Vec<i32>,
-        valid: NullBufferBuilder,
-        keys: StringBuilder,
-        values: Box<DynNode>,
-        saw_null: bool,
-        forced: bool,
-        allow_fixed_record: bool,
-        val_hint: u32,
     },
     Struct {
         len: usize,
@@ -541,8 +288,6 @@ enum DynNode {
         saw_null: bool,
         keys: KeyTable,
         children: Vec<DynNode>,
-        /// Cached `MapHintArena` ID per field (resolved once on field insertion).
-        child_hints: Vec<u32>,
         req_lo: u64,
         req_hi: Vec<u64>,
         obj_count: usize,
@@ -562,44 +307,10 @@ impl DynNode {
             saw_null: false,
             keys: KeyTable::new(),
             children: Vec::new(),
-            child_hints: Vec::new(),
             req_lo: 0,
             req_hi: Vec::new(),
             obj_count: 0,
             saw_empty_obj: false,
-        }
-    }
-
-    fn new_map(forced: bool, allow_fixed_record: bool, val_hint: u32) -> Self {
-        DynNode::Map {
-            offsets: vec![0],
-            valid: NullBufferBuilder::new(0),
-            keys: StringBuilder::new(),
-            values: Box::new(DynNode::new_null(0, false)),
-            saw_null: false,
-            forced,
-            allow_fixed_record,
-            val_hint,
-        }
-    }
-
-    /// Returns a non-zero scalar tag iff `self` is a plain non-null scalar (`Bool`/`Int`/`Float`/`Utf8`).
-    #[inline(always)]
-    fn non_null_scalar_tag(&self) -> u8 {
-        match self {
-            DynNode::Bool {
-                saw_null: false, ..
-            } => 1,
-            DynNode::Int {
-                saw_null: false, ..
-            } => 2,
-            DynNode::Float {
-                saw_null: false, ..
-            } => 3,
-            DynNode::Utf8 {
-                saw_null: false, ..
-            } => 4,
-            _ => 0,
         }
     }
 
@@ -611,7 +322,7 @@ impl DynNode {
             DynNode::Int { b, .. } => b.len(),
             DynNode::Float { b, .. } => b.len(),
             DynNode::Utf8 { b, .. } => b.len(),
-            DynNode::List { offsets, .. } | DynNode::Map { offsets, .. } => offsets.len() - 1,
+            DynNode::List { offsets, .. } => offsets.len() - 1,
             DynNode::Struct { len, .. } => *len,
         }
     }
@@ -630,7 +341,7 @@ impl DynNode {
             DynNode::Int { b, .. } => b.append_nulls(missing),
             DynNode::Float { b, .. } => b.append_nulls(missing),
             DynNode::Utf8 { b, .. } => b.append_nulls(missing),
-            DynNode::List { offsets, valid, .. } | DynNode::Map { offsets, valid, .. } => {
+            DynNode::List { offsets, valid, .. } => {
                 let last = *offsets.last().unwrap();
                 offsets.extend(std::iter::repeat_n(last, missing));
                 valid.append_n_nulls(missing);
@@ -678,16 +389,6 @@ impl DynNode {
                 if !*saw_non_empty && offsets.len() > 1 {
                     return Err(StreamBail);
                 }
-                offsets.push(*offsets.last().unwrap());
-                valid.append_null();
-                *saw_null = true;
-            }
-            DynNode::Map {
-                offsets,
-                valid,
-                saw_null,
-                ..
-            } => {
                 offsets.push(*offsets.last().unwrap());
                 valid.append_null();
                 *saw_null = true;
@@ -762,16 +463,6 @@ impl DynNode {
                 }),
                 saw_null: *saw_null,
             },
-            DynNode::Map {
-                values,
-                saw_null,
-                forced,
-                ..
-            } => DynSchema::Map {
-                values: Box::new(values.extract_schema()),
-                saw_null: *saw_null,
-                forced: *forced,
-            },
             DynNode::Struct {
                 keys,
                 children,
@@ -832,11 +523,6 @@ enum DynSchema {
         items: Box<DynSchema>,
         saw_null: bool,
     },
-    Map {
-        values: Box<DynSchema>,
-        saw_null: bool,
-        forced: bool,
-    },
     Struct {
         keys: KeyTable,
         fields: Vec<(DynSchema, bool)>,
@@ -855,99 +541,20 @@ impl DynSchema {
             | DynSchema::Float { saw_null }
             | DynSchema::String { saw_null }
             | DynSchema::List { saw_null, .. }
-            | DynSchema::Map { saw_null, .. }
             | DynSchema::Struct { saw_null, .. } => *saw_null = true,
         }
     }
 
-    fn has_any_map(&self) -> bool {
+    /// Whether inference may make a map of any object: one of `map_threshold` keys or more,
+    /// over all the rows.
+    fn may_be_map(&self, map_threshold: usize, root_may_be_map: bool) -> bool {
         match self {
-            DynSchema::Map { .. } => true,
-            DynSchema::List { items, .. } => items.has_any_map(),
-            DynSchema::Struct { fields, .. } => fields.iter().any(|(c, _)| c.has_any_map()),
-            _ => false,
-        }
-    }
-
-    /// Whether an object that may become a map holds a value read as a map: the rewrite
-    /// judges such an object on its values' own keys, which reading them as maps loses.
-    fn has_map_within_candidate(&self, infer_cfg: &SchemaInferenceConfig, is_root: bool) -> bool {
-        match self {
-            DynSchema::List { items, .. } => items.has_map_within_candidate(infer_cfg, false),
-            DynSchema::Map { values, .. } => values.has_any_map(),
+            DynSchema::List { items, .. } => items.may_be_map(map_threshold, true),
             DynSchema::Struct { fields, .. } => {
-                let candidate =
-                    fields.len() >= infer_cfg.map_threshold && !(is_root && infer_cfg.no_root_map);
-                fields.iter().any(|(child, _)| {
-                    (candidate && child.has_any_map())
-                        || child.has_map_within_candidate(infer_cfg, false)
-                })
-            }
-            _ => false,
-        }
-    }
-
-    /// Detect any field forced to `"map"` in `infer_cfg.force_field_types` whose merged `DynSchema`
-    /// could differ from the per-row `merge_forced_rows` of inference.
-    fn has_forced_map_ambiguity(&self, infer_cfg: &SchemaInferenceConfig) -> bool {
-        match self {
-            DynSchema::List { items, .. } => items.has_forced_map_ambiguity(infer_cfg),
-            DynSchema::Map { values, .. } => values.has_forced_map_ambiguity(infer_cfg),
-            DynSchema::Struct { keys, fields, .. } => {
-                for (i, (child, _)) in fields.iter().enumerate() {
-                    let k = keys.get(i);
-                    if infer_cfg.force_field_types.get(k).map(String::as_str) == Some("map") {
-                        match child {
-                            DynSchema::Map {
-                                saw_null: false,
-                                values,
-                                ..
-                            } if !matches!(values.as_ref(), DynSchema::Empty)
-                                && !values.has_forced_map_ambiguity(infer_cfg) => {}
-                            _ => return true,
-                        }
-                    } else if child.has_forced_map_ambiguity(infer_cfg) {
-                        return true;
-                    }
-                }
-                false
-            }
-            _ => false,
-        }
-    }
-
-    /// Exact schema equality for unforced heuristic map values under `unify_maps == false`:
-    /// matches `OnDag::same` for plain non-null scalars and fixed flat non-null scalar records.
-    fn exact_unforced_map_val_eq(&self, other: &DynSchema) -> bool {
-        match (self, other) {
-            (DynSchema::Bool { saw_null: false }, DynSchema::Bool { saw_null: false })
-            | (DynSchema::Int { saw_null: false }, DynSchema::Int { saw_null: false })
-            | (DynSchema::Float { saw_null: false }, DynSchema::Float { saw_null: false })
-            | (DynSchema::String { saw_null: false }, DynSchema::String { saw_null: false }) => {
-                true
-            }
-            (
-                DynSchema::Struct {
-                    keys: ka,
-                    fields: fa,
-                    saw_null: false,
-                    ..
-                },
-                DynSchema::Struct {
-                    keys: kb,
-                    fields: fb,
-                    saw_null: false,
-                    ..
-                },
-            ) => {
-                !fa.is_empty()
-                    && fa.len() == fb.len()
-                    && fa.iter().enumerate().all(|(i, (va, ra))| {
-                        let name_a = ka.get(i);
-                        *ra && kb
-                            .find(name_a, i)
-                            .is_some_and(|j| fb[j].1 && va.exact_unforced_map_val_eq(&fb[j].0))
-                    })
+                (root_may_be_map && fields.len() >= map_threshold)
+                    || fields
+                        .iter()
+                        .any(|(child, _)| child.may_be_map(map_threshold, true))
             }
             _ => false,
         }
@@ -1008,32 +615,6 @@ impl DynSchema {
             ) => {
                 *sa |= sb;
                 ia.merge_from(*ib)
-            }
-            (
-                DynSchema::Map {
-                    values: va,
-                    saw_null: sa,
-                    forced: fa,
-                },
-                DynSchema::Map {
-                    values: vb,
-                    saw_null: sb,
-                    forced: fb,
-                },
-            ) => {
-                let any_forced = *fa || fb;
-                if !matches!(va.as_ref(), DynSchema::Empty)
-                    && !matches!(vb.as_ref(), DynSchema::Empty)
-                    && !va.exact_unforced_map_val_eq(vb.as_ref())
-                {
-                    // Cross-block map value drift (including Int vs Float
-                    // under unify_maps = true or forced maps, and Record field drift) must fall
-                    // back so OnDag::same / map_value_schema / unify_record_schemas stays exact.
-                    return false;
-                }
-                *sa |= sb;
-                *fa = any_forced;
-                va.merge_from(*vb)
             }
             (
                 DynSchema::Struct {
@@ -1170,20 +751,6 @@ impl DynSchema {
                 let arr = dag.object(&[(kw::TYPE, t), (kw::ITEMS, iid)]);
                 wrap_anyof_null(dag, arr, *saw_null)
             }
-            DynSchema::Map {
-                values, saw_null, ..
-            } => {
-                let t = dag.string(kw::OBJECT);
-                let vid = match values.as_ref() {
-                    DynSchema::Empty => {
-                        let nt = dag.string(kw::NULL);
-                        dag.object(&[(kw::TYPE, nt)])
-                    }
-                    other => other.to_dag(dag)?,
-                };
-                let map_obj = dag.object(&[(kw::TYPE, t), (kw::ADDITIONAL_PROPERTIES, vid)]);
-                wrap_anyof_null(dag, map_obj, *saw_null)
-            }
             DynSchema::Struct {
                 keys,
                 fields,
@@ -1229,14 +796,9 @@ impl DynSchema {
 fn ingest_dyn_value<'r>(
     sc: &mut FastScanner<'r>,
     node: &mut DynNode,
-    arena: &MapHintArena,
-    hint: u32,
-    infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
     depth: usize,
-    scratch: &mut IngestScratch<'r>,
-    map_depth: usize,
-    strict_numeric: bool,
+    scratch: &mut IngestScratch,
 ) -> Result<(), StreamBail> {
     if depth > MAX_DEPTH {
         return Err(StreamBail);
@@ -1327,10 +889,6 @@ fn ingest_dyn_value<'r>(
                         Ok(())
                     }
                     DynNode::Float { b, .. } => {
-                        if strict_numeric {
-                            // Int into Map<Float> breaks OnDag::same / map_value_schema.
-                            return Err(StreamBail);
-                        }
                         b.append_value(v as f64);
                         Ok(())
                     }
@@ -1356,10 +914,6 @@ fn ingest_dyn_value<'r>(
                         Ok(())
                     }
                     DynNode::Int { .. } => {
-                        if strict_numeric {
-                            // Float into Map<Int> breaks OnDag::same / map_value_schema.
-                            return Err(StreamBail);
-                        }
                         // Online lossless Int64 -> Float64 widening.
                         node.widen_int_to_float();
                         let DynNode::Float { b, .. } = node else {
@@ -1400,7 +954,6 @@ fn ingest_dyn_value<'r>(
                     items: Box::new(DynNode::new_null(0, false)),
                     saw_null: sn,
                     saw_non_empty: false,
-                    item_hint: arena.list_item(hint),
                 };
             }
             let DynNode::List {
@@ -1409,7 +962,6 @@ fn ingest_dyn_value<'r>(
                 items,
                 saw_null,
                 saw_non_empty,
-                item_hint,
             } = node
             else {
                 return Err(StreamBail);
@@ -1432,22 +984,10 @@ fn ingest_dyn_value<'r>(
                 return Ok(());
             }
             *saw_non_empty = true;
-            let ih = *item_hint;
             let mut count = 0usize;
             loop {
                 sc.ws();
-                ingest_dyn_value(
-                    sc,
-                    items,
-                    arena,
-                    ih,
-                    infer_cfg,
-                    norm_cfg,
-                    depth + 1,
-                    scratch,
-                    map_depth,
-                    strict_numeric,
-                )?;
+                ingest_dyn_value(sc, items, norm_cfg, depth + 1, scratch)?;
                 count += 1;
                 sc.ws();
                 match sc.peek() {
@@ -1467,38 +1007,15 @@ fn ingest_dyn_value<'r>(
             if let DynNode::NullOnly { len, saw_null } = node {
                 let l = *len;
                 let sn = *saw_null;
-                if let Some((forced, allow_fixed_record, val_hint)) = arena.map_info(hint) {
-                    let mut m = DynNode::new_map(forced, allow_fixed_record, val_hint);
-                    m.pad(l);
-                    if let DynNode::Map { saw_null: msn, .. } = &mut m {
-                        *msn = sn;
-                    }
-                    *node = m;
-                } else {
-                    let mut st = DynNode::new_struct();
-                    st.pad(l);
-                    if let DynNode::Struct { saw_null: ssn, .. } = &mut st {
-                        *ssn = sn;
-                    }
-                    *node = st;
+                let mut st = DynNode::new_struct();
+                st.pad(l);
+                if let DynNode::Struct { saw_null: ssn, .. } = &mut st {
+                    *ssn = sn;
                 }
+                *node = st;
             }
             match node {
-                DynNode::Struct { .. } => ingest_dyn_struct(
-                    sc,
-                    node,
-                    arena,
-                    hint,
-                    infer_cfg,
-                    norm_cfg,
-                    depth,
-                    scratch,
-                    map_depth,
-                    strict_numeric,
-                ),
-                DynNode::Map { .. } => ingest_dyn_map(
-                    sc, node, arena, infer_cfg, norm_cfg, depth, scratch, map_depth,
-                ),
+                DynNode::Struct { .. } => ingest_dyn_struct(sc, node, norm_cfg, depth, scratch),
                 _ => Err(StreamBail),
             }
         }
@@ -1510,14 +1027,9 @@ fn ingest_dyn_value<'r>(
 fn ingest_dyn_struct<'r>(
     sc: &mut FastScanner<'r>,
     node: &mut DynNode,
-    arena: &MapHintArena,
-    hint: u32,
-    infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
     depth: usize,
-    scratch: &mut IngestScratch<'r>,
-    map_depth: usize,
-    strict_numeric: bool,
+    scratch: &mut IngestScratch,
 ) -> Result<(), StreamBail> {
     if depth + 1 > MAX_DEPTH {
         return Err(StreamBail);
@@ -1527,7 +1039,6 @@ fn ingest_dyn_struct<'r>(
         valid,
         keys,
         children,
-        child_hints,
         req_lo,
         req_hi,
         obj_count,
@@ -1621,10 +1132,11 @@ fn ingest_dyn_struct<'r>(
                 scratch.fields += 1;
                 // Monotonic field addition!
                 let i = keys.insert(key)?;
-                let ch_hint = arena.resolve_field(hint, key);
+                if keys.len() >= scratch.map_threshold && (depth > 0 || scratch.root_may_be_map) {
+                    return Err(StreamBail);
+                }
                 scratch.pad(target_row)?;
                 children.push(DynNode::new_null(target_row, false));
-                child_hints.push(ch_hint);
                 if i < 64 {
                     let bit = 1u64 << i;
                     seen_lo |= bit;
@@ -1667,19 +1179,7 @@ fn ingest_dyn_struct<'r>(
             scratch.pad(target_row - child.len())?;
             child.pad(target_row);
         }
-        let ch_hint = child_hints[idx];
-        ingest_dyn_value(
-            sc,
-            child,
-            arena,
-            ch_hint,
-            infer_cfg,
-            norm_cfg,
-            depth + 1,
-            scratch,
-            map_depth,
-            strict_numeric,
-        )?;
+        ingest_dyn_value(sc, child, norm_cfg, depth + 1, scratch)?;
 
         sc.ws();
         match sc.peek() {
@@ -1716,240 +1216,6 @@ fn ingest_dyn_struct<'r>(
     Ok(())
 }
 
-#[allow(clippy::too_many_arguments)]
-fn ingest_dyn_map<'r>(
-    sc: &mut FastScanner<'r>,
-    node: &mut DynNode,
-    arena: &MapHintArena,
-    infer_cfg: &SchemaInferenceConfig,
-    norm_cfg: &NormaliseConfig,
-    depth: usize,
-    scratch: &mut IngestScratch<'r>,
-    map_depth: usize,
-) -> Result<(), StreamBail> {
-    if depth + 1 > MAX_DEPTH {
-        return Err(StreamBail);
-    }
-    let DynNode::Map {
-        offsets,
-        valid,
-        keys,
-        values,
-        allow_fixed_record,
-        val_hint,
-        ..
-    } = node
-    else {
-        return Err(StreamBail);
-    };
-    let is_fixed_rec = *allow_fixed_record;
-    let vh = *val_hint;
-    sc.i += 1;
-    sc.ws();
-    if sc.peek() == Some(b'}') {
-        sc.i += 1;
-        if norm_cfg.empty_as_null {
-            offsets.push(*offsets.last().unwrap());
-            valid.append_null();
-        } else {
-            push_offset_checked(offsets, 0)?;
-            valid.append_non_null();
-        }
-        return Ok(());
-    }
-
-    let check_force = !infer_cfg.force_field_types.is_empty();
-    let check_parent_force = !infer_cfg.force_parent_field_types.is_empty();
-    let check_no_unify = !infer_cfg.no_unify.is_empty();
-    let keys_start = scratch.map_keys.len();
-    let mut using_set = false;
-    let mut count = 0usize;
-
-    loop {
-        sc.ws();
-        let (ks, ke, kesc) = sc.scan_string()?;
-        let raw_k = &sc.row[ks..ke];
-        let k_cow: Cow<'r, str> = if kesc {
-            let mut s = String::with_capacity(raw_k.len());
-            unescape_into(raw_k, &mut s);
-            Cow::Owned(s)
-        } else {
-            Cow::Borrowed(raw_k)
-        };
-        if (check_force && infer_cfg.force_field_types.contains_key(k_cow.as_ref()))
-            || (check_parent_force
-                && infer_cfg
-                    .force_parent_field_types
-                    .contains_key(k_cow.as_ref()))
-            || (check_no_unify && infer_cfg.no_unify.contains(k_cow.as_ref()))
-        {
-            scratch.map_keys.truncate(keys_start);
-            return Err(StreamBail);
-        }
-        if using_set {
-            if !scratch.map_seen[map_depth].insert(k_cow) {
-                scratch.map_keys.truncate(keys_start);
-                return Err(StreamBail);
-            }
-        } else if count < 16 {
-            if scratch.map_keys[keys_start..].contains(&k_cow) {
-                scratch.map_keys.truncate(keys_start);
-                return Err(StreamBail);
-            }
-            scratch.map_keys.push(k_cow);
-        } else {
-            if scratch.map_seen.len() <= map_depth {
-                scratch
-                    .map_seen
-                    .resize_with(map_depth + 1, FxHashSet::default);
-            }
-            let set = &mut scratch.map_seen[map_depth];
-            set.clear();
-            for p in scratch.map_keys.drain(keys_start..) {
-                set.insert(p);
-            }
-            using_set = true;
-            if !set.insert(k_cow) {
-                scratch.map_keys.truncate(keys_start);
-                return Err(StreamBail);
-            }
-        }
-
-        sc.ws();
-        sc.expect(b':')?;
-        sc.ws();
-
-        push_str_builder(keys, raw_k, kesc)?;
-
-        // Hot fast path for map-of-strings: zero recursion.
-        if let DynNode::Utf8 { b, .. } = values.as_mut() {
-            if sc.peek() == Some(b'"') {
-                let (vs, ve, vesc) = sc.scan_string()?;
-                push_str_builder(b, &sc.row[vs..ve], vesc)?;
-            } else {
-                // Any non-string value in a string map (null, container, or scalar union) bails.
-                scratch.map_keys.truncate(keys_start);
-                return Err(StreamBail);
-            }
-        } else if is_fixed_rec {
-            // Fixed flat non-null scalar Record map (forced or unforced, e.g. Wikidata `labels`):
-            // enforce exact per-entry schema invariance (same field set, all required, same
-            // non-null scalar leaf types, `strict_numeric = true`, zero `{}` or `null`),
-            // guaranteeing exact `OnDag::same` / `map_value_schema` / `unify_record_schemas` parity.
-            if sc.peek() != Some(b'{') {
-                scratch.map_keys.truncate(keys_start);
-                return Err(StreamBail);
-            }
-            let mut prev_n = 0usize;
-            let mut prev_req = 0u64;
-            let mut prev_tags = [0u8; 64];
-            if let DynNode::Struct {
-                keys,
-                children,
-                req_lo,
-                ..
-            } = values.as_ref()
-            {
-                prev_n = keys.len();
-                prev_req = *req_lo;
-                for (j, ch) in children.iter().enumerate().take(64) {
-                    prev_tags[j] = ch.non_null_scalar_tag();
-                }
-            }
-            ingest_dyn_value(
-                sc,
-                values,
-                arena,
-                vh,
-                infer_cfg,
-                norm_cfg,
-                depth + 1,
-                scratch,
-                map_depth + 1,
-                true,
-            )?;
-            let ok_inv = match values.as_ref() {
-                DynNode::Struct {
-                    keys,
-                    children,
-                    req_lo,
-                    saw_null,
-                    saw_empty_obj,
-                    obj_count,
-                    ..
-                } if !*saw_null && !*saw_empty_obj && !keys.is_empty() && keys.len() <= 64 => {
-                    if *obj_count == 1 {
-                        let full = if keys.len() == 64 {
-                            u64::MAX
-                        } else {
-                            (1u64 << keys.len()) - 1
-                        };
-                        let no_field_overrides =
-                            (!check_force && !check_parent_force && !check_no_unify)
-                                || keys.iter().all(|nm| {
-                                    !infer_cfg.force_field_types.contains_key(nm)
-                                        && !infer_cfg.force_parent_field_types.contains_key(nm)
-                                        && !infer_cfg.no_unify.contains(nm)
-                                });
-                        *req_lo == full
-                            && no_field_overrides
-                            && children.iter().all(|c| c.non_null_scalar_tag() != 0)
-                    } else {
-                        keys.len() == prev_n
-                            && *req_lo == prev_req
-                            && children
-                                .iter()
-                                .enumerate()
-                                .all(|(j, c)| c.non_null_scalar_tag() == prev_tags[j])
-                    }
-                }
-                _ => false,
-            };
-            if !ok_inv {
-                scratch.map_keys.truncate(keys_start);
-                return Err(StreamBail);
-            }
-        } else {
-            // Plain non-null scalar map (forced or unforced): reject null/{}/[, and enforce
-            // `strict_numeric = true` so Int <-> Float never coerces in either direction.
-            if matches!(sc.peek(), Some(b'n' | b'{' | b'[')) {
-                scratch.map_keys.truncate(keys_start);
-                return Err(StreamBail);
-            }
-            ingest_dyn_value(
-                sc,
-                values,
-                arena,
-                vh,
-                infer_cfg,
-                norm_cfg,
-                depth + 1,
-                scratch,
-                map_depth + 1,
-                true,
-            )?;
-        }
-
-        count += 1;
-        sc.ws();
-        match sc.peek() {
-            Some(b',') => sc.i += 1,
-            Some(b'}') => {
-                sc.i += 1;
-                break;
-            }
-            _ => {
-                scratch.map_keys.truncate(keys_start);
-                return Err(StreamBail);
-            }
-        }
-    }
-    scratch.map_keys.truncate(keys_start);
-    push_offset_checked(offsets, count)?;
-    valid.append_non_null();
-    Ok(())
-}
-
 // ---------------------------------------------------------------------------
 // 5. Zero-Copy Cross-Block Reconciliation (`DynNode` -> `ArrayRef` matching `DirectNode`)
 // ---------------------------------------------------------------------------
@@ -1966,9 +1232,6 @@ fn can_reconcile(dyn_node: &DynNode, target: &DirectNode) -> bool {
         (DynNode::List { items, .. }, DirectNode::Array { items: t_items, .. }) => {
             can_reconcile(items, t_items)
         }
-        (DynNode::Map { values, .. }, DirectNode::Map { values: t_vals, .. }) => {
-            can_reconcile(values, t_vals)
-        }
         (DynNode::Struct { keys, children, .. }, DirectNode::Record { record, .. }) => {
             // Every field in block must exist in target (none pruned away), and reconcile recursively
             for (i, ch) in children.iter().enumerate() {
@@ -1982,7 +1245,7 @@ fn can_reconcile(dyn_node: &DynNode, target: &DirectNode) -> bool {
             }
             true
         }
-        _ => false, // e.g., Struct vs Map, scalar promotion, union -> per-block fallback.
+        _ => false, // a union, or a promoted scalar
     }
 }
 
@@ -2086,74 +1349,6 @@ fn reconcile_node(
                 )
                 .map_err(|e| e.to_string())?,
             ))
-        }
-        (
-            DynNode::Map {
-                offsets,
-                mut valid,
-                mut keys,
-                values,
-                ..
-            },
-            DirectNode::Map { values: t_vals, .. },
-            dt,
-        ) => {
-            let nulls = valid.finish().filter(|n| n.null_count() > 0);
-            match dt {
-                DataType::Map(entry_field, false) => {
-                    let DataType::Struct(kv_fields) = entry_field.data_type() else {
-                        return Err("map entries not struct".into());
-                    };
-                    let val_arr = reconcile_node(
-                        *values,
-                        t_vals,
-                        kv_fields[1].data_type(),
-                        native_map,
-                        None,
-                    )?;
-                    let key_arr: ArrayRef = Arc::new(keys.finish());
-                    let entries =
-                        StructArray::try_new(kv_fields.clone(), vec![key_arr, val_arr], None)
-                            .map_err(|e| e.to_string())?;
-                    Ok(Arc::new(
-                        MapArray::try_new(
-                            entry_field.clone(),
-                            OffsetBuffer::new(offsets.into()),
-                            entries,
-                            nulls,
-                            false,
-                        )
-                        .map_err(|e| e.to_string())?,
-                    ))
-                }
-                DataType::List(entry_field) => {
-                    let DataType::Struct(kv_fields) = entry_field.data_type() else {
-                        return Err("kv entries not struct".into());
-                    };
-                    let val_arr = reconcile_node(
-                        *values,
-                        t_vals,
-                        kv_fields[1].data_type(),
-                        native_map,
-                        None,
-                    )?;
-                    let key_arr: ArrayRef = Arc::new(keys.finish());
-                    let entries: ArrayRef = Arc::new(
-                        StructArray::try_new(kv_fields.clone(), vec![key_arr, val_arr], None)
-                            .map_err(|e| e.to_string())?,
-                    );
-                    Ok(Arc::new(
-                        ListArray::try_new(
-                            entry_field.clone(),
-                            OffsetBuffer::new(offsets.into()),
-                            entries,
-                            nulls,
-                        )
-                        .map_err(|e| e.to_string())?,
-                    ))
-                }
-                _ => Err("unexpected map target type".into()),
-            }
         }
         (
             DynNode::Struct {
@@ -2260,35 +1455,6 @@ fn reconcile_struct(
 // 6. Full Parallel Execution Driver (`read_once`)
 // ---------------------------------------------------------------------------
 
-#[allow(clippy::large_enum_variant)]
-enum BlockOutcome {
-    Fast {
-        root: DynNode,
-        schema: Option<DynSchema>,
-    },
-    /// The batch hit a repeated key, a union, a syntax error, a map of differing values or
-    /// the limit on padding, or stopped because another had: `infer_then_decode` reads the rows.
-    Fallback,
-}
-
-/// Fast O(schema_nodes) check whether a probed `DynNode` contains any object
-/// meeting `map_threshold` (zero `extract_schema` / `Dag` / `SchemaBuilder` allocations when false).
-fn has_map_candidate_node(node: &DynNode, infer_cfg: &SchemaInferenceConfig, depth: usize) -> bool {
-    match node {
-        DynNode::List { items, .. } => has_map_candidate_node(items, infer_cfg, depth + 1),
-        DynNode::Map { values, .. } => has_map_candidate_node(values, infer_cfg, depth + 1),
-        DynNode::Struct { keys, children, .. } => {
-            if (depth >= 1 || !infer_cfg.no_root_map) && keys.len() >= infer_cfg.map_threshold {
-                return true;
-            }
-            children
-                .iter()
-                .any(|ch| has_map_candidate_node(ch, infer_cfg, depth + 1))
-        }
-        _ => false,
-    }
-}
-
 /// Root-level reconciliation admissibility check directly against `&DirectRecord`
 /// (avoids cloning `compiled.root` on wide schemas).
 fn can_reconcile_root(dyn_node: &DynNode, target_rec: &DirectRecord) -> bool {
@@ -2340,34 +1506,24 @@ fn reconcile_root_struct(
     }
 }
 
-/// `infer_and_decode`, once its options are known to be covered.
+/// `infer_and_decode`, once its options are known to be covered. `None` where the rows are to be
+/// inferred and then decoded: a batch cannot be read into columns, or an object may be a map.
 pub(crate) fn read_once(
     rows: &[Option<&str>],
     infer_cfg: &SchemaInferenceConfig,
     norm_cfg: &NormaliseConfig,
-) -> Result<Decoded, String> {
+) -> Option<Decoded> {
     let native_map = norm_cfg.map_encoding == MapEncoding::Mapping;
-
-    let first_non_empty_idx = rows
-        .iter()
-        .position(|r| r.is_some_and(|s| !s.trim().is_empty()));
-    let is_giant_row = first_non_empty_idx
-        .and_then(|idx| rows[idx])
-        .is_some_and(|s| s.len() >= GIANT_ROW_BYTES);
-    let has_forced_map_cfg = infer_cfg.force_field_types.values().any(|t| t == "map");
-
     let ndjson = infer_cfg.delimiter == Some(b'\n');
     let batch_rows = rows.len().div_ceil(rayon::current_num_threads() * 4).max(1);
+    // Maps are looked for in the root object only where it is wrapped, or asked for
+    let root_may_be_map = !infer_cfg.no_root_map || norm_cfg.wrap_root.is_some();
 
     // Set once any batch cannot be read this way, for the others to stop
     let given_up = AtomicBool::new(false);
 
-    let ingest_rows_into = |root: &mut DynNode,
-                            chunk: &[Option<&str>],
-                            arena_ref: &MapHintArena,
-                            cap_hint: usize|
-     -> bool {
-        let mut scratch = IngestScratch::with_capacity_hint(cap_hint);
+    let ingest_rows_into = |root: &mut DynNode, chunk: &[Option<&str>]| -> bool {
+        let mut scratch = IngestScratch::new(chunk.len(), infer_cfg.map_threshold, root_may_be_map);
         for opt_row in chunk {
             if given_up.load(Relaxed) {
                 return false;
@@ -2389,7 +1545,6 @@ pub(crate) fn read_once(
                     valid,
                     keys,
                     children,
-                    child_hints,
                     req_lo,
                     obj_count,
                     ..
@@ -2399,11 +1554,9 @@ pub(crate) fn read_once(
                 };
                 let target_row = *len;
                 let init_ok = if keys.is_empty() {
-                    let ch_hint = arena_ref.resolve_field(arena_ref.root, field.as_str());
                     match keys.insert(field.as_str()) {
                         Ok(_) => {
                             children.push(DynNode::new_null(target_row, false));
-                            child_hints.push(ch_hint);
                             *req_lo = 1;
                             Ok(())
                         }
@@ -2418,20 +1571,8 @@ pub(crate) fn read_once(
                     if children[0].len() != target_row {
                         children[0].pad(target_row);
                     }
-                    let ch_hint = child_hints[0];
-                    let r = ingest_dyn_value(
-                        &mut sc,
-                        &mut children[0],
-                        arena_ref,
-                        ch_hint,
-                        infer_cfg,
-                        norm_cfg,
-                        0,
-                        &mut scratch,
-                        0,
-                        false,
-                    )
-                    .and_then(|_| sc.end());
+                    let r = ingest_dyn_value(&mut sc, &mut children[0], norm_cfg, 0, &mut scratch)
+                        .and_then(|_| sc.end());
                     if r.is_ok() {
                         *obj_count += 1;
                         valid.append_non_null();
@@ -2440,19 +1581,7 @@ pub(crate) fn read_once(
                     r
                 }
             } else if sc.peek() == Some(b'{') {
-                ingest_dyn_struct(
-                    &mut sc,
-                    root,
-                    arena_ref,
-                    arena_ref.root,
-                    infer_cfg,
-                    norm_cfg,
-                    0,
-                    &mut scratch,
-                    0,
-                    false,
-                )
-                .and_then(|_| sc.end())
+                ingest_dyn_struct(&mut sc, root, norm_cfg, 0, &mut scratch).and_then(|_| sc.end())
             } else {
                 Err(StreamBail)
             };
@@ -2463,265 +1592,59 @@ pub(crate) fn read_once(
         true
     };
 
-    let ingest_block = |chunk: &[Option<&str>], arena_ref: &MapHintArena| -> BlockOutcome {
+    let ingest_block = |chunk: &[Option<&str>]| {
         let mut root = DynNode::new_struct();
-        if ingest_rows_into(&mut root, chunk, arena_ref, chunk.len()) {
-            let schema = root.extract_schema();
-            BlockOutcome::Fast {
-                root,
-                schema: Some(schema),
-            }
-        } else {
-            // Drop partial buffers immediately to keep peak live heap minimal.
-            drop(root);
+        if !ingest_rows_into(&mut root, chunk) {
             given_up.store(true, Relaxed);
-            BlockOutcome::Fallback
+            return None;
         }
+        let schema = root.extract_schema();
+        Some((root, schema))
     };
 
-    // Read the first rows to find where maps are (without the usual `infer_to_rewritten_dag` /
-    // `SchemaBuilder` / `ObjectStrategy` 8-row probe!):
-    // - Normal rows (>= 24): ingest first 8 non-empty rows directly into `DynNode` (using
-    //   `KeyTable` with zero per-field `Box<str>` allocs).
-    //   * If it bails on a union/syntax error: delegate straight to parallel `StreamPlan`.
-    //   * If no map candidates exist (e.g. wide/flat/nested records) and `probe_end <= batch_rows`:
-    //     KEEP `probe_root` as Block 0's prefix (0% wasted work, 0 wasted probe allocations!).
-    //   * If map candidates exist (forced map or nested struct >= `map_threshold`): derive
-    //     `MapHintArena` via `to_dag` -> `rewrite_dag_root` -> `MapHintArena::from_dag`
-    //     (still zero `SchemaBuilder` / `simd-json`!).
-    // - Giant rows with forced maps: 1-row `infer_to_rewritten_dag` probe for forced map hints.
-    // - Giant rows without forced maps: one batch is tried alone, below.
-    let mut arena = MapHintArena::empty();
-    let mut block0_prefix: Option<(DynNode, usize)> = None;
-
-    if !is_giant_row && rows.len() >= 24 {
-        let mut probe_end = 0usize;
-        let mut non_empty = 0usize;
-        for (idx, opt_row) in rows.iter().enumerate() {
-            probe_end = idx + 1;
-            if opt_row.is_some_and(|s| !s.trim().is_empty()) {
-                non_empty += 1;
-                if non_empty == 8 {
-                    break;
-                }
-            }
-        }
-        if non_empty > 0 {
-            let mut probe_root = DynNode::new_struct();
-            let cap_for_b0 = batch_rows.min(rows.len());
-            if !ingest_rows_into(&mut probe_root, &rows[..probe_end], &arena, cap_for_b0) {
-                drop(probe_root);
-                return infer_then_decode_with(rows, infer_cfg, norm_cfg, false);
-            }
-            let needs_map_probe = has_forced_map_cfg
-                || !infer_cfg.force_parent_field_types.is_empty()
-                || has_map_candidate_node(&probe_root, infer_cfg, 0);
-            if needs_map_probe {
-                let pschema = probe_root.extract_schema();
-                drop(probe_root);
-                let mut pdag = Dag::new();
-                if let Some(raw_proot) = pschema.to_dag(&mut pdag) {
-                    #[cfg_attr(not(feature = "dag-typed-ir"), allow(unused_mut))]
-                    let (mut pdag, proot) = rewrite_dag_root(pdag, raw_proot, infer_cfg);
-                    #[cfg(feature = "dag-typed-ir")]
-                    let mat_proot = pdag.materialize_tree_for_avro(proot);
-                    #[cfg(not(feature = "dag-typed-ir"))]
-                    let mat_proot = proot;
-                    if !admitted(&pdag, mat_proot, 0, &mut FxHashSet::default()) {
-                        return infer_then_decode_with(rows, infer_cfg, norm_cfg, false);
-                    }
-                    arena = MapHintArena::from_dag(&pdag, mat_proot, infer_cfg);
-                    if arena.unreadable {
-                        return infer_then_decode(rows, infer_cfg, norm_cfg);
-                    }
-                }
-            } else if probe_end <= batch_rows {
-                // Block 0 resumes directly at `rows[probe_end..batch_rows]`.
-                block0_prefix = Some((probe_root, probe_end));
-            } else {
-                drop(probe_root);
-            }
-        }
-    } else if is_giant_row && has_forced_map_cfg && rows.len() >= 2 {
-        if let Some(first_row) = first_non_empty_idx.and_then(|i| rows[i]) {
-            #[cfg_attr(not(feature = "dag-typed-ir"), allow(unused_mut))]
-            if let Ok((mut pdag, proot)) = infer_to_rewritten_dag(&[first_row], infer_cfg) {
-                #[cfg(feature = "dag-typed-ir")]
-                let mat_proot = pdag.materialize_tree_for_avro(proot);
-                #[cfg(not(feature = "dag-typed-ir"))]
-                let mat_proot = proot;
-                if !admitted(&pdag, mat_proot, 0, &mut FxHashSet::default()) {
-                    return infer_then_decode_with(rows, infer_cfg, norm_cfg, false);
-                }
-                arena = MapHintArena::from_dag(&pdag, mat_proot, infer_cfg);
-            }
-        }
+    // Giant rows: one batch is tried alone, so that rows to be given up do not cost an attempt,
+    // and its memory, on every thread.
+    let first = rows.iter().flatten().find(|s| !s.trim().is_empty());
+    let tried_alone = usize::from(first.is_some_and(|s| s.len() >= GIANT_ROW_BYTES));
+    let mut read: Vec<(DynNode, DynSchema)> = Vec::new();
+    for chunk in rows.chunks(batch_rows).take(tried_alone) {
+        read.push(ingest_block(chunk)?);
     }
+    let rest: Option<Vec<_>> = rows[(tried_alone * batch_rows).min(rows.len())..]
+        .par_chunks(batch_rows)
+        .map(ingest_block)
+        .collect();
+    read.append(&mut rest?);
 
-    // Read the batches in parallel, inferring each batch's schema and building its columns.
-    let num_blocks = rows.len().div_ceil(batch_rows);
-    let mut outcomes: Vec<BlockOutcome> = if let Some((mut b0_root, b0_done)) = block0_prefix {
-        let b0_end = batch_rows.min(rows.len());
-        let (b0_out, mut rest) = rayon::join(
-            || {
-                let tail = &rows[b0_done..b0_end];
-                if tail.is_empty() || ingest_rows_into(&mut b0_root, tail, &arena, b0_end) {
-                    let schema = b0_root.extract_schema();
-                    BlockOutcome::Fast {
-                        root: b0_root,
-                        schema: Some(schema),
-                    }
-                } else {
-                    drop(b0_root);
-                    given_up.store(true, Relaxed);
-                    BlockOutcome::Fallback
-                }
-            },
-            || {
-                rows[b0_end..]
-                    .par_chunks(batch_rows)
-                    .map(|chunk| ingest_block(chunk, &arena))
-                    .collect::<Vec<BlockOutcome>>()
-            },
-        );
-        let mut all = Vec::with_capacity(rest.len() + 1);
-        all.push(b0_out);
-        all.append(&mut rest);
-        all
-    } else if is_giant_row && !has_forced_map_cfg && num_blocks > 1 {
-        let scout_b = first_non_empty_idx.unwrap_or(0) / batch_rows;
-        let scout_start = scout_b * batch_rows;
-        let scout_end = (scout_start + batch_rows).min(rows.len());
-        let scout_out = ingest_block(&rows[scout_start..scout_end], &arena);
-        let BlockOutcome::Fast { root, .. } = &scout_out else {
-            return infer_then_decode_with(rows, infer_cfg, norm_cfg, false);
-        };
-        if has_map_candidate_node(root, infer_cfg, 0) {
-            let mut dag = Dag::new();
-            if let Some(raw_root) = root.extract_schema().to_dag(&mut dag) {
-                #[cfg_attr(not(feature = "dag-typed-ir"), allow(unused_mut))]
-                let (mut dag, root) = rewrite_dag_root(dag, raw_root, infer_cfg);
-                #[cfg(feature = "dag-typed-ir")]
-                let root = dag.materialize_tree_for_avro(root);
-                if MapHintArena::from_dag(&dag, root, infer_cfg).has_map() {
-                    // Read without hints, so any map at all was read as an object
-                    drop(scout_out);
-                    return infer_then_decode(rows, infer_cfg, norm_cfg);
-                }
-            }
-        }
-        let mut scout_slot = Some(scout_out);
-        let mut rest: Vec<BlockOutcome> = (0..num_blocks)
-            .into_par_iter()
-            .filter(|&b| b != scout_b)
-            .map(|b| {
-                let s = b * batch_rows;
-                let e = (s + batch_rows).min(rows.len());
-                ingest_block(&rows[s..e], &arena)
-            })
-            .collect();
-        let mut all = Vec::with_capacity(num_blocks);
-        let mut rest_iter = rest.drain(..);
-        for b in 0..num_blocks {
-            if b == scout_b {
-                all.push(scout_slot.take().unwrap());
-            } else {
-                all.push(rest_iter.next().unwrap());
-            }
-        }
-        all
-    } else {
-        rows.par_chunks(batch_rows)
-            .map(|chunk| ingest_block(chunk, &arena))
-            .collect()
-    };
-
-    // A batch that could not be read this way leaves the schema to inference: only all the
-    // rows' text gives it exactly.
+    let (roots, schemas): (Vec<DynNode>, Vec<DynSchema>) = read.into_iter().unzip();
     let mut merged = DynSchema::Empty;
-    let merge_ok = outcomes.iter_mut().all(|o| match o {
-        BlockOutcome::Fast { root, schema } => {
-            merged.merge_from(schema.take().unwrap_or_else(|| root.extract_schema()))
-        }
-        BlockOutcome::Fallback => false,
-    });
-    // As it is where a forced map was read as an object of differing values, or saw a null
-    // (inference merges those row by row), or a map lies within an object that may be a map.
-    if !merge_ok
-        || (has_forced_map_cfg && merged.has_forced_map_ambiguity(infer_cfg))
-        || merged.has_map_within_candidate(infer_cfg, true)
+    if !schemas.into_iter().all(|schema| merged.merge_from(schema))
+        || merged.may_be_map(infer_cfg.map_threshold, root_may_be_map)
     {
-        drop(outcomes);
-        return infer_then_decode(rows, infer_cfg, norm_cfg);
+        return None;
     }
     let mut dag = Dag::new();
-    let Some(raw_root) = merged.to_dag(&mut dag) else {
-        drop(outcomes);
-        return infer_then_decode(rows, infer_cfg, norm_cfg);
-    };
+    let raw_root = merged.to_dag(&mut dag)?;
     let (mut dag, rewritten_root) = rewrite_dag_root(dag, raw_root, infer_cfg);
-
-    // Compile the schema without cloning `compiled.root`.
     let compiled = compile_from_dag(&mut dag, rewritten_root, native_map)?;
-
-    // Pre-check which blocks need fallback so we compile FallbackDecoder once lazily if needed.
-    let needs_any_fallback = !compiled.direct_admitted
-        || compiled.fields.is_empty()
-        || outcomes.iter().any(|o| match o {
-            BlockOutcome::Fast { root, .. } => !can_reconcile_root(root, &compiled.root),
-            BlockOutcome::Fallback => true,
-        });
-    let fallback_avro_val = needs_any_fallback
-        .then(|| materialize_avro_value_for_fallback(Some((&mut dag, rewritten_root)), &compiled));
-    let no_prune = HashSet::new();
-    let fallback_plan = fallback_avro_val
-        .as_ref()
-        .map(|avro_val| crate::normalise::NormalisePlan::new(avro_val, norm_cfg, &no_prune));
-    let fb_decoder = fallback_plan
-        .as_ref()
-        .map(|plan| FallbackDecoder::new(plan, &compiled.fields));
     drop(dag);
+    if compiled.fields.is_empty()
+        || !roots
+            .iter()
+            .all(|root| can_reconcile_root(root, &compiled.root))
+    {
+        return None;
+    }
 
-    // Parallel zero-copy reconciliation for fast blocks, per-block fallback
-    // only for blocks whose DynNode cannot reconcile.
-    let reread = AtomicUsize::new(0);
-    let batches: Vec<StructArray> = outcomes
+    // Fit each batch's columns to the schema of them all
+    let batches = roots
         .into_par_iter()
-        .zip(rows.par_chunks(batch_rows))
-        .map(|(outcome, chunk)| {
-            if compiled.direct_admitted && !compiled.fields.is_empty() {
-                if let BlockOutcome::Fast { root, .. } = outcome {
-                    if can_reconcile_root(&root, &compiled.root) {
-                        let struct_arr = reconcile_root_struct(
-                            root,
-                            &compiled.root,
-                            &compiled.fields,
-                            native_map,
-                        )?;
-                        return Ok(struct_arr);
-                    }
-                    // Drop incompatible DynNode before fallback decode to bound peak live heap.
-                    drop(root);
-                }
-            }
-            reread.fetch_add(1, Relaxed);
-            // Per-block fallback decode using already-computed final schema.
-            if compiled.direct_admitted {
-                if let Some(arr) =
-                    decode_chunk_direct(&compiled.root, &compiled.fields, norm_cfg, chunk)
-                {
-                    return Ok(arr);
-                }
-            }
-            fb_decoder.as_ref().unwrap().decode_chunk(chunk)
-        })
-        .collect::<Result<_, String>>()?;
-
-    Ok(Decoded {
+        .map(|root| reconcile_root_struct(root, &compiled.root, &compiled.fields, native_map))
+        .collect::<Result<Vec<StructArray>, String>>()
+        .ok()?;
+    Some(Decoded {
         avro_schema_json: compiled.avro_schema_json,
         fields: compiled.fields,
         batches,
-        reread: reread.into_inner(),
-        inferred_first: false,
     })
 }

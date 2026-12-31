@@ -15,16 +15,13 @@ const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
     &[
         (
             "test_always_empty_forced_map_has_null_values",
-            &[InferredFirst],
+            &[Once, Usual],
         ),
-        ("test_always_empty_map_writes_to_parquet", &[InferredFirst]),
-        (
-            "test_always_empty_native_map_writes_to_parquet",
-            &[InferredFirst],
-        ),
+        ("test_always_empty_map_writes_to_parquet", &[Usual]),
+        ("test_always_empty_native_map_writes_to_parquet", &[Usual]),
         (
             "test_always_empty_object_is_null_map_at_threshold_zero",
-            &[InferredFirst],
+            &[Usual],
         ),
     ]
 };
