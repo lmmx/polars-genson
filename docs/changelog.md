@@ -8,11 +8,10 @@ Release notes for earlier versions are on
 - **Reading JSON is faster by default, maps most of all.** The two ways of reading rows that
   1.7.1 had behind `GENSON_IN_PLACE=1` and `GENSON_STREAM_DECODE=1` are now the default: rows are
   inferred into one tree rather than one each, and decoded straight from their text. The output is
-  the same, metadata and key order included. Against 1.7.1 on 4 threads,
-  calls with Wikidata's labels, descriptions, aliases, sitelinks and claims took 17% less time (the
-  median; up to 38%), and so did 49 other inputs (up to 71%). The largest cost was
-  7%, on rows over 32 KB that mix objects with other values in one field. Peak memory was
-  within 11%.
+  the same, metadata and key order included. Against the published 1.7.1 on an i9-10900K, calls with
+  Wikidata's labels, descriptions, aliases, sitelinks and claims took 21% less time on 1 thread, 18% less on 4 and
+  14% less on 8, and 52 other inputs 13 to 19% less (medians). A call whose last row is invalid, or puts an object and a
+  list in one long list, reads its rows again: up to 9% more time, 25 ms in 368. Peak memory was within 8%.
   Maps from ids, which reading in place took up to 4.6 times as long over, are now faster than
   before too. A field forced to be a map is inferred as before. Each variable set to `0` brings
   back the old way.

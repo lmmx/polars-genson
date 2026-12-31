@@ -111,7 +111,61 @@ another type or invalid JSON. The eight faults found in the one-pass route keep 
 `map_encoding.rs`, `union_ordering.rs`, `extract_roundtrip.rs`, the DAG, the Parquet writer, `conform`,
 extraction, dtype conversion), and the CLI's, which infers row by row.
 
-## What is next
+## The i9 run
 
-An i9 run on the code that would ship, against the published 1.7.1, before any release. The verdict
-`FAIL_CLOSED` of 30 December stands, and is of other code.
+`bench-maps-i9` timed whole calls through the Python package on the i9-10900K: the published 1.7.1, 1.7.1 built there
+(a control for the build), and this code, in 74 cases at 1, 2, 4 and 8 threads, 6 rounds each. Its cases, counts and limits were
+[registered](https://github.com/lmmx/polars-genson/blob/49321896bd32e409c404dd9eb1ebe17975e31303/bench/maps-i9/REGISTRATION.md)
+before any data. It ran on 31 December, 18:45 to 19:43 UTC, at `4932189`, whose library and build files are those merged here.
+A first signal at `69126aa` stopped before measuring anything: the recipe compared two lists of hashes line by line,
+and the workstation sorts them in another order.
+
+**Verdict: `PASS_WITH_REVIEW`.** The bundle's hash matches its receipt. The registered judge, run again from a clean checkout of
+the pin on the raw data, gave the same report and verdict to the byte
+([the bundle](https://github.com/lmmx/polars-genson/blob/evidence/maps-i9/20261231T184505Z.tar.gz)).
+
+- **Output:** the same from every build in all 4,248 processes, and every row read the way registered.
+- **Build:** 1.7.1 built there took the same time as the published wheel (0% over 116 pairs), so the differences are the code's.
+
+| Change in time against the published 1.7.1 | 1 thread | 2 | 4 | 8 |
+| --- | ---: | ---: | ---: | ---: |
+| labels | -24% | -23% | -22% | -19% |
+| descriptions | -23% | -21% | -19% | -17% |
+| aliases | -24% | -20% | -19% | -16% |
+| sitelinks | -19% | -17% | -13% | -7% |
+| claims | -20% | -20% | -18% | -14% |
+| **all 22 Wikidata calls** | **-21%** | **-20%** | **-18%** | **-14%** |
+| 52 other cases, median | -19% | -18% | -16% | -13% |
+| 52 other cases, range | -64 to +9% | -67 to +4% | -70 to +4% | -73 to +6% |
+
+Each Wikidata call took less time at every thread count, by 3 to 34%. Peak memory was 0.93 to 1.08 times 1.7.1's on them, and 0.37 to 1.08
+times over all cases.
+
+## The review of what it flagged
+
+Three of 296 comparisons were over the limits of 5% and 1 ms, all of written cases. None was over the memory limits.
+
+| Case | Threads | Published | This code | Cost | Slower in |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `late_error` | 1 | 368.0 ms | 393.4 ms | 25.4 ms, 6.9% | 6 of 6 rounds |
+| `late_error` | 8 | 129.8 ms | 137.6 ms | 7.8 ms, 6.0% | 5 of 6 rounds |
+| `late_mixed_list` | 1 | 174.3 ms | 190.2 ms | 15.9 ms, 9.1% | 6 of 6 rounds |
+
+- **What they are.** `late_error` is 80,000 rows of which the last is invalid JSON, so the call raises an error. In `late_mixed_list`
+  the last of 30,001 rows has a list of 12 items with both an object and a list in it. Both are the worst place for
+  it: rows are inferred in place until then, and then again row by row, to give 1.7.1's error or schema exactly.
+- **Certainty.** They are real, not spread, and the cause is known. At the other thread counts the two
+  cost at most 10 ms, 4%, under the limit.
+- **Size.** The cost is bounded by one more reading of the rows in place. It is 0.3 to 0.5 microseconds a row here. The same change saves 700 ms on
+  the largest Wikidata call.
+- **How common.** The first is a call that fails, and is paid once for each failure. The second is JSON that few sources
+  write. None of the Wikidata calls infers row by row.
+- **Where it applies.** The default, for everyone, but only to such rows. `GENSON_IN_PLACE=0` avoids it.
+- **Just under the limits:** the giant mixed union, 0.7 to 0.8 ms slower at 2 to 8 threads (3 to 6%).
+
+**Decision: adopted as the default.** The costs are small, rare and understood, and the gains are on the main use of the
+package. Avoiding the second reading would mean carrying a place's list and object types apart in the tree, which could
+change the schemas this work took care to keep.
+
+**What would reopen it:** an output that differs from 1.7.1's, or a real workload whose rows are often inferred twice.
+The verdict `FAIL_CLOSED` of 30 December stands, and is of other code.
