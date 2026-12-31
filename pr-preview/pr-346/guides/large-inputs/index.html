@@ -1206,12 +1206,13 @@ chunk's schemas are merged before the next chunk starts. With 1,000,000 rows and
 peak memory at some cost in speed.</p>
 <h2 id="decode-without-a-token-list-genson_stream_decode1">Decode without a token list: <code>GENSON_STREAM_DECODE=1</code><a class="headerlink" href="#decode-without-a-token-list-genson_stream_decode1" title="Permanent link">&para;</a></h2>
 <p>Typed output (<code>typed=True</code>, or <code>normalise_json(decode=True)</code>) infers the schema and builds
-the columns in one read of the rows. With some options (<code>prune</code>, <code>coerce_strings</code>,
-<code>force_scalar_promotion</code>, <code>max_builders</code>, <code>debug</code>) it reads them a second time to build
+the columns in one read of the rows where they are plain records. Where an object may be a
+map, a type is forced, or another option asks for it (<code>prune</code>, <code>coerce_strings</code>,
+<code>force_scalar_promotion</code>, <code>max_builders</code>, <code>debug</code>), it reads them a second time to build
 the columns, each row into a list of tokens first, as it does the one read that
 <code>avro_schema</code> needs. This setting is for those: with the environment variable
 <code>GENSON_STREAM_DECODE=1</code> the second read builds the columns as it reads the row's text.
-Set without them, it brings the second read back, which is slower. The output, the pruned
+Set for plain records, it brings the second read back, which is slower. The output, the pruned
 values and the errors are the same, and the decoding step takes less CPU time (about 40%
 less on Wikidata's claims; less is saved on short flat maps, and none of the other steps
 change).</p>
