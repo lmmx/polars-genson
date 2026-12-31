@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.2](https://github.com/lmmx/polars-genson/compare/genson-core-v1.5.1...genson-core-v1.5.2) - 2026-12-31
+
+### <!-- 3 -->Performance
+
+- infer rows in place and stream them into columns by default ([#346](https://github.com/lmmx/polars-genson/pull/346))
+
 ## [1.5.1](https://github.com/lmmx/polars-genson/compare/genson-core-v1.5.0...genson-core-v1.5.1) - 2026-12-30
 
 ### <!-- 2 -->Bug Fixes

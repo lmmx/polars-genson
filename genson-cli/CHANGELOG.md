@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.10](https://github.com/lmmx/polars-genson/compare/genson-cli-v1.1.9...genson-cli-v1.1.10) - 2026-12-31
+
+### <!-- 9 -->Other
+
+- updated the following local packages: genson-core
+
 ## [1.1.9](https://github.com/lmmx/polars-genson/compare/genson-cli-v1.1.8...genson-cli-v1.1.9) - 2026-12-30
 
 ### <!-- 9 -->Other
