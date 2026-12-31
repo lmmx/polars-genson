@@ -2,6 +2,8 @@ import ".just/commit.just"
 import ".just/ship.just"
 import ".just/bless.just"
 import ".just/find_optimal_reductions.just"
+import ".just/submit.just"
+import ".just/maps-i9.just"
 
 default: clippy
 

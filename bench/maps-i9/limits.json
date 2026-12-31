@@ -1,0 +1,496 @@
+{
+  "rounds": 6,
+  "threads": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "gain": {
+    "all": 0.95,
+    "each_column": 1.0
+  },
+  "review_if_over": {
+    "time_ratio": 1.05,
+    "time_ms": 1.0,
+    "memory_ratio": 1.1,
+    "memory_mb": 10
+  },
+  "cases": {
+    "wd/head-0/labels/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/head-0/descriptions/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/head-0/aliases/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/head-0/sitelinks/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/head-0/claims/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/head-0/claims/arrow": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/p25-5/labels/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/p25-5/descriptions/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/p25-5/aliases/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/p25-5/sitelinks/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/p25-5/claims/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/p25-5/claims/arrow": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/tail-1/labels/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/tail-1/descriptions/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/tail-1/aliases/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/tail-1/sitelinks/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/tail-1/claims/parquet": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/tail-1/claims/arrow": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/misfit_p50-13/claims/parquet/known": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/misfit_p50-13/claims/arrow/known": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/misfit_tail-1/claims/parquet/known": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wd/misfit_tail-1/claims/arrow/known": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/dup_keys": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "taped"
+      ]
+    },
+    "made/dup_tenth": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed",
+        "taped"
+      ]
+    },
+    "made/few_wide_ids": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/id_of_id": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_f1": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_f12": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_f12_late": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_f3": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_f3_late": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_f7": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_lists": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_nest3": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_nest6": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/ids_scalar": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/late_error": {
+      "error": true,
+      "routes": [
+        "by_row"
+      ]
+    },
+    "made/late_map_accum": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/late_map_last": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/late_mixed_list": {
+      "routes": [
+        "by_row",
+        "taped"
+      ]
+    },
+    "made/late_union": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/one_row_200k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "made/rec_of_maps": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/adv_dup_keys_10k": {
+      "routes": [
+        "in_place",
+        "streamed",
+        "taped"
+      ]
+    },
+    "wl/adv_struct_to_map_late_5k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/adv_union_late_10k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/ho_cross_block_order_20k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/ho_flat_typed_80k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/ho_forced_map_nested_10k": {
+      "routes": [
+        "by_row",
+        "streamed"
+      ]
+    },
+    "wl/ho_late_field_last_30k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/ho_late_int_to_float_30k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/ho_wide_collision_400": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/p2_ho_combo_drift_25k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/p2_ho_flat_events_60k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/p2_ho_forced_map_3field_12k": {
+      "routes": [
+        "by_row",
+        "streamed"
+      ]
+    },
+    "wl/p2_ho_giant_mixed_union_16": {
+      "control": true,
+      "routes": [
+        "by_row",
+        "taped"
+      ]
+    },
+    "wl/p2_ho_nested_opt_15k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/p2_ho_unforced_map_native_15k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/p2_ho_wide_550_late_drift": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/p2_ho_wide_650_stable": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/real_claims_pq": {
+      "control": true,
+      "routes": [
+        "by_row",
+        "streamed"
+      ]
+    },
+    "wl/real_labels_pq": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/real_prune_sensors": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/real_x1818_l12_def": {
+      "control": true,
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/rev_ever_new_keys_40k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/rev_late_siblings_union_50k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/rev_maps_in_wide_obj_2k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/rev_null_and_empty_list_10k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/rev_one_union_row_50k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/syn_flat_50k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/syn_giant_homog_16": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/syn_nested_records_10k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/syn_optional_drift_20k": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    },
+    "wl/syn_wide_500": {
+      "routes": [
+        "in_place",
+        "streamed"
+      ]
+    }
+  }
+}
