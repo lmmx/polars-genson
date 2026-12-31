@@ -4,9 +4,16 @@
 //! any properties, a map of its generic union; genson gives such objects `"properties":
 //! {}` first.
 
+mod common;
+
+use common::infer_json_schema_from_strings;
 use genson_core::normalise::{normalise_values, NormaliseConfig};
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
+use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
+
+/// The tests with rows not inferred in place or not all streamed, and what those take.
+#[cfg(all(feature = "avro", feature = "parquet"))]
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 fn avro(rows: &[&str]) -> Value {
     let config = SchemaInferenceConfig {

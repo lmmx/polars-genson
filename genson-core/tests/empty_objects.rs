@@ -1,9 +1,19 @@
 #![cfg(all(feature = "avro", feature = "parquet"))]
 
+mod common;
+
+use common::infer_json_schema_from_strings;
 use genson_core::normalise::{normalise_values, MapEncoding, NormaliseConfig};
 use genson_core::parquet::{avro_record_fields, values_to_struct_array, write_struct_column};
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
+use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
+
+/// The tests with rows not inferred in place or not all streamed, and what those take.
+#[cfg(all(feature = "avro", feature = "parquet"))]
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = {
+    use common::both_routes::Taken::*;
+    &[("test_always_empty_forced_map_has_null_values", &[ByRow])]
+};
 
 /// Rows whose `aliases` is `{}` in every row (Wikidata items without aliases).
 const ALL_EMPTY: [&str; 2] = [r#"{"aliases": {}}"#, r#"{"aliases": {}}"#];

@@ -1,0 +1,15 @@
+=== check_phys_qual (physical) : FAIL_CLOSED ===
+  completeness_errors=0  deterministic_failures=0  physical_wall_failures=11  total_gate_checks=182
+
+PHYSICAL WALL / IQR / PMU CHECKS (FAIL-CLOSED):
+  - C2-IQR | p2_ho_flat_events_60k t2 Org3 IQR/med: observed=5.1%, required=<= 5.0%
+  - C2-IQR | p2_ho_flat_events_60k t8 Org3 IQR/med: observed=10.4%, required=<= 5.0%
+  - C2-IQR | p2_ho_nested_opt_15k t8 Org3 IQR/med: observed=12.3%, required=<= 5.0%
+  - C2-IQR | p2_ho_forced_map_3field_12k t8 Org3 IQR/med: observed=10.6%, required=<= 5.0%
+  - C2-IQR | p2_ho_unforced_map_native_15k t2 Org3 IQR/med: observed=7.6%, required=<= 5.0%
+  - C2-IQR | p2_ho_unforced_map_native_15k t4 Org3 IQR/med: observed=6.6%, required=<= 5.0%
+  - C2-IQR | p2_ho_unforced_map_native_15k t8 Org3 IQR/med: observed=22.2%, required=<= 5.0%
+  - C2-IQR | p2_ho_combo_drift_25k t2 Org3 IQR/med: observed=7.5%, required=<= 5.0%
+  - C2-IQR | p2_ho_combo_drift_25k t8 Org3 IQR/med: observed=20.1%, required=<= 5.0%
+  - C4-wall | real_x1818_l12_def t4 wall vs 0a: observed=+5.7%, required=<= +5.0%
+  - C4-wall | real_x1818_l12_def t8 wall vs 0a: observed=+6.3%, required=<= +5.0%

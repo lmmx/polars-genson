@@ -1,0 +1,4 @@
+org0a: min 18.56  median 18.60  max 20.41 MB (n=60)
+org0b: min 18.56  median 18.57  max 20.78 MB (n=60)
+org3: min 18.57  median 18.58  max 20.80 MB (n=60)
+median ratios: {'org3_vs_org0a': 0.999, 'org3_vs_org0b': 1.001}

@@ -1,4 +1,11 @@
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
+mod common;
+
+use common::infer_json_schema_from_strings;
+use genson_core::SchemaInferenceConfig;
+
+/// The tests with rows not inferred in place or not all streamed, and what those take.
+#[cfg(all(feature = "avro", feature = "parquet"))]
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 #[test]
 fn test_unify_maps_compatible_records() {

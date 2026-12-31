@@ -3,8 +3,15 @@
 //! the values are unified: a record that is itself a unified schema lists every field seen
 //! so far in its `properties`, required or not.
 
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
+mod common;
+
+use common::infer_json_schema_from_strings;
+use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
+
+/// The tests with rows not inferred in place or not all streamed, and what those take.
+#[cfg(all(feature = "avro", feature = "parquet"))]
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 /// Three values of the map `m`; the nested record `v` of the second has no `b`, so the
 /// first two unify to a record whose `b` is optional before the third is unified with it.

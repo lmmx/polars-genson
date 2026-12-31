@@ -1,5 +1,12 @@
-use genson_core::{infer_json_schema_from_strings, SchemaInferenceConfig};
+mod common;
+
+use common::infer_json_schema_from_strings;
+use genson_core::SchemaInferenceConfig;
 use serde_json::{json, Value};
+
+/// The tests with rows not inferred in place or not all streamed, and what those take.
+#[cfg(all(feature = "avro", feature = "parquet"))]
+const FALLBACKS: &[(&str, &[common::both_routes::Taken])] = &[];
 
 /// Wikidata's claims options: every object a map candidate (map_threshold 0), compatible
 /// records unified, and `datavalue` always promoted to a record of its own.
